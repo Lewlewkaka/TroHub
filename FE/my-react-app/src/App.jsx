@@ -4,10 +4,12 @@ import {
   Routes,
   Route,
   Navigate,
+  Outlet,
 } from "react-router-dom";
 import Sidebar from "./components/layouts/Sidebar";
 import Header from "./components/layouts/Header";
 import HomeHeader from "./components/layouts/HomeHeader";
+import HomeLayout from "./components/layouts/HomeLayout";
 
 // ============================================================
 // PAGES — PUBLIC
@@ -251,22 +253,9 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        {/* ============================================ */}
-        {/* HOME — Mọi role (kể cả Guest) đều vào được   */}
-        {/* ============================================ */}
-        <Route
-          path="/"
-          element={<HomePage user={currentUser} onLogout={handleLogout} />}
-        />
-        <Route
-          path="/home"
-          element={<HomePage user={currentUser} onLogout={handleLogout} />}
-        />
-
-        {/* ============================================ */}
-        {/* LOGIN — Chưa login thì vào form, login xong  */}
-        {/* thì về lại Home                               */}
-        {/* ============================================ */}
+        {/* ===================================================== */}
+        {/* NHÓM 3 (PUBLIC): LOGIN FORM (FULL MÀN HÌNH KHÔNG LAYOUT) */}
+        {/* ===================================================== */}
         <Route
           path="/login"
           element={
@@ -278,42 +267,65 @@ export default function App() {
           }
         />
 
-        {/* ============================================ */}
-        {/* PROFILE TẠI HOME — Hiện chung với HomeHeader */}
-        {/* ============================================ */}
+        {/* ===================================================== */}
+        {/* NHÓM 1: HOMELAYOUT (CHO GUEST VÀ TENANT)              */}
+        {/* Layout Route cha không path bọc <Outlet />             */}
+        {/* ===================================================== */}
         <Route
-          path="/profile"
           element={
-            !currentUser ? (
-              <Navigate to="/login" replace />
-            ) : (
-              <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-800 dark:text-gray-100 font-sans antialiased selection:bg-neutral-900 selection:text-white scroll-smooth transition-colors duration-200">
-                <HomeHeader user={currentUser} onLogout={handleLogout} />
+            <HomeLayout user={currentUser} onLogout={handleLogout} />
+          }
+        >
+          <Route path="/" element={<HomePage user={currentUser} />} />
+          <Route path="/home" element={<HomePage user={currentUser} />} />
+          <Route
+            path="/rooms-public"
+            element={
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <TenantFindRoomPage />
+              </div>
+            }
+          />
+          <Route
+            path="/report"
+            element={
+              currentUser ? (
+                <TenantPortalPlaceholder
+                  user={currentUser}
+                  onLogout={handleLogout}
+                />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              !currentUser ? (
+                <Navigate to="/login" replace />
+              ) : (
                 <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                   <UserProfile user={currentUser} />
                 </main>
-              </div>
-            )
-          }
-        />
+              )
+            }
+          />
+        </Route>
 
-        {/* ============================================ */}
-        {/* PROTECTED ROUTES                             */}
-        {/* ============================================ */}
+        {/* ===================================================== */}
+        {/* NHÓM 2: MAINLAYOUT (CHO LANDLORD VÀ SUPER_ADMIN)       */}
+        {/* ===================================================== */}
         <Route
           path="/*"
           element={
             !currentUser ? (
               <Navigate to="/" replace />
             ) : currentUser.role === "LANDLORD" ||
-              currentUser.role === "SUPER_ADMIN" ||
-              currentUser.role === "TENANT" ? (
+              currentUser.role === "SUPER_ADMIN" ? (
               <MainLayout user={currentUser} onLogout={handleLogout} />
             ) : (
-              <TenantPortalPlaceholder
-                user={currentUser}
-                onLogout={handleLogout}
-              />
+              <Navigate to="/" replace />
             )
           }
         />
