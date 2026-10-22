@@ -1,0 +1,32 @@
+# Môi trường ảo (Virtual Environments)
+.venv/
+venv/
+env/
+ENV/
+
+# File biên dịch của Python (Rác hệ thống)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# File cấu hình biến môi trường (Tuyệt đối không push lên Git)
+.env
+.env.*
+!.env.example
+
+# Logs và Database cục bộ (Nếu có xài SQLite test)
+*.log
+*.sqlite3
+*.db
+
+# Thư mục Test / Coverage (Nếu sau này viết test)
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor / OS (VS Code, Mac, Windows)
+.vscode/*
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db

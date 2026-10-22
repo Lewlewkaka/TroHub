@@ -1,0 +1,46 @@
+import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+
+from src.router import Payment_account_router
+from src.router import (
+    auth_router,
+    user_router,
+    admin_router,
+    user_manage_router,
+    System_router,
+    Notify_router,
+)
+
+load_dotenv()
+
+app = FastAPI(
+    title="TroHub API",
+    debug=os.getenv("DEBUG", "false").lower() == "true",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth_router.router)
+app.include_router(user_router.User_router)
+app.include_router(admin_router.router)
+app.include_router(user_manage_router.router)
+app.include_router(System_router.router)     
+app.include_router(Payment_account_router.router)  
+app.include_router(Notify_router.router) 
+
+
+@app.get("/")
+def root():
+    return {"message": "TroHub API is running"}

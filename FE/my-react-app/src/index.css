@@ -1,0 +1,86 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  body {
+    @apply bg-slate-50 text-gray-800 dark:bg-neutral-950 dark:text-gray-100 transition-colors duration-200;
+  }
+  * {
+    font-family: 'Inter', sans-serif !important;
+  }
+}
+
+/* Animations for HomeContent bouncy text on load */
+@keyframes textBounceJump {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.9);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.08);
+  }
+  55% {
+    transform: translateY(6px) scale(0.96);
+  }
+  75% {
+    transform: translateY(-3px) scale(1.02);
+  }
+  90% {
+    transform: translateY(1px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes badgeBounceIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.03);
+  }
+  75% {
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes softBounceUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+  80% {
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-word-bounce {
+  display: inline-block;
+  animation: textBounceJump 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-badge-bounce {
+  animation: badgeBounceIn 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-soft-bounce {
+  animation: softBounceUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) both;
+}

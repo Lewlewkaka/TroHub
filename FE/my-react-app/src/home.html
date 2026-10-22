@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trọ Hub - Nền tảng Quản lý & Tìm kiếm Phòng trọ Thông minh</title>
+  <meta name="description" content="Trọ Hub - Nền tảng số hóa quản lý phòng trọ, căn hộ cho thuê và kết nối người thuê dễ dàng, minh bạch, tiết kiệm thời gian." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              850: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-800">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-18 py-3.5">
+        
+        <a href="#home" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 group-hover:scale-105 transition duration-200">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-1">
+              Trọ<span class="text-emerald-600">Hub</span>
+            </span>
+            <span class="text-[10px] uppercase font-semibold tracking-wider text-slate-400 -mt-1">
+              Quản lý & Tìm phòng
+            </span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <a href="#home" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-100/80 rounded-lg transition">Trang chủ</a>
+          <a href="#about" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-100/80 rounded-lg transition">Giới thiệu</a>
+          <a href="#features" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-100/80 rounded-lg transition">Tính năng</a>
+          <a href="#benefits" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-100/80 rounded-lg transition">Lợi ích</a>
+          <a href="#faq" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-100/80 rounded-lg transition">Hỏi đáp</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-3">
+          <a href="./components/pages/login_page.jsx" 
+             title="Chuyển tới trang Đăng nhập"
+             class="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-100 rounded-lg transition">
+            Đăng nhập
+          </a>
+          <a href="./components/pages/login_page.jsx" 
+             title="Chuyển tới trang Đăng ký"
+             class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 shadow-sm shadow-emerald-600/30 rounded-lg transition">
+            Đăng ký miễn phí
+          </a>
+        </div>
+
+        <div class="md:hidden flex items-center">
+          <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none" aria-label="Toggle menu">
+            <svg id="hamburger-icon" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="close-icon" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg">
+      <a href="#home" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Trang chủ</a>
+      <a href="#about" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Giới thiệu</a>
+      <a href="#features" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Tính năng</a>
+      <a href="#benefits" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Lợi ích</a>
+      <a href="#faq" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Hỏi đáp</a>
+      <div class="pt-4 border-t border-slate-100 flex flex-col gap-2">
+        <a href="./components/pages/login_page.jsx" class="w-full text-center px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Đăng nhập</a>
+        <a href="./components/pages/login_page.jsx" class="w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition shadow-sm">Đăng ký tài khoản</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="relative overflow-hidden pt-12 pb-16 lg:pt-20 lg:pb-24 bg-gradient-to-b from-emerald-50/40 via-white to-slate-50">
+      <div class="absolute inset-0 -z-10 pointer-events-none opacity-40">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-emerald-200/50 rounded-full blur-3xl"></div>
+        <div class="absolute top-96 right-10 w-[300px] h-[300px] bg-teal-100/60 rounded-full blur-2xl"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/70 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium">
+            <span class="flex h-2 w-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            Giải pháp số hoá quản lý phòng trọ thông minh & hiện đại
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Quản lý nhà trọ thảnh thơi, <br class="hidden sm:inline" />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">tìm kiếm phòng trọ</span> dễ dàng
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            <strong class="font-semibold text-slate-800">Trọ Hub</strong> kết nối chủ trọ và người thuê trên một nền tảng đồng nhất. Tạm biệt sổ sách ghi tay, tự động chốt điện nước, quản lý hợp đồng và theo dõi hóa đơn chỉ với vài thao tác.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+            <a href="./components/pages/login_page.jsx" 
+               class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-md shadow-emerald-600/25 transition active:scale-95 flex items-center gap-2">
+              <span>Bắt đầu trải nghiệm</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+            <a href="#features" 
+               class="px-6 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm sm:text-base transition">
+              Tìm hiểu tính năng
+            </a>
+          </div>
+
+          <div class="pt-8 grid grid-cols-3 gap-2 sm:gap-6 border-t border-slate-200/80 max-w-xl mx-auto text-center">
+            <div>
+              <p class="text-xl sm:text-2xl font-bold text-slate-900">500+</p>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">Nhà trọ tin dùng</p>
+            </div>
+            <div>
+              <p class="text-xl sm:text-2xl font-bold text-emerald-600">90%</p>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">Tiết kiệm thời gian</p>
+            </div>
+            <div>
+              <p class="text-xl sm:text-2xl font-bold text-slate-900">100%</p>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">Minh bạch điện nước</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="py-16 sm:py-24 bg-white border-y border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-600 mb-2">Vấn đề & Sứ mệnh</p>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Xoá bỏ rào cản sổ sách, nâng cấp trải nghiệm quản lý
+          </h2>
+          <p class="mt-3 text-slate-600 text-base leading-relaxed">
+            Việc ghi chép thủ công bằng sổ tay hay bảng tính Excel rời rạc thường dẫn đến sai sót số liệu điện nước, thất lạc hợp đồng và tốn nhiều công sức đối soát mỗi cuối tháng.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div class="p-6 sm:p-8 rounded-2xl bg-rose-50/50 border border-rose-100 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-xl">
+                ✕
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Quản lý kiểu cũ</h3>
+              <ul class="space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-500 font-bold">•</span>
+                  <span>Ghi chép sổ sách rườm rà, dễ thất lạc biên nhận và hợp đồng.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-500 font-bold">•</span>
+                  <span>Ghi nhầm số công tơ điện nước dẫn đến tranh cãi với khách thuê.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-500 font-bold">•</span>
+                  <span>Mất hàng giờ mỗi tháng để tự cộng tiền và gửi giấy báo thủ công.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-6 pt-4 border-t border-rose-100 text-xs font-medium text-rose-600">
+              Khó mở rộng quy mô khi có nhiều dãy trọ
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 flex flex-col justify-between relative shadow-sm">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xl">
+                ✓
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Giải pháp với Trọ Hub</h3>
+              <ul class="space-y-2.5 text-sm text-slate-700">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">•</span>
+                  <span>Lưu trữ dữ liệu phòng, người thuê, hợp đồng tập trung trên hệ thống.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">•</span>
+                  <span>Nhập chỉ số điện nước nhanh, tự động tính tổng tiền chính xác 100%.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">•</span>
+                  <span>Xuất hóa đơn rõ ràng, theo dõi tình trạng thanh toán tức thời.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-6 pt-4 border-t border-emerald-200 text-xs font-bold text-emerald-700">
+              Tiết kiệm đến 90% thời gian vận hành
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xl">
+                ★
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">An tâm cho Người thuê</h3>
+              <ul class="space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-start gap-2">
+                  <span class="text-slate-500 font-bold">•</span>
+                  <span>Dễ dàng tìm kiếm phòng trọ chính xác về giá, vị trí và tiện nghi.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-slate-500 font-bold">•</span>
+                  <span>Hóa đơn hàng tháng minh bạch từng số điện, khối nước và dịch vụ.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-slate-500 font-bold">•</span>
+                  <span>Tra cứu hợp đồng và lịch sử nộp tiền rõ ràng, không lo nhầm lẫn.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200 text-xs font-medium text-slate-600">
+              Giao tiếp văn minh, minh bạch hai chiều
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="py-16 sm:py-24 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-600 mb-2">Tính năng toàn diện</p>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Mọi nghiệp vụ nhà trọ được đơn giản hoá
+          </h2>
+          <p class="mt-3 text-slate-600 text-base leading-relaxed">
+            Thiết kế bài bản, bám sát nhu cầu thực tế của các khu trọ, chung cư mini và căn hộ dịch vụ tại Việt Nam.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition duration-200 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5 group-hover:bg-emerald-600 group-hover:text-white transition duration-200">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Tìm kiếm phòng thông minh</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Bộ lọc phòng linh hoạt theo khoảng giá, khu vực, loại phòng và tiện ích (máy lạnh, gác lửng, giờ tự do) giúp người thuê tìm được nơi ở ưng ý nhanh nhất.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-semibold text-emerald-600">
+              Bộ lọc chi tiết &amp; trực quan
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition duration-200 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5 group-hover:bg-emerald-600 group-hover:text-white transition duration-200">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Quản lý sơ đồ phòng trọ</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Hiển thị trực quan trạng thái từng phòng: đã có người ở, phòng đang trống hay đang bảo trì. Dễ dàng thêm mới, cập nhật giá thuê và thông tin tiện nghi phòng.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-semibold text-emerald-600">
+              Phân loại phòng &amp; Trạng thái thời gian thực
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition duration-200 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5 group-hover:bg-emerald-600 group-hover:text-white transition duration-200">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Hồ sơ khách thuê &amp; Tạm trú</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Lưu trữ danh sách khách thuê, số điện thoại, CCCD/CMND, ngày chuyển đến và thông tin xe cộ. Hỗ trợ xuất danh sách khai báo tạm trú cho công an khu vực nhanh gọn.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-semibold text-emerald-600">
+              Bảo mật hồ sơ cá nhân
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition duration-200 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5 group-hover:bg-emerald-600 group-hover:text-white transition duration-200">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Hợp đồng thuê &amp; Tiền cọc</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Tạo lập và theo dõi thời hạn hợp đồng thuê phòng, quản lý số tiền đặt cọc giữ phòng. Hệ thống tự động nhắc nhở khi hợp đồng sắp hết hạn để chủ động tái ký.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-semibold text-emerald-600">
+              Cảnh báo thời hạn hợp đồng
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition duration-200 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5 group-hover:bg-emerald-600 group-hover:text-white transition duration-200">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Tính tiền điện nước tự động</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Nhập số điện, số nước mới hàng tháng, hệ thống tự động trừ chỉ số cũ và nhân đơn giá để ra tổng tiền. Tích hợp các phí dịch vụ như internet, rác, vệ sinh một cách chính xác.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-semibold text-emerald-600">
+              Hoá đơn chi tiết &amp; Minh bạch
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition duration-200 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5 group-hover:bg-emerald-600 group-hover:text-white transition duration-200">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Thống kê &amp; Báo cáo doanh thu</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Theo dõi biểu đồ dòng tiền theo tháng, danh sách phòng còn nợ tiền thuê, tỷ lệ lấp đầy phòng để chủ trọ nắm rõ tình hình kinh doanh mà không cần tính toán phức tạp.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-semibold text-emerald-600">
+              Kiểm soát công nợ tức thì
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" class="py-16 sm:py-24 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-600 mb-2">Giá trị thiết thực</p>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Lý do hơn 500+ chủ nhà chọn Trọ Hub
+          </h2>
+          <p class="mt-3 text-slate-600 text-base leading-relaxed">
+            Chúng tôi tập trung vào sự tiện dụng, tốc độ và tính chính xác để bạn quản lý nhà trọ một cách nhẹ nhàng nhất.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm text-center sm:text-left space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              ⚡
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Dễ sử dụng ngay</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Giao diện tối giản, thuần Việt. Chủ trọ dù không thạo công nghệ vẫn có thể thành thạo nhập liệu chỉ sau 10 phút hướng dẫn.
+            </p>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm text-center sm:text-left space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              📊
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Quản lý tập trung</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Quản lý đồng thời nhiều nhà trọ, nhiều tầng và nhiều dãy phòng trên cùng một tài khoản mà không sợ nhầm lẫn số liệu.
+            </p>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm text-center sm:text-left space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              ⏰
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Tiết kiệm thời gian</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Tự động hóa toàn bộ việc tính toán tiền điện, nước, dịch vụ và xuất phiếu thu. Không còn cảnh cộng trừ thủ công mất thời gian.
+            </p>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm text-center sm:text-left space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              🛡️
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Minh bạch &amp; An tâm</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Người thuê nhận được hóa đơn chi tiết, rõ ràng từng khoản mục giúp xây dựng mối quan hệ tin cậy giữa chủ nhà và khách ở.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-600 mb-2">Giải đáp thắc mắc</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Những câu hỏi thường gặp
+          </h2>
+        </div>
+
+        <div class="space-y-4">
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-1">
+              Tôi có cần cài đặt phần mềm vào máy tính không?
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Hoàn toàn không. Trọ Hub là nền tảng web trực tuyến hoạt động trên trình duyệt, bạn có thể truy cập mượt mà trên cả điện thoại di động, máy tính bảng hay máy tính để bàn mọi lúc mọi nơi.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-1">
+              Hệ thống có hỗ trợ tính giá điện theo bậc thang hoặc đơn giá riêng không?
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Có. Bạn có thể linh hoạt cấu hình đơn giá điện cố định (ví dụ 3.500đ/kWh) hoặc cấu hình giá bậc thang theo quy định nhà nước tùy theo từng khu nhà trọ.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-1">
+              Người thuê trọ có thể xem hóa đơn và hợp đồng trực tiếp không?
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Có. Hệ thống cung cấp cổng thông tin riêng dành cho người thuê trọ để tra cứu chi tiết hóa đơn hàng tháng, lịch sử thanh toán và xem lại hợp đồng thuê nhà dễ dàng.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 sm:py-20 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 text-white relative overflow-hidden">
+      <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+          Sẵn sàng hiện đại hóa khu trọ của bạn cùng Trọ Hub?
+        </h2>
+        <p class="text-emerald-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Đăng ký tài khoản ngay hôm nay để trải nghiệm toàn bộ tiện ích quản lý phòng trọ, xuất hóa đơn thông minh và kết nối người thuê nhanh chóng.
+        </p>
+        
+        <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
+          <a href="./components/pages/login_page.jsx" 
+             title="Chuyển tới đăng ký trên login_page.jsx"
+             class="px-8 py-3.5 bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 font-bold rounded-xl shadow-lg shadow-emerald-900/20 text-sm sm:text-base transition">
+            Đăng ký tài khoản mới
+          </a>
+          <a href="./components/pages/login_page.jsx" 
+             title="Chuyển tới đăng nhập trên login_page.jsx"
+             class="px-8 py-3.5 bg-emerald-800/80 hover:bg-emerald-900 active:scale-95 border border-emerald-400/40 text-white font-semibold rounded-xl text-sm sm:text-base transition">
+            Đăng nhập hệ thống
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 pt-14 pb-8 text-slate-600 text-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-slate-100">
+        <div class="lg:col-span-2 space-y-4">
+          <a href="#home" class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-slate-900">
+              Trọ<span class="text-emerald-600">Hub</span>
+            </span>
+          </a>
+          <p class="text-slate-500 text-sm leading-relaxed max-w-sm">
+            Nền tảng số hóa quản lý phòng trọ, căn hộ cho thuê và kết nối khách thuê thông minh. Giải pháp đơn giản, minh bạch và tiết kiệm chi phí vận hành.
+          </p>
+          <div class="pt-1 text-xs text-slate-400">
+            Dự án Niên luận Công nghệ Thông tin - Quản lý Nhà trọ Trọ Hub
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-900">Chức năng</p>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#features" class="hover:text-emerald-600 transition">Quản lý dãy phòng</a></li>
+            <li><a href="#features" class="hover:text-emerald-600 transition">Tính tiền điện nước</a></li>
+            <li><a href="#features" class="hover:text-emerald-600 transition">Quản lý hợp đồng & cọc</a></li>
+            <li><a href="#features" class="hover:text-emerald-600 transition">Báo cáo doanh thu</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-900">Liên kết</p>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#about" class="hover:text-emerald-600 transition">Giới thiệu nền tảng</a></li>
+            <li><a href="#benefits" class="hover:text-emerald-600 transition">Lợi ích sử dụng</a></li>
+            <li><a href="#faq" class="hover:text-emerald-600 transition">Câu hỏi thường gặp</a></li>
+            <li><a href="./components/pages/login_page.jsx" class="hover:text-emerald-600 transition">Đăng nhập / Đăng ký</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-900">Liên hệ hỗ trợ</p>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-500">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">📍</span>
+              <span>Khu II, Đ. 3/2, Q. Ninh Kiều, TP. Cần Thơ</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-emerald-600 font-bold">📞</span>
+              <span>Hotline: 0988.123.456 (8h - 21h)</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-emerald-600 font-bold">✉️</span>
+              <span>Email: lienhe@trohub.vn</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
+        <p>© 2026 Trọ Hub. Tất cả các quyền được bảo lưu.</p>
+        <p class="flex items-center gap-4">
+          <span class="hover:text-slate-600 cursor-pointer">Điều khoản sử dụng</span>
+          <span class="hover:text-slate-600 cursor-pointer">Chính sách bảo mật</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      hamburgerIcon.classList.toggle('hidden', !isHidden);
+      closeIcon.classList.toggle('hidden', isHidden);
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        hamburgerIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      });
+    });
+  </script>
+
+</body>
+</html>

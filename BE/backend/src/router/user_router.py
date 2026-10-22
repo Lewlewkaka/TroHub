@@ -1,0 +1,78 @@
+from typing import List, Optional
+from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, Query
+from uuid import UUID
+
+from src.config.database import get_session
+from src.router.auth_router import get_current_user, require_role
+from src.models.User import User
+from src.schema.user import Create_User, Response_User
+from src.services import User_service
+
+User_router = APIRouter(
+    prefix="/api/user",
+    tags=["user"]
+)
+
+@User_router.get("/{user_id}", response_model=Response_User)
+def get_one_user(
+    user_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    # Chỉ admin HOẶC chính user đó mới được xem
+    if current_user.role != "SUPER_ADMIN" and str(current_user.id) != str(user_id):
+        raise HTTPException(403, "Không có quyền xem user này")
+
+    user = User_service.get_user(session, user_id)
+    if user is None:
+        raise HTTPException(404, "User not found")
+    return user
+
+@User_router.get("/", response_model=List[Response_User])
+def get_all_user(
+    role: Optional[str] = Query(None, description="LANDLORD | TENANT | SUPER_ADMIN"),
+    status_filter: Optional[str] = Query(None, alias="status", description="ACTIVE | PENDING | SUSPENDED | BANNED"),
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("SUPER_ADMIN")),
+):
+    users = User_service.get_users(session)
+    if role:
+        users = [u for u in users if u.role == role]
+    if status_filter:
+        users = [u for u in users if u.status == status_filter]
+    return users
+
+@User_router.post("/", response_model=Response_User, status_code=201)
+def add_user(
+    user: Create_User,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("SUPER_ADMIN")),
+):
+    return User_service.add_user(session, user)
+
+@User_router.delete("/{user_id}", response_model=Response_User)
+def delete_user(
+    user_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("SUPER_ADMIN")),
+):
+    if str(user_id) == str(current_user.id):
+        raise HTTPException(400, "Không thể tự xóa chính mình")
+
+    user_deleted = User_service.delete_user(session, user_id)
+    if user_deleted is None:
+        raise HTTPException(404, "User not found")
+    return user_deleted
+
+@User_router.put("/{user_id}", response_model=Response_User)
+def update_user(
+    user_id: UUID,
+    newUser: Create_User,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("SUPER_ADMIN")),
+):
+    user_updated = User_service.update_user(session, user_id, newUser)
+    if user_updated is None:
+        raise HTTPException(404, "User not found")
+    return user_updated
