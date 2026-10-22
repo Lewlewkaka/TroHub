@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from datetime import datetime
 from uuid import UUID
 from decimal import Decimal
@@ -9,7 +9,7 @@ class RoomCreate(BaseModel):
     name: str
     price: Decimal
     deposit: Decimal
-    area: Optional[float] = None    # diện tích m², không phải tiền → giữ float
+    area: Optional[float] = None   
     capacity: Optional[int] = None
     description: Optional[Dict[str, Any]] = None
     houseId: UUID
@@ -22,3 +22,4 @@ class RoomResponse(RoomCreate):
     createdAt: datetime
     updatedAt: datetime
     model_config = ConfigDict(from_attributes=True)
+    images: List[str] = []
