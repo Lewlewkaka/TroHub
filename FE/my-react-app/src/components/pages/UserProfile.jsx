@@ -27,6 +27,9 @@ import {
 } from "lucide-react";
 import Badge from "../ui/Badge";
 import ProgressBar from "../ui/ProgressBar";
+import ProfileHero from "../ui/ProfileHero";
+import IdentityInfoCard from "../ui/IdentityInfoCard";
+import BankInfoCard from "../ui/BankInfoCard";
 
 export default function UserProfile({ user: propUser }) {
   // Ưu tiên user truyền từ props hoặc từ localStorage
@@ -217,103 +220,43 @@ export default function UserProfile({ user: propUser }) {
       </div>
 
       {/* ── PROFILE HERO CARD ── */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900 transition-colors">
-        {/* Cover Banner (Neutral Dark Gradient with subtle grid) */}
-        <div className="relative h-36 sm:h-48 w-full bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-950 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
-          <div className="absolute inset-0 bg-white/5 backdrop-blur-[1px]"></div>
-          <div className="absolute top-4 right-4 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-neutral-200 border border-white/15">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              SaaS TrọHub Partner
-            </span>
-          </div>
-        </div>
-
-        {/* Profile Details Bar */}
-        <div className="px-6 pb-6 pt-0">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between -mt-16 sm:-mt-20 gap-4">
-            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 text-center sm:text-left">
-              {/* Avatar with Ring */}
-              <div className="relative group">
-                <div className="h-28 w-28 sm:h-32 sm:w-32 rounded-2xl border-4 border-white bg-neutral-100 shadow-md dark:border-neutral-900 dark:bg-neutral-800 overflow-hidden">
-                  <img
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(
-                      formData.name
-                    )}`}
-                    alt={formData.name}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div
-                  className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow ring-2 ring-white dark:ring-neutral-900"
-                  title="Tài khoản đã xác thực"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
-              </div>
-
-              {/* Names & Contact */}
-              <div className="mt-2 sm:mt-0 space-y-1">
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <h2 className="text-xl sm:text-2xl font-bold text-neutral-950 dark:text-white">
-                    {formData.name}
-                  </h2>
-                  <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-                    Chủ trọ (Landlord)
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-                  {formData.businessName}
-                </p>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-neutral-500 dark:text-neutral-400 pt-1">
-                  <span className="flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5 text-neutral-400" />
-                    {formData.email}
-                  </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-neutral-400" />
-                    {formData.phone}
-                  </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-neutral-400" />
-                    Cần Thơ, VN
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Action Buttons */}
-            <div className="flex items-center justify-center sm:justify-end gap-2 pt-3 sm:pt-0">
-              {isDashboard ? (
-                <Link
-                  to={isSuperAdmin ? "/admin/setting" : "/setting"}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 transition"
-                >
-                  {isSuperAdmin ? "Cài đặt hệ thống" : "Cài đặt nhà trọ"}
-                </Link>
-              ) : isLandlordOrAdmin ? (
-                <Link
-                  to={dashboardLink}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white transition shadow-xs"
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
-                  Vào trang quản lý
-                </Link>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => setActiveTab("personal")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white shadow-xs transition cursor-pointer"
+      <ProfileHero
+        name={formData.name}
+        roleLabel="Chủ trọ (Landlord)"
+        businessName={formData.businessName}
+        email={formData.email}
+        phone={formData.phone}
+        address="Cần Thơ, VN"
+        partnerBadge="SaaS TrọHub Partner"
+        actions={
+          <>
+            {isDashboard ? (
+              <Link
+                to={isSuperAdmin ? "/admin/setting" : "/setting"}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 transition"
               >
-                Chỉnh sửa hồ sơ
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Metrics Bar */}
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-neutral-100 dark:border-neutral-800/80 pt-4">
+                {isSuperAdmin ? "Cài đặt hệ thống" : "Cài đặt nhà trọ"}
+              </Link>
+            ) : isLandlordOrAdmin ? (
+              <Link
+                to={dashboardLink}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white transition shadow-xs"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                Vào trang quản lý
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setActiveTab("personal")}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white shadow-xs transition cursor-pointer"
+            >
+              Chỉnh sửa hồ sơ
+            </button>
+          </>
+        }
+        metrics={
+          <>
             <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 text-center sm:text-left">
               <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 block">
                 Cơ sở quản lý
@@ -346,9 +289,9 @@ export default function UserProfile({ user: propUser }) {
                 Còn 257 ngày
               </span>
             </div>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* ── TABS NAVIGATION ── */}
       <div className="flex items-center gap-1.5 p-1.5 bg-neutral-100/90 dark:bg-neutral-900 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 overflow-x-auto scrollbar-hide">
@@ -405,219 +348,25 @@ export default function UserProfile({ user: propUser }) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Info Form (2 Cột) */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
-              <div className="flex items-center justify-between pb-4 mb-5 border-b border-neutral-100 dark:border-neutral-800">
-                <div>
-                  <h3 className="text-base font-bold text-neutral-950 dark:text-white">
-                    Thông tin định danh chủ nhà
-                  </h3>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Dữ liệu pháp lý dùng cho việc ký kết hợp đồng điện tử và khai báo tạm trú
-                  </p>
-                </div>
-                <Badge variant="neutral" size="sm">Định danh cấp 2</Badge>
-              </div>
-
-              <form onSubmit={handleSaveInfo} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Họ và tên chủ nhà <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      required
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Số điện thoại liên hệ <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      required
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Email thông báo <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      required
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Số CCCD / CMND <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.cccd}
-                      onChange={(e) => setFormData({ ...formData, cccd: e.target.value })}
-                      required
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Ngày cấp CCCD
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.cccdDate}
-                      onChange={(e) => setFormData({ ...formData, cccdDate: e.target.value })}
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Ngày sinh
-                    </label>
-                    <input
-                      type="date"
-                      value={formData.dob}
-                      onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Giới tính
-                    </label>
-                    <select
-                      value={formData.gender}
-                      onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                    >
-                      <option value="Nam">Nam</option>
-                      <option value="Nữ">Nữ</option>
-                      <option value="Khác">Khác</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                    Nơi cấp CCCD
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.cccdPlace}
-                    onChange={(e) => setFormData({ ...formData, cccdPlace: e.target.value })}
-                    className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                    Địa chỉ thường trú / Đăng ký kinh doanh
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                    Mô tả / Giới thiệu về hệ thống trọ
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData.bio}
-                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                    className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
-                  />
-                </div>
-
-                <div className="pt-3 flex justify-end">
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white transition cursor-pointer"
-                  >
-                    <Save className="w-4 h-4" />
-                    Lưu thông tin cá nhân
-                  </button>
-                </div>
-              </form>
-            </div>
+            <IdentityInfoCard
+              data={formData}
+              onChange={(field, val) => setFormData((prev) => ({ ...prev, [field]: val }))}
+              onSubmit={handleSaveInfo}
+              title="Thông tin định danh chủ nhà"
+              subtitle="Dữ liệu pháp lý dùng cho việc ký kết hợp đồng điện tử và khai báo tạm trú"
+              badgeText="Định danh cấp 2"
+            />
           </div>
 
           {/* Right Column (Tài khoản nhận tiền VietQR & Thông tin hỗ trợ) */}
           <div className="space-y-6">
             {/* Card Tài khoản nhận tiền */}
-            <div className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-neutral-100 dark:border-neutral-800">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
-                    <CreditCard className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-sm font-bold text-neutral-950 dark:text-white">
-                    Tài khoản nhận tiền trọ
-                  </h3>
-                </div>
-                <Badge variant="neutral" size="xs">VietQR Tự động</Badge>
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div>
-                  <span className="text-neutral-500 dark:text-neutral-400 block mb-1">Ngân hàng</span>
-                  <p className="font-semibold text-neutral-950 dark:text-white">{formData.bankName}</p>
-                </div>
-
-                <div>
-                  <span className="text-neutral-500 dark:text-neutral-400 block mb-1">Số tài khoản</span>
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
-                    <span className="font-mono font-bold text-neutral-950 dark:text-white text-sm">
-                      {formData.bankAccount}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyBank}
-                      className="p-1 rounded-md text-neutral-500 hover:text-neutral-950 dark:hover:text-white transition"
-                      title="Sao chép"
-                    >
-                      {isCopied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <span className="text-neutral-500 dark:text-neutral-400 block mb-1">Chủ tài khoản</span>
-                  <p className="font-semibold text-neutral-950 dark:text-white uppercase">
-                    {formData.bankOwner}
-                  </p>
-                </div>
-
-                <div className="pt-2">
-                  <Link
-                    to="/setting"
-                    className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl border border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600 text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition"
-                  >
-                    <QrCode className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300" />
-                    Cấu hình VietQR hóa đơn
-                  </Link>
-                </div>
-              </div>
-            </div>
+            <BankInfoCard
+              bankName={formData.bankName}
+              bankAccount={formData.bankAccount}
+              bankOwner={formData.bankOwner}
+              taxCode={formData.taxCode}
+            />
 
             {/* Trợ lý & Hỗ trợ kỹ thuật */}
             <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/80 p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900/60">

@@ -36,6 +36,7 @@ import UserProfile from "./components/pages/UserProfile";
 // PAGES — ADMIN
 // ============================================================
 import UserManage from "./components/pages/UserManage";
+import AdminUserDetail from "./components/pages/AdminUserDetail";
 import PackagesPage from "./components/pages/Packages";
 import Tickets from "./components/pages/Tickets";
 import SettingsSystem from "./components/pages/SettingSaaS";
@@ -46,76 +47,12 @@ import NotificationPage from "./components/pages/Notify_page";
 // PAGES — TENANT
 // ============================================================
 import TenantFindRoomPage from "./components/pages/Tenant_FindRoom_page";
+import TenantPortal from "./components/pages/TenantPortal";
 
 // ============================================================
 // ICONS
 // ============================================================
-import { LogOut, Home, FileText, AlertTriangle } from "lucide-react";
-
-// ============================================================
-// TENANT PORTAL — Tạm dùng placeholder
-// ============================================================
-const TenantPortalPlaceholder = ({ user, onLogout }) => (
-  <div className="flex min-h-screen items-center justify-center bg-gradient-to-r from-slate-50 to-neutral-100 dark:from-neutral-950 dark:to-neutral-900 text-gray-800 dark:text-gray-100 p-6 transition-colors duration-200">
-    <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-gray-900 p-8 shadow-xl border border-gray-100 dark:border-gray-800 text-center space-y-5">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 mx-auto">
-        <Home className="w-8 h-8" />
-      </div>
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-          Cổng Thông Tin Người Thuê
-        </h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          Xin chào <b>{user?.name || "Khách thuê"}</b>!
-        </p>
-      </div>
-
-      <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-left text-xs space-y-2">
-        <div className="flex justify-between font-semibold text-emerald-900 dark:text-emerald-300">
-          <span>Hóa đơn tháng này:</span>
-          <b className="text-sm">3.067.500 đ</b>
-        </div>
-        <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
-          <span>Trạng thái:</span>
-          <b>Đã thanh toán</b>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 text-xs font-semibold">
-        <button
-          type="button"
-          onClick={() => alert("Xem hợp đồng thuê phòng")}
-          className="flex items-center justify-center gap-2 p-3 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-700 dark:text-gray-200 transition"
-        >
-          <FileText className="w-4 h-4" /> Xem hợp đồng
-        </button>
-        <button
-          type="button"
-          onClick={() => alert("Gửi yêu cầu báo hỏng / sửa chữa")}
-          className="flex items-center justify-center gap-2 p-3 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-700 dark:text-gray-200 transition"
-        >
-          <AlertTriangle className="w-4 h-4" /> Báo sự cố
-        </button>
-      </div>
-
-      <div className="pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-between items-center px-2">
-        <a
-          href="/"
-          className="text-xs font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-        >
-          ← Về Trang chủ
-        </a>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-red-600 hover:text-red-700 transition"
-        >
-          <LogOut className="w-4 h-4" /> Đăng xuất
-        </button>
-      </div>
-    </div>
-  </div>
-);
+import { LogOut } from "lucide-react";
 
 // ============================================================
 // MAIN LAYOUT — Dùng cho Admin + Landlord
@@ -164,6 +101,7 @@ function MainLayout({ user, onLogout }) {
               <>
                 <Route path="admin/dashboard" element={<AdminDashboard />} />
                 <Route path="admin/usersmanage" element={<UserManage />} />
+                <Route path="admin/usersmanage/:id" element={<AdminUserDetail />} />
                 <Route path="admin/packages" element={<PackagesPage />} />
                 <Route path="admin/tickets" element={<Tickets />} />
                 <Route path="admin/setting" element={<SettingsSystem />} />
@@ -298,7 +236,7 @@ export default function App() {
             path="/report"
             element={
               currentUser ? (
-                <TenantPortalPlaceholder
+                <TenantPortal
                   user={currentUser}
                   onLogout={handleLogout}
                 />

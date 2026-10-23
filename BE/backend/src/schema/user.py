@@ -9,6 +9,13 @@ class Create_User(BaseModel):
     name: str
     phone: Optional[str] = None
     role: Optional[str] = "TENANT"
+    cccd: Optional[str] = None
+    cccdIssueDate: Optional[datetime] = None
+    cccdIssuePlace: Optional[str] = None
+    dob: Optional[datetime] = None
+    gender: Optional[str] = None
+    address: Optional[str] = None
+    bio: Optional[str] = None
 
 class Response_User(BaseModel):
     id: UUID
@@ -19,4 +26,11 @@ class Response_User(BaseModel):
     status: str
     createdAt: datetime 
     updatedAt: datetime
+    cccd: Optional[str] = None
+    cccdIssueDate: Optional[datetime] = None
+    cccdIssuePlace: Optional[str] = None
+    dob: Optional[datetime] = None
+    gender: Optional[str] = None
+    address: Optional[str] = None
+    bio: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)

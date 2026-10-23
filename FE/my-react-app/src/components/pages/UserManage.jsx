@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import UserInformation from "../ui/UserInfo";
 import Modal from "../ui/Modal";
 import {
@@ -20,6 +21,7 @@ const TABS = [
 ];
 
 export default function UserManage() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [role, setRole] = useState("TENANT");
@@ -271,10 +273,14 @@ export default function UserManage() {
             <UserInformation
               key={user.id}
               user={user}
+              onClick={() => navigate(`/admin/usersmanage/${user.id}`, { state: { user } })}
               actionButton={
                 <button
                   type="button"
-                  onClick={() => setSelectedUser(user)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/admin/usersmanage/${user.id}`, { state: { user } });
+                  }}
                   className="text-xs font-semibold text-slate-600 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-300 transition cursor-pointer"
                 >
                   Chi tiết ➔
