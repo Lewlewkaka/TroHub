@@ -176,7 +176,7 @@ function MainLayout({ user, onLogout }) {
               <>
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="rooms" element={<RoomsPage />} />
-                <Route path="rooms/:id" element={<Room_Info />} />
+                <Route path="rooms/:id" element={<Room_Info user={user} />} />
                 <Route path="room-types" element={<RoomTypesPage />} />
                 <Route path="tenants" element={<UserList />} />
                 <Route path="contracts" element={<ContractsPage />} />
@@ -283,6 +283,14 @@ export default function App() {
             element={
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <TenantFindRoomPage />
+              </div>
+            }
+          />
+          <Route
+            path="/rooms/:id"
+            element={
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <Room_Info user={currentUser} />
               </div>
             }
           />
