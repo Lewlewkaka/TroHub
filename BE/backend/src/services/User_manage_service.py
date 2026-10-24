@@ -10,6 +10,7 @@ from src.models.RoomCategory import RoomCategory
 from src.models.Invoice import Invoice
 from src.models.Subcription import Subscription
 from src.models.Package import Package
+from src.models.Image import Image
 
 def get_all_active_users(session: Session) -> list:
     current_month = func.to_char(func.now(), 'YYYY-MM')
@@ -24,7 +25,6 @@ def get_all_active_users(session: Session) -> list:
         )
         .select_from(User)
         .outerjoin(ContractTenant, ContractTenant.tenantId == User.id)
-        # SỬA LỖI NHÂN BẢN: Bắt buộc chỉ JOIN với hợp đồng đang ACTIVE
         .outerjoin(Contract, and_(Contract.id == ContractTenant.contractId, Contract.isActive == True))
         .outerjoin(Room, Room.id == Contract.roomId)
         .outerjoin(House, House.id == Room.houseId)
@@ -34,7 +34,6 @@ def get_all_active_users(session: Session) -> list:
     )
     tenant_rows = session.execute(tenant_stmt).mappings().all()
 
-    # DÙNG DICT ĐỂ ÉP LỌC TRÙNG LẶP: Dù DB có bao nhiêu dòng trùng, chỉ lấy 1 người/1 ID
     unique_tenants = {}
     for r in tenant_rows:
         if r.id not in unique_tenants:
@@ -50,12 +49,10 @@ def get_all_active_users(session: Session) -> list:
                 "paymentStatus": "PAID" if paid_count > 0 else "UNPAID",
             }
             
-    # --- XỬ LÝ CHỦ TRỌ (LANDLORD) ---
     landlords = session.scalars(
         select(User).where(User.status == "ACTIVE", User.role == "LANDLORD").order_by(User.createdAt.desc())
     ).all()
 
-    # Đổ mảng user đã được lọc sạch trùng lặp vào kết quả
     result = list(unique_tenants.values()) 
     
     for u in landlords:
@@ -85,7 +82,6 @@ def get_active_landlords(session: Session) -> list:
     return result
 
 def get_pending_users(session: Session) -> list:
-    # Lấy CHÍNH XÁC những user có status là PENDING
     users = session.scalars(select(User).where(User.status == "PENDING").order_by(User.createdAt.desc())).all()
     return [{
         "id": str(u.id), "name": u.name, "email": u.email, "phone": u.phone or "Chưa có",
