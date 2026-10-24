@@ -23,7 +23,7 @@ import {
   AlertCircle,
   Copy,
   Check,
-  LayoutDashboard
+  LayoutDashboard,
 } from "lucide-react";
 import Badge from "../ui/Badge";
 import ProgressBar from "../ui/ProgressBar";
@@ -44,7 +44,9 @@ export default function UserProfile({ user: propUser }) {
 
   const activeUser = propUser || savedUser;
   const location = useLocation();
-  const isDashboard = location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/admin");
+  const isDashboard =
+    location.pathname.startsWith("/dashboard") ||
+    location.pathname.startsWith("/admin");
   const isSuperAdmin = activeUser?.role === "SUPER_ADMIN";
   const isLandlordOrAdmin = isSuperAdmin || activeUser?.role === "LANDLORD";
   const dashboardLink = isSuperAdmin ? "/admin/dashboard" : "/dashboard";
@@ -91,7 +93,8 @@ export default function UserProfile({ user: propUser }) {
       occupiedRooms: 18,
       priceRange: "2.2 - 3.2 triệu/tháng",
       status: "full",
-      image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&auto=format&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&auto=format&fit=crop&q=80",
     },
     {
       id: 2,
@@ -101,17 +104,20 @@ export default function UserProfile({ user: propUser }) {
       occupiedRooms: 15,
       priceRange: "1.8 - 2.5 triệu/tháng",
       status: "available",
-      image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&auto=format&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&auto=format&fit=crop&q=80",
     },
     {
       id: 3,
       name: "TrọHub Chi nhánh 3 - KDC Nam Long",
-      address: "Đường số 3, KDC Nam Long, P. Hưng Thạnh, Q. Cái Răng, TP. Cần Thơ",
+      address:
+        "Đường số 3, KDC Nam Long, P. Hưng Thạnh, Q. Cái Răng, TP. Cần Thơ",
       totalRooms: 14,
       occupiedRooms: 11,
       priceRange: "2.5 - 3.8 triệu/tháng",
       status: "available",
-      image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&auto=format&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&auto=format&fit=crop&q=80",
     },
   ];
 
@@ -166,13 +172,22 @@ export default function UserProfile({ user: propUser }) {
       return;
     }
     setPasswordSuccess(true);
-    setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    setPasswordForm({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
     setTimeout(() => setPasswordSuccess(false), 3500);
   };
 
   const tabs = [
     { id: "personal", label: "Hồ sơ cá nhân", icon: User },
-    { id: "properties", label: "Cơ sở nhà trọ", icon: Building2, count: properties.length },
+    {
+      id: "properties",
+      label: "Cơ sở nhà trọ",
+      icon: Building2,
+      count: properties.length,
+    },
     { id: "subscription", label: "Gói cước SaaS", icon: Sparkles },
     { id: "security", label: "Bảo mật & Phiên", icon: ShieldCheck },
   ];
@@ -188,11 +203,17 @@ export default function UserProfile({ user: propUser }) {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
             {isDashboard ? (
-              <Link to={dashboardLink} className="hover:text-neutral-900 dark:hover:text-white transition">
+              <Link
+                to={dashboardLink}
+                className="hover:text-neutral-900 dark:hover:text-white transition"
+              >
                 Trang quản trị
               </Link>
             ) : (
-              <Link to="/" className="hover:text-neutral-900 dark:hover:text-white transition">
+              <Link
+                to="/"
+                className="hover:text-neutral-900 dark:hover:text-white transition"
+              >
                 Trang chủ
               </Link>
             )}
@@ -205,7 +226,8 @@ export default function UserProfile({ user: propUser }) {
             Hồ sơ cá nhân Trọ Hub
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-            Quản lý thông tin định danh chủ nhà, chi nhánh vận hành và gói dịch vụ SaaS
+            Quản lý thông tin định danh chủ nhà, chi nhánh vận hành và gói dịch
+            vụ SaaS
           </p>
         </div>
 
@@ -332,7 +354,9 @@ export default function UserProfile({ user: propUser }) {
         <div className="flex items-center justify-between p-4 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-md transition-all">
           <div className="flex items-center gap-2 text-sm font-medium">
             <CheckCircle2 className="w-5 h-5 text-emerald-400 dark:text-emerald-600" />
-            <span>Thông tin cá nhân đã được lưu thành công trên hệ thống Trọ Hub!</span>
+            <span>
+              Thông tin cá nhân đã được lưu thành công trên hệ thống Trọ Hub!
+            </span>
           </div>
           <button
             onClick={() => setSaveSuccess(false)}
@@ -350,7 +374,9 @@ export default function UserProfile({ user: propUser }) {
           <div className="lg:col-span-2 space-y-6">
             <IdentityInfoCard
               data={formData}
-              onChange={(field, val) => setFormData((prev) => ({ ...prev, [field]: val }))}
+              onChange={(field, val) =>
+                setFormData((prev) => ({ ...prev, [field]: val }))
+              }
               onSubmit={handleSaveInfo}
               title="Thông tin định danh chủ nhà"
               subtitle="Dữ liệu pháp lý dùng cho việc ký kết hợp đồng điện tử và khai báo tạm trú"
@@ -379,7 +405,8 @@ export default function UserProfile({ user: propUser }) {
                     Hỗ trợ chủ trọ 24/7
                   </h4>
                   <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                    Bạn cần hỗ trợ kết nối cổng thanh toán, xuất file báo cáo thuế hoặc tạo thêm chi nhánh trọ mới?
+                    Bạn cần hỗ trợ kết nối cổng thanh toán, xuất file báo cáo
+                    thuế hoặc tạo thêm chi nhánh trọ mới?
                   </p>
                   <div className="mt-3 flex items-center gap-2">
                     <a
@@ -405,7 +432,8 @@ export default function UserProfile({ user: propUser }) {
                 Danh sách chi nhánh nhà trọ ({properties.length})
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Các cụm phòng đang thuộc quyền quản lý và khai thác của tài khoản này
+                Các cụm phòng đang thuộc quyền quản lý và khai thác của tài
+                khoản này
               </p>
             </div>
             <Link
@@ -419,7 +447,9 @@ export default function UserProfile({ user: propUser }) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {properties.map((prop) => {
-              const rate = Math.round((prop.occupiedRooms / prop.totalRooms) * 100);
+              const rate = Math.round(
+                (prop.occupiedRooms / prop.totalRooms) * 100,
+              );
               return (
                 <div
                   key={prop.id}
@@ -437,7 +467,9 @@ export default function UserProfile({ user: propUser }) {
                         size="xs"
                         dot
                       >
-                        {rate === 100 ? "Hết phòng" : `Còn ${prop.totalRooms - prop.occupiedRooms} phòng trống`}
+                        {rate === 100
+                          ? "Hết phòng"
+                          : `Còn ${prop.totalRooms - prop.occupiedRooms} phòng trống`}
                       </Badge>
                     </div>
                   </div>
@@ -455,7 +487,9 @@ export default function UserProfile({ user: propUser }) {
 
                     <div className="space-y-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
                       <div className="flex justify-between text-xs">
-                        <span className="text-neutral-500 dark:text-neutral-400">Số phòng đang thuê:</span>
+                        <span className="text-neutral-500 dark:text-neutral-400">
+                          Số phòng đang thuê:
+                        </span>
                         <span className="font-bold text-neutral-950 dark:text-white">
                           {prop.occupiedRooms}/{prop.totalRooms} phòng ({rate}%)
                         </span>
@@ -463,7 +497,11 @@ export default function UserProfile({ user: propUser }) {
                       <ProgressBar
                         value={prop.occupiedRooms}
                         max={prop.totalRooms}
-                        color={rate === 100 ? "bg-amber-500" : "bg-neutral-900 dark:bg-neutral-100"}
+                        color={
+                          rate === 100
+                            ? "bg-amber-500"
+                            : "bg-neutral-900 dark:bg-neutral-100"
+                        }
                         height="h-1.5"
                       />
                     </div>
@@ -499,17 +537,22 @@ export default function UserProfile({ user: propUser }) {
                     <h3 className="text-lg font-bold text-neutral-950 dark:text-white">
                       Gói TrọHub Pro Doanh Nghiệp
                     </h3>
-                    <Badge variant="neutral" size="xs">Đang hoạt động</Badge>
+                    <Badge variant="neutral" size="xs">
+                      Đang hoạt động
+                    </Badge>
                   </div>
                   <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                    Phù hợp cho chuỗi từ 30 - 100 phòng, tự động hóa toàn diện từ chỉ số điện nước đến hóa đơn
+                    Phù hợp cho chuỗi từ 30 - 100 phòng, tự động hóa toàn diện
+                    từ chỉ số điện nước đến hóa đơn
                   </p>
                 </div>
                 <div className="text-left sm:text-right">
                   <span className="text-2xl font-black text-neutral-950 dark:text-white">
                     399.000 đ
                   </span>
-                  <span className="text-xs text-neutral-500 block">/ tháng</span>
+                  <span className="text-xs text-neutral-500 block">
+                    / tháng
+                  </span>
                 </div>
               </div>
 
@@ -521,44 +564,80 @@ export default function UserProfile({ user: propUser }) {
 
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs">
-                    <span className="text-neutral-600 dark:text-neutral-300">Quy mô phòng quản lý:</span>
-                    <span className="font-bold text-neutral-950 dark:text-white">48 / 100 phòng (48%)</span>
+                    <span className="text-neutral-600 dark:text-neutral-300">
+                      Quy mô phòng quản lý:
+                    </span>
+                    <span className="font-bold text-neutral-950 dark:text-white">
+                      48 / 100 phòng (48%)
+                    </span>
                   </div>
-                  <ProgressBar value={48} max={100} color="bg-neutral-900 dark:bg-neutral-100" height="h-2" />
+                  <ProgressBar
+                    value={48}
+                    max={100}
+                    color="bg-neutral-900 dark:bg-neutral-100"
+                    height="h-2"
+                  />
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs">
-                    <span className="text-neutral-600 dark:text-neutral-300">Dung lượng lưu trữ ảnh hợp đồng & CCCD:</span>
-                    <span className="font-bold text-neutral-950 dark:text-white">2.4 GB / 10 GB (24%)</span>
+                    <span className="text-neutral-600 dark:text-neutral-300">
+                      Dung lượng lưu trữ ảnh hợp đồng & CCCD:
+                    </span>
+                    <span className="font-bold text-neutral-950 dark:text-white">
+                      2.4 GB / 10 GB (24%)
+                    </span>
                   </div>
-                  <ProgressBar value={2.4} max={10} color="bg-neutral-700 dark:bg-neutral-300" height="h-2" />
+                  <ProgressBar
+                    value={2.4}
+                    max={10}
+                    color="bg-neutral-700 dark:bg-neutral-300"
+                    height="h-2"
+                  />
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs">
-                    <span className="text-neutral-600 dark:text-neutral-300">Tin nhắn Zalo ZNS / SMS nhắc tiền phòng:</span>
-                    <span className="font-bold text-neutral-950 dark:text-white">340 / 1000 tin (34%)</span>
+                    <span className="text-neutral-600 dark:text-neutral-300">
+                      Tin nhắn Zalo ZNS / SMS nhắc tiền phòng:
+                    </span>
+                    <span className="font-bold text-neutral-950 dark:text-white">
+                      340 / 1000 tin (34%)
+                    </span>
                   </div>
-                  <ProgressBar value={340} max={1000} color="bg-neutral-600 dark:bg-neutral-400" height="h-2" />
+                  <ProgressBar
+                    value={340}
+                    max={1000}
+                    color="bg-neutral-600 dark:bg-neutral-400"
+                    height="h-2"
+                  />
                 </div>
               </div>
 
               <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Chu kỳ gia hạn tiếp theo: <b className="text-neutral-900 dark:text-white">28/12/2026</b>
+                  Chu kỳ gia hạn tiếp theo:{" "}
+                  <b className="text-neutral-900 dark:text-white">28/12/2026</b>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => alert("Chức năng gia hạn gói đang kết nối cổng thanh toán VNPAY/VietQR.")}
+                    onClick={() =>
+                      alert(
+                        "Chức năng gia hạn gói đang kết nối cổng thanh toán VNPAY/VietQR.",
+                      )
+                    }
                     className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white transition"
                   >
                     Gia hạn dịch vụ
                   </button>
                   <button
                     type="button"
-                    onClick={() => alert("Vui lòng liên hệ hotline 1900 1234 để nâng cấp gói Enterprise không giới hạn.")}
+                    onClick={() =>
+                      alert(
+                        "Vui lòng liên hệ hotline 1900 1234 để nâng cấp gói Enterprise không giới hạn.",
+                      )
+                    }
                     className="px-4 py-2 rounded-xl text-xs font-semibold text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 transition"
                   >
                     Nâng cấp gói
@@ -583,7 +662,10 @@ export default function UserProfile({ user: propUser }) {
                   "Tự động gửi thông báo qua Zalo cho khách thuê",
                   "Hỗ trợ kỹ thuật 24/7 qua Hotline & Ticket riêng",
                 ].map((feat, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300"
+                  >
                     <CheckCircle2 className="w-4 h-4 text-neutral-900 dark:text-neutral-100 shrink-0" />
                     <span>{feat}</span>
                   </div>
@@ -620,14 +702,22 @@ export default function UserProfile({ user: propUser }) {
                     className="p-3.5 rounded-xl bg-neutral-50/80 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-1.5"
                   >
                     <div className="flex justify-between items-center text-xs">
-                      <span className="font-mono font-bold text-neutral-950 dark:text-white">{item.code}</span>
-                      <Badge variant="neutral" size="xs">{item.status}</Badge>
+                      <span className="font-mono font-bold text-neutral-950 dark:text-white">
+                        {item.code}
+                      </span>
+                      <Badge variant="neutral" size="xs">
+                        {item.status}
+                      </Badge>
                     </div>
                     <div className="flex justify-between items-center text-xs text-neutral-500">
                       <span>{item.period}</span>
-                      <span className="font-bold text-neutral-950 dark:text-white">{item.amount}</span>
+                      <span className="font-bold text-neutral-950 dark:text-white">
+                        {item.amount}
+                      </span>
                     </div>
-                    <div className="text-[11px] text-neutral-400">{item.date}</div>
+                    <div className="text-[11px] text-neutral-400">
+                      {item.date}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -647,7 +737,8 @@ export default function UserProfile({ user: propUser }) {
                   Đổi mật khẩu tài khoản
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Nên sử dụng mật khẩu mạnh gồm chữ hoa, chữ thường, số và ký tự đặc biệt
+                  Nên sử dụng mật khẩu mạnh gồm chữ hoa, chữ thường, số và ký tự
+                  đặc biệt
                 </p>
               </div>
 
@@ -658,7 +749,10 @@ export default function UserProfile({ user: propUser }) {
                 </div>
               )}
 
-              <form onSubmit={handleChangePassword} className="space-y-4 max-w-lg">
+              <form
+                onSubmit={handleChangePassword}
+                className="space-y-4 max-w-lg"
+              >
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
                     Mật khẩu hiện tại <span className="text-red-500">*</span>
@@ -666,7 +760,12 @@ export default function UserProfile({ user: propUser }) {
                   <input
                     type="password"
                     value={passwordForm.currentPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                    onChange={(e) =>
+                      setPasswordForm({
+                        ...passwordForm,
+                        currentPassword: e.target.value,
+                      })
+                    }
                     placeholder="••••••••"
                     required
                     className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
@@ -680,7 +779,12 @@ export default function UserProfile({ user: propUser }) {
                   <input
                     type="password"
                     value={passwordForm.newPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                    onChange={(e) =>
+                      setPasswordForm({
+                        ...passwordForm,
+                        newPassword: e.target.value,
+                      })
+                    }
                     placeholder="••••••••"
                     required
                     className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
@@ -689,12 +793,18 @@ export default function UserProfile({ user: propUser }) {
 
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                    Xác nhận lại mật khẩu mới <span className="text-red-500">*</span>
+                    Xác nhận lại mật khẩu mới{" "}
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="password"
                     value={passwordForm.confirmPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                    onChange={(e) =>
+                      setPasswordForm({
+                        ...passwordForm,
+                        confirmPassword: e.target.value,
+                      })
+                    }
                     placeholder="••••••••"
                     required
                     className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 dark:focus:ring-neutral-100/10 dark:focus:border-neutral-100"
@@ -725,11 +835,14 @@ export default function UserProfile({ user: propUser }) {
                       Xác thực 2 yếu tố (2FA qua SMS / Google Authenticator)
                     </h4>
                     <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                      Bảo vệ an toàn tài khoản quản trị khi đăng nhập từ máy tính lạ
+                      Bảo vệ an toàn tài khoản quản trị khi đăng nhập từ máy
+                      tính lạ
                     </p>
                   </div>
                 </div>
-                <Badge variant="neutral" size="sm" dot>Đang bật</Badge>
+                <Badge variant="neutral" size="sm" dot>
+                  Đang bật
+                </Badge>
               </div>
             </div>
           </div>
@@ -761,7 +874,9 @@ export default function UserProfile({ user: propUser }) {
                       )}
                     </div>
                     <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400 text-[11px]">
-                      <span>{session.location} • {session.ip}</span>
+                      <span>
+                        {session.location} • {session.ip}
+                      </span>
                       <span>{session.time}</span>
                     </div>
                   </div>
@@ -771,7 +886,11 @@ export default function UserProfile({ user: propUser }) {
               <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 text-center">
                 <button
                   type="button"
-                  onClick={() => alert("Đã đăng xuất khỏi tất cả các thiết bị khác thành công!")}
+                  onClick={() =>
+                    alert(
+                      "Đã đăng xuất khỏi tất cả các thiết bị khác thành công!",
+                    )
+                  }
                   className="text-xs font-semibold text-red-600 hover:text-red-700 transition cursor-pointer"
                 >
                   Đăng xuất tất cả các thiết bị khác

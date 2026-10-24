@@ -9,6 +9,7 @@ class Create_User(BaseModel):
     name: str
     phone: Optional[str] = None
     role: Optional[str] = "TENANT"
+    avatar: Optional[str] = None
     cccd: Optional[str] = None
     cccdIssueDate: Optional[datetime] = None
     cccdIssuePlace: Optional[str] = None
@@ -26,6 +27,7 @@ class Response_User(BaseModel):
     status: str
     createdAt: datetime 
     updatedAt: datetime
+    avatar: Optional[str] = None
     cccd: Optional[str] = None
     cccdIssueDate: Optional[datetime] = None
     cccdIssuePlace: Optional[str] = None

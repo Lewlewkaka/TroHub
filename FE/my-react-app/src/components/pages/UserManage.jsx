@@ -1,18 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import UserInformation from "../ui/UserInfo";
-import Modal from "../ui/Modal";
-import {
-  Users,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Mail,
-  Phone,
-  Home,
-  CreditCard,
-  Calendar,
-} from "lucide-react";
+import { Users, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 
 const TABS = [
   { id: "TENANT", label: "Người dùng" },
@@ -27,7 +16,6 @@ export default function UserManage() {
   const [role, setRole] = useState("TENANT");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
 
   // ============================================================
   // FETCH dữ liệu khi tab thay đổi
@@ -40,12 +28,9 @@ export default function UserManage() {
     setLoading(true);
     setUsers([]);
 
-    // Định tuyến API duy nhất, truyền type (TENANT, LANDLORD, PENDING) xuống Backend
     const endpoint = `http://localhost:8000/admin/user/list?type=${role}`;
 
-    fetch(endpoint, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
@@ -66,66 +51,71 @@ export default function UserManage() {
   // ============================================================
   const mappedUsers = useMemo(() => {
     return users.map((u) => {
+      const avatar = u.avatar || null;
+
       if (role === "TENANT") {
-        // Tab "Người dùng" (Gồm cả Tenant và Landlord ACTIVE)
         if (u.role === "LANDLORD") {
           return {
             id: u.id,
             name: u.name,
+            avatar,
             role: "LANDLORD",
             date_in: "—",
-            loaiphong: u.categoryName, // Tên gói cước
-            thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
-            phone: u.phone,
-            room_number: u.houseName, // Số lượng dãy trọ
-            email: u.email,
-          };
-        } else {
-          return {
-            id: u.id,
-            name: u.name,
-            role: "TENANT",
-            date_in: u.startDate
-              ? new Date(u.startDate).toLocaleDateString("vi-VN")
-              : "—",
             loaiphong: u.categoryName,
             thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
             phone: u.phone,
-            room_number: u.roomName
-              ? `${u.roomName} (${u.capacity || "?"}P)`
-              : "Chưa xếp phòng",
+            room_number: u.houseName,
             email: u.email,
           };
         }
-      } else if (role === "LANDLORD") {
-        // Tab "Chủ trọ" (Chỉ Landlord ACTIVE)
         return {
           id: u.id,
           name: u.name,
+          avatar,
+          role: "TENANT",
+          date_in: u.startDate
+            ? new Date(u.startDate).toLocaleDateString("vi-VN")
+            : "—",
+          loaiphong: u.categoryName,
+          thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
+          phone: u.phone,
+          room_number: u.roomName
+            ? `${u.roomName} (${u.capacity || "?"}P)`
+            : "Chưa xếp phòng",
+          email: u.email,
+        };
+      }
+
+      if (role === "LANDLORD") {
+        return {
+          id: u.id,
+          name: u.name,
+          avatar,
           role: "LANDLORD",
           date_in: "—",
           loaiphong: u.packageName,
-          thanh_toan: "yes", // Mặc định hiển thị là đã thanh toán gói
+          thanh_toan: "yes",
           phone: u.phone,
           room_number: `${u.houseCount} dãy trọ`,
           email: u.email,
         };
-      } else {
-        // Tab PENDING
-        return {
-          id: u.id,
-          name: u.name,
-          role: u.role,
-          date_in: u.createdAt
-            ? new Date(u.createdAt).toLocaleDateString("vi-VN")
-            : "—",
-          loaiphong: u.role,
-          thanh_toan: "no",
-          phone: u.phone,
-          room_number: `Đăng ký ${u.role}`,
-          email: u.email,
-        };
       }
+
+      // PENDING
+      return {
+        id: u.id,
+        name: u.name,
+        avatar,
+        role: u.role,
+        date_in: u.createdAt
+          ? new Date(u.createdAt).toLocaleDateString("vi-VN")
+          : "—",
+        loaiphong: u.role,
+        thanh_toan: "no",
+        phone: u.phone,
+        room_number: `Đăng ký ${u.role}`,
+        email: u.email,
+      };
     });
   }, [users, role]);
 
@@ -268,18 +258,21 @@ export default function UserManage() {
         </div>
       ) : filteredUsers.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {/* bấm dô đây hiện modal chứa full thông tin của user */}
           {filteredUsers.map((user) => (
             <UserInformation
               key={user.id}
               user={user}
-              onClick={() => navigate(`/admin/usersmanage/${user.id}`, { state: { user } })}
+              onClick={() =>
+                navigate(`/admin/usersmanage/${user.id}`, { state: { user } })
+              }
               actionButton={
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`/admin/usersmanage/${user.id}`, { state: { user } });
+                    navigate(`/admin/usersmanage/${user.id}`, {
+                      state: { user },
+                    });
                   }}
                   className="text-xs font-semibold text-slate-600 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-300 transition cursor-pointer"
                 >
@@ -300,112 +293,6 @@ export default function UserManage() {
           </p>
         </div>
       )}
-
-      {/* ============================================================ */}
-      {/* MODAL CHI TIẾT USER */}
-      {/* ============================================================ */}
-      <Modal
-        isOpen={!!selectedUser} // Nếu selectedUser có data -> true -> Mở Modal
-        onClose={() => setSelectedUser(null)} // Bấm nút X hoặc click ra ngoài -> Xóa state -> Đóng
-        title="Hồ sơ người dùng"
-        description={`Chi tiết tài khoản: ${selectedUser?.name || ""}`}
-        maxWidth="max-w-md"
-        footer={
-          <button
-            onClick={() => setSelectedUser(null)}
-            className="rounded-xl bg-slate-100 px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 transition cursor-pointer"
-          >
-            Đóng
-          </button>
-        }
-      >
-        {selectedUser && (
-          <div className="space-y-6">
-            {/* Avatar & Tên */}
-            <div className="flex flex-col items-center border-b border-gray-100 dark:border-neutral-800 pb-5">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-50 text-3xl font-bold text-blue-600 dark:bg-neutral-900 dark:text-blue-400 mb-3 shadow-sm border border-blue-100 dark:border-blue-900">
-                {selectedUser.name.charAt(0).toUpperCase()}
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                {selectedUser.name}
-              </h3>
-              <span
-                className={`mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                  selectedUser.role === "LANDLORD"
-                    ? "bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400"
-                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
-                }`}
-              >
-                {selectedUser.role}
-              </span>
-            </div>
-
-            {/* Thông tin chi tiết */}
-            <div className="space-y-4 text-sm">
-              <div className="flex items-start gap-3 text-gray-600 dark:text-gray-300">
-                <Mail className="w-4 h-4 mt-0.5 text-gray-400" />
-                <div>
-                  <p className="text-[11px] font-semibold text-gray-400 uppercase">
-                    Email
-                  </p>
-                  <p className="font-medium">{selectedUser.email}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 text-gray-600 dark:text-gray-300">
-                <Phone className="w-4 h-4 mt-0.5 text-gray-400" />
-                <div>
-                  <p className="text-[11px] font-semibold text-gray-400 uppercase">
-                    Số điện thoại
-                  </p>
-                  <p className="font-medium">{selectedUser.phone}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 text-gray-600 dark:text-gray-300">
-                <Home className="w-4 h-4 mt-0.5 text-gray-400" />
-                <div>
-                  <p className="text-[11px] font-semibold text-gray-400 uppercase">
-                    {selectedUser.role === "LANDLORD"
-                      ? "Dãy trọ quản lý"
-                      : "Phòng đang thuê"}
-                  </p>
-                  <p className="font-medium">{selectedUser.room_number}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 text-gray-600 dark:text-gray-300">
-                <CreditCard className="w-4 h-4 mt-0.5 text-gray-400" />
-                <div>
-                  <p className="text-[11px] font-semibold text-gray-400 uppercase">
-                    Trạng thái thanh toán
-                  </p>
-                  <p
-                    className={`font-bold ${selectedUser.thanh_toan === "yes" ? "text-emerald-600" : "text-rose-600"}`}
-                  >
-                    {selectedUser.thanh_toan === "yes"
-                      ? "Đã thanh toán"
-                      : "Chưa thanh toán"}
-                  </p>
-                </div>
-              </div>
-
-              {selectedUser.role === "TENANT" &&
-                selectedUser.date_in !== "—" && (
-                  <div className="flex items-start gap-3 text-gray-600 dark:text-gray-300">
-                    <Calendar className="w-4 h-4 mt-0.5 text-gray-400" />
-                    <div>
-                      <p className="text-[11px] font-semibold text-gray-400 uppercase">
-                        Ngày vào ở
-                      </p>
-                      <p className="font-medium">{selectedUser.date_in}</p>
-                    </div>
-                  </div>
-                )}
-            </div>
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }

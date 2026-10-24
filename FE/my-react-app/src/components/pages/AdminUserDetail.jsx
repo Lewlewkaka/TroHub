@@ -1,56 +1,45 @@
-import React, { useState } from "react";
-import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   ArrowLeft,
   ChevronRight,
   ShieldAlert,
   ShieldCheck,
   CheckCircle2,
-  XCircle,
   KeyRound,
   Home,
   Receipt,
-  History,
-  DoorOpen,
   User,
-  Calendar,
-  AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import ProfileHero from "../ui/ProfileHero";
 import IdentityInfoCard from "../ui/IdentityInfoCard";
-import Badge from "../ui/Badge";
 import Modal from "../ui/Modal";
+
+// ─── FORMAT HELPERS ──────────────────────────────
+const fmtDate = (iso) =>
+  iso ? new Date(iso).toLocaleDateString("vi-VN") : "—";
+
+const fmtMoney = (n) =>
+  n != null ? new Intl.NumberFormat("vi-VN").format(n) + " đ" : "—";
+
+const fmtMonth = (m) => {
+  if (!m) return "—";
+  const [y, mo] = m.split("-");
+  return `Tháng ${mo}/${y}`;
+};
 
 export default function AdminUserDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
 
-  // Nhận dữ liệu user từ state điều hướng hoặc dùng fallback
-  const passedUser = location.state?.user;
-
-  // State thông tin người dùng được quản lý
-  const [userState, setUserState] = useState({
-    id: id || passedUser?.id || "user-01",
-    name: passedUser?.name || "Nguyễn Văn Test",
-    role: passedUser?.role || "TENANT",
-    email: passedUser?.email || "test.nguyen@trohub.vn",
-    phone: passedUser?.phone || "0987 654 321",
-    room_number: passedUser?.room_number || "P.101 - Nhà trọ Bình An",
-    loaiphong: passedUser?.loaiphong || "Phòng tiêu chuẩn",
-    thanh_toan: passedUser?.thanh_toan || "no",
-    date_in: passedUser?.date_in || "01/01/2026",
-    isLocked: false,
-    cccd: "092002012345",
-    cccdDate: "12/04/2022",
-    cccdPlace: "Cục Cảnh sát QLHC về TTXH",
-    dob: "1998-08-15",
-    gender: "Nam",
-    address: "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ",
-  });
-
+  // ─── STATE ───────────────────────────────────
+  const [detail, setDetail] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("info");
-  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
+    useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
   const showToast = (msg) => {
@@ -58,65 +47,114 @@ export default function AdminUserDetail() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // 1. Thao tác Khóa / Mở khóa tài khoản
-  const handleToggleLock = () => {
-    const nextStatus = !userState.isLocked;
-    setUserState((prev) => ({ ...prev, isLocked: nextStatus }));
-    showToast(
-      nextStatus
-        ? `Đã khóa tài khoản người dùng ${userState.name}!`
-        : `Đã mở khóa tài khoản người dùng ${userState.name}!`
-    );
+  // ─── FETCH DETAIL ────────────────────────────
+  useEffect(() => {
+    const token = JSON.parse(localStorage.getItem("trohub_user"))?.access_token;
+    if (!token || !id) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    fetch(`http://localhost:8000/admin/user/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data) => setDetail(data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  // ─── DERIVED ─────────────────────────────────
+  const user = detail?.user || {};
+  const contract = detail?.contract;
+  const houses = detail?.houses || [];
+  const invoices = detail?.invoices || [];
+
+  const isLandlord = user.role === "LANDLORD";
+  const isLocked = user.status === "SUSPENDED" || user.status === "BANNED";
+  const isPaid = detail?.paymentStatus === "PAID";
+
+  const roomDisplay = isLandlord
+    ? `${houses.length} dãy trọ`
+    : contract?.room?.name || "Chưa xếp phòng";
+
+  // ─── HANDLERS ────────────────────────────────
+  const handleToggleLock = async () => {
+    const token = JSON.parse(localStorage.getItem("trohub_user"))?.access_token;
+    const newStatus = isLocked ? "ACTIVE" : "SUSPENDED";
+
+    try {
+      const res = await fetch(`http://localhost:8000/admin/user/${id}/status`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      setDetail((prev) => ({
+        ...prev,
+        user: { ...prev.user, status: newStatus },
+      }));
+
+      showToast(
+        newStatus === "SUSPENDED"
+          ? `Đã khóa tài khoản ${user.name}!`
+          : `Đã mở khóa tài khoản ${user.name}!`,
+      );
+    } catch (err) {
+      showToast(`Lỗi: ${err.message}`);
+    }
   };
 
-  // 2. Thao tác Cập nhật thanh toán
-  const handleTogglePayment = () => {
-    const nextPayment = userState.thanh_toan === "yes" ? "no" : "yes";
-    setUserState((prev) => ({ ...prev, thanh_toan: nextPayment }));
-    showToast(
-      nextPayment === "yes"
-        ? `Đã cập nhật trạng thái: ĐÃ THANH TOÁN`
-        : `Đã cập nhật trạng thái: CHƯA THANH TOÁN`
-    );
-  };
-
-  // 3. Đặt lại mật khẩu
   const handleConfirmResetPassword = () => {
     setIsResetPasswordModalOpen(false);
-    showToast(`Đã gửi liên kết đặt lại mật khẩu về email: ${userState.email}`);
+    showToast(`Đã gửi liên kết đặt lại mật khẩu về email: ${user.email}`);
+    // TODO: gọi API POST /admin/user/{id}/reset-password
   };
 
-  const isPaid = userState.thanh_toan === "yes";
-  const isLandlord = userState.role === "LANDLORD";
+  // ─── LOADING / ERROR / EMPTY ─────────────────
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center p-20">
+        <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
+        <p className="text-xs text-neutral-500">Đang tải hồ sơ...</p>
+      </div>
+    );
+  }
 
-  // Mock hóa đơn gần nhất cho Tenant
-  const mockInvoices = [
-    {
-      id: "INV-2026-03",
-      month: "Tháng 03/2026",
-      amount: "3.067.500 đ",
-      dueDate: "05/03/2026",
-      status: isPaid ? "PAID" : "UNPAID",
-    },
-    {
-      id: "INV-2026-02",
-      month: "Tháng 02/2026",
-      amount: "2.950.000 đ",
-      dueDate: "05/02/2026",
-      status: "PAID",
-    },
-    {
-      id: "INV-2026-01",
-      month: "Tháng 01/2026",
-      amount: "2.850.000 đ",
-      dueDate: "05/01/2026",
-      status: "PAID",
-    },
-  ];
+  if (error) {
+    return (
+      <div className="p-10 text-center space-y-3">
+        <p className="text-sm text-rose-600 font-semibold">Lỗi: {error}</p>
+        <button
+          onClick={() => navigate("/admin/usersmanage")}
+          className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+        >
+          ← Về danh sách người dùng
+        </button>
+      </div>
+    );
+  }
 
+  if (!detail) {
+    return (
+      <div className="p-10 text-center">
+        <p className="text-sm text-neutral-500">Không tìm thấy người dùng</p>
+      </div>
+    );
+  }
+
+  // ─── MAIN RENDER ─────────────────────────────
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* ── BREADCRUMB ĐIỀU HƯỚNG ── */}
+      {/* BREADCRUMB */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
           <Link
@@ -134,7 +172,7 @@ export default function AdminUserDetail() {
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="font-semibold text-neutral-900 dark:text-white">
-            {userState.name}
+            {user.name}
           </span>
         </div>
 
@@ -148,9 +186,9 @@ export default function AdminUserDetail() {
         </button>
       </div>
 
-      {/* ── THÔNG BÁO TOAST THAO TÁC ADMIN ── */}
+      {/* TOAST */}
       {toastMessage && (
-        <div className="flex items-center justify-between p-3.5 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-md animate-in fade-in">
+        <div className="flex items-center justify-between p-3.5 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-md">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
             <span>{toastMessage}</span>
@@ -164,17 +202,18 @@ export default function AdminUserDetail() {
         </div>
       )}
 
-      {/* ── PROFILE HERO TÁI SỬ DỤNG ── */}
+      {/* PROFILE HERO */}
       <ProfileHero
-        name={userState.name}
+        name={user.name}
         roleLabel={isLandlord ? "Chủ trọ" : "Khách thuê"}
         businessName={
-          isLandlord ? "Chủ nhà trọ đối tác TrọHub" : `Phòng ở: ${userState.room_number}`
+          isLandlord ? "Chủ nhà trọ đối tác TrọHub" : `Phòng ở: ${roomDisplay}`
         }
-        email={userState.email}
-        phone={userState.phone}
-        address={userState.address}
+        email={user.email}
+        phone={user.phone}
+        address={user.address || "—"}
         partnerBadge={isLandlord ? "Đối tác Chủ trọ" : "Khách thuê hệ thống"}
+        avatar={user.avatar}
         roleBadge={
           <div className="flex items-center gap-2">
             <span
@@ -187,42 +226,35 @@ export default function AdminUserDetail() {
               {isLandlord ? "Chủ trọ (LANDLORD)" : "Khách thuê (TENANT)"}
             </span>
 
-            {/* Badge Trạng thái tài khoản */}
             <span
               className={`rounded-md px-2 py-0.5 text-xs font-bold border ${
-                userState.isLocked
+                isLocked
                   ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-400 dark:border-rose-900"
                   : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-900"
               }`}
             >
-              {userState.isLocked ? "Tài khoản bị khóa" : "Đang hoạt động"}
+              {user.status === "BANNED"
+                ? "Bị ban"
+                : user.status === "SUSPENDED"
+                  ? "Tạm khóa"
+                  : "Đang hoạt động"}
             </span>
 
-            {/* Badge Thanh toán */}
-            <span
-              className={`rounded-md px-2 py-0.5 text-xs font-bold border ${
-                isPaid
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400"
-                  : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-400"
-              }`}
-            >
-              {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
-            </span>
+            {!isLandlord && (
+              <span
+                className={`rounded-md px-2 py-0.5 text-xs font-bold border ${
+                  isPaid
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400"
+                    : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-400"
+                }`}
+              >
+                {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
+              </span>
+            )}
           </div>
         }
         actions={
           <>
-            {/* Nút cập nhật thanh toán */}
-            <button
-              type="button"
-              onClick={handleTogglePayment}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition cursor-pointer"
-            >
-              {isPaid ? <XCircle className="w-4 h-4 text-rose-500" /> : <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-              <span>{isPaid ? "Đổi sang: Chưa thanh toán" : "Đổi sang: Đã thanh toán"}</span>
-            </button>
-
-            {/* Nút Đặt lại mật khẩu */}
             <button
               type="button"
               onClick={() => setIsResetPasswordModalOpen(true)}
@@ -232,17 +264,16 @@ export default function AdminUserDetail() {
               <span>Reset mật khẩu</span>
             </button>
 
-            {/* Nút Khóa / Mở khóa */}
             <button
               type="button"
               onClick={handleToggleLock}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl text-white transition cursor-pointer ${
-                userState.isLocked
+                isLocked
                   ? "bg-emerald-600 hover:bg-emerald-700"
                   : "bg-rose-600 hover:bg-rose-700"
               }`}
             >
-              {userState.isLocked ? (
+              {isLocked ? (
                 <>
                   <ShieldCheck className="w-4 h-4" />
                   <span>Mở khóa tài khoản</span>
@@ -263,29 +294,33 @@ export default function AdminUserDetail() {
                 {isLandlord ? "Cơ sở trọ quản lý" : "Phòng đang ở"}
               </span>
               <span className="text-base font-bold text-neutral-950 dark:text-white truncate block">
-                {userState.room_number || "Chưa xếp phòng"}
+                {roomDisplay}
               </span>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 text-center sm:text-left">
-              <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 block">
-                Tình trạng hóa đơn
-              </span>
-              <span
-                className={`text-base font-bold ${
-                  isPaid ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
-                }`}
-              >
-                {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
-              </span>
-            </div>
+            {!isLandlord && (
+              <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 text-center sm:text-left">
+                <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 block">
+                  Tình trạng hóa đơn
+                </span>
+                <span
+                  className={`text-base font-bold ${
+                    isPaid
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-rose-600 dark:text-rose-400"
+                  }`}
+                >
+                  {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
+                </span>
+              </div>
+            )}
 
             <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 text-center sm:text-left">
               <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 block">
                 Ngày tham gia
               </span>
               <span className="text-base font-bold text-neutral-950 dark:text-white">
-                {userState.date_in}
+                {fmtDate(user.createdAt)}
               </span>
             </div>
 
@@ -295,84 +330,67 @@ export default function AdminUserDetail() {
               </span>
               <span
                 className={`text-base font-bold ${
-                  userState.isLocked ? "text-rose-600" : "text-emerald-600"
+                  isLocked ? "text-rose-600" : "text-emerald-600"
                 }`}
               >
-                {userState.isLocked ? "Đã khóa" : "Hoạt động"}
+                {isLocked
+                  ? user.status === "BANNED"
+                    ? "Bị ban"
+                    : "Đã khóa"
+                  : "Hoạt động"}
               </span>
             </div>
           </>
         }
       />
 
-      {/* ── TABS NAVIGATION (GỌN GÀNG CHO ADMIN) ── */}
+      {/* TABS */}
       <div className="flex items-center gap-1.5 p-1.5 bg-neutral-100/90 dark:bg-neutral-900 rounded-2xl border border-neutral-200/80 dark:border-neutral-800">
-        <button
-          type="button"
-          onClick={() => setActiveTab("info")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer ${
-            activeTab === "info"
-              ? "bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-xs"
-              : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
-          }`}
-        >
-          <User className="w-4 h-4" />
-          <span>Hồ sơ & Định danh</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("residence")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer ${
-            activeTab === "residence"
-              ? "bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-xs"
-              : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
-          }`}
-        >
-          <Home className="w-4 h-4" />
-          <span>{isLandlord ? "Cơ sở nhà trọ" : "Thông tin phòng & Hợp đồng"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("invoices")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer ${
-            activeTab === "invoices"
-              ? "bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-xs"
-              : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
-          }`}
-        >
-          <Receipt className="w-4 h-4" />
-          <span>Lịch sử hóa đơn</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("security")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer ${
-            activeTab === "security"
-              ? "bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-xs"
-              : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
-          }`}
-        >
-          <History className="w-4 h-4" />
-          <span>Bảo mật & Nhật ký</span>
-        </button>
+        {[
+          { id: "info", icon: User, label: "Hồ sơ & Định danh" },
+          {
+            id: "residence",
+            icon: Home,
+            label: isLandlord ? "Cơ sở nhà trọ" : "Phòng & Hợp đồng",
+          },
+          { id: "invoices", icon: Receipt, label: "Lịch sử hóa đơn" },
+        ].map((t) => {
+          const Icon = t.icon;
+          const active = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer ${
+                active
+                  ? "bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-xs"
+                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* ================= TAB 1: THÔNG TIN ĐỊNH DANH (READ ONLY) ================= */}
+      {/* TAB 1: INFO */}
       {activeTab === "info" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <IdentityInfoCard
-              data={userState}
+              data={{
+                ...user,
+                cccdDate: user.cccdIssueDate,
+                cccdPlace: user.cccdIssuePlace,
+              }}
               readOnly={true}
               title="Thông tin cá nhân & định danh pháp lý"
               subtitle="Dữ liệu do người dùng đăng ký hoặc chủ trọ cập nhật trong hệ thống"
             />
           </div>
 
-          {/* Cột phải: Thông tin hệ thống */}
           <div className="space-y-4">
             <div className="p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -382,20 +400,24 @@ export default function AdminUserDetail() {
                 <div className="flex justify-between py-1 border-b border-neutral-100 dark:border-neutral-800">
                   <span className="text-neutral-500">Mã người dùng:</span>
                   <span className="font-mono font-bold text-neutral-800 dark:text-neutral-200">
-                    UID-{userState.id}
+                    UID-{user.id?.slice(0, 8)}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-neutral-100 dark:border-neutral-800">
                   <span className="text-neutral-500">Loại tài khoản:</span>
-                  <b className="text-neutral-800 dark:text-neutral-200">{userState.role}</b>
+                  <b className="text-neutral-800 dark:text-neutral-200">
+                    {user.role}
+                  </b>
                 </div>
                 <div className="flex justify-between py-1 border-b border-neutral-100 dark:border-neutral-800">
                   <span className="text-neutral-500">Tình trạng xác minh:</span>
-                  <span className="font-semibold text-emerald-600">Đã xác minh CCCD</span>
+                  <span className="font-semibold text-emerald-600">
+                    {user.cccd ? "Đã xác minh CCCD" : "Chưa xác minh"}
+                  </span>
                 </div>
                 <div className="flex justify-between py-1">
                   <span className="text-neutral-500">Ngày tạo tài khoản:</span>
-                  <span className="font-medium">{userState.date_in}</span>
+                  <span className="font-medium">{fmtDate(user.createdAt)}</span>
                 </div>
               </div>
             </div>
@@ -403,154 +425,209 @@ export default function AdminUserDetail() {
         </div>
       )}
 
-      {/* ================= TAB 2: THÔNG TIN PHÒNG & HỢP ĐỒNG ================= */}
+      {/* TAB 2: RESIDENCE */}
       {activeTab === "residence" && (
         <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
-            <div>
-              <h3 className="text-base font-bold text-neutral-950 dark:text-white">
-                {isLandlord ? "Cơ sở dãy trọ quản lý" : "Hợp đồng & Phòng đang thuê"}
-              </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                {isLandlord
-                  ? "Danh sách các cơ sở nhà trọ mà chủ trọ đang vận hành trên TrọHub"
-                  : "Chi tiết vị trí phòng, cơ sở dãy trọ và thời hạn thuê phòng"}
-              </p>
-            </div>
+          <div className="pb-3 border-b border-neutral-100 dark:border-neutral-800">
+            <h3 className="text-base font-bold text-neutral-950 dark:text-white">
+              {isLandlord
+                ? "Cơ sở dãy trọ quản lý"
+                : "Hợp đồng & Phòng đang thuê"}
+            </h3>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              {isLandlord
+                ? `${houses.length} dãy trọ đang vận hành`
+                : contract
+                  ? "Chi tiết hợp đồng đang có hiệu lực"
+                  : "Chưa có hợp đồng nào"}
+            </p>
           </div>
 
           {!isLandlord ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
-                  Phòng ở
-                </span>
-                <b className="text-base font-bold text-neutral-900 dark:text-white">
-                  {userState.room_number || "Chưa xếp phòng"}
-                </b>
-                <p className="text-xs text-neutral-500">Loại: {userState.loaiphong}</p>
-              </div>
+            contract ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                    Phòng ở
+                  </span>
+                  <b className="text-base font-bold text-neutral-900 dark:text-white">
+                    {contract.room.name}
+                  </b>
+                  <p className="text-xs text-neutral-500">
+                    Loại: {contract.room.categoryName || "—"}
+                  </p>
+                </div>
 
-              <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
-                  Thời hạn thuê
-                </span>
-                <b className="text-base font-bold text-neutral-900 dark:text-white">
-                  01/01/2026 — 31/12/2026
-                </b>
-                <p className="text-xs text-emerald-600 font-semibold">Hợp đồng đang có hiệu lực</p>
-              </div>
+                <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                    Thời hạn thuê
+                  </span>
+                  <b className="text-base font-bold text-neutral-900 dark:text-white">
+                    {fmtDate(contract.startDate)} — {fmtDate(contract.endDate)}
+                  </b>
+                  <p
+                    className={`text-xs font-semibold ${
+                      contract.isActive
+                        ? "text-emerald-600"
+                        : "text-neutral-500"
+                    }`}
+                  >
+                    {contract.isActive
+                      ? "Hợp đồng đang có hiệu lực"
+                      : "Hợp đồng đã hết hạn"}
+                  </p>
+                </div>
 
-              <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
-                  Giá thuê & Tiền cọc
-                </span>
-                <b className="text-base font-bold text-neutral-900 dark:text-white">
-                  2.500.000 đ / tháng
-                </b>
-                <p className="text-xs text-neutral-500">Tiền đặt cọc: 2.500.000 đ</p>
-              </div>
+                <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                    Giá thuê & Tiền cọc
+                  </span>
+                  <b className="text-base font-bold text-neutral-900 dark:text-white">
+                    {fmtMoney(contract.room.price)} / tháng
+                  </b>
+                  <p className="text-xs text-neutral-500">
+                    Tiền đặt cọc: {fmtMoney(contract.deposit)}
+                  </p>
+                </div>
 
-              <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
-                  Chủ trọ quản lý
-                </span>
-                <b className="text-base font-bold text-neutral-900 dark:text-white">
-                  Trần Thị Lan
-                </b>
-                <p className="text-xs text-neutral-500">Hotline: 0912 345 678</p>
+                <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                    Chủ trọ quản lý
+                  </span>
+                  <b className="text-base font-bold text-neutral-900 dark:text-white">
+                    {contract.house.landlord.name}
+                  </b>
+                  <p className="text-xs text-neutral-500">
+                    Hotline: {contract.house.landlord.phone}
+                  </p>
+                </div>
+
+                <div className="sm:col-span-2 p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800">
+                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block mb-1">
+                    Địa chỉ nhà trọ
+                  </span>
+                  <p className="text-sm text-neutral-800 dark:text-neutral-200">
+                    <b>{contract.house.name}</b> — {contract.house.address}
+                  </p>
+                </div>
               </div>
+            ) : (
+              <div className="p-6 text-center text-xs text-neutral-500">
+                Người dùng này chưa có hợp đồng đang hoạt động.
+              </div>
+            )
+          ) : houses.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {houses.map((h) => (
+                <div
+                  key={h.id}
+                  className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2"
+                >
+                  <b className="text-sm font-bold text-neutral-900 dark:text-white block">
+                    {h.name}
+                  </b>
+                  <p className="text-xs text-neutral-500 line-clamp-2">
+                    {h.address}
+                  </p>
+                  <div className="flex items-center justify-between pt-2 border-t border-neutral-100 dark:border-neutral-800">
+                    <span className="text-[11px] text-neutral-500">
+                      Số phòng
+                    </span>
+                    <span className="text-sm font-bold text-neutral-950 dark:text-white">
+                      {h.roomCount} phòng
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="p-6 text-center text-xs text-neutral-500">
-              Chủ trọ đang quản lý {userState.room_number || "3 dãy trọ"} với tổng số 48 phòng.
+              Chủ trọ chưa có dãy trọ nào.
             </div>
           )}
         </div>
       )}
 
-      {/* ================= TAB 3: LỊCH SỬ HÓA ĐƠN ================= */}
+      {/* TAB 3: INVOICES */}
       {activeTab === "invoices" && (
         <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
-            <div>
-              <h3 className="text-base font-bold text-neutral-950 dark:text-white">
-                Lịch sử hóa đơn tiền phòng & dịch vụ
-              </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Theo dõi tình trạng thanh toán các kỳ hóa đơn
-              </p>
-            </div>
+          <div className="pb-3 border-b border-neutral-100 dark:border-neutral-800">
+            <h3 className="text-base font-bold text-neutral-950 dark:text-white">
+              Lịch sử hóa đơn ({invoices.length})
+            </h3>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              Theo dõi tình trạng thanh toán các kỳ hóa đơn
+            </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead>
-                <tr className="border-b border-neutral-200 dark:border-neutral-700 text-neutral-500 text-[11px] uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Mã hóa đơn</th>
-                  <th className="py-2.5 px-3">Kỳ hóa đơn</th>
-                  <th className="py-2.5 px-3">Số tiền</th>
-                  <th className="py-2.5 px-3">Hạn thanh toán</th>
-                  <th className="py-2.5 px-3">Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                {mockInvoices.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30">
-                    <td className="py-3 px-3 font-mono font-medium">{inv.id}</td>
-                    <td className="py-3 px-3 font-semibold text-neutral-900 dark:text-white">{inv.month}</td>
-                    <td className="py-3 px-3 font-bold text-neutral-900 dark:text-white">{inv.amount}</td>
-                    <td className="py-3 px-3 text-neutral-500">{inv.dueDate}</td>
-                    <td className="py-3 px-3">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${
-                          inv.status === "PAID"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                            : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-                        }`}
-                      >
-                        {inv.status === "PAID" ? "Đã thanh toán" : "Chưa thanh toán"}
-                      </span>
-                    </td>
+          {invoices.length === 0 ? (
+            <div className="p-6 text-center text-xs text-neutral-500">
+              {isLandlord
+                ? "Chủ trọ không có hóa đơn thuê."
+                : "Chưa có hóa đơn nào."}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-neutral-200 dark:border-neutral-700 text-neutral-500 text-[11px] uppercase tracking-wider">
+                    <th className="py-2.5 px-3">Mã hóa đơn</th>
+                    <th className="py-2.5 px-3">Kỳ hóa đơn</th>
+                    <th className="py-2.5 px-3">Tổng tiền</th>
+                    <th className="py-2.5 px-3">Đã trả</th>
+                    <th className="py-2.5 px-3">Trạng thái</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                  {invoices.map((inv) => (
+                    <tr
+                      key={inv.id}
+                      className="hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30"
+                    >
+                      <td className="py-3 px-3 font-mono font-medium text-[11px]">
+                        {inv.id.slice(0, 8)}
+                      </td>
+                      <td className="py-3 px-3 font-semibold text-neutral-900 dark:text-white">
+                        {fmtMonth(inv.billingMonth)}
+                      </td>
+                      <td className="py-3 px-3 font-bold text-neutral-900 dark:text-white">
+                        {fmtMoney(inv.totalAmount)}
+                      </td>
+                      <td className="py-3 px-3 text-neutral-600 dark:text-neutral-300">
+                        {fmtMoney(inv.amountPaid)}
+                      </td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${
+                            inv.status === "PAID"
+                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                              : inv.status === "PARTIAL"
+                                ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                                : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                          }`}
+                        >
+                          {inv.status === "PAID"
+                            ? "Đã thanh toán"
+                            : inv.status === "PARTIAL"
+                              ? "Trả 1 phần"
+                              : "Chưa thanh toán"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* ================= TAB 4: BẢO MẬT & NHẬT KÝ ================= */}
-      {activeTab === "security" && (
-        <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4">
-          <h3 className="text-base font-bold text-neutral-950 dark:text-white pb-3 border-b border-neutral-100 dark:border-neutral-800">
-            Nhật ký hoạt động & thiết bị
-          </h3>
-          <div className="space-y-3 text-xs">
-            <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 flex items-center justify-between">
-              <div>
-                <b className="text-neutral-900 dark:text-white text-sm block">Đăng nhập từ Chrome trên Windows</b>
-                <span className="text-neutral-500">IP: 113.185.42.102 — Ninh Kiều, Cần Thơ</span>
-              </div>
-              <span className="text-neutral-400">10 phút trước</span>
-            </div>
-            <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 flex items-center justify-between">
-              <div>
-                <b className="text-neutral-900 dark:text-white text-sm block">Đăng nhập từ Mobile App iPhone</b>
-                <span className="text-neutral-500">IP: 14.241.230.15 — Cần Thơ</span>
-              </div>
-              <span className="text-neutral-400">2 ngày trước</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── MODAL XÁC NHẬN ĐẶT LẠI MẬT KHẨU ── */}
+      {/* MODAL RESET PASSWORD */}
       <Modal
         isOpen={isResetPasswordModalOpen}
         onClose={() => setIsResetPasswordModalOpen(false)}
         title="Xác nhận đặt lại mật khẩu"
-        description={`Bạn có chắc chắn muốn đặt lại mật khẩu cho tài khoản ${userState.name}?`}
+        description={`Bạn có chắc chắn muốn đặt lại mật khẩu cho tài khoản ${user.name}?`}
         maxWidth="max-w-md"
         footer={
           <div className="flex items-center justify-end gap-2.5">
@@ -572,7 +649,8 @@ export default function AdminUserDetail() {
         }
       >
         <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-          Hệ thống sẽ tạo mã khôi phục ngẫu nhiên và gửi hướng dẫn thiết lập mật khẩu mới về địa chỉ email <b>{userState.email}</b> của người dùng.
+          Hệ thống sẽ tạo mã khôi phục ngẫu nhiên và gửi hướng dẫn thiết lập mật
+          khẩu mới về địa chỉ email <b>{user.email}</b> của người dùng.
         </p>
       </Modal>
     </div>
