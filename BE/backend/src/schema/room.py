@@ -23,3 +23,14 @@ class RoomResponse(RoomCreate):
     updatedAt: datetime
     model_config = ConfigDict(from_attributes=True)
     images: List[str] = []
+
+class RoomListingResponse(BaseModel):
+    id: str
+    name: str
+    area: Optional[float] = None
+    capacity: Optional[int] = None
+    price: float
+    createdAt: Optional[str] = None
+    images: List[str] = []
+    house: dict
+    landlord: dict

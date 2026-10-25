@@ -13,7 +13,7 @@ from src.models.Package import Package
 from src.models.Image import Image
 
 
-# hàm con
+# hàm helper
 def _batch_avatar_map(session: Session, user_ids: list) -> dict:
     """{str(userId): url ảnh mới nhất}"""
     if not user_ids:

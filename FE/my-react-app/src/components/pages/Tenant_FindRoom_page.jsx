@@ -1,201 +1,84 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import api from "../util/api";
 import { useNavigate } from "react-router-dom";
-import { Filter } from "lucide-react";
+import { Filter, Loader2 } from "lucide-react";
 import SaleRoomCard from "../ui/SaleRoomCard";
 import SearchBar from "../ui/SearchBar";
 
-const MOCK_ROOMS = [
-  {
-    id: 1,
-    title: "Phòng trọ cao cấp full nội thất ngay ĐH Cần Thơ",
-    house_name: "Nhà trọ Ninh Kiều 1",
-    room_number: "P.101",
-    price: 2500000,
-    area: 25,
-    max_renters: 2,
-    current_renters: 0,
-    status: "available",
-    address: "Hẻm 51, Đường 3/2, P. Xuân Khánh, Q. Ninh Kiều, Cần Thơ",
-    landlordName: "Cô Ba Cần Thơ",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
-    postedTime: "10 phút trước",
-    images: [
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-  {
-    id: 2,
-    title: "Studio gác lửng ban công thoáng mát, giờ giấc tự do",
-    house_name: "Nhà trọ Ninh Kiều 1",
-    room_number: "P.102",
-    price: 2800000,
-    area: 28,
-    max_renters: 3,
-    current_renters: 0,
-    status: "available",
-    address: "Hẻm 51, Đường 3/2, P. Xuân Khánh, Q. Ninh Kiều, Cần Thơ",
-    landlordName: "Chú Minh",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
-    postedTime: "1 giờ trước",
-    images: [
-      "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-  {
-    id: 3,
-    title: "Phòng trọ mới xây có máy lạnh, kệ bếp nấu ăn riêng",
-    house_name: "Nhà trọ Ninh Kiều 2",
-    room_number: "P.201",
-    price: 2200000,
-    area: 20,
-    max_renters: 2,
-    current_renters: 2,
-    status: "occupied",
-    address: "Số 12 Ngô Quyền, P. An Cư, Q. Ninh Kiều, Cần Thơ",
-    landlordName: "Anh Hùng",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
-    postedTime: "3 giờ trước",
-    images: [
-      "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-  {
-    id: 4,
-    title: "Phòng đơn giá rẻ cho sinh viên, an ninh camera 24/7",
-    house_name: "Nhà trọ Ninh Kiều 2",
-    room_number: "P.202",
-    price: 1800000,
-    area: 18,
-    max_renters: 1,
-    current_renters: 0,
-    status: "available",
-    address: "Số 12 Ngô Quyền, P. An Cư, Q. Ninh Kiều, Cần Thơ",
-    landlordName: "Anh Hùng",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
-    postedTime: "Hôm qua",
-    images: [
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-  {
-    id: 5,
-    title: "Căn hộ mini cao cấp full nội thất KDC Nam Long",
-    house_name: "Nhà trọ Nam Long",
-    room_number: "P.301",
-    price: 4200000,
-    area: 40,
-    max_renters: 4,
-    current_renters: 0,
-    status: "available",
-    address: "Đường số 3, KDC Nam Long, P. Hưng Thạnh, Q. Cái Răng, Cần Thơ",
-    landlordName: "Chị Thảo",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
-    postedTime: "Hôm nay",
-    images: [
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-  {
-    id: 6,
-    title: "Phòng trọ tiện nghi, có bếp và ban công thoáng đãng",
-    house_name: "Nhà trọ Nam Long",
-    room_number: "P.302",
-    price: 3500000,
-    area: 32,
-    max_renters: 3,
-    current_renters: 0,
-    status: "maintenance",
-    address: "Đường số 3, KDC Nam Long, P. Hưng Thạnh, Q. Cái Răng, Cần Thơ",
-    landlordName: "Chị Thảo",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
-    postedTime: "2 ngày trước",
-    images: [
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-  {
-    id: 7,
-    title: "Phòng trọ khép kín gần ĐH Y Dược, đầy đủ tiện nghi",
-    house_name: "Nhà trọ Hưng Lợi",
-    room_number: "P.104",
-    price: 2300000,
-    area: 22,
-    max_renters: 2,
-    current_renters: 2,
-    status: "occupied",
-    address: "Hẻm 132 Đường 3/2, P. Hưng Lợi, Q. Ninh Kiều, Cần Thơ",
-    landlordName: "Bác Sáu",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=150&q=80",
-    postedTime: "3 ngày trước",
-    images: [
-      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-  {
-    id: 8,
-    title: "Phòng trọ sạch sẽ, wifi tốc độ cao, có máy giặt chung",
-    house_name: "Nhà trọ Hưng Lợi",
-    room_number: "P.205",
-    price: 2000000,
-    area: 22,
-    max_renters: 2,
-    current_renters: 0,
-    status: "available",
-    address: "Hẻm 132 Đường 3/2, P. Hưng Lợi, Q. Ninh Kiều, Cần Thơ",
-    landlordName: "Bác Sáu",
-    landlordAvatar:
-      "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=150&q=80",
-    postedTime: "4 ngày trước",
-    images: [
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
-    ],
-  },
-];
-
 export default function TenantFindRoomPage() {
   const navigate = useNavigate();
-  const [rooms] = useState(MOCK_ROOMS);
+  const [rooms, setRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  // ─── FETCH DATA (ĐÃ TỐI GIẢN) ────────────────────────────
+  useEffect(() => {
+    const fetchRooms = async () => {
+      setLoading(true);
+      try {
+        // 👇 Chỉ 1 dòng này thôi, api.js tự lo token, lỗi HTTP, parse JSON
+        const data = await api.get("/api/rooms/listings");
+
+        const mappedData = data.map((item) => {
+          // Format ngày tháng: yyyy-mm-dd -> dd/mm/yyyy
+          const dateObj = item.createdAt
+            ? new Date(item.createdAt)
+            : new Date();
+          const formattedDate = dateObj.toLocaleDateString("vi-VN");
+
+          return {
+            id: item.id,
+            title: item.name
+              ? `Phòng ${item.name} - Cao cấp, full nội thất`
+              : "Phòng trọ",
+            house_name: "Nhà trọ", // BE chưa trả house_name
+            room_number: item.name,
+            price: item.price,
+            area: item.area,
+            max_renters: item.capacity,
+            current_renters: 0,
+            status: "available",
+            address: item.house?.address || "Đang cập nhật",
+            landlordName: item.landlord?.name || "Chủ trọ",
+            landlordAvatar:
+              item.landlord?.avatar ||
+              "https://ui-avatars.com/api/?name=Chu+Tro&background=random",
+            postedTime: formattedDate,
+            images: item.images || [],
+          };
+        });
+
+        setRooms(mappedData);
+      } catch (err) {
+        console.error("Lỗi load listings:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRooms();
+  }, []);
+
+  // ─── FILTER ──────────────────────────────────────────────
   const filteredRooms = rooms.filter((room) => {
     const term = searchTerm.toLowerCase();
     const matchesSearch =
-      room.room_number.toLowerCase().includes(term) ||
-      room.house_name.toLowerCase().includes(term) ||
-      (room.title && room.title.toLowerCase().includes(term)) ||
-      (room.address && room.address.toLowerCase().includes(term));
+      room.room_number?.toLowerCase().includes(term) ||
+      room.title?.toLowerCase().includes(term) ||
+      room.address?.toLowerCase().includes(term);
     const matchesStatus =
       statusFilter === "all" || room.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
+  // ─── RENDER ──────────────────────────────────────────────
   return (
     <div className="space-y-6">
-      {/* KHỐI 1: HEADER */}
+      {/* HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
@@ -207,10 +90,10 @@ export default function TenantFindRoomPage() {
         </div>
       </div>
 
-      {/* KHỐI 2: THANH LỌC & TÌM KIẾM */}
+      {/* SEARCH & FILTER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-neutral-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
-          placeholder="Tìm theo số phòng, tên nhà, tiêu đề hoặc địa chỉ..."
+          placeholder="Tìm theo số phòng, tiêu đề hoặc địa chỉ..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -224,20 +107,32 @@ export default function TenantFindRoomPage() {
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="available">Còn trống</option>
-            <option value="occupied">Đã cho thuê</option>
-            <option value="maintenance">Đang bảo trì</option>
           </select>
         </div>
       </div>
 
-      {/* KHỐI 3: DANH SÁCH PHÒNG (SALEROOMCARD) */}
-      <div className="flex flex-col gap-4">
-        {filteredRooms.length > 0 ? (
-          filteredRooms.map((room) => (
-            <div
-              key={room.id}
-              onClick={() => navigate(`/rooms/${room.id}`)}
-            >
+      {/* LIST */}
+      {loading ? (
+        <div className="flex flex-col items-center justify-center p-20">
+          <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
+          <p className="text-sm text-neutral-500">Đang tìm phòng trống...</p>
+        </div>
+      ) : error ? (
+        <div className="text-center py-12">
+          <p className="text-sm text-rose-500 font-medium mb-2">
+            Lỗi tải dữ liệu: {error}
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="text-xs text-blue-500 underline"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : filteredRooms.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          {filteredRooms.map((room) => (
+            <div key={room.id} onClick={() => navigate(`/rooms/${room.id}`)}>
               <SaleRoomCard
                 room={room}
                 actionButton={
@@ -254,13 +149,13 @@ export default function TenantFindRoomPage() {
                 }
               />
             </div>
-          ))
-        ) : (
-          <div className="text-center py-12 text-neutral-500 dark:text-neutral-400">
-            Không tìm thấy phòng trọ phù hợp.
-          </div>
-        )}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-12 text-neutral-500 dark:text-neutral-400">
+          Không tìm thấy phòng trọ phù hợp.
+        </div>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
 from src.router import Payment_account_router
+from src.router import Room_router 
 from src.router import (
     auth_router,
     user_router,
@@ -39,6 +40,7 @@ app.include_router(user_manage_router.router)
 app.include_router(System_router.router)     
 app.include_router(Payment_account_router.router)  
 app.include_router(Notify_router.router) 
+app.include_router(Room_router.router)  
 
 
 @app.get("/")
