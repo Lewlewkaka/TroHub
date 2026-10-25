@@ -9,13 +9,10 @@ from src.models.House import House
 from src.models.User import User
 from src.models.Image import Image
 from src.models.RoomImage import RoomImage
-from src.models.House import House
-from src.models.Invoice import Invoice
-from src.models.Subcription import Subscription
-from src.models.Package import Package
+from src.models.Amenity import Amenity
+from src.models.RoomAmenity import RoomAmenity
 
-
-# HELPER (copy từ file user_service hoặc import sang)
+# HELPER (Chỉ giữ lại hàm dùng cho Room)
 def _batch_avatar_map(session: Session, user_ids: list) -> dict:
     """{str(userId): url ảnh mới nhất}"""
     if not user_ids:
@@ -31,50 +28,7 @@ def _batch_avatar_map(session: Session, user_ids: list) -> dict:
     return avatar_map
 
 
-def _batch_paid_contract_ids(session: Session, contract_ids: list, month: str) -> set:
-    """Set các contractId đã có invoice PAID trong tháng."""
-    if not contract_ids:
-        return set()
-    rows = session.scalars(
-        select(Invoice.contractId)
-        .where(
-            Invoice.contractId.in_(contract_ids),
-            Invoice.billingMonth == month,
-            Invoice.status == "PAID",
-        )
-        .distinct()
-    ).all()
-    return {str(c) for c in rows}
-
-
-def _batch_house_counts(session: Session, landlord_ids: list) -> dict:
-    """{str(landlordId): số House}"""
-    if not landlord_ids:
-        return {}
-    rows = session.execute(
-        select(House.landlord_id, func.count())
-        .where(House.landlord_id.in_(landlord_ids))
-        .group_by(House.landlord_id)
-    ).all()
-    return {str(lid): cnt for lid, cnt in rows}
-
-
-def _batch_package_names(session: Session, landlord_ids: list) -> dict:
-    """{str(landlordId): tên gói ACTIVE}"""
-    if not landlord_ids:
-        return {}
-    rows = session.execute(
-        select(Subscription.landlordId, Package.name)
-        .join(Package, Package.id == Subscription.packageId)
-        .where(
-            Subscription.landlordId.in_(landlord_ids),
-            Subscription.status == "ACTIVE",
-        )
-    ).all()
-    return {str(lid): name for lid, name in rows}
-
-
-# CRUD CƠ BẢN (giữ nguyên của m)
+# CRUD CƠ BẢN 
 def get_room(session: Session, room_id: UUID) -> Optional[RoomResponse]:
     stmt = session.query(Room).where(Room.id == room_id)
     room = session.scalars(stmt).one_or_none()
@@ -123,7 +77,7 @@ def update_room(session: Session, room_id: UUID, new_room: RoomCreate) -> Option
     return RoomResponse.model_validate(room_updated)
 
 
-# HÀM LISTING 
+# 1. HÀM LẤY DANH SÁCH
 def get_room_listings(session: Session):
     # 1. Query Room + House + Landlord
     rooms = session.execute(
@@ -135,7 +89,6 @@ def get_room_listings(session: Session):
         .order_by(Room.createdAt.desc())
     ).all()
 
-    # Guard clause: Không có phòng nào thì trả luôn list rỗng, khỏi query ảnh
     if not rooms:
         return []
 
@@ -147,12 +100,11 @@ def get_room_listings(session: Session):
         .order_by(RoomImage.isMain.desc(), RoomImage.createdAt)
     ).all()
     
-    # Gom ảnh theo roomId: {"room-uuid": ["url1", "url2", "url3"]}
     img_map = {}
     for img in images_rows:
         img_map.setdefault(str(img.roomId), []).append(img.url)
 
-    # 3. Lấy avatar của các landlord (dùng hàm helper batch)
+    # 3. Lấy avatar của các landlord
     landlord_ids = list(set([r[2].id for r in rooms]))
     avatar_map = _batch_avatar_map(session, landlord_ids)
 
@@ -176,3 +128,64 @@ def get_room_listings(session: Session):
             }
         })
     return result
+
+
+# 2. HÀM LẤY CHI TIẾT 1 PHÒNG
+def get_room_detail(session: Session, room_id: str):
+    from uuid import UUID as _UUID
+    try:
+        room_uuid = _UUID(room_id)
+    except (ValueError, AttributeError):
+        return None
+    # 1. Query Room + House + Landlord
+    row = session.execute(
+        select(Room, House, User)
+        .select_from(Room)
+        .join(House, House.id == Room.houseId)
+        .join(User, User.id == House.landlord_id)
+        .where(Room.id == room_uuid)
+    ).first()
+
+    if not row:
+        return None
+
+    room, house, landlord = row
+
+    # 2. Lấy ảnh (kèm isMain)
+    images = session.scalars(
+        select(RoomImage)
+        .where(RoomImage.roomId == room.id)
+        .order_by(RoomImage.isMain.desc(), RoomImage.createdAt)
+    ).all()
+
+    # 3. Lấy tiện nghi
+    amenities = session.scalars(
+        select(Amenity)
+        .join(RoomAmenity, RoomAmenity.amenityId == Amenity.id)
+        .where(RoomAmenity.roomId == room.id)
+    ).all()
+
+    # 4. Lấy avatar chủ trọ
+    avatar = session.scalar(
+        select(Image.url).where(Image.userId == landlord.id).limit(1)
+    )
+
+    # 5. Trả về dict (Khớp với RoomDetailResponse)
+    return {
+        "id": room.id,
+        "name": room.name,
+        "status": room.status,
+        "area": float(room.area) if room.area else None,
+        "capacity": room.capacity,
+        "price": float(room.price),
+        "deposit": float(room.deposit),
+        "description": room.description,
+        "house": house,       
+        "amenities": amenities, 
+        "images": [{"id": i.id, "url": i.url, "isMain": i.isMain} for i in images],
+        "landlord": {
+            "name": landlord.name,
+            "phone": landlord.phone or "Chưa có",
+            "avatar": avatar
+        }
+    }

@@ -14,12 +14,11 @@ export default function TenantFindRoomPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // ─── FETCH DATA (ĐÃ TỐI GIẢN) ────────────────────────────
+  // ─── FETCH DATA ────────────────────────────
   useEffect(() => {
     const fetchRooms = async () => {
       setLoading(true);
       try {
-        // 👇 Chỉ 1 dòng này thôi, api.js tự lo token, lỗi HTTP, parse JSON
         const data = await api.get("/api/rooms/listings");
 
         const mappedData = data.map((item) => {

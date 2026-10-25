@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict
-from typing import Optional, List
+from typing import Optional, List, Any, Union
 from uuid import UUID
 from datetime import datetime
 
@@ -7,7 +7,7 @@ from datetime import datetime
 class HouseCreate(BaseModel):
     name: str
     address: str
-    rules: Optional[str] = None
+    rules: Optional[Any] = None  # JSONB: có thể là str, list, dict tùy DB
 
 
 class HouseResponse(HouseCreate):

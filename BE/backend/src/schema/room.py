@@ -4,6 +4,26 @@ from datetime import datetime
 from uuid import UUID
 from decimal import Decimal
 from src.models.Enum import RoomStatus
+from src.schema.amenity import AmenityResponse
+from src.schema.house import HouseResponse
+
+
+class RoomImageSchema(BaseModel):
+    id: UUID
+    url: str
+    isMain: bool
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RoomLandlordInfo(BaseModel):
+    name: str
+    phone: Optional[str] = None
+    avatar: Optional[str] = None
+
+
+class RoomHouseInfo(BaseModel):
+    address: str
+
 
 class RoomCreate(BaseModel):
     name: str
@@ -15,14 +35,16 @@ class RoomCreate(BaseModel):
     houseId: UUID
     categoryId: Optional[UUID] = None
 
+
 class RoomResponse(RoomCreate):
     id: UUID
     status: RoomStatus
     landlordId: UUID
     createdAt: datetime
     updatedAt: datetime
+    images: List[str] = [] 
     model_config = ConfigDict(from_attributes=True)
-    images: List[str] = []
+
 
 class RoomListingResponse(BaseModel):
     id: str
@@ -32,5 +54,21 @@ class RoomListingResponse(BaseModel):
     price: float
     createdAt: Optional[str] = None
     images: List[str] = []
-    house: dict
-    landlord: dict
+    house: RoomHouseInfo         
+    landlord: RoomLandlordInfo   
+
+class RoomDetailResponse(BaseModel):
+    id: UUID
+    name: str
+    status: RoomStatus 
+    area: Optional[float] = None
+    capacity: Optional[int] = None
+    price: float
+    deposit: float
+    description: Optional[Dict[str, Any]] = None
+    house: HouseResponse
+    amenities: List[AmenityResponse] = []
+    images: List[RoomImageSchema] = [] 
+    landlord: RoomLandlordInfo
+    
+    model_config = ConfigDict(from_attributes=True)
