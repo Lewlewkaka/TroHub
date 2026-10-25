@@ -12,6 +12,7 @@ from src.router import (
     user_manage_router,
     System_router,
     Notify_router,
+    Package_router
 )
 
 load_dotenv()
@@ -41,6 +42,7 @@ app.include_router(System_router.router)
 app.include_router(Payment_account_router.router)  
 app.include_router(Notify_router.router) 
 app.include_router(Room_router.router)  
+app.include_router(Package_router.router)  
 
 
 @app.get("/")

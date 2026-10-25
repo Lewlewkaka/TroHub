@@ -1,27 +1,32 @@
 from typing import List, Optional
+from uuid import UUID
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from src.schema.package import PackageCreate, PackageResponse
 from src.models.Package import Package
-from uuid import UUID
 
-# Lấy thông tin 1 gói cước theo id
+# ============================================================
+# CRUD CƠ BẢN: PACKAGE (GÓI DỊCH VỤ)
+# ============================================================
+
 def get_package(session: Session, package_id: UUID) -> Optional[PackageResponse]:
-    stmt = session.query(Package).where(Package.id == package_id)
-    pkg = session.scalars(stmt).one_or_none()
-    if pkg is None:
+    """Lấy thông tin 1 gói cước theo ID (Tối ưu bằng session.get)"""
+    pkg = session.get(Package, package_id)
+    if not pkg:
         return None
     return PackageResponse.model_validate(pkg)
 
 
-# Lấy danh sách toàn bộ gói cước
 def get_packages(session: Session) -> List[PackageResponse]:
-    stmt = session.query(Package)
+    """Lấy danh sách toàn bộ gói cước (Sắp xếp theo giá tăng dần cho đẹp)"""
+    stmt = select(Package).order_by(Package.price.asc())
     packages = session.scalars(stmt).all()
     return [PackageResponse.model_validate(p) for p in packages]
 
 
-# Thêm gói cước mới
 def add_package(session: Session, package_create: PackageCreate) -> PackageResponse:
+    """Thêm gói cước mới"""
     pkg = Package(**package_create.model_dump())
     session.add(pkg)
     session.commit()
@@ -29,29 +34,32 @@ def add_package(session: Session, package_create: PackageCreate) -> PackageRespo
     return PackageResponse.model_validate(pkg)
 
 
-# Xóa gói cước theo id
-def delete_package(session: Session, package_id: UUID) -> Optional[PackageResponse]:
-    stmt = session.query(Package).where(Package.id == package_id)
-    pkg_deleted = session.scalars(stmt).one_or_none()
-    if pkg_deleted is None:
-        return None
-    session.delete(pkg_deleted)
-    session.commit()
-    return PackageResponse.model_validate(pkg_deleted)
-
-
-# Cập nhật thông tin gói cước theo id
 def update_package(
-    session: Session,
-    package_id: UUID,
-    new_package: PackageCreate,
+    session: Session, 
+    package_id: UUID, 
+    new_package: PackageCreate
 ) -> Optional[PackageResponse]:
-    stmt = session.query(Package).where(Package.id == package_id)
-    pkg_updated = session.scalars(stmt).one_or_none()
-    if pkg_updated is None:
+    """Cập nhật thông tin gói cước (Yêu cầu truyền đủ các trường)"""
+    pkg_updated = session.get(Package, package_id)
+    if not pkg_updated:
         return None
+        
     for key, value in new_package.model_dump().items():
         setattr(pkg_updated, key, value)
+        
     session.commit()
     session.refresh(pkg_updated)
     return PackageResponse.model_validate(pkg_updated)
+
+
+def delete_package(session: Session, package_id: UUID) -> Optional[PackageResponse]:
+    """Xóa gói cước theo ID"""
+    pkg_deleted = session.get(Package, package_id)
+    if not pkg_deleted:
+        return None
+        
+    session.delete(pkg_deleted)
+    session.commit()
+    
+    # Trả về data của gói vừa bị xóa để FE hiển thị thông báo
+    return PackageResponse.model_validate(pkg_deleted)
