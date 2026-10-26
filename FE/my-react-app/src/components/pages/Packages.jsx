@@ -24,17 +24,19 @@ const mapUnitToDays = (unit) => {
     case "quarter":
       return 90;
     default:
-      return 30; // month
+      return 30;
   }
 };
 
-// Mảng icon xoay vòng thể hiện cấp bậc (Sao -> Tia chớp -> Vương miện -> Kim cương -> Tên lửa)
 const ICONS = [Star, Zap, Crown, Gem, Rocket];
 
+// Mặc định để số 1 và 10 cho dễ nhìn, không để rỗng
 const DEFAULT_FORM_DATA = {
   name: "",
   price: "",
   unit: "month",
+  maxHouses: 1,
+  maxRooms: 10,
   description: "",
 };
 
@@ -47,24 +49,23 @@ export default function PackagesPage() {
   const [editingService, setEditingService] = useState(null);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
 
-  // ─── 1. FETCH DATA TỪ BE ─────────────────────────────────
+  // ─── 1. FETCH DATA ───────────────────────────────────────
   const fetchServices = async () => {
     setLoading(true);
     try {
       const data = await api.get("/package/all");
-
-      // Map data từ BE sang cấu trúc UI đang cần
       const mappedData = data.map((pkg, index) => ({
         id: pkg.id,
         name: pkg.name,
         price: pkg.price,
-        unit: mapDaysToUnit(pkg.durationDays), // 30 -> "month"
-        icon: ICONS[index % ICONS.length], // Cấp icon vòng tròn
+        unit: mapDaysToUnit(pkg.durationDays),
+        maxHouses: pkg.maxHouses,
+        maxRooms: pkg.maxRooms,
+        icon: ICONS[index % ICONS.length],
         description: pkg.description,
-        appliedRooms: 0, // BE chưa có trường này, tạm để 0
-        isActive: true, // BE chưa có trường này, tạm để true
+        appliedRooms: 0,
+        isActive: true,
       }));
-
       setServices(mappedData);
     } catch (err) {
       setError(err.message);
@@ -77,38 +78,42 @@ export default function PackagesPage() {
     fetchServices();
   }, []);
 
-  // ─── 2. HANDLE SUBMIT (THÊM / SỬA) ───────────────────────
+  // ─── 2. HANDLE SUBMIT (GỘP CHUNG THÊM VÀ SỬA) ───────────
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.price) {
-      alert("Vui lòng nhập tên gói và giá!");
+
+    if (
+      !formData.name.trim() ||
+      !formData.price ||
+      !formData.maxHouses ||
+      !formData.maxRooms
+    ) {
+      alert("Vui lòng nhập đầy đủ tên, giá, giới hạn dãy nhà và phòng!");
       return;
     }
 
-    // Chuẩn bị payload khớp với schema PackageCreate của BE
     const payload = {
       name: formData.name,
       price: Number(formData.price),
-      durationDays: mapUnitToDays(formData.unit), // "month" -> 30
+      durationDays: mapUnitToDays(formData.unit),
       description: formData.description,
-      // Những trường này nếu BE bắt buộc thì phải thêm vào Form:
-      maxHouses: 5,
-      maxRooms: 50,
+      maxHouses: Number(formData.maxHouses),
+      maxRooms: Number(formData.maxRooms),
     };
 
     try {
       if (editingService) {
-        // Nếu đang sửa -> Gọi PUT
-        await api.put(`/api/packages/${editingService.id}`, payload);
+        // SỬA: Đường dẫn chuẩn của m (Giả sử BE là /package/{id})
+        await api.put(`/package/${editingService.id}`, payload);
         alert("Cập nhật gói thành công!");
       } else {
-        // Nếu đang thêm -> Gọi POST
-        await api.post("/api/packages", payload);
+        // THÊM: Đường dẫn m vừa viết bên BE là /package/add
+        await api.post("/package/add", payload);
         alert("Tạo gói thành công!");
       }
 
       setIsModalOpen(false);
-      fetchServices(); // Load lại danh sách để thấy thay đổi
+      fetchServices(); // Load lại danh sách
     } catch (err) {
       alert("Lỗi: " + err.message);
     }
@@ -118,16 +123,16 @@ export default function PackagesPage() {
   const handleDelete = async (id, name) => {
     if (window.confirm(`Bạn có chắc chắn muốn xóa gói "${name}"?`)) {
       try {
-        await api.delete(`/api/packages/${id}`);
+        // Đường dẫn xóa (Giả sử BE là /package/{id})
+        await api.delete(`/package/${id}`);
         alert("Xóa thành công!");
-        fetchServices(); // Load lại danh sách
+        fetchServices();
       } catch (err) {
         alert("Lỗi khi xóa: " + err.message);
       }
     }
   };
 
-  // (Tạm giữ nguyên hàm toggle status - chỉ đổi UI, chưa gọi API)
   const handleToggleStatus = (id) => {
     setServices((prev) =>
       prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s)),
@@ -136,20 +141,21 @@ export default function PackagesPage() {
 
   const handleOpenModal = (service = null) => {
     setEditingService(service);
-    setFormData(
-      service
-        ? {
-            name: service.name,
-            price: service.price,
-            unit: service.unit,
-            description: service.description,
-          }
-        : DEFAULT_FORM_DATA,
-    );
+    if (service) {
+      setFormData({
+        name: service.name,
+        price: service.price,
+        unit: service.unit,
+        maxHouses: service.maxHouses,
+        maxRooms: service.maxRooms,
+        description: service.description,
+      });
+    } else {
+      setFormData(DEFAULT_FORM_DATA);
+    }
     setIsModalOpen(true);
   };
 
-  // ─── RENDER LOADING / ERROR ──────────────────────────────
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -281,6 +287,44 @@ export default function PackagesPage() {
                 <option value="halfyear">6 tháng</option>
                 <option value="year">1 năm</option>
               </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Giới hạn dãy nhà */}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
+                Giới hạn dãy nhà <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                placeholder="VD: 5"
+                value={formData.maxHouses}
+                onChange={(e) =>
+                  setFormData({ ...formData, maxHouses: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+              />
+            </div>
+
+            {/* Giới hạn số phòng */}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
+                Giới hạn số phòng <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                placeholder="VD: 50"
+                value={formData.maxRooms}
+                onChange={(e) =>
+                  setFormData({ ...formData, maxRooms: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+              />
             </div>
           </div>
 
