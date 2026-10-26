@@ -1,9 +1,8 @@
-from pydantic import BaseModel, ConfigDict
-from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, ConfigDict, field_serializer
+from typing import Optional
 from datetime import datetime
 from uuid import UUID
 from decimal import Decimal
-from src.models.Enum import RoomStatus, InvoiceStatus, TicketStatus
 
 class PackageCreate(BaseModel):
     name: str
@@ -16,4 +15,7 @@ class PackageCreate(BaseModel):
 class PackageResponse(PackageCreate):
     id: UUID
     createdAt: datetime
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)
+    @field_serializer('price')
+    def serialize_price(self, price: Decimal, _info):
+        return float(price)

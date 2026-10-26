@@ -221,7 +221,7 @@ export default function PackagesPage() {
             <button
               type="submit"
               form="service-form"
-              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 cursor-pointer"
+              className="rounded-xl bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-neutral-800 cursor-pointer"
             >
               {editingService ? "Cập nhật" : "Tạo gói"}
             </button>

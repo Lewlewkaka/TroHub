@@ -32,12 +32,10 @@ export default function ServiceCard({
               <IconComponent className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              {/* Chỉ giữ lại Tên gói, bỏ dòng chữ đang dùng */}
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">
                 {item.name}
               </h3>
-              <span className="text-[11px] text-slate-400 dark:text-neutral-500">
-                {item.appliedRooms} phòng đang dùng
-              </span>
             </div>
           </div>
 
@@ -46,7 +44,11 @@ export default function ServiceCard({
             onClick={() => onToggleStatus && onToggleStatus(item.id)}
             className="cursor-pointer"
           >
-            <Badge variant={item.isActive ? "success" : "neutral"} dot size="xs">
+            <Badge
+              variant={item.isActive ? "success" : "neutral"}
+              dot
+              size="xs"
+            >
               {item.isActive ? "Hoạt động" : "Tạm dừng"}
             </Badge>
           </button>
