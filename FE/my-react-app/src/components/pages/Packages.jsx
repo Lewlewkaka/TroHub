@@ -30,7 +30,6 @@ const mapUnitToDays = (unit) => {
 
 const ICONS = [Star, Zap, Crown, Gem, Rocket];
 
-// Mặc định để số 1 và 10 cho dễ nhìn, không để rỗng
 const DEFAULT_FORM_DATA = {
   name: "",
   price: "",
@@ -49,15 +48,16 @@ export default function PackagesPage() {
   const [editingService, setEditingService] = useState(null);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
 
-  // ─── 1. FETCH DATA ───────────────────────────────────────
+  // ─── 1. FETCH DATA TỪ BE ─────────────────────────────────
   const fetchServices = async () => {
     setLoading(true);
     try {
       const data = await api.get("/package/all");
+
       const mappedData = data.map((pkg, index) => ({
         id: pkg.id,
         name: pkg.name,
-        price: pkg.price,
+        price: Number(pkg.price), // 👈 Ép sang Number để toLocaleString không bị lỗi
         unit: mapDaysToUnit(pkg.durationDays),
         maxHouses: pkg.maxHouses,
         maxRooms: pkg.maxRooms,
@@ -66,7 +66,9 @@ export default function PackagesPage() {
         appliedRooms: 0,
         isActive: true,
       }));
+
       setServices(mappedData);
+      setError(null); // Xóa lỗi cũ nếu có
     } catch (err) {
       setError(err.message);
     } finally {
@@ -78,7 +80,7 @@ export default function PackagesPage() {
     fetchServices();
   }, []);
 
-  // ─── 2. HANDLE SUBMIT (GỘP CHUNG THÊM VÀ SỬA) ───────────
+  // ─── 2. HANDLE SUBMIT (THÊM / SỬA) ───────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -103,11 +105,11 @@ export default function PackagesPage() {
 
     try {
       if (editingService) {
-        // SỬA: Đường dẫn chuẩn của m (Giả sử BE là /package/{id})
+        // GỌI API SỬA
         await api.put(`/package/${editingService.id}`, payload);
         alert("Cập nhật gói thành công!");
       } else {
-        // THÊM: Đường dẫn m vừa viết bên BE là /package/add
+        // GỌI API THÊM
         await api.post("/package/add", payload);
         alert("Tạo gói thành công!");
       }
@@ -123,16 +125,17 @@ export default function PackagesPage() {
   const handleDelete = async (id, name) => {
     if (window.confirm(`Bạn có chắc chắn muốn xóa gói "${name}"?`)) {
       try {
-        // Đường dẫn xóa (Giả sử BE là /package/{id})
         await api.delete(`/package/${id}`);
         alert("Xóa thành công!");
         fetchServices();
       } catch (err) {
-        alert("Lỗi khi xóa: " + err.message);
+        // Nếu BE báo lỗi (VD: Đang có người dùng không cho xóa), nó sẽ hiện ở đây
+        alert("Không thể xóa: " + err.message);
       }
     }
   };
 
+  // ─── 4. CÁC HÀM PHỤ ──────────────────────────────────────
   const handleToggleStatus = (id) => {
     setServices((prev) =>
       prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s)),
@@ -156,6 +159,7 @@ export default function PackagesPage() {
     setIsModalOpen(true);
   };
 
+  // ─── RENDER LOADING / ERROR ──────────────────────────────
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -172,6 +176,7 @@ export default function PackagesPage() {
     );
   }
 
+  // ─── RENDER CHÍNH ────────────────────────────────────────
   return (
     <div className="space-y-6">
       {/* HEADER */}
@@ -261,6 +266,7 @@ export default function PackagesPage() {
               <input
                 type="number"
                 required
+                min={0}
                 placeholder="VD: 299000"
                 value={formData.price}
                 onChange={(e) =>
@@ -335,7 +341,7 @@ export default function PackagesPage() {
             </label>
             <textarea
               rows={2}
-              placeholder="Mô tả đối tượng phù hợp..."
+              placeholder="Mô tả đối tượng phù hợp, giới hạn số nhà / phòng, tính năng nổi bật..."
               value={formData.description}
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })

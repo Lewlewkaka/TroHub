@@ -251,7 +251,7 @@ export default function App() {
               !currentUser ? (
                 <Navigate to="/login" replace />
               ) : (
-                <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                   <UserProfile user={currentUser} />
                 </main>
               )

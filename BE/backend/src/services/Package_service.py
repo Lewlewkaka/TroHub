@@ -1,10 +1,13 @@
 from typing import List, Optional
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
-from src.schema.package import PackageCreate, PackageResponse
+from src.schema.package import PackageCreate, PackageResponse, PackageUpdate
 from src.models.Package import Package
+from src.models.Subcription import Subscription 
+from fastapi import HTTPException 
 
 # ============================================================
 # CRUD CƠ BẢN: PACKAGE (GÓI DỊCH VỤ)
@@ -34,32 +37,49 @@ def add_package(session: Session, package_create: PackageCreate) -> PackageRespo
     return PackageResponse.model_validate(pkg)
 
 
-def update_package(
-    session: Session, 
-    package_id: UUID, 
-    new_package: PackageCreate
-) -> Optional[PackageResponse]:
-    """Cập nhật thông tin gói cước (Yêu cầu truyền đủ các trường)"""
+def update_package(session: Session, package_id: UUID, new_package: PackageUpdate) -> Optional[PackageResponse]:
     pkg_updated = session.get(Package, package_id)
     if not pkg_updated:
         return None
-        
-    for key, value in new_package.model_dump().items():
-        setattr(pkg_updated, key, value)
-        
-    session.commit()
-    session.refresh(pkg_updated)
-    return PackageResponse.model_validate(pkg_updated)
+    try:
+        update_data = new_package.model_dump(exclude_unset=True)
+        for key, value in update_data.items():
+            setattr(pkg_updated, key, value)
+        session.commit()
+        session.refresh(pkg_updated)
+        return PackageResponse.model_validate(pkg_updated)
+    except Exception as e:
+        session.rollback()
+        raise e
 
 
 def delete_package(session: Session, package_id: UUID) -> Optional[PackageResponse]:
-    """Xóa gói cước theo ID"""
     pkg_deleted = session.get(Package, package_id)
     if not pkg_deleted:
         return None
-        
-    session.delete(pkg_deleted)
-    session.commit()
+
+    active_subs = session.scalar(
+        select(func.count())
+        .select_from(Subscription)
+        .where(
+            Subscription.packageId == package_id,
+            Subscription.status == "ACTIVE"
+        )
+    )
     
-    # Trả về data của gói vừa bị xóa để FE hiển thị thông báo
-    return PackageResponse.model_validate(pkg_deleted)
+    if active_subs > 0:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Không thể xóa! Đang có {active_subs} chủ trọ sử dụng gói này."
+        )
+
+    try:
+        session.delete(pkg_deleted)
+        session.commit()
+        return PackageResponse.model_validate(pkg_deleted)
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=400, 
+            detail="Không thể xóa gói này do vướng dữ liệu liên quan trong hệ thống."
+        )

@@ -19,3 +19,11 @@ class PackageResponse(PackageCreate):
     @field_serializer('price')
     def serialize_price(self, price: Decimal, _info):
         return float(price)
+
+class PackageUpdate(PackageCreate):
+    name: Optional[str] = None
+    price: Optional[Decimal] = None
+    durationDays: Optional[int] = None
+    maxHouses: Optional[int] = None
+    maxRooms: Optional[int] = None
+    description: Optional[str] = None

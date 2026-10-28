@@ -38,20 +38,6 @@ export default function ServiceCard({
               </h3>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => onToggleStatus && onToggleStatus(item.id)}
-            className="cursor-pointer"
-          >
-            <Badge
-              variant={item.isActive ? "success" : "neutral"}
-              dot
-              size="xs"
-            >
-              {item.isActive ? "Hoạt động" : "Tạm dừng"}
-            </Badge>
-          </button>
         </div>
 
         {/* Mô tả dịch vụ */}
