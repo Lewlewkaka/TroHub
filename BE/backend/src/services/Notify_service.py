@@ -100,8 +100,6 @@ def get_recipients(session: Session, sender: User) -> dict:
         }
 
     if sender.role == "LANDLORD":
-        # SỬA LỖI TẠI ĐÂY: h."landlordId" thay vì h."landlord_id"
-        # Và các cột khác cũng đảm bảo đúng camelCase ("tenantId", "contractId", ...)
         sql = text("""
             SELECT DISTINCT
                 u.id, u.name, u.email,
@@ -151,14 +149,7 @@ def get_recipients(session: Session, sender: User) -> dict:
     raise PermissionError("Chỉ Admin và Landlord mới gửi thông báo")
 
 
-def send_notifications(
-    session: Session,
-    sender: User,
-    receiver_ids: list[UUID],
-    title: str,
-    content: str,
-    type: str = "ANNOUNCEMENT",
-) -> dict:
+def send_notifications(session: Session, sender: User, receiver_ids: list[UUID], title: str, content: str, type: str = "ANNOUNCEMENT",) -> dict:
     if not receiver_ids:
         raise ValueError("Danh sách người nhận trống")
 

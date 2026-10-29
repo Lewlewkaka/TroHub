@@ -1,40 +1,57 @@
 from typing import List, Optional
+from uuid import UUID
+from sqlalchemy import select, func, or_
 from sqlalchemy.orm import Session
-from src.schema.ticket import TicketCreate, TicketResponse
+
+from src.schema.ticket import TicketCreate, TicketResponse, TicketUpdate
 from src.models.Ticket import Ticket
 from src.models.Enum import TicketStatus
-from uuid import UUID
+from src.models.User import User
+from src.models.TicketReply import TicketReply
+from src.models.Room import Room
 
 
-# Lấy thông tin 1 sự cố/yêu cầu sửa chữa theo id
 def get_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
-    stmt = session.query(Ticket).where(Ticket.id == ticket_id)
-    ticket = session.scalars(stmt).one_or_none()
-    if ticket is None:
+    """Lấy thông tin 1 sự cố theo ID (Tối ưu bằng session.get)"""
+    ticket = session.get(Ticket, ticket_id)
+    if not ticket:
         return None
     return TicketResponse.model_validate(ticket)
 
 
-# Lấy danh sách sự cố (có thể lọc theo roomId, người tạo, hoặc trạng thái)
 def get_tickets(
     session: Session,
     room_id: Optional[UUID] = None,
     created_by: Optional[UUID] = None,
     status: Optional[TicketStatus] = None,
+    landlord_id: Optional[UUID] = None,
 ) -> List[TicketResponse]:
-    stmt = session.query(Ticket)
+    """Lấy danh sách sự cố (có thể lọc theo phòng, người tạo, trạng thái, chủ trọ)"""
+    stmt = select(Ticket)
+
     if room_id is not None:
         stmt = stmt.where(Ticket.roomId == room_id)
     if created_by is not None:
         stmt = stmt.where(Ticket.createdBy == created_by)
     if status is not None:
         stmt = stmt.where(Ticket.status == status)
+    if landlord_id is not None:
+        # Ticket do chính chủ trọ tạo HOẶC thuộc phòng của chủ trọ đó
+        stmt = stmt.outerjoin(Room, Room.id == Ticket.roomId).where(
+            or_(Ticket.createdBy == landlord_id, Room.landlordId == landlord_id)
+        )
+
+    # Sắp xếp sự cố mới nhất lên đầu
+    stmt = stmt.order_by(Ticket.createdAt.desc())
+
     tickets = session.scalars(stmt).all()
     return [TicketResponse.model_validate(t) for t in tickets]
 
 
-# Tạo sự cố mới (gắn createdBy là người gửi yêu cầu)
-def add_ticket(session: Session, ticket_create: TicketCreate, created_by: UUID) -> TicketResponse:
+def add_ticket(
+    session: Session, ticket_create: TicketCreate, created_by: UUID
+) -> TicketResponse:
+    """Tạo sự cố mới"""
     ticket = Ticket(**ticket_create.model_dump(), createdBy=created_by)
     session.add(ticket)
     session.commit()
@@ -42,29 +59,98 @@ def add_ticket(session: Session, ticket_create: TicketCreate, created_by: UUID) 
     return TicketResponse.model_validate(ticket)
 
 
-# Xóa sự cố theo id
 def delete_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
-    stmt = session.query(Ticket).where(Ticket.id == ticket_id)
-    ticket_deleted = session.scalars(stmt).one_or_none()
-    if ticket_deleted is None:
+    """Xóa sự cố theo ID"""
+    ticket_deleted = session.get(Ticket, ticket_id)
+    if not ticket_deleted:
         return None
+
+    # Chụp dữ liệu TRƯỚC khi xóa: sau khi commit object đã bị expire,
+    # đọc lại các field sẽ ném ObjectDeletedError.
+    deleted = TicketResponse.model_validate(ticket_deleted)
+
     session.delete(ticket_deleted)
     session.commit()
-    return TicketResponse.model_validate(ticket_deleted)
+    return deleted
 
 
-# Cập nhật thông tin sự cố theo id
 def update_ticket(
     session: Session,
     ticket_id: UUID,
-    new_ticket: TicketCreate,
+    new_ticket: TicketUpdate,
 ) -> Optional[TicketResponse]:
-    stmt = session.query(Ticket).where(Ticket.id == ticket_id)
-    ticket_updated = session.scalars(stmt).one_or_none()
-    if ticket_updated is None:
+    """Cập nhật thông tin sự cố (chỉ các field được gửi lên)"""
+    ticket_updated = session.get(Ticket, ticket_id)
+    if not ticket_updated:
         return None
-    for key, value in new_ticket.model_dump().items():
-        setattr(ticket_updated, key, value)
-    session.commit()
-    session.refresh(ticket_updated)
-    return TicketResponse.model_validate(ticket_updated)
+
+    try:
+        for key, value in new_ticket.model_dump(exclude_unset=True).items():
+            setattr(ticket_updated, key, value)
+
+        session.commit()
+        session.refresh(ticket_updated)
+        return TicketResponse.model_validate(ticket_updated)
+    except Exception as e:
+        session.rollback()
+        raise e
+
+
+def get_landlord_id_of_ticket(session: Session, ticket: Ticket) -> Optional[UUID]:
+    """Lấy landlordId của phòng gắn với ticket (None nếu ticket không gắn phòng)"""
+    if not ticket.roomId:
+        return None
+    return session.scalar(select(Room.landlordId).where(Room.id == ticket.roomId))
+
+
+def user_can_access_ticket(session: Session, ticket: Ticket, user: User) -> bool:
+    """Admin, người tạo, người được giao hoặc chủ trọ của phòng đều xem được"""
+    if user.role == "SUPER_ADMIN":
+        return True
+    if ticket.createdBy == user.id or ticket.assignedTo == user.id:
+        return True
+    return get_landlord_id_of_ticket(session, ticket) == user.id
+
+
+def get_admin_tickets_view(session: Session):
+    """Lấy danh sách ticket kèm thông tin người gửi và số lượng reply"""
+    # Đếm số lượng reply cho mỗi ticket (dùng subquery)
+    reply_count_subq = (
+        select(TicketReply.ticketId, func.count(TicketReply.id).label("replyCount"))
+        .group_by(TicketReply.ticketId)
+        .subquery()
+    )
+
+    stmt = (
+        select(
+            Ticket,
+            User.name.label("senderName"),
+            User.role.label("senderRole"),
+            User.email.label("senderEmail"),
+            func.coalesce(reply_count_subq.c.replyCount, 0).label("replyCount"),
+        )
+        .select_from(Ticket)
+        .join(User, User.id == Ticket.createdBy)
+        .outerjoin(reply_count_subq, reply_count_subq.c.ticketId == Ticket.id)
+        .order_by(Ticket.createdAt.desc())
+    )
+
+    results = session.execute(stmt).all()
+
+    return [
+        {
+            "id": str(t.id),
+            "title": t.title,
+            "description": t.description,
+            "status": t.status.value if t.status else None,
+            "roomId": str(t.roomId) if t.roomId else None,
+            "assignedTo": str(t.assignedTo) if t.assignedTo else None,
+            "createdAt": t.createdAt.isoformat() if t.createdAt else None,
+            "updatedAt": t.updatedAt.isoformat() if t.updatedAt else None,
+            "senderName": sender_name,
+            "senderRole": sender_role,
+            "senderEmail": sender_email,
+            "replyCount": reply_count,
+        }
+        for t, sender_name, sender_role, sender_email, reply_count in results
+    ]

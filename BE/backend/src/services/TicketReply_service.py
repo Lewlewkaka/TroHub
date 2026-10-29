@@ -1,0 +1,102 @@
+from typing import List
+from uuid import UUID
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from src.schema.ticket_reply import TicketReplyCreate, TicketReplyResponse
+from src.models.Ticket import Ticket
+from src.models.TicketReply import TicketReply
+from src.models.User import User
+from src.models.Image import Image
+from src.models.Enum import ReplyAuthorRole
+
+
+def create_reply(
+    session: Session,
+    reply_in: TicketReplyCreate,
+    author: User,
+    author_role: ReplyAuthorRole,
+) -> TicketReplyResponse:
+    """Tạo phản hồi mới cho ticket"""
+    if not reply_in.ticketId:
+        raise ValueError("Thiếu ticketId")
+
+    ticket = session.get(Ticket, reply_in.ticketId)
+    if not ticket:
+        raise ValueError("Ticket không tồn tại")
+
+    reply = TicketReply(
+        ticketId=ticket.id,
+        authorId=author.id,
+        authorRole=author_role,
+        content=reply_in.content.strip(),
+    )
+    session.add(reply)
+    session.commit()
+    session.refresh(reply)
+
+    # Lấy avatar tác giả để trả về luôn cho FE
+    avatar = session.scalar(
+        select(Image.url).where(Image.userId == author.id).limit(1)
+    )
+
+    return TicketReplyResponse(
+        id=reply.id,
+        ticketId=reply.ticketId,
+        authorId=reply.authorId,
+        authorRole=reply.authorRole,
+        content=reply.content,
+        createdAt=reply.createdAt,
+        authorName=author.name or "Người dùng",
+        authorAvatar=avatar,
+    )
+
+
+def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReplyResponse]:
+    """Lấy toàn bộ phản hồi của 1 ticket (Sắp xếp từ cũ đến mới)"""
+    stmt = (
+        select(TicketReply, User.name)
+        .select_from(TicketReply)
+        .join(User, User.id == TicketReply.authorId)
+        .where(TicketReply.ticketId == ticket_id)
+        .order_by(TicketReply.createdAt.asc())  # Tin nhắn cũ xếp trước
+    )
+
+    rows = session.execute(stmt).all()
+    if not rows:
+        return []
+
+    # Mỗi user có thể có nhiều ảnh -> lấy 1 avatar/user để tránh nhân đôi reply
+    author_ids = {reply.authorId for reply, _ in rows}
+    avatar_rows = session.execute(
+        select(Image.userId, Image.url)
+        .where(Image.userId.in_(author_ids))
+        .order_by(Image.createdAt.asc())
+    ).all()
+
+    avatars: dict[UUID, str] = {}
+    for user_id, url in avatar_rows:
+        avatars.setdefault(user_id, url)
+
+    result = []
+    for reply, author_name in rows:
+        res_dict = TicketReplyResponse.model_validate(reply).model_dump()
+        res_dict["authorName"] = author_name
+        res_dict["authorAvatar"] = avatars.get(reply.authorId)
+        result.append(TicketReplyResponse(**res_dict))
+
+    return result
+
+
+def delete_reply(session: Session, reply_id: UUID, user: User) -> bool:
+    """Xóa phản hồi (chỉ người tạo ra hoặc SUPER_ADMIN mới được xóa)"""
+    reply = session.get(TicketReply, reply_id)
+    if not reply:
+        return False
+
+    if reply.authorId != user.id and user.role != "SUPER_ADMIN":
+        raise PermissionError("Bạn không có quyền xóa phản hồi này")
+
+    session.delete(reply)
+    session.commit()
+    return True

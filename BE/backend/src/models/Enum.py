@@ -15,3 +15,8 @@ class TicketStatus(str, enum.Enum):
     IN_PROGRESS = "IN_PROGRESS"
     RESOLVED = "RESOLVED"
     CLOSED = "CLOSED"
+
+class ReplyAuthorRole(str, enum.Enum):
+    ADMIN = "ADMIN"
+    LANDLORD = "LANDLORD"
+    TENANT = "TENANT"

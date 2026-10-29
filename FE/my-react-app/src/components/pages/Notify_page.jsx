@@ -1,15 +1,9 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Bell, Search, CheckCheck } from "lucide-react";
+import { Bell, Search, CheckCheck, Loader2 } from "lucide-react";
 import AnnouncementCard from "../ui/NoytifyBoard";
 import Modal from "../ui/Modal";
 import AddButton from "../ui/Add_button";
-import appClient from "../services/api";
-
-// Hàm lấy Token
-const getToken = () => {
-  const u = localStorage.getItem("trohub_user");
-  return u ? JSON.parse(u)?.access_token : null;
-};
+import api from "../util/api"; // 👈 Dùng api.js cho đồng bộ
 
 // Map từ type của BE sang scope hiển thị của UI
 const SCOPE_OPTIONS = [
@@ -26,7 +20,7 @@ const TYPE_TO_SCOPE = {
   TICKET: "HỖ TRỢ",
 };
 
-// Hàm biến đổi data từ BE (phẳng) sang UI (lồng nhau)
+// Hàm biến đổi data từ BE sang UI
 const mapData = (item) => ({
   id: item.id,
   header: {
@@ -49,7 +43,7 @@ const INITIAL_FORM = {
   title: "",
   content: "",
   type: "ANNOUNCEMENT",
-  receiverIds: [], // Mảng ID người nhận
+  receiverIds: [],
 };
 
 const TABS = [
@@ -60,28 +54,24 @@ const TABS = [
 
 export default function NotificationPage() {
   const [notifications, setNotifications] = useState([]);
-  const [recipients, setRecipients] = useState([]); // Danh sách người có thể gửi
+  const [recipients, setRecipients] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [activeTab, setActiveTab] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedNotif, setSelectedNotif] = useState(null);
+
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const [sending, setSending] = useState(false); // Thêm state loading cho nút Gửi
 
   // ============================================================
   // 1. FETCH DATA TỪ API
   // ============================================================
   const fetchNotifications = async () => {
-    const token = getToken();
-    if (!token) return;
-
     try {
-      const res = await appClient.get("/notifications", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      // Map dữ liệu BE trả về thành dạng UI cần
-      setNotifications(res.data.map(mapData));
+      const res = await api.get("/notifications");
+      setNotifications(res.map(mapData)); // api.js trả thẳng mảng data
     } catch (err) {
       console.error("Lỗi tải thông báo:", err);
     } finally {
@@ -90,14 +80,9 @@ export default function NotificationPage() {
   };
 
   const fetchRecipients = async () => {
-    const token = getToken();
-    if (!token) return;
-
     try {
-      const res = await appClient.get("/notifications/recipients", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setRecipients(res.data.recipients || []);
+      const res = await api.get("/notifications/recipients");
+      setRecipients(res.recipients || []);
     } catch (err) {
       console.error("Lỗi tải danh sách người nhận:", err);
     }
@@ -109,7 +94,7 @@ export default function NotificationPage() {
   }, []);
 
   // ============================================================
-  // 2. CÁC HÀM XỬ LÝ LOGIC (Đã nối API)
+  // 2. LOGIC FILTER & ĐẾM
   // ============================================================
   const counts = useMemo(
     () => ({
@@ -137,88 +122,66 @@ export default function NotificationPage() {
     });
   }, [notifications, activeTab, searchTerm]);
 
+  // ============================================================
+  // 3. CÁC HÀM XỬ LÝ
+  // ============================================================
   const handleMarkAllRead = async () => {
-    // Optimistic Update (Cập nhật UI ngay cho mượt)
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-
-    // Gọi API ngầm
-    const token = getToken();
     try {
-      await appClient.patch(
-        "/notifications/read-all",
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
+      await api.patch("/notifications/read-all", {});
     } catch (err) {
       console.error(err);
     }
   };
 
   const handleClickCard = async (item) => {
-    // 1. Cập nhật UI ngay
     setNotifications((prev) =>
       prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)),
     );
     setSelectedNotif({ ...item, isRead: true });
 
-    // 2. Gọi API nếu trước đó chưa đọc
     if (!item.isRead) {
-      const token = getToken();
       try {
-        await appClient.patch(
-          `/notifications/${item.id}/read`,
-          {},
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
+        await api.patch(`/notifications/${item.id}/read`, {});
       } catch (err) {
         console.error(err);
       }
     }
   };
 
+  // HÀM GỬI THÔNG BÁO (Đã gộp chung)
   const handleCreateNotification = async (e) => {
     e.preventDefault();
-    if (!formData.title.trim() || !formData.content.trim()) return;
+
+    if (!formData.title.trim() || !formData.content.trim()) {
+      alert("Vui lòng nhập tiêu đề và nội dung!");
+      return;
+    }
     if (formData.receiverIds.length === 0) {
       alert("Vui lòng chọn ít nhất 1 người nhận!");
       return;
     }
 
-    const token = getToken();
+    setSending(true);
     try {
-      const res = await appClient.post(
-        "/notifications",
-        {
-          title: formData.title.trim(),
-          content: formData.content.trim(),
-          type: formData.type,
-          receiverIds: formData.receiverIds,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      await api.post("/notifications", {
+        title: formData.title.trim(),
+        content: formData.content.trim(),
+        type: formData.type,
+        receiverIds: formData.receiverIds,
+      });
 
-      if (res.status === 201) {
-        alert("Đã gửi thông báo thành công!");
-        setFormData(INITIAL_FORM);
-        setIsAddModalOpen(false);
-        fetchNotifications(); // Tải lại danh sách
-      } else {
-        alert("Lỗi khi gửi thông báo!");
-      }
+      alert("Đã gửi thông báo thành công!");
+      setFormData(INITIAL_FORM);
+      setIsAddModalOpen(false);
+      fetchNotifications(); // Load lại danh sách
     } catch (err) {
-      console.error(err);
+      alert("Lỗi: " + err.message);
+    } finally {
+      setSending(false);
     }
   };
 
-  // Hàm chọn/bỏ chọn người nhận
   const toggleReceiver = (id) => {
     setFormData((prev) => {
       const isSelected = prev.receiverIds.includes(id);
@@ -233,14 +196,15 @@ export default function NotificationPage() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center text-sm text-gray-500">
-        Đang tải thông báo...
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      {/* HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -276,6 +240,7 @@ export default function NotificationPage() {
         </div>
       </div>
 
+      {/* TABS & SEARCH */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/60 bg-slate-100/80 p-1 dark:border-neutral-800 dark:bg-neutral-800/60">
           {TABS.map((tab) => (
@@ -315,6 +280,7 @@ export default function NotificationPage() {
         </div>
       </div>
 
+      {/* DANH SÁCH */}
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((item) => (
@@ -337,19 +303,10 @@ export default function NotificationPage() {
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
             Không có thông báo nào
           </h3>
-          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-            {searchTerm
-              ? "Thử tìm với từ khóa khác"
-              : activeTab === "UNREAD"
-                ? "Bạn đã đọc hết thông báo rồi 🎉"
-                : "Hiện tại chưa có thông báo nào"}
-          </p>
         </div>
       )}
 
-      {/* ============================================================ */}
-      {/* MODAL THÊM THÔNG BÁO MỚI */}
-      {/* ============================================================ */}
+      {/* MODAL THÊM THÔNG BÁO */}
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => {
@@ -371,12 +328,14 @@ export default function NotificationPage() {
             >
               Hủy
             </button>
+            {/* 👈 SỬA NÚT NÀY: Chỉ dùng form="..." để kích hoạt onSubmit, bỏ onClick lỗi đi */}
             <button
               type="submit"
               form="add-notification-form"
-              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 cursor-pointer"
+              disabled={sending}
+              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
             >
-              Đăng thông báo
+              {sending ? "Đang gửi..." : "Đăng thông báo"}
             </button>
           </>
         }
@@ -428,7 +387,6 @@ export default function NotificationPage() {
             />
           </div>
 
-          {/* CHỌN NGƯỜI NHẬN (MỚI THÊM) */}
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
               Người nhận <span className="text-red-500">*</span>
@@ -477,9 +435,7 @@ export default function NotificationPage() {
         </form>
       </Modal>
 
-      {/* ============================================================ */}
       {/* MODAL XEM CHI TIẾT */}
-      {/* ============================================================ */}
       <Modal
         isOpen={!!selectedNotif}
         onClose={() => setSelectedNotif(null)}

@@ -1,0 +1,234 @@
+from typing import List, Optional
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
+
+from src.config.database import get_session
+from src.models.Enum import ReplyAuthorRole, TicketStatus
+from src.models.Room import Room
+from src.models.Ticket import Ticket
+from src.models.User import User
+from src.router.auth_router import get_current_user, require_role
+from src.schema.ticket import TicketCreate, TicketResponse, TicketUpdate
+from src.schema.ticket_reply import TicketReplyCreate, TicketReplyResponse
+from src.services import TicketReply_service, Ticket_service
+
+router = APIRouter(prefix="/api/ticket", tags=["Tickets"])
+
+
+def _reply_role_of(user: User) -> ReplyAuthorRole:
+    """Map role của User sang role của người phản hồi ticket"""
+    if user.role == "SUPER_ADMIN":
+        return ReplyAuthorRole.ADMIN
+    if user.role == "LANDLORD":
+        return ReplyAuthorRole.LANDLORD
+    return ReplyAuthorRole.TENANT
+
+
+def _get_ticket_or_404(session: Session, ticket_id: UUID) -> Ticket:
+    ticket = session.get(Ticket, ticket_id)
+    if not ticket:
+        raise HTTPException(status_code=404, detail="Không tìm thấy ticket")
+    return ticket
+
+
+def _ensure_can_access(session: Session, ticket: Ticket, user: User) -> None:
+    if not Ticket_service.user_can_access_ticket(session, ticket, user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Bạn không có quyền truy cập ticket này",
+        )
+
+
+@router.get("/all")
+def get_all_ticket(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("SUPER_ADMIN")),
+):
+    """Danh sách ticket tổng hợp cho trang quản trị"""
+    try:
+        return Ticket_service.get_admin_tickets_view(session)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi tải danh sách ticket: {str(e)}",
+        )
+
+
+@router.get("", response_model=List[TicketResponse])
+def get_tickets(
+    room_id: Optional[UUID] = Query(None),
+    ticket_status: Optional[TicketStatus] = Query(None, alias="status"),
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Danh sách ticket, tự giới hạn theo quyền của người dùng"""
+    if current_user.role == "SUPER_ADMIN":
+        return Ticket_service.get_tickets(
+            session, room_id=room_id, status=ticket_status
+        )
+    if current_user.role == "LANDLORD":
+        return Ticket_service.get_tickets(
+            session,
+            room_id=room_id,
+            status=ticket_status,
+            landlord_id=current_user.id,
+        )
+    return Ticket_service.get_tickets(
+        session,
+        room_id=room_id,
+        status=ticket_status,
+        created_by=current_user.id,
+    )
+
+
+@router.get("/{ticket_id}", response_model=TicketResponse)
+def get_ticket(
+    ticket_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = _get_ticket_or_404(session, ticket_id)
+    _ensure_can_access(session, ticket, current_user)
+    return TicketResponse.model_validate(ticket)
+
+
+@router.post("", response_model=TicketResponse, status_code=status.HTTP_201_CREATED)
+def create_ticket(
+    payload: TicketCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    if payload.roomId and not session.get(Room, payload.roomId):
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+
+    data = payload.model_dump()
+    # Chỉ SUPER_ADMIN mới được giao ticket ngay khi tạo
+    if current_user.role != "SUPER_ADMIN":
+        data["assignedTo"] = None
+
+    return Ticket_service.add_ticket(
+        session, TicketCreate(**data), created_by=current_user.id
+    )
+
+
+@router.put("/{ticket_id}", response_model=TicketResponse)
+def update_ticket(
+    ticket_id: UUID,
+    payload: TicketUpdate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = _get_ticket_or_404(session, ticket_id)
+    _ensure_can_access(session, ticket, current_user)
+
+    is_admin = current_user.role == "SUPER_ADMIN"
+    is_creator = ticket.createdBy == current_user.id
+    is_landlord = (
+        Ticket_service.get_landlord_id_of_ticket(session, ticket) == current_user.id
+    )
+
+    data = payload.model_dump(exclude_unset=True)
+    if not data:
+        raise HTTPException(status_code=400, detail="Không có dữ liệu để cập nhật")
+
+    if is_admin:
+        allowed = set(data)
+    else:
+        allowed = set()
+        if is_creator:
+            allowed.update({"title", "description", "roomId", "status"})
+        if is_landlord:
+            allowed.update({"description", "status", "assignedTo"})
+        if not (is_creator or is_landlord):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Bạn không có quyền cập nhật ticket này",
+            )
+
+    filtered = {key: value for key, value in data.items() if key in allowed}
+    if not filtered:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Bạn không có quyền sửa các trường này",
+        )
+
+    return Ticket_service.update_ticket(
+        session, ticket_id, TicketUpdate(**filtered)
+    )
+
+
+@router.delete("/{ticket_id}")
+def delete_ticket(
+    ticket_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = _get_ticket_or_404(session, ticket_id)
+
+    if current_user.role != "SUPER_ADMIN" and ticket.createdBy != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Chỉ người tạo ticket hoặc SUPER_ADMIN mới được xóa",
+        )
+
+    deleted = Ticket_service.delete_ticket(session, ticket_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Không tìm thấy ticket")
+    return {"success": True, "message": "Xóa ticket thành công"}
+
+
+@router.get("/{ticket_id}/replies", response_model=List[TicketReplyResponse])
+def get_replies(
+    ticket_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = _get_ticket_or_404(session, ticket_id)
+    _ensure_can_access(session, ticket, current_user)
+    return TicketReply_service.get_replies_by_ticket(session, ticket_id)
+
+
+@router.post(
+    "/{ticket_id}/replies",
+    response_model=TicketReplyResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_reply(
+    ticket_id: UUID,
+    payload: TicketReplyCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = _get_ticket_or_404(session, ticket_id)
+    _ensure_can_access(session, ticket, current_user)
+
+    # ticketId lấy theo path để tránh FE gửi lệch
+    payload = payload.model_copy(update={"ticketId": ticket_id})
+
+    try:
+        return TicketReply_service.create_reply(
+            session,
+            payload,
+            author=current_user,
+            author_role=_reply_role_of(current_user),
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.delete("/replies/{reply_id}")
+def delete_reply(
+    reply_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        deleted = TicketReply_service.delete_reply(session, reply_id, current_user)
+    except PermissionError as e:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phản hồi")
+    return {"success": True, "message": "Xóa phản hồi thành công"}
