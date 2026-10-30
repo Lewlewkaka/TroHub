@@ -3,7 +3,7 @@ import { Bell, Search, CheckCheck, Loader2 } from "lucide-react";
 import AnnouncementCard from "../ui/NoytifyBoard";
 import Modal from "../ui/Modal";
 import AddButton from "../ui/Add_button";
-import api from "../util/api"; // 👈 Dùng api.js cho đồng bộ
+import api from "../util/api";
 
 // Map từ type của BE sang scope hiển thị của UI
 const SCOPE_OPTIONS = [

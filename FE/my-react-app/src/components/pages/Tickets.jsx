@@ -8,6 +8,8 @@ import {
   MessageSquare,
   User,
   Loader2,
+  ShieldCheck, // Icon cho hệ thống
+  Layers, // Icon cho tất cả
 } from "lucide-react";
 import Badge from "../ui/Badge";
 import api from "../util/api";
@@ -35,6 +37,10 @@ const ROLE_CONFIG = {
     label: "Người thuê",
     cls: "bg-purple-100 text-purple-700 dark:bg-purple-950/50",
   },
+  SUPER_ADMIN: {
+    label: "Hệ thống",
+    cls: "bg-rose-100 text-rose-700 dark:bg-rose-950/50",
+  },
 };
 
 export default function Tickets() {
@@ -43,11 +49,12 @@ export default function Tickets() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("OPEN");
 
-  // 1. FETCH DATA TỪ BE
+  // 👈 THÊM STATE MỚI: Lọc Nguồn ("ALL" hoặc "SYSTEM")
+  const [sourceFilter, setSourceFilter] = useState("ALL");
+
   useEffect(() => {
     const fetchTickets = async () => {
       try {
-        // Gọi API lấy data tổng hợp (Nhớ check lại URL bên Router của m)
         const data = await api.get("/api/ticket/all");
         setTickets(data);
       } catch (err) {
@@ -59,28 +66,36 @@ export default function Tickets() {
     fetchTickets();
   }, []);
 
-  // 2. ĐẾM SỐ LƯỢNG THEO TRẠNG THÁI (Động)
   const statusCounts = useMemo(() => {
     const c = { OPEN: 0, IN_PROGRESS: 0, RESOLVED: 0, CLOSED: 0 };
-    tickets.forEach((t) => {
-      c[t.status] = (c[t.status] || 0) + 1;
-    });
-    return c;
-  }, [tickets]);
 
-  // 3. LỌC DATA
+    // Chỉ đếm những ticket thỏa mãn điều kiện Nguồn (System hay All)
+    tickets
+      .filter((t) => sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN")
+      .forEach((t) => {
+        c[t.status] = (c[t.status] || 0) + 1;
+      });
+
+    return c;
+  }, [tickets, sourceFilter]);
+
   const filteredTickets = useMemo(() => {
     return tickets.filter((t) => {
+      const matchSource =
+        sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN";
+
       const matchStatus = t.status === statusFilter;
+
       const q = searchTerm.toLowerCase();
       const matchSearch =
         !q ||
         t.title?.toLowerCase().includes(q) ||
         t.senderName?.toLowerCase().includes(q) ||
         t.senderEmail?.toLowerCase().includes(q);
-      return matchStatus && matchSearch;
+
+      return matchSource && matchStatus && matchSearch;
     });
-  }, [tickets, searchTerm, statusFilter]);
+  }, [tickets, searchTerm, statusFilter, sourceFilter]);
 
   if (loading) {
     return (
@@ -109,8 +124,7 @@ export default function Tickets() {
         </div>
       </div>
 
-      {/* SEARCH */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <input
             type="text"
@@ -120,9 +134,34 @@ export default function Tickets() {
             className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
+
+        <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
+          <button
+            onClick={() => setSourceFilter("ALL")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+              sourceFilter === "ALL"
+                ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
+                : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            Tất cả
+          </button>
+          <button
+            onClick={() => setSourceFilter("SYSTEM")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+              sourceFilter === "SYSTEM"
+                ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
+                : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Hệ thống
+          </button>
+        </div>
       </div>
 
-      {/* TABS */}
+      {/* TABS TRẠNG THÁI */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {TABS.map((tab) => {
           const Icon = tab.icon;

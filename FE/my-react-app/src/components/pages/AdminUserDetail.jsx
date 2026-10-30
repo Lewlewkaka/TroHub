@@ -33,7 +33,6 @@ export default function AdminUserDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // ─── STATE ───────────────────────────────────
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -47,7 +46,6 @@ export default function AdminUserDetail() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // ─── FETCH DETAIL ────────────────────────────
   useEffect(() => {
     const token = JSON.parse(localStorage.getItem("trohub_user"))?.access_token;
     if (!token || !id) {

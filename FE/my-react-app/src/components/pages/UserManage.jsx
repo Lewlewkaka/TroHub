@@ -17,9 +17,6 @@ export default function UserManage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // ============================================================
-  // FETCH dữ liệu khi tab thay đổi
-  // ============================================================
   useEffect(() => {
     const userStr = localStorage.getItem("trohub_user");
     const token = userStr ? JSON.parse(userStr)?.access_token : null;
@@ -46,9 +43,6 @@ export default function UserManage() {
       .finally(() => setLoading(false));
   }, [role]);
 
-  // ============================================================
-  // Transform data BE → format cho UserInformation component
-  // ============================================================
   const mappedUsers = useMemo(() => {
     return users.map((u) => {
       const avatar = u.avatar || null;
@@ -119,9 +113,6 @@ export default function UserManage() {
     });
   }, [users, role]);
 
-  // ============================================================
-  // Filter search + status
-  // ============================================================
   const filteredUsers = useMemo(() => {
     return mappedUsers.filter((user) => {
       const q = searchTerm.toLowerCase();

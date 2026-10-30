@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
 from src.config.database import get_session
 from src.models.Enum import ReplyAuthorRole, TicketStatus
@@ -18,7 +19,6 @@ router = APIRouter(prefix="/api/ticket", tags=["Tickets"])
 
 
 def _reply_role_of(user: User) -> ReplyAuthorRole:
-    """Map role của User sang role của người phản hồi ticket"""
     if user.role == "SUPER_ADMIN":
         return ReplyAuthorRole.ADMIN
     if user.role == "LANDLORD":
@@ -100,17 +100,27 @@ def create_ticket(
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ):
-    if payload.roomId and not session.get(Room, payload.roomId):
-        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
-
     data = payload.model_dump()
-    # Chỉ SUPER_ADMIN mới được giao ticket ngay khi tạo
-    if current_user.role != "SUPER_ADMIN":
-        data["assignedTo"] = None
 
-    return Ticket_service.add_ticket(
-        session, TicketCreate(**data), created_by=current_user.id
-    )
+    if current_user.role == "TENANT":
+        # Tenant gửi
+        if payload.roomId:
+            room = session.get(Room, payload.roomId)
+            if not room:
+                raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+            data["assignedTo"] = room.landlordId 
+        else:
+            data["assignedTo"] = None 
+            
+    elif current_user.role == "LANDLORD":
+        # Nếu Landlord tạo, gán cho 1 ông Admin (VD: lấy ông Admin đầu tiên trong DB)
+        admin = session.scalars(select(User).where(User.role == "SUPER_ADMIN")).first()
+        data["assignedTo"] = admin.id if admin else None # 
+        
+    elif current_user.role == "SUPER_ADMIN":
+        pass
+
+    return Ticket_service.add_ticket( session, TicketCreate(**data), created_by=current_user.id)
 
 
 @router.put("/{ticket_id}", response_model=TicketResponse)
@@ -190,11 +200,7 @@ def get_replies(
     return TicketReply_service.get_replies_by_ticket(session, ticket_id)
 
 
-@router.post(
-    "/{ticket_id}/replies",
-    response_model=TicketReplyResponse,
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post("/{ticket_id}/replies",response_model=TicketReplyResponse,status_code=status.HTTP_201_CREATED,)
 def create_reply(
     ticket_id: UUID,
     payload: TicketReplyCreate,
