@@ -15,10 +15,34 @@ import Badge from "../ui/Badge";
 import api from "../util/api";
 
 const TABS = [
-  { id: "OPEN", label: "Chờ tiếp nhận", icon: AlertCircle },
-  { id: "IN_PROGRESS", label: "Đang xử lý", icon: Clock },
-  { id: "RESOLVED", label: "Đã giải quyết", icon: CheckCircle2 },
-  { id: "CLOSED", label: "Đã đóng", icon: XCircle },
+  {
+    id: "OPEN",
+    label: "Chờ tiếp nhận",
+    icon: AlertCircle,
+    iconCls:
+      "bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-1 dark:ring-amber-500/30",
+  },
+  {
+    id: "IN_PROGRESS",
+    label: "Đang xử lý",
+    icon: Clock,
+    iconCls:
+      "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-1 dark:ring-blue-500/30",
+  },
+  {
+    id: "RESOLVED",
+    label: "Đã giải quyết",
+    icon: CheckCircle2,
+    iconCls:
+      "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-1 dark:ring-emerald-500/30",
+  },
+  {
+    id: "CLOSED",
+    label: "Đã đóng",
+    icon: XCircle,
+    iconCls:
+      "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400 dark:ring-1 dark:ring-neutral-700/60",
+  },
 ];
 
 const STATUS_CONFIG = {
@@ -31,15 +55,15 @@ const STATUS_CONFIG = {
 const ROLE_CONFIG = {
   LANDLORD: {
     label: "Chủ trọ",
-    cls: "bg-blue-100 text-blue-700 dark:bg-blue-950/50",
+    cls: "bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
   },
   TENANT: {
     label: "Người thuê",
-    cls: "bg-purple-100 text-purple-700 dark:bg-purple-950/50",
+    cls: "bg-purple-50 text-purple-700 border border-purple-200/80 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30",
   },
   SUPER_ADMIN: {
     label: "Hệ thống",
-    cls: "bg-rose-100 text-rose-700 dark:bg-rose-950/50",
+    cls: "bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
   },
 };
 
@@ -179,21 +203,26 @@ export default function Tickets() {
               }`}
             >
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                  tab.id === "OPEN"
-                    ? "bg-amber-100 text-amber-600"
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                  tab.iconCls ||
+                  (tab.id === "OPEN"
+                    ? "bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-1 dark:ring-amber-500/30"
                     : tab.id === "IN_PROGRESS"
-                      ? "bg-blue-100 text-blue-600"
+                      ? "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-1 dark:ring-blue-500/30"
                       : tab.id === "RESOLVED"
-                        ? "bg-emerald-100 text-emerald-600"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-1 dark:ring-emerald-500/30"
+                        : "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400 dark:ring-1 dark:ring-neutral-700/60")
                 }`}
               >
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p
-                  className={`text-xs font-semibold ${isActive ? "text-blue-700" : "text-slate-500"}`}
+                  className={`text-xs font-semibold ${
+                    isActive
+                      ? "text-blue-600 dark:text-blue-400"
+                      : "text-slate-500 dark:text-neutral-400"
+                  }`}
                 >
                   {tab.label}
                 </p>

@@ -47,8 +47,16 @@ async function request(endpoint, options = {}) {
     // Nếu API trả về lỗi 4xx hoặc 5xx
     if (!response.ok) {
       // Ném ra lỗi kèm message từ BE (nếu có) hoặc status
-      const errorMessage =
-        data?.detail || data?.message || `Lỗi HTTP ${response.status}`;
+      const detail = data?.detail;
+      let errorMessage;
+      if (Array.isArray(detail)) {
+        // Lỗi validate 422 của FastAPI: detail là mảng object
+        errorMessage = detail.map((item) => item?.msg || String(item)).join("; ");
+      } else if (detail && typeof detail === "object") {
+        errorMessage = detail.msg || JSON.stringify(detail);
+      } else {
+        errorMessage = detail || data?.message || `Lỗi HTTP ${response.status}`;
+      }
       throw new Error(errorMessage);
     }
 

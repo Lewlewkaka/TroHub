@@ -36,3 +36,14 @@ class Response_User(BaseModel):
     address: Optional[str] = None
     bio: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
+
+class Update_Profile(BaseModel):
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    cccd: Optional[str] = None
+    cccdIssueDate: Optional[datetime] = None
+    cccdIssuePlace: Optional[str] = None
+    dob: Optional[datetime] = None
+    gender: Optional[str] = None
+    address: Optional[str] = None
+    bio: Optional[str] = None

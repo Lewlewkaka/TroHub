@@ -6,13 +6,34 @@ from uuid import UUID
 from src.config.database import get_session
 from src.router.auth_router import get_current_user, require_role
 from src.models.User import User
-from src.schema.user import Create_User, Response_User
-from src.services import User_service
+from src.schema.user import Create_User, Response_User, Update_Profile
+from src.services import User_service, User_manage_service
 
 User_router = APIRouter(
     prefix="/api/user",
     tags=["user"]
 )
+
+@User_router.get("/me")
+def get_my_profile(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    detail = User_manage_service.get_user_detail(session, current_user.id)
+    return {**detail["user"], "houses": detail.get("houses", [])}
+
+
+@User_router.put("/me", response_model=Response_User)
+def update_my_profile(
+    payload: Update_Profile,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(current_user, key, value)
+    session.commit()
+    session.refresh(current_user)
+    return Response_User.model_validate(current_user)
 
 @User_router.get("/{user_id}", response_model=Response_User)
 def get_one_user(
