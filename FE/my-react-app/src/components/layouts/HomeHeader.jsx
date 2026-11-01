@@ -10,6 +10,7 @@ import {
   User,
   ChevronDown,
 } from "lucide-react";
+import { useUser } from "../../context/UserContext";
 
 const NAV_MENUS = {
   GUEST: [
@@ -153,7 +154,8 @@ function UserDropdown({ user, onLogout }) {
   );
 }
 
-export default function HomeHeader({ user = null, onLogout = () => {} }) {
+export default function HomeHeader({ onLogout = () => {} }) {
+  const { user } = useUser();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 

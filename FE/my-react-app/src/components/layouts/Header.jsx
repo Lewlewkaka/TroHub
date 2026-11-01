@@ -2,8 +2,22 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Menu, ChevronLeft, ChevronRight, Bell, Sun, Moon } from "lucide-react";
 import SearchBar from "../ui/SearchBar";
+import { useUser } from "../../context/UserContext";
 
-export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen, user }) {
+export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
+  // Lấy user từ Context thay vì nhận props -> không cần truyền user qua App nữa
+  const { user } = useUser();
+
+  // Nhãn vai trò hiển thị cạnh tên
+  const roleLabel =
+    user?.role === "SUPER_ADMIN"
+      ? "Quản trị viên"
+      : user?.role === "LANDLORD"
+        ? "Chủ trọ"
+        : user?.role === "TENANT"
+          ? "Khách thuê"
+          : "Thành viên";
+
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window !== "undefined") {
       const savedTheme = localStorage.getItem("theme");
@@ -84,10 +98,22 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen, use
           title="Xem thông tin cá nhân"
         >
           <img
-            src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "Admin")}`}
+            src={
+              user?.avatar ||
+              `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "Admin")}`
+            }
             alt="Avatar"
             className="h-7 w-7 rounded-full bg-slate-100 dark:bg-slate-800"
           />
+          {/* Tên + vai trò, giống khối user bên HomeHeader */}
+          <div className="hidden sm:flex flex-col text-left leading-tight">
+            <span className="max-w-[120px] truncate text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+              {user?.name || "Người dùng"}
+            </span>
+            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+              {roleLabel}
+            </span>
+          </div>
         </Link>
       </div>
     </header>

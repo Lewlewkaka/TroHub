@@ -4,12 +4,11 @@ import {
   Routes,
   Route,
   Navigate,
-  Outlet,
 } from "react-router-dom";
 import Sidebar from "./components/layouts/Sidebar";
 import Header from "./components/layouts/Header";
-import HomeHeader from "./components/layouts/HomeHeader";
 import HomeLayout from "./components/layouts/HomeLayout";
+import { useUser } from "./context/UserContext";
 
 // ============================================================
 // PAGES — PUBLIC
@@ -52,7 +51,6 @@ import TenantPortal from "./components/pages/TenantPortal";
 // ============================================================
 // ICONS
 // ============================================================
-import { LogOut } from "lucide-react";
 
 // ============================================================
 // MAIN LAYOUT — Dùng cho Admin + Landlord
@@ -69,7 +67,6 @@ function MainLayout({ user, onLogout }) {
         isExpanded={isExpanded}
         isMobileOpen={isMobileOpen}
         setIsMobileOpen={setIsMobileOpen}
-        user={user}
         onLogout={onLogout}
       />
 
@@ -82,19 +79,17 @@ function MainLayout({ user, onLogout }) {
           isExpanded={isExpanded}
           setIsExpanded={setIsExpanded}
           setIsMobileOpen={setIsMobileOpen}
-          user={user}
-          onLogout={onLogout}
         />
 
         <main className="flex-1 p-6 lg:p-8">
           <Routes>
             {/* ROUTES CHUNG (đã login) */}
-            <Route path="profile" element={<UserProfile user={user} />} />
+            <Route path="profile" element={<UserProfile />} />
             <Route
               path="dashboard/profile"
-              element={<UserProfile user={user} />}
+              element={<UserProfile />}
             />
-            <Route path="admin/profile" element={<UserProfile user={user} />} />
+            <Route path="admin/profile" element={<UserProfile />} />
 
             {/* ADMIN ROUTES */}
             {isAdmin && (
@@ -104,6 +99,7 @@ function MainLayout({ user, onLogout }) {
                 <Route path="admin/usersmanage/:id" element={<AdminUserDetail />} />
                 <Route path="admin/packages" element={<PackagesPage />} />
                 <Route path="admin/tickets" element={<Tickets />} />
+                <Route path="admin/tickets/:id" element={<Tickets />} />
                 <Route path="admin/setting" element={<SettingsSystem />} />
                 <Route path="admin/listings" element={<NotificationPage />} />
               </>
@@ -154,6 +150,9 @@ function MainLayout({ user, onLogout }) {
 // APP — Root component
 // ============================================================
 export default function App() {
+  // Context dùng chung cho Header/Sidebar/HomeHeader
+  const { setUser: setContextUser, refreshUser } = useUser();
+
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const saved = localStorage.getItem("trohub_user");
@@ -170,11 +169,16 @@ export default function App() {
     };
     setCurrentUser(userData);
     localStorage.setItem("trohub_user", JSON.stringify(userData));
+    // Cập nhật Context ngay để Header/Sidebar có tên + role tức thì,
+    // sau đó refreshUser() gọi /api/user/me để lấy thêm avatar/houses...
+    setContextUser(userData);
+    refreshUser();
   };
 
   const handleLogout = () => {
     setCurrentUser(null);
-    localStorage.removeItem("trohub_user");
+    // setUser(null) xoá luôn state context + localStorage "trohub_user"
+    setContextUser(null);
   };
 
   // Đồng bộ dark mode toàn app: đọc từ localStorage và áp dụng class "dark" lên <html>
@@ -211,7 +215,7 @@ export default function App() {
         {/* ===================================================== */}
         <Route
           element={
-            <HomeLayout user={currentUser} onLogout={handleLogout} />
+            <HomeLayout onLogout={handleLogout} />
           }
         >
           <Route path="/" element={<HomePage user={currentUser} />} />
@@ -252,7 +256,7 @@ export default function App() {
                 <Navigate to="/login" replace />
               ) : (
                 <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                  <UserProfile user={currentUser} />
+                  <UserProfile />
                 </main>
               )
             }

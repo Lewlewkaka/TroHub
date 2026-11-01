@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Clock,
@@ -10,9 +11,11 @@ import {
   Loader2,
   ShieldCheck, // Icon cho hệ thống
   Layers, // Icon cho tất cả
+  ChevronRight,
 } from "lucide-react";
 import Badge from "../ui/Badge";
 import api from "../util/api";
+import TicketDetail from "./TicketDetail";
 
 const TABS = [
   {
@@ -68,7 +71,11 @@ const ROLE_CONFIG = {
 };
 
 export default function Tickets() {
+  const { id: routeTicketId } = useParams();
+  const navigate = useNavigate();
+
   const [tickets, setTickets] = useState([]);
+  const [selectedTicket, setSelectedTicket] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("OPEN");
@@ -89,6 +96,37 @@ export default function Tickets() {
     };
     fetchTickets();
   }, []);
+
+  // Đồng bộ URL route params với selectedTicket
+  useEffect(() => {
+    if (routeTicketId) {
+      if (tickets.length > 0) {
+        const found = tickets.find((t) => String(t.id) === String(routeTicketId));
+        if (found) {
+          setSelectedTicket(found);
+        } else {
+          api
+            .get(`/api/ticket/${routeTicketId}`)
+            .then((data) => setSelectedTicket(data))
+            .catch((err) => console.error("Không tìm thấy ticket:", err));
+        }
+      }
+    } else {
+      setSelectedTicket(null);
+    }
+  }, [routeTicketId, tickets]);
+
+  const handleTicketUpdated = (updated) => {
+    setSelectedTicket((prev) => (prev ? { ...prev, ...updated } : prev));
+    setTickets((prev) =>
+      prev.map((t) => (String(t.id) === String(updated.id) ? { ...t, ...updated } : t))
+    );
+  };
+
+  const handleBack = () => {
+    setSelectedTicket(null);
+    navigate("/admin/tickets");
+  };
 
   const statusCounts = useMemo(() => {
     const c = { OPEN: 0, IN_PROGRESS: 0, RESOLVED: 0, CLOSED: 0 };
@@ -126,6 +164,16 @@ export default function Tickets() {
       <div className="flex justify-center items-center h-64">
         <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
       </div>
+    );
+  }
+
+  if (selectedTicket) {
+    return (
+      <TicketDetail
+        ticket={selectedTicket}
+        onBack={handleBack}
+        onTicketUpdated={handleTicketUpdated}
+      />
     );
   }
 
@@ -247,15 +295,24 @@ export default function Tickets() {
             return (
               <div
                 key={ticket.id}
-                className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900"
+                onClick={() => {
+                  setSelectedTicket(ticket);
+                  navigate(`/admin/tickets/${ticket.id}`);
+                }}
+                className="group relative cursor-pointer rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-500/30"
               >
-                <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className="flex items-center justify-between gap-2 mb-2">
                   <Badge variant={statusCfg.variant} dot size="xs">
                     {statusCfg.label}
                   </Badge>
+
+                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    <span>Xem & phản hồi</span>
+                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
                 </div>
 
-                <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                   {ticket.title}
                 </h3>
                 <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-neutral-400">
@@ -279,7 +336,7 @@ export default function Tickets() {
                     {new Date(ticket.createdAt).toLocaleString("vi-VN")}
                   </span>
                   {ticket.replyCount > 0 && (
-                    <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                    <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium">
                       <MessageSquare className="h-3 w-3" />
                       {ticket.replyCount} phản hồi
                     </span>

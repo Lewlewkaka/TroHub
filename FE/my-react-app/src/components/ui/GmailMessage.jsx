@@ -1,0 +1,175 @@
+import React, { useState } from "react";
+import {
+  Star,
+  Smile,
+  CornerUpLeft,
+  MoreVertical,
+  ChevronDown,
+} from "lucide-react";
+
+export default function GmailMessage({
+  senderName = "Người gửi",
+  senderEmail = "user@example.com",
+  recipientName = "Ban Quản Trị",
+  recipientEmail = "support@system.com",
+  createdAt,
+  content,
+  onReply,
+  avatarBg = "bg-[#c0392b]",
+}) {
+  const [isStarred, setIsStarred] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+
+  // Lấy ký tự đầu tiên cho Avatar
+  const initial = (senderName || "U").trim().charAt(0).toUpperCase();
+
+  // Định dạng ngày giờ chuẩn tiếng Việt như Gmail (vd: 07:02 Thứ 4, 28 thg 10)
+  const formatGmailTime = (isoString) => {
+    if (!isoString) return "";
+    try {
+      const date = new Date(isoString);
+      const days = [
+        "Chủ Nhật",
+        "Thứ 2",
+        "Thứ 3",
+        "Thứ 4",
+        "Thứ 5",
+        "Thứ 6",
+        "Thứ 7",
+      ];
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const dayName = days[date.getDay()];
+      const day = date.getDate();
+      const month = date.getMonth() + 1;
+
+      // Tính khoảng thời gian tương đối
+      const diffDays = Math.floor(
+        (new Date().getTime() - date.getTime()) / (1000 * 3600 * 24)
+      );
+      const relative =
+        diffDays <= 0
+          ? "hôm nay"
+          : diffDays === 1
+          ? "hôm qua"
+          : `${diffDays} ngày trước`;
+
+      return `${hours}:${minutes} ${dayName}, ${day} thg ${month} (${relative})`;
+    } catch {
+      return isoString;
+    }
+  };
+
+  return (
+    <div className="py-2">
+      {/* SENDER INFO & ACTIONS ROW */}
+      <div className="flex items-start justify-between gap-4">
+        {/* Left: Avatar & Names */}
+        <div className="flex items-start gap-3">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white shadow-xs ${avatarBg}`}
+          >
+            {initial}
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-1.5 leading-snug">
+              <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                {senderName}
+              </span>
+              <span className="text-xs text-neutral-500 dark:text-neutral-400 font-normal">
+                &lt;{senderEmail}&gt;
+              </span>
+            </div>
+
+            {/* Đến ... dropdown indicator */}
+            <div className="relative mt-0.5">
+              <button
+                type="button"
+                onClick={() => setShowDetails(!showDetails)}
+                className="inline-flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 transition"
+              >
+                <span>đến {recipientEmail ? recipientEmail.split("@")[0] : recipientName}</span>
+                <ChevronDown className="w-3 h-3" />
+              </button>
+
+              {/* Chi tiết người nhận (khi bấm vào dropdown) */}
+              {showDetails && (
+                <div className="absolute left-0 top-full mt-1 z-20 w-72 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-800 text-xs space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-neutral-400">Từ:</span>
+                    <span className="font-medium text-neutral-800 dark:text-neutral-200">
+                      {senderName} &lt;{senderEmail}&gt;
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-neutral-400">Đến:</span>
+                    <span className="font-medium text-neutral-800 dark:text-neutral-200">
+                      {recipientName} &lt;{recipientEmail}&gt;
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-neutral-400">Thời gian:</span>
+                    <span className="text-neutral-700 dark:text-neutral-300">
+                      {formatGmailTime(createdAt)}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Date and Action Icons */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="hidden sm:inline text-xs text-neutral-500 dark:text-neutral-400 mr-1">
+            {formatGmailTime(createdAt)}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setIsStarred(!isStarred)}
+            title="Gắn dấu sao"
+            className={`p-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition ${
+              isStarred
+                ? "text-amber-400 fill-amber-400"
+                : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700"
+            }`}
+          >
+            <Star className={`w-4 h-4 ${isStarred ? "fill-amber-400" : ""}`} />
+          </button>
+
+          <button
+            type="button"
+            title="Thêm phản ứng biểu tượng cảm xúc"
+            className="p-1.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+          >
+            <Smile className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onReply}
+            title="Trả lời"
+            className="p-1.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+          >
+            <CornerUpLeft className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            title="Khác"
+            className="p-1.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+          >
+            <MoreVertical className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* MESSAGE BODY */}
+      <div className="mt-5 pl-13 text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap font-sans">
+        {content}
+      </div>
+    </div>
+  );
+}

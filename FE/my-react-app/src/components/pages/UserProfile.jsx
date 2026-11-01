@@ -15,9 +15,11 @@ import Badge from "../ui/Badge";
 import ProfileHero from "../ui/ProfileHero";
 import IdentityInfoCard from "../ui/IdentityInfoCard";
 import BankInfoCard from "../ui/BankInfoCard";
-import api from "../util/api"; // 👈 1. Import api
+import api from "../util/api";
+import { useUser } from "../../context/UserContext";
 
 export default function UserProfile() {
+  const { refreshUser } = useUser();
   const location = useLocation();
   const isDashboard =
     location.pathname.startsWith("/dashboard") ||
@@ -133,6 +135,8 @@ export default function UserProfile() {
         bio: formData.bio.trim() || null,
       };
       await api.put("/api/user/me", payload);
+      // Đồng bộ Context -> Header/Sidebar đổi tên, avatar ngay không cần F5
+      await refreshUser();
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {

@@ -4,6 +4,7 @@ import {
   LayoutDashboard, DoorClosed, ReceiptText, Users, FileSignature, FileSpreadsheet, CreditCard, Zap,
   Wrench, UserCog, X, LogOut, CircleCheck, Package, ClipboardList, Headset, Settings
 } from "lucide-react";
+import { useUser } from "../../context/UserContext";
 
 const LANDLORD_ITEMS = [
   { path: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
@@ -28,7 +29,8 @@ const ADMIN_MENU = [
   { path: "/admin/setting", label: "Cấu hình hệ thống", icon: Settings },    
 ];
 
-export default function Sidebar({ isExpanded = true, isMobileOpen = false, setIsMobileOpen, user, onLogout }) {
+export default function Sidebar({ isExpanded = true, isMobileOpen = false, setIsMobileOpen, onLogout }) {
+  const { user } = useUser();
   const location = useLocation();
   const MENU_ITEMS = user?.role === "SUPER_ADMIN" ? ADMIN_MENU : LANDLORD_ITEMS;
   const roleLabel = user?.role === "SUPER_ADMIN" ? "Quản trị viên" : (user?.role === "LANDLORD" ? "Chủ trọ" : "Người thuê");
@@ -111,7 +113,10 @@ export default function Sidebar({ isExpanded = true, isMobileOpen = false, setIs
               title="Xem thông tin cá nhân"
             >
               <img
-                src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "SUPER_ADMIN")}`}
+                src={
+                  user?.avatar ||
+                  `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "SUPER_ADMIN")}`
+                }
                 alt="Avatar"
                 className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 shrink-0"
               />
