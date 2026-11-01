@@ -79,8 +79,9 @@ export function UserProvider({ children }) {
     setLoading(true);
     try {
       const data = await api.get("/api/user/me");
+      const profile = data?.user ? { ...data.user, ...data } : data;
       // stored đứng sau prev để giữ access_token; data đứng cuối để lấy dữ liệu mới
-      setUser((prev) => ({ ...prev, ...stored, ...data }));
+      setUser((prev) => ({ ...prev, ...stored, ...profile }));
       return data;
     } catch (err) {
       console.error("Lỗi lấy thông tin user:", err.message);

@@ -20,7 +20,7 @@ def get_my_profile(
     current_user: User = Depends(get_current_user),
 ):
     detail = User_manage_service.get_user_detail(session, current_user.id)
-    return {**detail["user"], "houses": detail.get("houses", [])}
+    return detail
 
 
 @User_router.put("/me", response_model=Response_User)

@@ -100,11 +100,9 @@ def update_ticket(
     ticket_updated = session.get(Ticket, ticket_id)
     if not ticket_updated:
         return None
-
     try:
         for key, value in new_ticket.model_dump(exclude_unset=True).items():
             setattr(ticket_updated, key, value)
-
         session.commit()
         session.refresh(ticket_updated)
         return TicketResponse.model_validate(ticket_updated)
