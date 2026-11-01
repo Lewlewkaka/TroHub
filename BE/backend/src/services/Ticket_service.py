@@ -1,7 +1,7 @@
 from typing import List, Optional
 from uuid import UUID
 from sqlalchemy import select, func, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from src.schema.ticket import TicketCreate, TicketResponse, TicketUpdate
 from src.models.Ticket import Ticket
@@ -9,6 +9,23 @@ from src.models.Enum import TicketStatus
 from src.models.User import User
 from src.models.TicketReply import TicketReply
 from src.models.Room import Room
+from src.models.Image import Image
+
+
+def _avatar_map(session: Session, user_ids) -> dict:
+    """{userId: url ảnh mới nhất} — lấy 1 avatar/user để tránh nhân đôi dòng."""
+    ids = [uid for uid in user_ids if uid]
+    if not ids:
+        return {}
+    rows = session.execute(
+        select(Image.userId, Image.url)
+        .where(Image.userId.in_(ids))
+        .order_by(Image.userId, Image.createdAt.desc())
+    ).all()
+    avatars = {}
+    for uid, url in rows:
+        avatars.setdefault(uid, url)
+    return avatars
 
 
 def get_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
@@ -113,7 +130,10 @@ def user_can_access_ticket(session: Session, ticket: Ticket, user: User) -> bool
 
 
 def get_admin_tickets_view(session: Session):
-    """Lấy danh sách ticket kèm thông tin người gửi và số lượng reply"""
+    """Lấy danh sách ticket kèm thông tin người gửi, người nhận và số lượng reply"""
+    # Alias User cho người được giao (người nhận)
+    Assignee = aliased(User)
+
     # Đếm số lượng reply cho mỗi ticket (dùng subquery)
     reply_count_subq = (
         select(TicketReply.ticketId, func.count(TicketReply.id).label("replyCount"))
@@ -127,15 +147,24 @@ def get_admin_tickets_view(session: Session):
             User.name.label("senderName"),
             User.role.label("senderRole"),
             User.email.label("senderEmail"),
+            Assignee.name.label("assigneeName"),
+            Assignee.email.label("assigneeEmail"),
             func.coalesce(reply_count_subq.c.replyCount, 0).label("replyCount"),
         )
         .select_from(Ticket)
         .join(User, User.id == Ticket.createdBy)
+        .outerjoin(Assignee, Assignee.id == Ticket.assignedTo)
         .outerjoin(reply_count_subq, reply_count_subq.c.ticketId == Ticket.id)
         .order_by(Ticket.createdAt.desc())
     )
 
     results = session.execute(stmt).all()
+
+    # Lấy avatar của cả người gửi và người nhận trong 1 query
+    avatars = _avatar_map(
+        session,
+        {t.createdBy for t, *_ in results} | {t.assignedTo for t, *_ in results},
+    )
 
     return [
         {
@@ -145,12 +174,17 @@ def get_admin_tickets_view(session: Session):
             "status": t.status.value if t.status else None,
             "roomId": str(t.roomId) if t.roomId else None,
             "assignedTo": str(t.assignedTo) if t.assignedTo else None,
+            "createdBy": str(t.createdBy) if t.createdBy else None,
             "createdAt": t.createdAt.isoformat() if t.createdAt else None,
             "updatedAt": t.updatedAt.isoformat() if t.updatedAt else None,
             "senderName": sender_name,
             "senderRole": sender_role,
             "senderEmail": sender_email,
+            "senderAvatar": avatars.get(t.createdBy),
+            "assigneeName": assignee_name,
+            "assigneeEmail": assignee_email,
+            "assigneeAvatar": avatars.get(t.assignedTo) if t.assignedTo else None,
             "replyCount": reply_count,
         }
-        for t, sender_name, sender_role, sender_email, reply_count in results
+        for t, sender_name, sender_role, sender_email, assignee_name, assignee_email, reply_count in results
     ]

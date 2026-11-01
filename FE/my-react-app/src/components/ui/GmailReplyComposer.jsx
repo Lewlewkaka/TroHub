@@ -30,6 +30,7 @@ import {
 export default function GmailReplyComposer({
   recipientEmail = "user@student.ctu.edu.vn",
   senderName = "Tôi",
+  senderAvatar,
   avatarBg = "bg-[#c0392b]",
   onSend,
   onDiscard,
@@ -66,11 +67,19 @@ export default function GmailReplyComposer({
   return (
     <div className="flex items-start gap-3 pt-4">
       {/* Cột trái: Avatar của người trả lời */}
-      <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white shadow-xs ${avatarBg}`}
-      >
-        {initial}
-      </div>
+      {senderAvatar ? (
+        <img
+          src={senderAvatar}
+          alt={senderName}
+          className="h-10 w-10 shrink-0 rounded-full object-cover shadow-xs bg-neutral-100 dark:bg-neutral-800"
+        />
+      ) : (
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white shadow-xs ${avatarBg}`}
+        >
+          {initial}
+        </div>
+      )}
 
       {/* Cột phải: Toàn bộ Khung Soạn Thảo của Gmail */}
       <div className="flex-1 rounded-2xl border border-neutral-300 bg-white shadow-xs dark:border-neutral-700 dark:bg-neutral-900 overflow-hidden">

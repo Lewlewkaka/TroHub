@@ -35,9 +35,12 @@ def create_reply(
     session.commit()
     session.refresh(reply)
 
-    # Lấy avatar tác giả để trả về luôn cho FE
+    # Lấy avatar tác giả để trả về luôn cho FE (ảnh mới nhất)
     avatar = session.scalar(
-        select(Image.url).where(Image.userId == author.id).limit(1)
+        select(Image.url)
+        .where(Image.userId == author.id)
+        .order_by(Image.createdAt.desc())
+        .limit(1)
     )
 
     return TicketReplyResponse(
@@ -48,6 +51,7 @@ def create_reply(
         content=reply.content,
         createdAt=reply.createdAt,
         authorName=author.name or "Người dùng",
+        authorEmail=author.email,
         authorAvatar=avatar,
     )
 
@@ -55,7 +59,7 @@ def create_reply(
 def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReplyResponse]:
     """Lấy toàn bộ phản hồi của 1 ticket (Sắp xếp từ cũ đến mới)"""
     stmt = (
-        select(TicketReply, User.name)
+        select(TicketReply, User.name, User.email)
         .select_from(TicketReply)
         .join(User, User.id == TicketReply.authorId)
         .where(TicketReply.ticketId == ticket_id)
@@ -66,12 +70,12 @@ def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReply
     if not rows:
         return []
 
-    # Mỗi user có thể có nhiều ảnh -> lấy 1 avatar/user để tránh nhân đôi reply
-    author_ids = {reply.authorId for reply, _ in rows}
+    # Mỗi user có thể có nhiều ảnh -> lấy avatar mới nhất/user để tránh nhân đôi reply
+    author_ids = {reply.authorId for reply, _, _ in rows}
     avatar_rows = session.execute(
         select(Image.userId, Image.url)
         .where(Image.userId.in_(author_ids))
-        .order_by(Image.createdAt.asc())
+        .order_by(Image.userId, Image.createdAt.desc())
     ).all()
 
     avatars: dict[UUID, str] = {}
@@ -79,9 +83,10 @@ def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReply
         avatars.setdefault(user_id, url)
 
     result = []
-    for reply, author_name in rows:
+    for reply, author_name, author_email in rows:
         res_dict = TicketReplyResponse.model_validate(reply).model_dump()
         res_dict["authorName"] = author_name
+        res_dict["authorEmail"] = author_email
         res_dict["authorAvatar"] = avatars.get(reply.authorId)
         result.append(TicketReplyResponse(**res_dict))
 

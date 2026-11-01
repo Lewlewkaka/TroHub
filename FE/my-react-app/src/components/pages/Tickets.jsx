@@ -9,8 +9,8 @@ import {
   MessageSquare,
   User,
   Loader2,
-  ShieldCheck, // Icon cho hệ thống
-  Layers, // Icon cho tất cả
+  ShieldCheck,
+  Layers,
   ChevronRight,
 } from "lucide-react";
 import Badge from "../ui/Badge";
@@ -23,28 +23,27 @@ const TABS = [
     label: "Chờ tiếp nhận",
     icon: AlertCircle,
     iconCls:
-      "bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-1 dark:ring-amber-500/30",
+      "bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
   },
   {
     id: "IN_PROGRESS",
     label: "Đang xử lý",
     icon: Clock,
-    iconCls:
-      "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-1 dark:ring-blue-500/30",
+    iconCls: "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
   },
   {
     id: "RESOLVED",
     label: "Đã giải quyết",
     icon: CheckCircle2,
     iconCls:
-      "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-1 dark:ring-emerald-500/30",
+      "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400",
   },
   {
     id: "CLOSED",
     label: "Đã đóng",
     icon: XCircle,
     iconCls:
-      "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400 dark:ring-1 dark:ring-neutral-700/60",
+      "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400",
   },
 ];
 
@@ -58,15 +57,15 @@ const STATUS_CONFIG = {
 const ROLE_CONFIG = {
   LANDLORD: {
     label: "Chủ trọ",
-    cls: "bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
+    cls: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
   },
   TENANT: {
     label: "Người thuê",
-    cls: "bg-purple-50 text-purple-700 border border-purple-200/80 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30",
+    cls: "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
   },
   SUPER_ADMIN: {
     label: "Hệ thống",
-    cls: "bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
+    cls: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
   },
 };
 
@@ -77,11 +76,13 @@ export default function Tickets() {
   const [tickets, setTickets] = useState([]);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("OPEN");
 
-  // 👈 THÊM STATE MỚI: Lọc Nguồn ("ALL" hoặc "SYSTEM")
-  const [sourceFilter, setSourceFilter] = useState("ALL");
+  // ==========================================
+  // 🎯 3 STATE QUYẾT ĐỊNH BỘ LỌC (FILTER)
+  // ==========================================
+  const [searchTerm, setSearchTerm] = useState(""); // Tìm theo chữ
+  const [statusFilter, setStatusFilter] = useState("OPEN"); // Lọc theo Tab trạng thái
+  const [sourceFilter, setSourceFilter] = useState("ALL"); // Lọc theo Nguồn (All / Hệ thống)
 
   useEffect(() => {
     const fetchTickets = async () => {
@@ -100,27 +101,51 @@ export default function Tickets() {
   // Đồng bộ URL route params với selectedTicket
   useEffect(() => {
     if (routeTicketId) {
+      // Nếu có ID trên URL
       if (tickets.length > 0) {
-        const found = tickets.find((t) => String(t.id) === String(routeTicketId));
+        const found = tickets.find(
+          (t) => String(t.id) === String(routeTicketId),
+        );
         if (found) {
           setSelectedTicket(found);
         } else {
+          // Nếu không tìm thấy trong list (VD: đang bị filter ẩn đi), gọi API lấy riêng
           api
             .get(`/api/ticket/${routeTicketId}`)
             .then((data) => setSelectedTicket(data))
-            .catch((err) => console.error("Không tìm thấy ticket:", err));
+            .catch((err) => {
+              console.error("Không tìm thấy ticket:", err);
+              navigate("/admin/tickets"); // F5 mà vé bị xóa thì đá về trang chủ
+            });
         }
+      } else if (!loading) {
+        // Nếu list rỗng (do F5 trực tiếp vào URL), vẫn phải gọi API để hiển thị
+        api
+          .get(`/api/ticket/${routeTicketId}`)
+          .then((data) => setSelectedTicket(data))
+          .catch((err) => {
+            console.error("Không tìm thấy ticket:", err);
+            navigate("/admin/tickets");
+          });
       }
     } else {
+      // Không có ID trên URL thì đóng chi tiết
       setSelectedTicket(null);
     }
-  }, [routeTicketId, tickets]);
+  }, [routeTicketId, tickets, loading, navigate]);
 
   const handleTicketUpdated = (updated) => {
     setSelectedTicket((prev) => (prev ? { ...prev, ...updated } : prev));
     setTickets((prev) =>
-      prev.map((t) => (String(t.id) === String(updated.id) ? { ...t, ...updated } : t))
+      prev.map((t) =>
+        String(t.id) === String(updated.id) ? { ...t, ...updated } : t,
+      ),
     );
+
+    // 👈 Tự động chuyển tab nếu trạng thái thay đổi (VD: Đang xem OPEN mà Admin reply -> Chuyển IN_PROGRESS)
+    if (updated.status && updated.status !== statusFilter) {
+      setStatusFilter(updated.status);
+    }
   };
 
   const handleBack = () => {
@@ -128,33 +153,52 @@ export default function Tickets() {
     navigate("/admin/tickets");
   };
 
+  // ==========================================
+  // 🎯 HÀM 1: ĐẾM SỐ LƯỢNG TRÊN CÁC TAB (COUNTS)
+  // ==========================================
   const statusCounts = useMemo(() => {
+    // Khởi tạo object đếm, mặc định = 0
     const c = { OPEN: 0, IN_PROGRESS: 0, RESOLVED: 0, CLOSED: 0 };
 
-    // Chỉ đếm những ticket thỏa mãn điều kiện Nguồn (System hay All)
-    tickets
-      .filter((t) => sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN")
-      .forEach((t) => {
-        c[t.status] = (c[t.status] || 0) + 1;
-      });
-
-    return c;
-  }, [tickets, sourceFilter]);
-
-  const filteredTickets = useMemo(() => {
-    return tickets.filter((t) => {
+    // Duyệt qua toàn bộ danh sách gốc (tickets)
+    tickets.forEach((t) => {
+      // BƯỚC 1: Lọc theo Nguồn (Nếu đang xem "Hệ thống" thì bỏ qua vé của Chủ trọ/Người thuê)
       const matchSource =
         sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN";
 
+      // BƯỚC 2: Nếu thỏa mãn Nguồn thì mới đếm
+      if (matchSource) {
+        c[t.status] = (c[t.status] || 0) + 1;
+      }
+    });
+
+    return c;
+  }, [tickets, sourceFilter]); // Chạy lại khi data đổi hoặc đổi bộ lọc Nguồn
+
+  // ==========================================
+  // 🎯 HÀM 2: LỌC TỔNG HỢP (HIỂN THỊ LÊN UI)
+  // ==========================================
+  const filteredTickets = useMemo(() => {
+    // Duyệt qua toàn bộ danh sách gốc (tickets)
+    return tickets.filter((t) => {
+      // ĐIỀU KIỆN 1: Kiểm tra xem vé này có đúng Nguồn không?
+      // (Nếu chọn "ALL" thì vé nào cũng đúng. Nếu chọn "SYSTEM" thì phải là SUPER_ADMIN)
+      const matchSource =
+        sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN";
+
+      // ĐIỀU KIỆN 2: Kiểm tra xem vé này có đúng Tab Trạng thái không?
+      // (Phải khớp chính xác chữ OPEN, IN_PROGRESS...)
       const matchStatus = t.status === statusFilter;
 
-      const q = searchTerm.toLowerCase();
+      // ĐIỀU KIỆN 3: Kiểm tra xem vé này có chứa từ khóa tìm kiếm không?
+      const q = searchTerm.toLowerCase(); // Đưa từ khóa về chữ thường
       const matchSearch =
-        !q ||
-        t.title?.toLowerCase().includes(q) ||
-        t.senderName?.toLowerCase().includes(q) ||
-        t.senderEmail?.toLowerCase().includes(q);
+        !q || // Nếu không gõ gì (q rỗng) thì coi như Đúng
+        t.title?.toLowerCase().includes(q) || // Hoặc tiêu đề có chứa từ khóa
+        t.senderName?.toLowerCase().includes(q) || // Hoặc tên người gửi có chứa
+        t.senderEmail?.toLowerCase().includes(q); // Hoặc email người gửi có chứa
 
+      // TỔNG HỢP: Phải ĐÚNG CẢ 3 ĐIỀU KIỆN thì vé mới được giữ lại hiển thị
       return matchSource && matchStatus && matchSearch;
     });
   }, [tickets, searchTerm, statusFilter, sourceFilter]);
@@ -197,6 +241,7 @@ export default function Tickets() {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* GÕ TÌM KIẾM */}
         <div className="relative w-full sm:w-80">
           <input
             type="text"
@@ -207,6 +252,7 @@ export default function Tickets() {
           />
         </div>
 
+        {/* BỘ LỌC NGUỒN (ALL / SYSTEM) */}
         <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
           <button
             onClick={() => setSourceFilter("ALL")}
@@ -216,8 +262,7 @@ export default function Tickets() {
                 : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
-            Tất cả
+            <Layers className="w-3.5 h-3.5" /> Tất cả
           </button>
           <button
             onClick={() => setSourceFilter("SYSTEM")}
@@ -227,13 +272,12 @@ export default function Tickets() {
                 : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Hệ thống
+            <ShieldCheck className="w-3.5 h-3.5" /> Hệ thống
           </button>
         </div>
       </div>
 
-      {/* TABS TRẠNG THÁI */}
+      {/* TABS TRẠNG THÁI (Bấm vào đây để đổi statusFilter) */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -243,7 +287,7 @@ export default function Tickets() {
           return (
             <button
               key={tab.id}
-              onClick={() => setStatusFilter(tab.id)}
+              onClick={() => setStatusFilter(tab.id)} // 👈 CLICK ĐỔI STATE
               className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                 isActive
                   ? "border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 shadow-sm"
@@ -251,26 +295,13 @@ export default function Tickets() {
               }`}
             >
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                  tab.iconCls ||
-                  (tab.id === "OPEN"
-                    ? "bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-1 dark:ring-amber-500/30"
-                    : tab.id === "IN_PROGRESS"
-                      ? "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-1 dark:ring-blue-500/30"
-                      : tab.id === "RESOLVED"
-                        ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-1 dark:ring-emerald-500/30"
-                        : "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400 dark:ring-1 dark:ring-neutral-700/60")
-                }`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tab.iconCls}`}
               >
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p
-                  className={`text-xs font-semibold ${
-                    isActive
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-slate-500 dark:text-neutral-400"
-                  }`}
+                  className={`text-xs font-semibold ${isActive ? "text-blue-600 dark:text-blue-400" : "text-slate-500 dark:text-neutral-400"}`}
                 >
                   {tab.label}
                 </p>
@@ -283,7 +314,7 @@ export default function Tickets() {
         })}
       </div>
 
-      {/* LIST */}
+      {/* LIST (Render cái mảng đã được LỌC) */}
       {filteredTickets.length > 0 ? (
         <div className="space-y-3">
           {filteredTickets.map((ticket) => {
@@ -305,7 +336,6 @@ export default function Tickets() {
                   <Badge variant={statusCfg.variant} dot size="xs">
                     {statusCfg.label}
                   </Badge>
-
                   <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                     <span>Xem & phản hồi</span>
                     <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

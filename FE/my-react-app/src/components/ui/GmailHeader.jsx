@@ -9,17 +9,27 @@ const STATUS_CONFIG = {
   CLOSED: { label: "Đã đóng", variant: "neutral" },
 };
 
-export default function GmailHeader({ title, status, onBack, onPrint }) {
+export default function GmailHeader({
+  title,
+  status,
+  onBack,
+  onPrint,
+  onResolve,
+  onClose,
+}) {
   const statusCfg = STATUS_CONFIG[status] || STATUS_CONFIG.OPEN;
 
+  const actionBtnCls =
+    "inline-flex items-center rounded-md bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold text-neutral-600 transition hover:bg-neutral-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-100 dark:hover:text-neutral-800";
+
   return (
-    <div className="flex flex-col gap-3 pb-3 border-b border-neutral-200 dark:border-neutral-800">
+    <div className="flex flex-col gap-3 border-b border-neutral-200 dark:border-neutral-800">
       {/* Top navigation row */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center py-1 pl-0 pr-1 justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white px-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+          className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white pl-0.5 pr-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Hộp thư đến</span>
@@ -30,6 +40,28 @@ export default function GmailHeader({ title, status, onBack, onPrint }) {
             <Badge variant={statusCfg.variant} dot size="xs">
               {statusCfg.label}
             </Badge>
+          )}
+
+          {/* Nút xử lý nhanh — chỉ truyền vào khi là Admin/Chủ trọ */}
+          {onResolve && (
+            <button
+              type="button"
+              onClick={onResolve}
+              disabled={status === "RESOLVED"}
+              className={actionBtnCls}
+            >
+              Đã giải quyết
+            </button>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={status === "CLOSED"}
+              className={actionBtnCls}
+            >
+              Đóng
+            </button>
           )}
 
           <button

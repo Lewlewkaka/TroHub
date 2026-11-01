@@ -28,6 +28,7 @@ class TicketReplyResponse(BaseModel):
     createdAt: datetime
 
     authorName: Optional[str] = None
+    authorEmail: Optional[str] = None
     authorAvatar: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)

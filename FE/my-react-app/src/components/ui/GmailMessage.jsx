@@ -15,6 +15,7 @@ export default function GmailMessage({
   createdAt,
   content,
   onReply,
+  avatarUrl,
   avatarBg = "bg-[#c0392b]",
 }) {
   const [isStarred, setIsStarred] = useState(false);
@@ -66,11 +67,19 @@ export default function GmailMessage({
       <div className="flex items-start justify-between gap-4">
         {/* Left: Avatar & Names */}
         <div className="flex items-start gap-3">
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white shadow-xs ${avatarBg}`}
-          >
-            {initial}
-          </div>
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={senderName}
+              className="h-10 w-10 shrink-0 rounded-full object-cover shadow-xs bg-neutral-100 dark:bg-neutral-800"
+            />
+          ) : (
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white shadow-xs ${avatarBg}`}
+            >
+              {initial}
+            </div>
+          )}
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-1.5 leading-snug">

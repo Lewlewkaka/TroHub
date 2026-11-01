@@ -88,8 +88,38 @@ export default function TicketDetail({
     }
   };
 
+  // Admin hoặc Chủ trọ mới được đổi trạng thái xử lý
+  const canManage = user?.role === "SUPER_ADMIN" || user?.role === "LANDLORD";
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+  const handleUpdateStatus = async (newStatus) => {
+    if (isUpdatingStatus || !ticket?.id) return;
+    setIsUpdatingStatus(true);
+    try {
+      const res = await api.put(`/api/ticket/${ticket.id}`, {
+        status: newStatus,
+      });
+      const updatedTicket = { ...ticket, status: res?.status || newStatus };
+      setTicket(updatedTicket);
+      if (onTicketUpdated) onTicketUpdated(updatedTicket);
+      showToast(
+        newStatus === "RESOLVED"
+          ? "Đã đánh dấu yêu cầu là đã giải quyết!"
+          : "Đã đóng yêu cầu!",
+      );
+    } catch (err) {
+      console.error("Lỗi khi cập nhật trạng thái:", err);
+      showToast(
+        "Cập nhật trạng thái thất bại: " + (err.message || "Vui lòng thử lại"),
+        "error",
+      );
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
+
   return (
-    <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
+    <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
       {/* Toast thông báo */}
       {toast && (
         <div
@@ -113,17 +143,20 @@ export default function TicketDetail({
         title={ticket?.title}
         status={ticket?.status}
         onBack={onBack}
+        onResolve={canManage ? () => handleUpdateStatus("RESOLVED") : undefined}
+        onClose={canManage ? () => handleUpdateStatus("CLOSED") : undefined}
       />
 
       {/* 2. NỘI DUNG EMAIL GỐC */}
       <GmailMessage
         senderName={ticket?.senderName || "Người dùng"}
         senderEmail={ticket?.senderEmail || "user@student.ctu.edu.vn"}
-        recipientName="Ban Quản Trị"
-        recipientEmail="support@trohub.vn"
+        recipientName={ticket?.assigneeName || "Ban Quản Trị"}
+        recipientEmail={ticket?.assigneeEmail || "support@trohub.vn"}
         createdAt={ticket?.createdAt}
         content={ticket?.description}
         onReply={() => setIsReplying(true)}
+        avatarUrl={ticket?.senderAvatar}
         avatarBg="bg-[#c0392b]"
       />
 
@@ -135,7 +168,18 @@ export default function TicketDetail({
         </div>
       ) : (
         replies.map((reply) => {
-          const isMe = reply.authorId === user?.id;
+          const isMe = String(reply.authorId) === String(user?.id);
+          // Nếu người trả lời chính là người tạo ticket -> gửi cho người nhận (assignee)
+          // Ngược lại (staff trả lời) -> gửi cho người tạo ticket
+          const fromTicketOwner =
+            String(reply.authorId) === String(ticket?.createdBy);
+          const toName = fromTicketOwner
+            ? ticket?.assigneeName || "Ban Quản Trị"
+            : ticket?.senderName || "Người dùng";
+          const toEmail = fromTicketOwner
+            ? ticket?.assigneeEmail || "support@trohub.vn"
+            : ticket?.senderEmail || "user@student.ctu.edu.vn";
+
           return (
             <div
               key={reply.id}
@@ -146,15 +190,15 @@ export default function TicketDetail({
                   reply.authorName || (isMe ? "Tôi" : "Quản trị viên")
                 }
                 senderEmail={
-                  isMe ? user?.email || "admin@trohub.vn" : "staff@trohub.vn"
+                  reply.authorEmail ||
+                  (isMe ? user?.email || "admin@trohub.vn" : "staff@trohub.vn")
                 }
-                recipientName={ticket?.senderName || "Người dùng"}
-                recipientEmail={
-                  ticket?.senderEmail || "user@student.ctu.edu.vn"
-                }
+                recipientName={toName}
+                recipientEmail={toEmail}
                 createdAt={reply.createdAt}
                 content={reply.content}
                 onReply={() => setIsReplying(true)}
+                avatarUrl={reply.authorAvatar}
                 avatarBg={isMe ? "bg-[#0b57d0]" : "bg-[#2e7d32]"}
               />
             </div>
@@ -176,6 +220,7 @@ export default function TicketDetail({
               ticket?.senderEmail || "ducb2410663@student.ctu.edu.vn"
             }
             senderName={user?.name || "Lam Gia Huy"}
+            senderAvatar={user?.avatar}
             avatarBg="bg-[#c0392b]"
             onSend={handleSendReply}
             onDiscard={() => setIsReplying(false)}
