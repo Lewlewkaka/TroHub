@@ -7,7 +7,6 @@ import ActivityFeed from "../Dashboard/ActivityFeed";
 import QuickActions from "../Dashboard/QuickActions";
 import AlertsBanner from "../Dashboard/AlertsBanner";
 
-
 export default function Dashboard() {
   return (
     <div className="space-y-6">
@@ -22,7 +21,7 @@ export default function Dashboard() {
           change="+12.5%"
           isIncrease={true}
           icon="$"
-          iconBg="bg-emerald-50 text-emerald-500"
+          iconBg="bg-emerald-50 text-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-400"
           lineColor="bg-emerald-500"
         />
 
@@ -32,8 +31,8 @@ export default function Dashboard() {
           change="+8.2%"
           isIncrease={true}
           icon="👥"
-          iconBg="bg-blue-50 text-blue-500"
-          lineColor="bg-indigo-500"
+          iconBg="bg-blue-50 text-blue-500 dark:bg-blue-950/50 dark:text-blue-400"
+          lineColor="bg-blue-500"
         />
 
         <StatCard
@@ -42,8 +41,8 @@ export default function Dashboard() {
           change="+15.3%"
           isIncrease={true}
           icon="🛒"
-          iconBg="bg-purple-50 text-purple-500"
-          lineColor="bg-pink-500"
+          iconBg="bg-purple-50 text-purple-500 dark:bg-purple-950/50 dark:text-purple-400"
+          lineColor="bg-purple-500"
         />
 
         <StatCard
@@ -52,8 +51,8 @@ export default function Dashboard() {
           change="-2.1%"
           isIncrease={false}
           icon="👁️"
-          iconBg="bg-orange-50 text-orange-500"
-          lineColor="bg-red-500"
+          iconBg="bg-amber-50 text-amber-500 dark:bg-amber-950/50 dark:text-amber-400"
+          lineColor="bg-amber-500"
         />
       </div>
 
@@ -66,7 +65,7 @@ export default function Dashboard() {
         <div className="lg:col-span-2">
           <RevenueChart />
         </div>
-      
+
         {/* <CategoryChart /> (Chiếm 1/3) */}
         <div className="lg:col-span-1">
           <CategoryChart />

@@ -85,7 +85,9 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">Hóa đơn & Đơn gần đây</h2>
-            <Badge variant="info" size="xs">Mới nhất</Badge>
+            <span className="rounded-md bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400">
+              Mới nhất
+            </span>
           </div>
           <p className="text-xs text-gray-400 dark:text-gray-500">Danh sách các khoản thu và thanh toán phát sinh</p>
         </div>
@@ -203,7 +205,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
                     <button
                       type="button"
                       onClick={() => alert(`Xem chi tiết hóa đơn: ${order.id}`)}
-                      className="p-1.5 rounded-xl text-neutral-600 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-500/10 text-neutral-600 transition hover:bg-neutral-500/20 dark:text-neutral-400 cursor-pointer"
                       title="Xem chi tiết"
                     >
                       <Eye className="w-4 h-4" />

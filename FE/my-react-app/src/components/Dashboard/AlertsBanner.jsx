@@ -2,13 +2,38 @@ import React from "react";
 import { AlertCircle, Calendar, Wrench, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
+// Đồng bộ bảng màu với AdminAlertsBanner
+const COLOR_STYLES = {
+  amber: {
+    wrapper:
+      "bg-amber-500/10 border-amber-500/20 dark:bg-amber-500/10 dark:border-amber-500/20",
+    icon: "bg-amber-500/20 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 ring-amber-500/30",
+    title: "text-slate-900 dark:text-white",
+    desc: "text-amber-700/80 dark:text-amber-300/80",
+  },
+  rose: {
+    wrapper:
+      "bg-rose-500/10 border-rose-500/20 dark:bg-rose-500/10 dark:border-rose-500/20",
+    icon: "bg-rose-500/20 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400 ring-rose-500/30",
+    title: "text-slate-900 dark:text-white",
+    desc: "text-rose-700/80 dark:text-rose-300/80",
+  },
+  blue: {
+    wrapper:
+      "bg-blue-500/10 border-blue-500/20 dark:bg-blue-500/10 dark:border-blue-500/20",
+    icon: "bg-blue-500/20 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 ring-blue-500/30",
+    title: "text-slate-900 dark:text-white",
+    desc: "text-blue-700/80 dark:text-blue-300/80",
+  },
+};
+
 const MOCK_NOTIFICATIONS = [
   {
     id: 1,
     title: "2 hóa đơn quá hạn",
     detail: "P.301 & P.103 chưa thanh toán tiền phòng T8",
     icon: AlertCircle,
-    iconColor: "bg-red-500/10 text-red-600 dark:text-red-400 ring-1 ring-red-500/20",
+    color: "rose",
     link: "/invoices",
   },
   {
@@ -16,7 +41,7 @@ const MOCK_NOTIFICATIONS = [
     title: "1 hợp đồng sắp hết hạn",
     detail: "P.202 (Đặng Thu Thảo) hết hạn sau 7 ngày",
     icon: Calendar,
-    iconColor: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20",
+    color: "amber",
     link: "/contracts",
   },
   {
@@ -24,7 +49,7 @@ const MOCK_NOTIFICATIONS = [
     title: "2 phòng cần bảo trì",
     detail: "P.203 sửa vòi nước, P.103 kiểm tra máy lạnh",
     icon: Wrench,
-    iconColor: "bg-blue-500/10 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/20",
+    color: "blue",
     link: "/rooms",
   },
 ];
@@ -34,28 +59,27 @@ export default function AlertsBanner({ items = MOCK_NOTIFICATIONS }) {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {items.map((item) => {
         const Icon = item.icon;
+        const styles = COLOR_STYLES[item.color] || COLOR_STYLES.blue;
         return (
           <Link
             key={item.id}
             to={item.link}
-            className="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 shadow-sm hover:shadow-md hover:border-gray-200 dark:hover:border-neutral-600 transition-all duration-200 group"
+            className={`flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md cursor-pointer group ${styles.wrapper}`}
           >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold ${item.iconColor}`}
-              >
-                <Icon className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition truncate">
-                  {item.title}
-                </h4>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
-                  {item.detail}
-                </p>
-              </div>
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 transition-transform group-hover:scale-110 ${styles.icon}`}
+            >
+              <Icon className="h-5 w-5" />
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+            <div className="min-w-0 flex-1">
+              <h4 className={`text-sm font-bold truncate ${styles.title}`}>
+                {item.title}
+              </h4>
+              <p className={`text-xs font-medium mt-0.5 truncate ${styles.desc}`}>
+                {item.detail}
+              </p>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-neutral-500 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         );
       })}
