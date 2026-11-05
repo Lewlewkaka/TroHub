@@ -89,7 +89,8 @@ export default function IdentityInfoCard({
               Ngày cấp & Nơi cấp CCCD
             </span>
             <b className="text-neutral-900 dark:text-white text-sm">
-              {data.cccdDate || "12/04/2022"} — {data.cccdPlace || "Cục CSQLHC về TTXH"}
+              {data.cccdDate || "12/04/2022"} —{" "}
+              {data.cccdPlace || "Cục CSQLHC về TTXH"}
             </b>
           </div>
         </div>
@@ -100,7 +101,8 @@ export default function IdentityInfoCard({
             Địa chỉ thường trú / Hộ khẩu
           </span>
           <p className="text-xs sm:text-sm text-neutral-900 dark:text-white font-medium">
-            {data.address || "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ"}
+            {data.address ||
+              "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ"}
           </p>
         </div>
 

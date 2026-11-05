@@ -1,4 +1,5 @@
 import React from "react";
+import { CalendarCheck } from "lucide-react";
 
 /**
  * RoomPriceCard: Khối hiển thị thông tin giá thuê, tiền cọc và chi phí ước tính
@@ -8,6 +9,7 @@ export default function RoomPriceCard({
   priceUnit = "tháng",
   deposit = "2.5 triệu",
   estimatedTotal = "5.0 triệu",
+  onBook,
 }) {
   return (
     <div className="w-full lg:w-80 shrink-0 rounded-2xl border border-amber-200/80 dark:border-amber-900/40 bg-gradient-to-br from-amber-50/40 via-white to-orange-50/30 dark:from-neutral-900 dark:via-neutral-900 dark:to-amber-950/20 p-5 shadow-sm">
@@ -41,6 +43,17 @@ export default function RoomPriceCard({
           </b>
         </div>
       </div>
+
+      {onBook && (
+        <button
+          type="button"
+          onClick={onBook}
+          className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-amber-600/20 transition hover:bg-amber-700 active:scale-[0.98]"
+        >
+          <CalendarCheck className="h-4 w-4" />
+          Đặt phòng
+        </button>
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import RoomPriceCard from "../ui/RoomPriceCard";
 import RoomDescription from "../ui/Room_description";
 import RoomAmenities from "../ui/Amenity-info";
 import BookingFormWidget from "../ui/Booking";
+import BookingSuccessModal from "../ui/BookingSuccessModal";
 
 // tinh tien
 const formatPrice = (price) => {
@@ -29,6 +30,7 @@ export default function Room_Info({ user }) {
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showBookingSuccess, setShowBookingSuccess] = useState(false);
 
   // ─── FETCH DATA TỪ BE ────────────────────────────────────
   useEffect(() => {
@@ -108,6 +110,19 @@ export default function Room_Info({ user }) {
     setRoom((prev) => ({ ...prev, status: newStatus }));
   };
 
+  // Chỉ tenant/khách mới thấy nút "Đặt phòng"
+  const currentUser = (() => {
+    if (user) return user;
+    try {
+      const saved = localStorage.getItem("trohub_user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const canBook =
+    currentUser?.role !== "LANDLORD" && currentUser?.role !== "SUPER_ADMIN";
+
   // ─── RENDER LOADING / ERROR ──────────────────────────────
   if (loading) {
     return (
@@ -154,6 +169,7 @@ export default function Room_Info({ user }) {
           priceUnit={room.priceUnit}
           deposit={room.deposit}
           estimatedTotal={room.estimatedTotal}
+          onBook={canBook ? () => setShowBookingSuccess(true) : undefined}
         />
       </div>
 
@@ -195,12 +211,21 @@ export default function Room_Info({ user }) {
           <BookingFormWidget
             roomName={room.name}
             supportPhone={room.supportPhone}
-            onSubmitSuccess={(data) =>
-              console.log("Gửi lịch hẹn xem phòng:", data)
-            }
+            onSubmitSuccess={(data) => {
+              console.log("Gửi lịch hẹn xem phòng:", data);
+              setShowBookingSuccess(true);
+            }}
           />
         </div>
       </div>
+
+      {/* Modal đặt phòng thành công */}
+      <BookingSuccessModal
+        open={showBookingSuccess}
+        onClose={() => setShowBookingSuccess(false)}
+        roomName={room.name}
+        priceDisplay={room.priceDisplay}
+      />
     </div>
   );
 }
