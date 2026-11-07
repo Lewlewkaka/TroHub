@@ -1,14 +1,16 @@
 from typing import List, Optional
+from uuid import UUID
+
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from src.schema.notification import NotificationCreate, NotificationResponse
 from src.models.Notification import Notification
-from uuid import UUID
 
 
 # Lấy thông tin 1 thông báo theo id
 def get_notification(session: Session, notification_id: UUID) -> Optional[NotificationResponse]:
-    stmt = session.query(Notification).where(Notification.id == notification_id)
-    notif = session.scalars(stmt).one_or_none()
+    notif = session.get(Notification, notification_id)
     if notif is None:
         return None
     return NotificationResponse.model_validate(notif)
@@ -20,7 +22,7 @@ def get_notifications(
     receiver_id: Optional[UUID] = None,
     is_read: Optional[bool] = None,
 ) -> List[NotificationResponse]:
-    stmt = session.query(Notification)
+    stmt = select(Notification)
     if receiver_id is not None:
         stmt = stmt.where(Notification.receiverId == receiver_id)
     if is_read is not None:
@@ -44,13 +46,16 @@ def add_notification(
 
 # Xóa thông báo theo id
 def delete_notification(session: Session, notification_id: UUID) -> Optional[NotificationResponse]:
-    stmt = session.query(Notification).where(Notification.id == notification_id)
-    notif_deleted = session.scalars(stmt).one_or_none()
+    notif_deleted = session.get(Notification, notification_id)
     if notif_deleted is None:
         return None
+
+    # Snapshot TRƯỚC khi xóa: sau commit object bị expire, đọc lại field sẽ ném ObjectDeletedError
+    deleted = NotificationResponse.model_validate(notif_deleted)
+
     session.delete(notif_deleted)
     session.commit()
-    return NotificationResponse.model_validate(notif_deleted)
+    return deleted
 
 
 # Cập nhật thông báo theo id
@@ -59,12 +64,15 @@ def update_notification(
     notification_id: UUID,
     new_notification: NotificationCreate,
 ) -> Optional[NotificationResponse]:
-    stmt = session.query(Notification).where(Notification.id == notification_id)
-    notif_updated = session.scalars(stmt).one_or_none()
+    notif_updated = session.get(Notification, notification_id)
     if notif_updated is None:
         return None
-    for key, value in new_notification.model_dump().items():
-        setattr(notif_updated, key, value)
-    session.commit()
-    session.refresh(notif_updated)
-    return NotificationResponse.model_validate(notif_updated)
+    try:
+        for key, value in new_notification.model_dump().items():
+            setattr(notif_updated, key, value)
+        session.commit()
+        session.refresh(notif_updated)
+        return NotificationResponse.model_validate(notif_updated)
+    except Exception:
+        session.rollback()
+        raise

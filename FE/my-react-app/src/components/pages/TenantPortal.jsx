@@ -9,6 +9,11 @@ import {
   Banknote,
   Send,
   CheckCircle2,
+  ArrowUpRight,
+  Building2,
+  Receipt,
+  ShieldCheck,
+  Wrench,
 } from "lucide-react";
 import Modal from "../ui/Modal";
 
@@ -40,17 +45,79 @@ const MOCK_CONTRACT = {
 5. Tuân thủ các quy định về an toàn phòng cháy chữa cháy và an ninh trật tự.`,
 };
 
+/* ─── Thẻ số liệu tối giản ─────────────────────────────── */
+function StatCard({ icon: Icon, label, value, hint, badge }) {
+  return (
+    <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+          <Icon className="h-3.5 w-3.5" />
+          {label}
+        </span>
+        {badge}
+      </div>
+      <p className="mt-3 text-lg font-semibold tracking-tight text-neutral-950 dark:text-white">
+        {value}
+      </p>
+      {hint && (
+        <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ─── Thẻ thao tác ─────────────────────────────────────── */
+function ActionCard({ icon: Icon, title, description, cta, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex w-full flex-col items-start rounded-2xl border border-neutral-200 bg-white p-5 text-left transition hover:border-neutral-300 hover:bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/40"
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+        <Icon className="h-5 w-5" />
+      </span>
+
+      <span className="mt-4 text-sm font-semibold text-neutral-950 dark:text-white">
+        {title}
+      </span>
+      <span className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+        {description}
+      </span>
+
+      <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+        {cta}
+        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </span>
+    </button>
+  );
+}
+
+/* ─── Modal hợp đồng: một dòng thông tin ───────────────── */
+function InfoRow({ label, value }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-1.5">
+      <span className="text-xs text-neutral-500 dark:text-neutral-400">
+        {label}
+      </span>
+      <span className="text-right text-xs font-semibold text-neutral-900 dark:text-white">
+        {value}
+      </span>
+    </div>
+  );
+}
+
 export default function TenantPortal({ user, onLogout }) {
-  // State điều khiển các Modal
   const [isContractOpen, setIsContractOpen] = useState(false);
   const [isIssueOpen, setIsIssueOpen] = useState(false);
 
-  // State form báo sự cố
+  // Form báo sự cố
   const [issueType, setIssueType] = useState("dien");
   const [issueContent, setIssueContent] = useState("");
   const [issueSent, setIssueSent] = useState(false);
 
-  // Xử lý gửi báo cáo sự cố
   const handleSendIssue = (e) => {
     e.preventDefault();
     if (!issueContent.trim()) return;
@@ -65,215 +132,236 @@ export default function TenantPortal({ user, onLogout }) {
   const tenantName = user?.name || MOCK_CONTRACT.tenant.name;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-r from-slate-50 to-neutral-100 dark:from-neutral-950 dark:to-neutral-900 text-neutral-800 dark:text-neutral-100 p-6 transition-colors duration-200">
-      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-neutral-900 p-8 shadow-xl border border-neutral-100 dark:border-neutral-800 text-center space-y-5">
-        {/* Icon Header */}
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 mx-auto">
-          <Home className="w-8 h-8" />
-        </div>
-
-        {/* Tiêu đề */}
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* ─── HEADER ─────────────────────────────────────── */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">
-            Cổng Thông Tin Người Thuê
-          </h2>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Xin chào <b>{tenantName}</b>!
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400 dark:text-neutral-500">
+            Thông tin cơ bản
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl dark:text-white">
+            Xin chào, {tenantName}
+          </h1>
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+            Quản lý hợp đồng thuê và gửi yêu cầu hỗ trợ tới chủ trọ.
           </p>
         </div>
 
-        {/* Thẻ tóm tắt hóa đơn */}
-        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-left text-xs space-y-2">
-          <div className="flex justify-between font-semibold text-emerald-900 dark:text-emerald-300">
-            <span>Hóa đơn tháng này:</span>
-            <b className="text-sm">3.067.500 đ</b>
-          </div>
-          <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
-            <span>Trạng thái:</span>
-            <b>Đã thanh toán</b>
-          </div>
-        </div>
-
-        {/* Nhóm 2 nút: Xem hợp đồng & Báo sự cố */}
-        <div className="grid grid-cols-2 gap-3 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setIsContractOpen(true)}
-            className="flex items-center justify-center gap-2 p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition cursor-pointer"
-          >
-            <FileText className="w-4 h-4" /> Xem hợp đồng
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsIssueOpen(true)}
-            className="flex items-center justify-center gap-2 p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 transition cursor-pointer"
-          >
-            <AlertTriangle className="w-4 h-4" /> Báo sự cố
-          </button>
-        </div>
-
-        {/* Điều hướng dưới */}
-        <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 flex justify-between items-center px-2">
-          <a
-            href="/"
-            className="text-xs font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200"
-          >
-            ← Về Trang chủ
-          </a>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Đang thuê
+          </span>
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-red-600 hover:text-red-700 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-neutral-600 transition hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-white"
           >
-            <LogOut className="w-4 h-4" /> Đăng xuất
+            <LogOut className="h-3.5 w-3.5" />
+            Đăng xuất
           </button>
         </div>
+      </header>
+
+      {/* ─── TÓM TẮT ────────────────────────────────────── */}
+      <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          icon={Building2}
+          label="Phòng đang thuê"
+          value={MOCK_CONTRACT.roomNumber}
+          hint={MOCK_CONTRACT.houseName}
+        />
+        <StatCard
+          icon={Receipt}
+          label="Hóa đơn tháng này"
+          value="3.067.500 đ"
+          hint="Tiền phòng + điện nước"
+          badge={
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-400">
+              <CheckCircle2 className="h-3 w-3" />
+              Đã thanh toán
+            </span>
+          }
+        />
+        <StatCard
+          icon={Calendar}
+          label="Thời hạn hợp đồng"
+          value={`${MOCK_CONTRACT.duration.startDate} — ${MOCK_CONTRACT.duration.endDate}`}
+          hint="Còn hiệu lực"
+        />
+      </section>
+
+      {/* ─── THAO TÁC ───────────────────────────────────── */}
+      <section className="mt-8">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">
+            Thao tác nhanh
+          </h2>
+          <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
+            2 chức năng khả dụng
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ActionCard
+            icon={FileText}
+            title="Hợp đồng thuê phòng"
+            description="Xem thông tin phòng, các bên liên quan, tài chính, thời hạn và nội quy nhà trọ."
+            cta="Xem hợp đồng"
+            onClick={() => setIsContractOpen(true)}
+          />
+          <ActionCard
+            icon={Wrench}
+            title="Báo sự cố / Góp ý"
+            description="Gửi thông tin hư hỏng, sự cố kỹ thuật hoặc phản hồi trực tiếp tới chủ trọ."
+            cta="Gửi yêu cầu"
+            onClick={() => setIsIssueOpen(true)}
+          />
+        </div>
+      </section>
+
+      {/* ─── GHI CHÚ ────────────────────────────────────── */}
+      <div className="mt-8 flex items-start gap-3 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
+        <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+          Thông tin hợp đồng chỉ hiển thị với bạn và chủ trọ. Mọi yêu cầu sự cố
+          sẽ được gửi trực tiếp tới chủ trọ để xử lý.
+        </p>
       </div>
 
-      {/* ============================================================ */}
-      {/* MODAL 1: CHI TIẾT HỢP ĐỒNG THUÊ PHÒNG                         */}
-      {/* ============================================================ */}
+      {/* ─── MODAL HỢP ĐỒNG ─────────────────────────────── */}
       <Modal
         isOpen={isContractOpen}
         onClose={() => setIsContractOpen(false)}
-        title="Chi tiết Hợp đồng thuê phòng"
-        maxWidth="max-w-xl"
+        title="Hợp đồng thuê phòng"
+        description="Thông tin hợp đồng đang có hiệu lực"
+        maxWidth="max-w-2xl"
+        bodyClassName="space-y-6 text-sm"
         footer={
           <button
             type="button"
             onClick={() => setIsContractOpen(false)}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 transition cursor-pointer"
+            className="rounded-xl bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 sm:text-sm dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             Đóng
           </button>
         }
       >
-        <div className="space-y-4 text-xs sm:text-sm">
-          {/* PHẦN 1: BOX XANH NHẠT - THÔNG TIN PHÒNG & BADGE */}
-          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300">
-                <Home className="w-4 h-4" />
-              </div>
-              <div>
-                <b className="text-sm sm:text-base text-neutral-900 dark:text-white font-bold block">
-                  {MOCK_CONTRACT.roomNumber} - {MOCK_CONTRACT.houseName}
-                </b>
-                <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  Hợp đồng thuê nhà ở
-                </span>
-              </div>
-            </div>
-
-            {/* Badge Đang hiệu lực */}
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              {MOCK_CONTRACT.status}
+        {/* Phòng + trạng thái */}
+        <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+              <Home className="h-4 w-4" />
             </span>
+            <div>
+              <p className="text-sm font-semibold text-neutral-950 dark:text-white">
+                {MOCK_CONTRACT.roomNumber} · {MOCK_CONTRACT.houseName}
+              </p>
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                Hợp đồng thuê nhà ở
+              </p>
+            </div>
           </div>
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            {MOCK_CONTRACT.status}
+          </span>
+        </div>
 
-          {/* PHẦN 2: GRID 2 CỘT - BÊN CHO THUÊ & BÊN THUÊ */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Cột 1: Bên cho thuê */}
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-neutral-700 dark:text-neutral-200 text-xs">
-                <User className="w-3.5 h-3.5 text-neutral-500" />
-                <span>Bên cho thuê (Chủ trọ)</span>
-              </div>
-              <p className="font-semibold text-neutral-900 dark:text-white text-sm">
+        {/* Các bên */}
+        <div>
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+            Các bên tham gia
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                <User className="h-3.5 w-3.5" />
+                Bên cho thuê
+              </p>
+              <p className="mt-2 text-sm font-semibold text-neutral-950 dark:text-white">
                 {MOCK_CONTRACT.landlord.name}
               </p>
-              <p className="text-neutral-500 dark:text-neutral-400 text-xs">
-                SĐT: {MOCK_CONTRACT.landlord.phone}
+              <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                {MOCK_CONTRACT.landlord.phone}
               </p>
             </div>
 
-            {/* Cột 2: Bên thuê */}
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-neutral-700 dark:text-neutral-200 text-xs">
-                <User className="w-3.5 h-3.5 text-blue-500" />
-                <span>Bên thuê (Khách trọ)</span>
-              </div>
-              <p className="font-semibold text-neutral-900 dark:text-white text-sm">
+            <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                <User className="h-3.5 w-3.5" />
+                Bên thuê
+              </p>
+              <p className="mt-2 text-sm font-semibold text-neutral-950 dark:text-white">
                 {tenantName}
               </p>
-              <p className="text-neutral-500 dark:text-neutral-400 text-xs">
-                SĐT: {user?.phone || MOCK_CONTRACT.tenant.phone}
+              <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                {user?.phone || MOCK_CONTRACT.tenant.phone}
               </p>
             </div>
           </div>
+        </div>
 
-          {/* PHẦN 3: GRID 2 CỘT - TÀI CHÍNH & THỜI HẠN */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Cột 1: Tài chính */}
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-neutral-700 dark:text-neutral-200 text-xs">
-                <Banknote className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Tài chính</span>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-neutral-500 dark:text-neutral-400">Giá thuê:</span>
-                <b className="text-neutral-900 dark:text-white">
-                  {MOCK_CONTRACT.financial.price}
-                </b>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-neutral-500 dark:text-neutral-400">Tiền cọc:</span>
-                <b className="text-neutral-900 dark:text-white">
-                  {MOCK_CONTRACT.financial.deposit}
-                </b>
-              </div>
-            </div>
-
-            {/* Cột 2: Thời hạn */}
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-neutral-700 dark:text-neutral-200 text-xs">
-                <Calendar className="w-3.5 h-3.5 text-amber-500" />
-                <span>Thời hạn hợp đồng</span>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-neutral-500 dark:text-neutral-400">Bắt đầu:</span>
-                <b className="text-neutral-900 dark:text-white">
-                  {MOCK_CONTRACT.duration.startDate}
-                </b>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-neutral-500 dark:text-neutral-400">Kết thúc:</span>
-                <b className="text-neutral-900 dark:text-white">
-                  {MOCK_CONTRACT.duration.endDate}
-                </b>
-              </div>
+        {/* Tài chính + thời hạn */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+              <Banknote className="h-3.5 w-3.5" />
+              Tài chính
+            </p>
+            <div className="mt-2 divide-y divide-neutral-100 dark:divide-neutral-800">
+              <InfoRow label="Giá thuê" value={MOCK_CONTRACT.financial.price} />
+              <InfoRow
+                label="Tiền cọc"
+                value={MOCK_CONTRACT.financial.deposit}
+              />
             </div>
           </div>
 
-          {/* PHẦN 4: NỘI QUY NHÀ TRỌ (WHITESPACE-PRE-LINE) */}
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 font-bold text-neutral-700 dark:text-neutral-200 text-xs">
-              <FileText className="w-3.5 h-3.5 text-neutral-500" />
-              <span>Nội quy nhà trọ & Điều khoản</span>
+          <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+              <Calendar className="h-3.5 w-3.5" />
+              Thời hạn
+            </p>
+            <div className="mt-2 divide-y divide-neutral-100 dark:divide-neutral-800">
+              <InfoRow
+                label="Bắt đầu"
+                value={MOCK_CONTRACT.duration.startDate}
+              />
+              <InfoRow
+                label="Kết thúc"
+                value={MOCK_CONTRACT.duration.endDate}
+              />
             </div>
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700/60 text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
-              {MOCK_CONTRACT.rules}
-            </div>
+          </div>
+        </div>
+
+        {/* Nội quy */}
+        <div>
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+            <FileText className="h-3.5 w-3.5" />
+            Nội quy & điều khoản
+          </p>
+          <div className="whitespace-pre-line rounded-xl border border-neutral-200 bg-neutral-50/60 p-4 text-xs leading-relaxed text-neutral-600 dark:border-neutral-800 dark:bg-neutral-800/40 dark:text-neutral-300">
+            {MOCK_CONTRACT.rules}
           </div>
         </div>
       </Modal>
 
-      {/* ============================================================ */}
-      {/* MODAL 2: BÁO CÁO SỰ CỐ / GÓP Ý Ý KIẾN                         */}
-      {/* ============================================================ */}
+      {/* ─── MODAL BÁO SỰ CỐ ────────────────────────────── */}
       <Modal
         isOpen={isIssueOpen}
         onClose={() => setIsIssueOpen(false)}
-        title="Báo cáo sự cố / Góp ý"
-        description="Gửi thông tin sự cố hư hỏng hoặc ý kiến phản hồi tới chủ trọ"
+        title="Báo sự cố / Góp ý"
+        description="Gửi thông tin sự cố hoặc phản hồi tới chủ trọ"
         maxWidth="max-w-lg"
+        bodyClassName="space-y-4 text-sm"
         footer={
-          <div className="flex items-center justify-end gap-2.5 w-full">
+          <div className="flex w-full items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => setIsIssueOpen(false)}
-              className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition cursor-pointer"
+              className="rounded-xl border border-neutral-200 px-3.5 py-2 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               Hủy
             </button>
@@ -281,53 +369,61 @@ export default function TenantPortal({ user, onLogout }) {
               type="submit"
               form="issue-form"
               disabled={issueSent || !issueContent.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               {issueSent ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-white" />
-                  <span>Đã gửi thành công!</span>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Đã gửi thành công
                 </>
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Gửi yêu cầu</span>
+                  <Send className="h-3.5 w-3.5" />
+                  Gửi yêu cầu
                 </>
               )}
             </button>
           </div>
         }
       >
-        <form id="issue-form" onSubmit={handleSendIssue} className="space-y-3.5 text-xs">
+        <form id="issue-form" onSubmit={handleSendIssue} className="space-y-4">
           <div>
-            <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+            <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               Loại sự cố / Yêu cầu
             </label>
             <select
               value={issueType}
               onChange={(e) => setIssueType(e.target.value)}
-              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 outline-none focus:border-amber-500 transition cursor-pointer"
+              className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-800 outline-none transition focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:focus:border-neutral-500"
             >
               <option value="dien">Hỏng điện / Đèn / Ổ cắm</option>
               <option value="nuoc">Hỏng nước / Rò rỉ / Ống nước</option>
-              <option value="thiet_bi">Hỏng điều hòa / Nóng lạnh / Máy giặt</option>
+              <option value="thiet_bi">
+                Hỏng điều hòa / Nóng lạnh / Máy giặt
+              </option>
               <option value="an_ninh">An ninh / Khóa cửa / Thẻ từ</option>
               <option value="khac">Ý kiến đóng góp khác</option>
             </select>
           </div>
 
           <div>
-            <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-              Mô tả chi tiết vấn đề
+            <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              Mô tả chi tiết
             </label>
             <textarea
               rows={4}
               required
               value={issueContent}
               onChange={(e) => setIssueContent(e.target.value)}
-              placeholder="Vui lòng mô tả cụ thể tình trạng sự cố (ví dụ: vòi hoa sen bị rò nước, điều hòa không mát...)"
-              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 p-3 text-neutral-800 dark:text-neutral-200 outline-none focus:border-amber-500 transition resize-none"
+              placeholder="Ví dụ: vòi hoa sen bị rò nước, điều hòa không mát..."
+              className="w-full resize-none rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-800 outline-none transition focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:focus:border-neutral-500"
             />
+          </div>
+
+          <div className="flex items-start gap-2 rounded-xl bg-neutral-50 p-3 text-[11px] leading-relaxed text-neutral-500 dark:bg-neutral-800/50 dark:text-neutral-400">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            Sự cố nghiêm trọng ảnh hưởng an toàn, vui lòng gọi trực tiếp chủ trọ
+            để được xử lý ngay.
           </div>
         </form>
       </Modal>

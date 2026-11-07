@@ -27,7 +27,7 @@ const NAV_MENUS = {
     { path: "#benefits", label: "Lợi ích", isHash: true },
     { path: "#faq", label: "Hỏi đáp", isHash: true },
     { path: "/rooms-public", label: "Tìm phòng" },
-    { path: "/report", label: "Báo sự cố" },
+    { path: "/report", label: "Quản lý và hỗ trợ" },
   ],
   SUPER_ADMIN: [
     { path: "#home", label: "Trang chủ", isHash: true },

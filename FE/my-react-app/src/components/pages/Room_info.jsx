@@ -54,6 +54,7 @@ export default function Room_Info({ user }) {
           priceUnit: "tháng",
           deposit: formatPrice(data.deposit),
           estimatedTotal: formatPrice(data.price + data.deposit),
+          moveInCostValue: data.price + data.deposit,
           area: data.area ? `${data.area} m²` : "Chưa rõ",
           capacity: data.capacity ? `Tối đa ${data.capacity} người` : "Chưa rõ",
           roomType: "Phòng khép kín", // BE chưa trả cái này
@@ -80,6 +81,9 @@ export default function Room_Info({ user }) {
 
           // Mảng tiện nghi lấy từ DB
           amenities: data.amenities || [],
+
+          // Đánh giá (BE chưa trả về -> mặc định rỗng, ReviewBlock hiện empty state)
+          reviews: data.reviews || [],
         };
 
         setRoom(mappedRoom);
@@ -199,7 +203,11 @@ export default function Room_Info({ user }) {
 
           {/* Tiện nghi - DÙNG DATA TỪ BE THAY VÌ MOCK */}
           <div className="rounded-2xl border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 sm:p-6 shadow-sm">
-            <RoomAmenities amenities={room.amenities} />
+            <RoomAmenities
+              amenities={room.amenities}
+              moveInCost={room.moveInCostValue}
+              reviews={room.reviews}
+            />
           </div>
         </div>
 
