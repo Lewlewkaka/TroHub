@@ -7,21 +7,21 @@ const COLOR_STYLES = {
   amber: {
     wrapper:
       "bg-amber-500/10 border-amber-500/20 dark:bg-amber-500/10 dark:border-amber-500/20",
-    icon: "bg-amber-500/20 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 ring-amber-500/30",
+    icon: "text-amber-600 dark:text-amber-400",
     title: "text-slate-900 dark:text-white",
     desc: "text-amber-700/80 dark:text-amber-300/80",
   },
   rose: {
     wrapper:
       "bg-rose-500/10 border-rose-500/20 dark:bg-rose-500/10 dark:border-rose-500/20",
-    icon: "bg-rose-500/20 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400 ring-rose-500/30",
+    icon: "text-rose-600 dark:text-rose-400",
     title: "text-slate-900 dark:text-white",
     desc: "text-rose-700/80 dark:text-rose-300/80",
   },
   blue: {
     wrapper:
       "bg-blue-500/10 border-blue-500/20 dark:bg-blue-500/10 dark:border-blue-500/20",
-    icon: "bg-blue-500/20 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 ring-blue-500/30",
+    icon: "text-blue-600 dark:text-blue-400",
     title: "text-slate-900 dark:text-white",
     desc: "text-blue-700/80 dark:text-blue-300/80",
   },
@@ -66,11 +66,7 @@ export default function AlertsBanner({ items = MOCK_NOTIFICATIONS }) {
             to={item.link}
             className={`flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md cursor-pointer group ${styles.wrapper}`}
           >
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 transition-transform group-hover:scale-110 ${styles.icon}`}
-            >
-              <Icon className="h-5 w-5" />
-            </div>
+            <Icon className={`h-6 w-6 shrink-0 transition-transform group-hover:scale-110 ${styles.icon}`} strokeWidth={1.6} />
             <div className="min-w-0 flex-1">
               <h4 className={`text-sm font-bold truncate ${styles.title}`}>
                 {item.title}

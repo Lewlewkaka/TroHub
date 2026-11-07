@@ -28,11 +28,12 @@ export default function StatCard({
   change = "",
   isIncrease = true,
   icon,
-  iconBg = "bg-emerald-50 text-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-400",
+  iconColor = "text-neutral-400 dark:text-neutral-300",
   lineColor = "bg-emerald-500",
   formatter,
 }) {
   const [value, setValue] = useState(initialValue ?? 0);
+  const Icon = typeof icon === "string" ? null : icon;
 
   useEffect(() => {
     if (initialValue !== undefined || !endpoint || !field) return;
@@ -56,13 +57,21 @@ export default function StatCard({
 
   return (
     <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-200 dark:border-neutral-800 flex flex-col justify-between cursor-pointer hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-neutral-800/60 hover:scale-[1.02] transition-all duration-300 ease-out">
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
           {title}
         </span>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-lg font-bold ${iconBg}`}>
-          {icon}
-        </div>
+        {icon &&
+          (typeof icon === "string" ? (
+            <span className={`shrink-0 text-lg leading-none ${iconColor}`}>
+              {icon}
+            </span>
+          ) : (
+            <Icon
+              className={`h-6 w-6 shrink-0 ${iconColor}`}
+              strokeWidth={1.6}
+            />
+          ))}
       </div>
 
       <div className="mt-4">

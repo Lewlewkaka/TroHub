@@ -210,7 +210,7 @@ export default function SystemServicesPage() {
       </div>
 
       {/* 2. SEARCH BAR */}
-      <div className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <SearchBar
           placeholder="Tìm theo tên dịch vụ hoặc mô tả..."
           value={searchTerm}
@@ -227,16 +227,17 @@ export default function SystemServicesPage() {
               key={item.id}
               className={`flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition-all duration-300 hover:shadow-xl dark:hover:shadow-gray-950/60 ${
                 item.isActive
-                  ? "border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900"
-                  : "border-gray-200 bg-gray-50/40 opacity-60 dark:border-gray-800 dark:bg-gray-900/40"
+                  ? "border-gray-100 bg-white dark:border-neutral-800 dark:bg-neutral-900"
+                  : "border-gray-200 bg-gray-50/40 opacity-60 dark:border-neutral-800 dark:bg-neutral-900/40"
               }`}
             >
               <div>
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
-                      <IconComponent className="h-5 w-5" />
-                    </div>
+                    <IconComponent
+                      className="h-6 w-6 shrink-0 text-blue-600 dark:text-blue-400"
+                      strokeWidth={1.6}
+                    />
                     <div>
                       <h3 className="text-base font-bold text-gray-900 dark:text-white">
                         {item.name}
@@ -263,7 +264,7 @@ export default function SystemServicesPage() {
                   {item.description}
                 </p>
 
-                <div className="mb-4 flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/60">
+                <div className="mb-4 flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/60">
                   <span className="text-xs text-gray-500 dark:text-gray-400">Đơn giá mặc định:</span>
                   <div className="text-right">
                     <span className="text-base font-extrabold text-blue-600 dark:text-blue-400">
@@ -276,11 +277,11 @@ export default function SystemServicesPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+              <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-3 dark:border-neutral-800">
                 <button
                   type="button"
                   onClick={() => handleOpenModal(item)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-blue-50 hover:text-blue-600 cursor-pointer dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-blue-950/50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:scale-105 hover:bg-gray-200 cursor-pointer dark:bg-neutral-800 dark:text-gray-300 dark:hover:bg-neutral-700"
                 >
                   <Edit2 className="h-3.5 w-3.5" />
                   Sửa
@@ -310,7 +311,7 @@ export default function SystemServicesPage() {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 cursor-pointer dark:text-gray-400 dark:hover:bg-gray-800"
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 cursor-pointer dark:text-gray-400 dark:hover:bg-neutral-800"
             >
               Hủy
             </button>
@@ -335,7 +336,7 @@ export default function SystemServicesPage() {
               placeholder="VD: Điện sinh hoạt, Nước máy, Wifi..."
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
             />
           </div>
 
@@ -350,7 +351,7 @@ export default function SystemServicesPage() {
                 placeholder="VD: 3500"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
               />
             </div>
 
@@ -361,7 +362,7 @@ export default function SystemServicesPage() {
               <select
                 value={formData.unit}
                 onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
               >
                 <option value="kwh">Theo đồng hồ (kWh)</option>
                 <option value="m3">Theo đồng hồ (m³)</option>
@@ -373,7 +374,7 @@ export default function SystemServicesPage() {
           </div>
 
           {/* Checkbox: đánh dấu dịch vụ có chốt chỉ số không */}
-          <div className="flex items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/60">
+          <div className="flex items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/60">
             <input
               type="checkbox"
               id="isMetered"
@@ -398,7 +399,7 @@ export default function SystemServicesPage() {
               placeholder="Nhập mô tả, quy định hoặc ghi chú áp dụng..."
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
             />
           </div>
         </form>

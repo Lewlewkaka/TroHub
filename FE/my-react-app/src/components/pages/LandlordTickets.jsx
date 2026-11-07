@@ -28,26 +28,26 @@ const TABS = [
     label: "Chờ tiếp nhận",
     icon: AlertCircle,
     iconCls:
-      "bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
+      "text-amber-600 dark:text-amber-400",
   },
   {
     id: "IN_PROGRESS",
     label: "Đang xử lý",
     icon: Clock,
-    iconCls: "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
+    iconCls: "text-blue-600 dark:text-blue-400",
   },
   {
     id: "RESOLVED",
     label: "Đã giải quyết",
     icon: CheckCircle2,
     iconCls:
-      "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400",
+      "text-emerald-600 dark:text-emerald-400",
   },
   {
     id: "CLOSED",
     label: "Đã đóng",
     icon: XCircle,
-    iconCls: "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400",
+    iconCls: "text-neutral-500 dark:text-neutral-400",
   },
 ];
 
@@ -488,11 +488,10 @@ export default function LandlordTickets() {
                   : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/80"
               }`}
             >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tab.iconCls}`}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
+              <Icon
+                className={`h-6 w-6 shrink-0 ${tab.iconCls}`}
+                strokeWidth={1.6}
+              />
               <div className="min-w-0">
                 <p
                   className={`text-xs font-semibold ${
@@ -545,19 +544,19 @@ export default function LandlordTickets() {
                   setSelectedTicket(ticket);
                   navigate(`/tickets/${ticket.id}`);
                 }}
-                className="group relative cursor-pointer rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-500/30"
+                className="group relative cursor-pointer rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-neutral-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <Badge variant={statusCfg.variant} dot size="xs">
                     {statusCfg.label}
                   </Badge>
-                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 transition-colors">
                     <span>Xem & phản hồi</span>
                     <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </div>
 
-                <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white">
                   {ticket.title}
                 </h3>
                 <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-neutral-400">
@@ -623,7 +622,7 @@ export default function LandlordTickets() {
                 setCreateError("");
               }}
               disabled={isCreating}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-gray-800"
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-neutral-800"
             >
               Hủy
             </button>
@@ -655,7 +654,7 @@ export default function LandlordTickets() {
                 setCreateForm((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="VD: Không đăng nhập được vào hệ thống"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:focus:bg-gray-900"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
             />
           </div>
 
@@ -673,7 +672,7 @@ export default function LandlordTickets() {
                 }))
               }
               placeholder="Mô tả chi tiết vấn đề bạn gặp phải..."
-              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:focus:bg-gray-900"
+              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
             />
           </div>
 

@@ -78,39 +78,39 @@ export default function UserList() {
 
       {/* KHỐI MINI STATS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng người thuê</span>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">{users.length}</h3>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thanh toán</span>
-            <h3 className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{totalPaid} người</h3>
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng người thuê</span>
+              <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">{users.length}</h3>
+            </div>
+            <Users className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400">
-            <AlertCircle className="w-5 h-5" />
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thanh toán</span>
+              <h3 className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">{totalPaid} người</h3>
+            </div>
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Chưa thanh toán</span>
-            <h3 className="text-lg font-bold text-red-600 dark:text-red-400">{totalUnpaid} người</h3>
+        </div>
+
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Chưa thanh toán</span>
+              <h3 className="mt-1 text-lg font-bold text-red-600 dark:text-red-400">{totalUnpaid} người</h3>
+            </div>
+            <AlertCircle className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
         </div>
       </div>
 
       {/* KHỐI 2: THANH LỌC & TÌM KIẾM */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-white dark:bg-gray-900 p-4 border border-gray-100 dark:border-gray-800 shadow-sm">
+      <div className="flex flex-col gap-3 rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Tab điều hướng */}
           <div className="inline-flex w-fit items-center gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
@@ -154,7 +154,7 @@ export default function UserList() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 transition cursor-pointer"
+                className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
               >
                 <option value="all">Tất cả thanh toán</option>
                 <option value="paid">Đã thanh toán</option>
@@ -176,7 +176,7 @@ export default function UserList() {
                 <button
                   type="button"
                   onClick={() => alert(`Xem chi tiết khách thuê: ${user.name} (${user.room_number || `P.${user.id + 100}`})`)}
-                  className="text-xs font-semibold text-slate-600 dark:text-blue-400 hover:text-teal-600 dark:hover:text-blue-300 transition cursor-pointer"
+                  className="inline-block text-xs font-semibold text-slate-600 transition hover:scale-105 dark:text-blue-400 cursor-pointer"
                 >
                   Chi tiết ➔
                 </button>
@@ -185,7 +185,7 @@ export default function UserList() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
+        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
           <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">Không tìm thấy người thuê nào</h3>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái</p>

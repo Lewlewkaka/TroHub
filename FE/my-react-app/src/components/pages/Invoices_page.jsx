@@ -245,7 +245,7 @@ export default function InvoicesPage() {
             type="month"
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 outline-none shadow-sm"
+            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 outline-none shadow-sm"
           />
           <AddButton onClick={() => alert("Mở form tạo hóa đơn thủ công")}>
             Lập hóa đơn mới
@@ -255,45 +255,45 @@ export default function InvoicesPage() {
 
       {/* 2. STATS OVERVIEW */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-bold">
-            <CreditCard className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng thu dự kiến</span>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-              {totalExpected.toLocaleString("vi-VN")} đ
-            </h3>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 font-bold">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thu thực tế</span>
-            <h3 className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {totalCollected.toLocaleString("vi-VN")} đ
-            </h3>
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng thu dự kiến</span>
+              <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
+                {totalExpected.toLocaleString("vi-VN")} đ
+              </h3>
+            </div>
+            <CreditCard className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 font-bold">
-            <Clock className="w-5 h-5" />
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thu thực tế</span>
+              <h3 className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                {totalCollected.toLocaleString("vi-VN")} đ
+              </h3>
+            </div>
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Còn phải thu</span>
-            <h3 className="text-lg font-bold text-amber-600 dark:text-amber-400">
-              {totalRemaining.toLocaleString("vi-VN")} đ
-            </h3>
+        </div>
+
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Còn phải thu</span>
+              <h3 className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400">
+                {totalRemaining.toLocaleString("vi-VN")} đ
+              </h3>
+            </div>
+            <Clock className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
         </div>
       </div>
 
       {/* 3. THANH TÌM KIẾM & BỘ LỌC */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-gray-900 p-4 border border-gray-100 dark:border-gray-800 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo mã HĐ, tên khách thuê, số phòng..."
           value={searchTerm}
@@ -305,7 +305,7 @@ export default function InvoicesPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 transition cursor-pointer"
+            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="paid">Đã thanh toán</option>
@@ -316,10 +316,10 @@ export default function InvoicesPage() {
       </div>
 
       {/* 4. BẢNG HÓA ĐƠN */}
-      <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm overflow-x-auto">
+      <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-gray-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+            <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
               <th className="py-3.5 px-4">Mã Hóa đơn</th>
               <th className="py-3.5 px-3">Phòng</th>
               <th className="py-3.5 px-3">Khách thuê</th>
@@ -332,13 +332,13 @@ export default function InvoicesPage() {
           </thead>
           <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
             {filteredInvoices.map((item) => (
-              <tr key={item.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/50 transition">
+              <tr key={item.id} className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition">
                 <td className="py-3.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
                   {item.id}
                 </td>
 
                 <td className="py-3.5 px-3">
-                  <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded">
+                  <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
                     {item.room}
                   </span>
                   <span className="block text-[10px] text-gray-400 mt-0.5">{item.house}</span>
@@ -372,7 +372,7 @@ export default function InvoicesPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenDetail(item)}
-                      className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-800 rounded-lg transition"
+                      className="p-1.5 text-gray-500 hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-lg transition"
                       title="Xem bảng kê chi tiết"
                     >
                       <Eye className="w-4 h-4" />
@@ -382,7 +382,7 @@ export default function InvoicesPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenQr(item)}
-                      className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition"
+                      className="p-1.5 text-blue-600 hover:scale-110 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition"
                       title="Mã VietQR chuyển khoản"
                     >
                       <QrCode className="w-4 h-4" />
@@ -427,7 +427,7 @@ export default function InvoicesPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 rounded-xl transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 rounded-xl transition cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 In hóa đơn
@@ -451,7 +451,7 @@ export default function InvoicesPage() {
         {selectedInvoice && (
           <div className="space-y-4">
             {/* Header info */}
-            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/60 text-xs">
+            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-gray-50 dark:bg-neutral-800/60 text-xs">
               <div>
                 <span className="text-gray-400 block">Phòng:</span>
                 <b className="text-gray-900 dark:text-white text-sm">{selectedInvoice.room} ({selectedInvoice.house})</b>
@@ -478,7 +478,7 @@ export default function InvoicesPage() {
                 Bảng kê các khoản mục:
               </span>
 
-              <div className="border border-gray-100 dark:border-gray-800 rounded-xl divide-y divide-gray-100 dark:divide-gray-800 text-xs">
+              <div className="border border-gray-100 dark:border-neutral-800 rounded-xl divide-y divide-gray-100 dark:divide-gray-800 text-xs">
                 {/* Tiền phòng */}
                 <div className="flex justify-between p-2.5">
                   <span className="text-gray-700 dark:text-gray-300">1. Tiền thuê phòng</span>
@@ -509,7 +509,7 @@ export default function InvoicesPage() {
 
                 {/* Dịch vụ cố định */}
                 {selectedInvoice.servicesDetail?.map((svc, idx) => (
-                  <div key={idx} className="flex justify-between p-2.5 bg-gray-50/40 dark:bg-gray-800/30">
+                  <div key={idx} className="flex justify-between p-2.5 bg-gray-50/40 dark:bg-neutral-800/30">
                     <span className="text-gray-600 dark:text-gray-400">{4 + idx}. {svc.name}</span>
                     <b className="text-gray-800 dark:text-gray-200">{svc.amount.toLocaleString("vi-VN")} đ</b>
                   </div>
@@ -548,7 +548,7 @@ export default function InvoicesPage() {
               />
             </div>
 
-            <div className="space-y-1 text-xs text-gray-600 dark:text-gray-300 w-full bg-gray-50 dark:bg-gray-800/60 p-3.5 rounded-2xl text-left">
+            <div className="space-y-1 text-xs text-gray-600 dark:text-gray-300 w-full bg-gray-50 dark:bg-neutral-800/60 p-3.5 rounded-2xl text-left">
               <div className="flex justify-between">
                 <span className="text-gray-400">Ngân hàng:</span>
                 <b className="text-gray-900 dark:text-white">{bankConfig.bankName}</b>

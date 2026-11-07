@@ -79,15 +79,6 @@ const EMPTY_FORM = {
 };
 
 function StatCard({ icon: Icon, label, value, tone }) {
-  const toneClass = {
-    blue: "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400",
-    emerald:
-      "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400",
-    purple:
-      "bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400",
-    amber:
-      "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400",
-  };
   const valueClass = {
     blue: "text-gray-900 dark:text-white",
     emerald: "text-emerald-600 dark:text-emerald-400",
@@ -96,17 +87,18 @@ function StatCard({ icon: Icon, label, value, tone }) {
   };
 
   return (
-    <div className="flex items-center gap-3.5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-      <div
-        className={`flex h-10 w-10 items-center justify-center rounded-xl ${toneClass[tone]}`}
-      >
-        <Icon className="h-5 w-5" />
-      </div>
-      <div>
-        <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
-          {label}
-        </span>
-        <h3 className={`text-lg font-bold ${valueClass[tone]}`}>{value}</h3>
+    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
+            {label}
+          </span>
+          <h3 className={`mt-1 text-lg font-bold ${valueClass[tone]}`}>{value}</h3>
+        </div>
+        <Icon
+          className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+          strokeWidth={1.6}
+        />
       </div>
     </div>
   );
@@ -116,16 +108,17 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
   const { empty, rate } = getStats(house);
 
   return (
-    <div className="group flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-gray-900 dark:hover:shadow-gray-950/60">
+    <div className="group flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl dark:border-neutral-800 dark:bg-neutral-900 dark:hover:shadow-neutral-950/60">
       <div>
         {/* Header */}
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
-              <Building2 className="h-5 w-5" />
-            </div>
+            <Building2
+              className="mt-0.5 h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              strokeWidth={1.6}
+            />
             <div className="min-w-0">
-              <h3 className="truncate text-base font-bold text-gray-900 transition group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+              <h3 className="truncate text-base font-bold text-gray-900 dark:text-white">
                 {house.name}
               </h3>
               <p className="mt-0.5 flex items-start gap-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
@@ -140,7 +133,7 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
         </div>
 
         {/* Số liệu phòng */}
-        <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs dark:border-gray-800 dark:bg-gray-800/60">
+        <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs dark:border-neutral-800 dark:bg-neutral-800/60">
           <div>
             <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-400">
               Tổng
@@ -175,7 +168,7 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
             </span>
             <b className="text-gray-800 dark:text-gray-200">{rate}%</b>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
             <div
               className="h-full rounded-full bg-emerald-500 transition-all"
               style={{ width: `${rate}%` }}
@@ -191,11 +184,11 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
       </div>
 
       {/* Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-gray-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-neutral-800">
         <button
           type="button"
           onClick={() => onViewRooms(house)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:scale-105 dark:text-blue-400"
         >
           Xem phòng
           <ArrowRight className="h-3.5 w-3.5" />
@@ -205,7 +198,7 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
           <button
             type="button"
             onClick={() => onEdit(house)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-blue-50 hover:text-blue-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-blue-950/50 dark:hover:text-blue-400"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:scale-105 hover:bg-gray-200 dark:bg-neutral-800 dark:text-gray-300 dark:hover:bg-neutral-700"
           >
             <Edit2 className="h-3.5 w-3.5" />
             Sửa
@@ -364,20 +357,20 @@ export default function HouseManagePage() {
       </div>
 
       {/* 3. TÌM KIẾM & CHẾ ĐỘ XEM */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center dark:border-gray-800 dark:bg-gray-900">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center dark:border-neutral-800 dark:bg-neutral-900">
         <SearchBar
           placeholder="Tìm theo tên dãy trọ hoặc địa chỉ..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
 
-        <div className="flex items-center gap-1 rounded-xl border border-gray-200/50 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800">
+        <div className="flex items-center gap-1 rounded-xl border border-gray-200/50 bg-gray-100 p-1 dark:border-neutral-700 dark:bg-neutral-800">
           <button
             type="button"
             onClick={() => setViewMode("grid")}
             className={`rounded-lg p-2 text-xs font-semibold transition ${
               viewMode === "grid"
-                ? "bg-white text-blue-600 shadow-sm dark:bg-gray-900 dark:text-blue-400"
+                ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-900 dark:text-blue-400"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
             title="Xem dạng lưới"
@@ -389,7 +382,7 @@ export default function HouseManagePage() {
             onClick={() => setViewMode("table")}
             className={`rounded-lg p-2 text-xs font-semibold transition ${
               viewMode === "table"
-                ? "bg-white text-blue-600 shadow-sm dark:bg-gray-900 dark:text-blue-400"
+                ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-900 dark:text-blue-400"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
             title="Xem dạng bảng"
@@ -401,7 +394,7 @@ export default function HouseManagePage() {
 
       {/* 4. DANH SÁCH */}
       {filteredHouses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-900">
+        <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
           <Building2 className="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" />
           <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
             Không tìm thấy dãy trọ
@@ -423,10 +416,10 @@ export default function HouseManagePage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
           <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
             <thead>
-              <tr className="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:border-gray-800 dark:text-gray-500">
+              <tr className="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:border-neutral-800 dark:text-gray-500">
                 <th className="px-4 py-3.5">Dãy trọ</th>
                 <th className="px-3 py-3.5">Tổng phòng</th>
                 <th className="px-3 py-3.5">Đang thuê</th>
@@ -442,7 +435,7 @@ export default function HouseManagePage() {
                 return (
                   <tr
                     key={house.id}
-                    className="transition hover:bg-gray-50/70 dark:hover:bg-gray-800/50"
+                    className="transition hover:bg-gray-50/70 dark:hover:bg-neutral-800/50"
                   >
                     <td className="px-4 py-3.5">
                       <p className="font-bold text-gray-900 dark:text-white">
@@ -464,7 +457,7 @@ export default function HouseManagePage() {
                     </td>
                     <td className="px-3 py-3.5">
                       <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
                           <div
                             className="h-full rounded-full bg-emerald-500"
                             style={{ width: `${rate}%` }}
@@ -483,7 +476,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => navigate("/rooms")}
-                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-gray-800"
+                          className="rounded-lg p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
                           title="Xem phòng"
                         >
                           <ArrowRight className="h-4 w-4" />
@@ -491,7 +484,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(house)}
-                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-gray-800"
+                          className="rounded-lg p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
                           title="Sửa"
                         >
                           <Edit2 className="h-4 w-4" />
@@ -499,7 +492,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(house.id, house.name)}
-                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-gray-800"
+                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-neutral-800"
                           title="Xóa"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -530,7 +523,7 @@ export default function HouseManagePage() {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-neutral-800"
             >
               Hủy
             </button>
@@ -557,7 +550,7 @@ export default function HouseManagePage() {
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:bg-gray-900"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
             />
           </div>
 
@@ -573,7 +566,7 @@ export default function HouseManagePage() {
               onChange={(e) =>
                 setFormData({ ...formData, address: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:bg-gray-900"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
             />
           </div>
 
@@ -588,7 +581,7 @@ export default function HouseManagePage() {
               onChange={(e) =>
                 setFormData({ ...formData, rules: e.target.value })
               }
-              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:bg-gray-900"
+              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
             />
             <p className="mt-1.5 flex items-center gap-1 text-[11px] text-gray-400">
               <FileText className="h-3 w-3" />

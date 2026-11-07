@@ -95,9 +95,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Phân bố gói dịch vụ</h2>
           <p className="text-xs text-gray-400 dark:text-gray-500">Tổng {totalRooms} landlord đang dùng</p>
         </div>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
-          <PieIcon className="w-5 h-5" />
-        </div>
+        <PieIcon className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
       </div>
 
       <div className="relative flex items-center justify-center my-3">

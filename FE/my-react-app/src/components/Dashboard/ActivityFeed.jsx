@@ -18,7 +18,7 @@ const MOCK_ACTIVITIES = [
     time: "10 phút trước",
     icon: CreditCard,
     // Chỉ chứa class màu: Nền 10% - Chữ Light 600 / Dark 400 - Viền ring mờ 20%
-    colorClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20",
+    colorClass: "text-emerald-500 dark:text-emerald-400",
   },
   {
     id: 2,
@@ -27,7 +27,7 @@ const MOCK_ACTIVITIES = [
     description: "Khách thuê Trần Thị Mai đã ký HĐ phòng P.102 (12 tháng)",
     time: "45 phút trước",
     icon: FileSignature,
-    colorClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/20",
+    colorClass: "text-blue-500 dark:text-blue-400",
   },
   {
     id: 3,
@@ -36,7 +36,7 @@ const MOCK_ACTIVITIES = [
     description: "P.203 báo hỏng vòi nước và cần thay bóng đèn",
     time: "3 giờ trước",
     icon: Wrench,
-    colorClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20",
+    colorClass: "text-amber-500 dark:text-amber-400",
   },
   {
     id: 4,
@@ -45,7 +45,7 @@ const MOCK_ACTIVITIES = [
     description: "P.301 quá hạn 3 ngày chưa đóng tiền phòng T8",
     time: "5 giờ trước",
     icon: AlertTriangle,
-    colorClass: "bg-rose-500/10 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20",
+    colorClass: "text-rose-500 dark:text-rose-400",
   },
   {
     id: 5,
@@ -54,7 +54,7 @@ const MOCK_ACTIVITIES = [
     description: "Đã chốt xong chỉ số điện nước tháng 8 Khu Ninh Kiều 1",
     time: "Hôm qua",
     icon: Zap,
-    colorClass: "bg-purple-500/10 text-purple-600 dark:text-purple-400 ring-1 ring-purple-500/20",
+    colorClass: "text-purple-500 dark:text-purple-400",
   },
 ];
 
@@ -67,9 +67,7 @@ export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Hoạt động gần đây</h2>
           <p className="text-xs text-gray-400 dark:text-gray-400">Nhật ký cập nhật hệ thống</p>
         </div>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 ring-1 ring-purple-500/20">
-          <Clock className="w-5 h-5" />
-        </div>
+        <Clock className="h-6 w-6 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
       </div>
 
       {/* Timeline List */}
@@ -82,9 +80,7 @@ export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
           return (
             <div key={item.id} className="relative z-10 flex items-start gap-3.5 group">
               {/* Icon avatar - Xóa border cứng, bo tròn hoàn toàn rounded-full */}
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm group-hover:scale-110 transition-transform duration-200 ${item.colorClass}`}>
-                <IconComponent className="w-4 h-4" />
-              </div>
+              <IconComponent className={`h-5 w-5 shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200 ${item.colorClass}`} strokeWidth={1.6} />
 
               {/* Text info */}
               <div className="flex-1 min-w-0 pt-0.5">

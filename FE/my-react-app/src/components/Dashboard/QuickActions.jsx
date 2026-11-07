@@ -16,7 +16,7 @@ const ACTIONS = [
     icon: DoorClosed,
     link: "/rooms",
     color:
-      "bg-blue-500/10 text-blue-600 dark:text-blue-400 dark:ring-1 dark:ring-blue-500/30 dark:group-hover:ring-blue-400/70",
+      "text-blue-500 dark:text-blue-400",
   },
   {
     title: "Lập hóa đơn",
@@ -24,7 +24,7 @@ const ACTIONS = [
     icon: ReceiptText,
     link: "/invoices",
     color:
-      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 dark:ring-1 dark:ring-emerald-500/30 dark:group-hover:ring-emerald-400/70",
+      "text-emerald-500 dark:text-emerald-400",
   },
   {
     title: "Ghi điện nước",
@@ -32,7 +32,7 @@ const ACTIONS = [
     icon: Zap,
     link: "/electricity",
     color:
-      "bg-amber-500/10 text-amber-600 dark:text-amber-400 dark:ring-1 dark:ring-amber-500/30 dark:group-hover:ring-amber-400/70",
+      "text-amber-500 dark:text-amber-400",
   },
   {
     title: "Thêm khách thuê",
@@ -40,7 +40,7 @@ const ACTIONS = [
     icon: UserPlus,
     link: "/tenants",
     color:
-      "bg-purple-500/10 text-purple-600 dark:text-purple-400 dark:ring-1 dark:ring-purple-500/30 dark:group-hover:ring-purple-400/70",
+      "text-purple-500 dark:text-purple-400",
   },
   {
     title: "Báo cáo thu chi",
@@ -48,7 +48,7 @@ const ACTIONS = [
     icon: FileSpreadsheet,
     link: "/payments",
     color:
-      "bg-pink-500/10 text-pink-600 dark:text-pink-400 dark:ring-1 dark:ring-pink-500/30 dark:group-hover:ring-pink-400/70",
+      "text-pink-500 dark:text-pink-400",
   },
 ];
 
@@ -74,9 +74,9 @@ export default function QuickActions() {
               className="group flex flex-col items-center justify-center text-center p-4 rounded-xl border border-gray-100 dark:border-neutral-800 bg-gray-50/40 dark:bg-neutral-800/20 hover:bg-white dark:hover:bg-neutral-800 hover:border-neutral-200 dark:hover:border-neutral-500/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
               <div
-                className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-200 mb-2.5 ${action.color}`}
+                className={`mb-2.5 transition-all duration-200 ${action.color}`}
               >
-                <Icon className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                <Icon className="w-6 h-6 group-hover:scale-110 transition-transform" strokeWidth={1.6} />
               </div>
               <span className="text-xs font-bold text-gray-800 dark:text-gray-200 group-hover:text-neutral-600 dark:group-hover:text-neutral-100 transition">
                 {action.title}

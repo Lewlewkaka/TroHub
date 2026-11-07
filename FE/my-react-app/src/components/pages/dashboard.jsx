@@ -1,4 +1,5 @@
 import React from "react";
+import { DollarSign, Users, ShoppingCart, Eye } from "lucide-react";
 import StatCard from "../Dashboard/Stat";
 import RevenueChart from "../Dashboard/Chart";
 import CategoryChart from "../Dashboard/CategoryChart";
@@ -20,8 +21,7 @@ export default function Dashboard() {
           value="$124,563"
           change="+12.5%"
           isIncrease={true}
-          icon="$"
-          iconBg="bg-emerald-50 text-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-400"
+          icon={DollarSign}
           lineColor="bg-emerald-500"
         />
 
@@ -30,8 +30,7 @@ export default function Dashboard() {
           value="8,549"
           change="+8.2%"
           isIncrease={true}
-          icon="👥"
-          iconBg="bg-blue-50 text-blue-500 dark:bg-blue-950/50 dark:text-blue-400"
+          icon={Users}
           lineColor="bg-blue-500"
         />
 
@@ -40,8 +39,7 @@ export default function Dashboard() {
           value="2,847"
           change="+15.3%"
           isIncrease={true}
-          icon="🛒"
-          iconBg="bg-purple-50 text-purple-500 dark:bg-purple-950/50 dark:text-purple-400"
+          icon={ShoppingCart}
           lineColor="bg-purple-500"
         />
 
@@ -50,8 +48,7 @@ export default function Dashboard() {
           value="45,892"
           change="-2.1%"
           isIncrease={false}
-          icon="👁️"
-          iconBg="bg-amber-50 text-amber-500 dark:bg-amber-950/50 dark:text-amber-400"
+          icon={Eye}
           lineColor="bg-amber-500"
         />
       </div>

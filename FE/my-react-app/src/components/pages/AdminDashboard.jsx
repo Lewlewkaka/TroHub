@@ -1,4 +1,5 @@
 import React from "react";
+import { Building2, Users, DoorOpen, Wallet } from "lucide-react";
 import StatCard from "../Dashboard/Stat";
 import RevenueChart from "../Dashboard/Chart";
 import CategoryChart from "../Dashboard/CategoryChart";
@@ -25,32 +26,28 @@ export default function AdminDashboard() {
           title="TỔNG LANDLORD"
           endpoint="/dashboard/stats"
           field="totalLandlords"
-          icon="🏠"
-          iconBg="bg-blue-50 text-blue-500 dark:bg-blue-950/50 dark:text-blue-400"
+          icon={Building2}
           lineColor="bg-blue-500"
         />
         <StatCard
           title="TỔNG TENANT"
           endpoint="/dashboard/stats"
           field="totalTenants"
-          icon="👥"
-          iconBg="bg-purple-50 text-purple-500 dark:bg-purple-950/50 dark:text-purple-400"
+          icon={Users}
           lineColor="bg-purple-500"
         />
         <StatCard
           title="TỔNG PHÒNG"
           endpoint="/dashboard/stats"
           field="totalRooms"
-          icon="🚪"
-          iconBg="bg-emerald-50 text-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-400"
+          icon={DoorOpen}
           lineColor="bg-emerald-500"
         />
         <StatCard
           title="DOANH THU THÁNG"
           endpoint="/dashboard/stats"
           field="monthlyRevenue"
-          icon="💰"
-          iconBg="bg-amber-50 text-amber-500 dark:bg-amber-950/50 dark:text-amber-400"
+          icon={Wallet}
           lineColor="bg-amber-500"
           formatter={formatCompact}
         />
