@@ -1,577 +1,599 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
+  Building2,
   LayoutGrid,
   List,
   Edit2,
   Trash2,
-  Layers,
-  Maximize2,
-  Users,
-  Banknote,
-  Check,
-  Sparkles,
-  Wind,
-  Flame,
-  Tv,
-  Refrigerator,
-  Wifi,
-  Bed,
+  MapPin,
   DoorOpen,
-  CookingPot,
-  KeyRound
+  Users,
+  KeyRound,
+  FileText,
+  ArrowRight,
 } from "lucide-react";
 import Modal from "../ui/Modal";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
 import Badge from "../ui/Badge";
 
-const AVAILABLE_AMENITIES = [
-  { id: "ac", label: "Điều hòa", icon: Wind },
-  { id: "heater", label: "Nước nóng lạnh", icon: Flame },
-  { id: "balcony", label: "Ban công riêng", icon: DoorOpen },
-  { id: "fridge", label: "Tủ lạnh", icon: Refrigerator },
-  { id: "tv", label: "Tivi", icon: Tv },
-  { id: "wifi", label: "Wifi tốc độ cao", icon: Wifi },
-  { id: "bed", label: "Giường nệm cao cấp", icon: Bed },
-  { id: "kitchen", label: "Bếp nấu riêng", icon: CookingPot },
-  { id: "smartlock", label: "Khóa vân tay", icon: KeyRound },
-];
-
-const INITIAL_ROOM_TYPES = [
+const INITIAL_HOUSES = [
   {
     id: 1,
-    name: "Phòng VIP Ban Công",
-    price: 3500000,
-    area: 28,
-    maxRenters: 3,
-    description: "Phòng cao cấp có ban công thoáng mát đón gió trời, đầy đủ tiện nghi khép kín cao cấp.",
-    amenities: ["ac", "heater", "balcony", "fridge", "wifi", "bed", "smartlock"],
-    roomCount: 6,
-    color: "from-blue-600 to-indigo-600",
+    name: "Nhà trọ Ninh Kiều 1",
+    address: "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
+    roomCount: 7,
+    occupiedRooms: 5,
+    maintenanceRooms: 1,
+    createdAt: "12/05/2024",
+    rules: [
+      "Giữ trật tự sau 23h00",
+      "Khách vãng lai phải đăng ký trước",
+      "Không hút thuốc trong phòng",
+    ],
   },
   {
     id: 2,
-    name: "Căn Hộ Studio Gác Lửng",
-    price: 4200000,
-    area: 35,
-    maxRenters: 4,
-    description: "Thiết kế gác lửng hiện đại, trần cao thoáng đãng, thích hợp nhóm bạn hoặc gia đình trẻ.",
-    amenities: ["ac", "heater", "fridge", "wifi", "bed", "kitchen", "smartlock"],
-    roomCount: 4,
-    color: "from-purple-600 to-pink-600",
+    name: "Nhà trọ Ninh Kiều 2",
+    address: "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
+    roomCount: 7,
+    occupiedRooms: 4,
+    maintenanceRooms: 1,
+    createdAt: "20/08/2024",
+    rules: [
+      "Thanh toán tiền phòng trước ngày 05 hàng tháng",
+      "Giữ gìn vệ sinh khu vực chung",
+      "Không tự ý sửa chữa kết cấu phòng",
+    ],
   },
   {
     id: 3,
-    name: "Phòng Tiêu Chuẩn (Standard)",
-    price: 2500000,
-    area: 20,
-    maxRenters: 2,
-    description: "Phòng đơn giản, gọn gàng, trang bị thiết bị cơ bản, chi phí tiết kiệm cho sinh viên/người đi làm.",
-    amenities: ["ac", "heater", "wifi", "bed"],
-    roomCount: 8,
-    color: "from-emerald-600 to-teal-600",
-  },
-  {
-    id: 4,
-    name: "Phòng Đơn Tiết Kiệm",
-    price: 1800000,
-    area: 15,
-    maxRenters: 1,
-    description: "Phòng 1 người ở, nhỏ gọn, yên tĩnh, có cửa sổ trời thông thoáng.",
-    amenities: ["heater", "wifi", "bed"],
-    roomCount: 2,
-    color: "from-amber-500 to-orange-600",
+    name: "Nhà trọ Nam Long",
+    address: "KDC Nam Long, Q. Cái Răng, TP. Cần Thơ",
+    roomCount: 6,
+    occupiedRooms: 4,
+    maintenanceRooms: 0,
+    createdAt: "02/01/2025",
+    rules: [
+      "Tắt thiết bị điện khi ra khỏi phòng",
+      "Không để xe trong hành lang",
+      "Nuôi thú cưng cần thông báo trước",
+    ],
   },
 ];
 
-export default function RoomTypesPage() {
-  const [roomTypes, setRoomTypes] = useState(INITIAL_ROOM_TYPES);
+const getStats = (house) => {
+  const roomCount = house.roomCount || 0;
+  const occupied = house.occupiedRooms || 0;
+  const maintenance = house.maintenanceRooms || 0;
+  const empty = Math.max(0, roomCount - occupied - maintenance);
+  const rate = roomCount ? Math.round((occupied / roomCount) * 100) : 0;
+  return { empty, rate };
+};
+
+const EMPTY_FORM = {
+  name: "",
+  address: "",
+  rules: "",
+};
+
+function StatCard({ icon: Icon, label, value, tone }) {
+  const toneClass = {
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400",
+    emerald:
+      "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400",
+    purple:
+      "bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400",
+    amber:
+      "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400",
+  };
+  const valueClass = {
+    blue: "text-gray-900 dark:text-white",
+    emerald: "text-emerald-600 dark:text-emerald-400",
+    purple: "text-purple-600 dark:text-purple-400",
+    amber: "text-amber-600 dark:text-amber-400",
+  };
+
+  return (
+    <div className="flex items-center gap-3.5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div
+        className={`flex h-10 w-10 items-center justify-center rounded-xl ${toneClass[tone]}`}
+      >
+        <Icon className="h-5 w-5" />
+      </div>
+      <div>
+        <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
+          {label}
+        </span>
+        <h3 className={`text-lg font-bold ${valueClass[tone]}`}>{value}</h3>
+      </div>
+    </div>
+  );
+}
+
+function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
+  const { empty, rate } = getStats(house);
+
+  return (
+    <div className="group flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-gray-900 dark:hover:shadow-gray-950/60">
+      <div>
+        {/* Header */}
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+              <Building2 className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="truncate text-base font-bold text-gray-900 transition group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+                {house.name}
+              </h3>
+              <p className="mt-0.5 flex items-start gap-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span className="line-clamp-2">{house.address}</span>
+              </p>
+            </div>
+          </div>
+          <Badge variant="success" size="xs" dot>
+            Hoạt động
+          </Badge>
+        </div>
+
+        {/* Số liệu phòng */}
+        <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs dark:border-gray-800 dark:bg-gray-800/60">
+          <div>
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-400">
+              Tổng
+            </span>
+            <b className="text-sm text-gray-900 dark:text-white">
+              {house.roomCount} phòng
+            </b>
+          </div>
+          <div>
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-400">
+              Đang thuê
+            </span>
+            <b className="text-sm text-emerald-600 dark:text-emerald-400">
+              {house.occupiedRooms}
+            </b>
+          </div>
+          <div>
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-400">
+              Còn trống
+            </span>
+            <b className="text-sm text-amber-600 dark:text-amber-400">
+              {empty}
+            </b>
+          </div>
+        </div>
+
+        {/* Tỷ lệ lấp đầy */}
+        <div className="mb-4">
+          <div className="mb-1.5 flex items-center justify-between text-[11px]">
+            <span className="font-medium text-gray-500 dark:text-gray-400">
+              Tỷ lệ lấp đầy
+            </span>
+            <b className="text-gray-800 dark:text-gray-200">{rate}%</b>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{ width: `${rate}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Nội quy */}
+        <div className="mb-4 flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+          <FileText className="h-3.5 w-3.5" />
+          <span>{house.rules?.length || 0} nội quy · Tạo ngày {house.createdAt}</span>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-gray-800">
+        <button
+          type="button"
+          onClick={() => onViewRooms(house)}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+        >
+          Xem phòng
+          <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onEdit(house)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-blue-50 hover:text-blue-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-blue-950/50 dark:hover:text-blue-400"
+          >
+            <Edit2 className="h-3.5 w-3.5" />
+            Sửa
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(house.id, house.name)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 dark:bg-red-950/40 dark:text-red-400"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Xóa
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function HouseManagePage() {
+  const navigate = useNavigate();
+  const [houses, setHouses] = useState(INITIAL_HOUSES);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState("grid"); // 'grid' | 'table'
 
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingType, setEditingType] = useState(null);
+  const [editingHouse, setEditingHouse] = useState(null);
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
-  // Form State
-  const [formData, setFormData] = useState({
-    name: "",
-    price: "",
-    area: "",
-    maxRenters: "2",
-    description: "",
-    amenities: [],
-  });
-
-  const handleOpenAddModal = () => {
-    setEditingType(null);
-    setFormData({
-      name: "",
-      price: "",
-      area: "",
-      maxRenters: "2",
-      description: "",
-      amenities: ["ac", "heater", "wifi"],
-    });
+  const openAddModal = () => {
+    setEditingHouse(null);
+    setFormData(EMPTY_FORM);
     setIsModalOpen(true);
   };
 
-  const handleOpenEditModal = (item) => {
-    setEditingType(item);
+  const openEditModal = (house) => {
+    setEditingHouse(house);
     setFormData({
-      name: item.name,
-      price: item.price,
-      area: item.area,
-      maxRenters: item.maxRenters,
-      description: item.description,
-      amenities: item.amenities || [],
+      name: house.name,
+      address: house.address,
+      rules: (house.rules || []).join("\n"),
     });
     setIsModalOpen(true);
-  };
-
-  const handleToggleAmenity = (amenityId) => {
-    setFormData((prev) => {
-      const exists = prev.amenities.includes(amenityId);
-      if (exists) {
-        return { ...prev, amenities: prev.amenities.filter((id) => id !== amenityId) };
-      }
-      return { ...prev, amenities: [...prev.amenities, amenityId] };
-    });
   };
 
   const handleSave = (e) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.price) {
-      alert("Vui lòng nhập tên loại phòng và giá thuê mặc định!");
+    if (!formData.name.trim() || !formData.address.trim()) {
+      alert("Vui lòng nhập tên dãy trọ và địa chỉ!");
       return;
     }
 
-    if (editingType) {
-      setRoomTypes((prev) =>
-        prev.map((item) =>
-          item.id === editingType.id
-            ? {
-                ...item,
-                name: formData.name,
-                price: Number(formData.price),
-                area: Number(formData.area),
-                maxRenters: Number(formData.maxRenters),
-                description: formData.description,
-                amenities: formData.amenities,
-              }
-            : item
+    const rules = formData.rules
+      .split("\n")
+      .map((r) => r.trim())
+      .filter(Boolean);
+
+    if (editingHouse) {
+      setHouses((prev) =>
+        prev.map((house) =>
+          house.id === editingHouse.id
+            ? { ...house, name: formData.name, address: formData.address, rules }
+            : house
         )
       );
     } else {
-      const newType = {
-        id: Date.now(),
-        name: formData.name,
-        price: Number(formData.price),
-        area: Number(formData.area) || 20,
-        maxRenters: Number(formData.maxRenters) || 2,
-        description: formData.description || "Mô tả mẫu phòng...",
-        amenities: formData.amenities,
-        roomCount: 0,
-        color: "from-blue-600 to-indigo-600",
-      };
-      setRoomTypes((prev) => [newType, ...prev]);
+      setHouses((prev) => [
+        {
+          id: Date.now(),
+          name: formData.name,
+          address: formData.address,
+          roomCount: 0,
+          occupiedRooms: 0,
+          maintenanceRooms: 0,
+          createdAt: new Date().toLocaleDateString("vi-VN"),
+          rules,
+        },
+        ...prev,
+      ]);
     }
+
     setIsModalOpen(false);
   };
 
   const handleDelete = (id, name) => {
-    if (window.confirm(`Bạn có chắc chắn muốn xóa loại phòng "${name}"?`)) {
-      setRoomTypes((prev) => prev.filter((item) => item.id !== id));
+    if (window.confirm(`Bạn có chắc chắn muốn xóa dãy trọ "${name}"?`)) {
+      setHouses((prev) => prev.filter((house) => house.id !== id));
     }
   };
 
-  const filteredTypes = roomTypes.filter((t) =>
-    t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    t.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredHouses = houses.filter((house) => {
+    const keyword = searchTerm.toLowerCase();
+    return (
+      house.name.toLowerCase().includes(keyword) ||
+      house.address.toLowerCase().includes(keyword)
+    );
+  });
 
-  const totalRooms = roomTypes.reduce((acc, curr) => acc + (curr.roomCount || 0), 0);
-  const avgPrice = Math.round(
-    roomTypes.reduce((acc, curr) => acc + curr.price, 0) / (roomTypes.length || 1)
+  const totals = houses.reduce(
+    (acc, house) => {
+      const { empty } = getStats(house);
+      acc.rooms += house.roomCount || 0;
+      acc.occupied += house.occupiedRooms || 0;
+      acc.empty += empty;
+      return acc;
+    },
+    { rooms: 0, occupied: 0, empty: 0 }
   );
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER & ACTION BUTTON */}
+      {/* 1. HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Loại phòng (Room Types)</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Dãy nhà trọ
+            </h1>
             <Badge variant="info" size="xs">
-              {roomTypes.length} loại
+              {houses.length} dãy
             </Badge>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Quản lý các mẫu cấu hình phòng mẫu để tái sử dụng khi thêm phòng trọ mới
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Quản lý các dãy trọ trực thuộc và theo dõi tình trạng phòng
           </p>
         </div>
 
-        <AddButton onClick={handleOpenAddModal}>
-          Thêm loại phòng
-        </AddButton>
+        <AddButton onClick={openAddModal}>Thêm dãy trọ</AddButton>
       </div>
 
-      {/* 2. STATS OVERVIEW */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng mẫu phòng</span>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">{roomTypes.length} loại</h3>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
-            <Banknote className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Giá thuê trung bình</span>
-            <h3 className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {avgPrice.toLocaleString("vi-VN")} đ/tháng
-            </h3>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Phòng đang áp dụng</span>
-            <h3 className="text-lg font-bold text-purple-600 dark:text-purple-400">{totalRooms} phòng</h3>
-          </div>
-        </div>
+      {/* 2. THỐNG KÊ */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          icon={Building2}
+          label="Tổng dãy trọ"
+          value={`${houses.length} dãy`}
+          tone="blue"
+        />
+        <StatCard
+          icon={DoorOpen}
+          label="Tổng số phòng"
+          value={`${totals.rooms} phòng`}
+          tone="purple"
+        />
+        <StatCard
+          icon={Users}
+          label="Phòng đang thuê"
+          value={`${totals.occupied} phòng`}
+          tone="emerald"
+        />
+        <StatCard
+          icon={KeyRound}
+          label="Phòng còn trống"
+          value={`${totals.empty} phòng`}
+          tone="amber"
+        />
       </div>
 
-      {/* 3. SEARCH & VIEW MODE FILTER */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-gray-900 p-4 border border-gray-100 dark:border-gray-800 shadow-sm">
+      {/* 3. TÌM KIẾM & CHẾ ĐỘ XEM */}
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center dark:border-gray-800 dark:bg-gray-900">
         <SearchBar
-          placeholder="Tìm theo tên loại phòng hoặc mô tả..."
+          placeholder="Tìm theo tên dãy trọ hoặc địa chỉ..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
 
-        {/* View Mode Toggle */}
-        <div className="flex items-center gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl border border-gray-200/50 dark:border-gray-700">
+        <div className="flex items-center gap-1 rounded-xl border border-gray-200/50 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800">
           <button
             type="button"
             onClick={() => setViewMode("grid")}
-            className={`p-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            className={`rounded-lg p-2 text-xs font-semibold transition ${
               viewMode === "grid"
-                ? "bg-white dark:bg-gray-900 text-blue-600 dark:text-blue-400 shadow-sm"
+                ? "bg-white text-blue-600 shadow-sm dark:bg-gray-900 dark:text-blue-400"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
-            title="Xem dạng Lưới"
+            title="Xem dạng lưới"
           >
-            <LayoutGrid className="w-4 h-4" />
+            <LayoutGrid className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => setViewMode("table")}
-            className={`p-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            className={`rounded-lg p-2 text-xs font-semibold transition ${
               viewMode === "table"
-                ? "bg-white dark:bg-gray-900 text-blue-600 dark:text-blue-400 shadow-sm"
+                ? "bg-white text-blue-600 shadow-sm dark:bg-gray-900 dark:text-blue-400"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
-            title="Xem dạng Bảng"
+            title="Xem dạng bảng"
           >
-            <List className="w-4 h-4" />
+            <List className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* 4. MAIN CONTENT (GRID HOẶC TABLE) */}
-      {viewMode === "grid" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {filteredTypes.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col justify-between rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-6 shadow-sm hover:shadow-xl dark:hover:shadow-gray-950/60 hover:-translate-y-1 transition-all duration-300 group"
-            >
-              <div>
-                {/* Header Card */}
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div>
-                    <h3 className="font-bold text-lg text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-                      {item.name}
-                    </h3>
-                    <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
-                      Đang áp dụng: <b className="text-gray-700 dark:text-gray-300">{item.roomCount} phòng</b>
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
-                      {item.price.toLocaleString("vi-VN")} đ
-                    </span>
-                    <span className="block text-[10px] text-gray-400">/tháng</span>
-                  </div>
-                </div>
-
-                <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed mb-4">
-                  {item.description}
-                </p>
-
-                {/* Specs (Diện tích, số người) */}
-                <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800 text-xs mb-4">
-                  <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
-                    <Maximize2 className="w-4 h-4 text-blue-500" />
-                    <span>Diện tích: <b>{item.area} m²</b></span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
-                    <Users className="w-4 h-4 text-indigo-500" />
-                    <span>Tối đa: <b>{item.maxRenters} người</b></span>
-                  </div>
-                </div>
-
-                {/* Amenities Badges */}
-                <div className="space-y-1.5 mb-4">
-                  <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block">
-                    Tiện ích đi kèm ({item.amenities?.length || 0}):
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {item.amenities?.map((amenityId) => {
-                      const amenity = AVAILABLE_AMENITIES.find((a) => a.id === amenityId);
-                      if (!amenity) return null;
-                      const IconComponent = amenity.icon;
-                      return (
-                        <span
-                          key={amenityId}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-lg bg-blue-50/70 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-100/60 dark:border-blue-800/40"
-                        >
-                          <IconComponent className="w-3 h-3" />
-                          {amenity.label}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-100 dark:border-gray-800">
-                <button
-                  type="button"
-                  onClick={() => handleOpenEditModal(item)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition cursor-pointer"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                  Sửa
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item.id, item.name)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 rounded-xl transition cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Xóa
-                </button>
-              </div>
-            </div>
+      {/* 4. DANH SÁCH */}
+      {filteredHouses.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-900">
+          <Building2 className="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" />
+          <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
+            Không tìm thấy dãy trọ
+          </p>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Thử từ khóa khác hoặc thêm dãy trọ mới.
+          </p>
+        </div>
+      ) : viewMode === "grid" ? (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {filteredHouses.map((house) => (
+            <HouseCard
+              key={house.id}
+              house={house}
+              onEdit={openEditModal}
+              onDelete={handleDelete}
+              onViewRooms={() => navigate("/rooms")}
+            />
           ))}
         </div>
       ) : (
-        /* TABLE VIEW */
-        <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm overflow-x-auto">
+        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
             <thead>
-              <tr className="border-b border-gray-100 dark:border-gray-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
-                <th className="py-3.5 px-4">Tên loại phòng</th>
-                <th className="py-3.5 px-3">Giá mặc định</th>
-                <th className="py-3.5 px-3">Diện tích</th>
-                <th className="py-3.5 px-3">Sức chứa</th>
-                <th className="py-3.5 px-3">Số phòng áp dụng</th>
-                <th className="py-3.5 px-3">Tiện ích</th>
+              <tr className="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:border-gray-800 dark:text-gray-500">
+                <th className="px-4 py-3.5">Dãy trọ</th>
+                <th className="px-3 py-3.5">Tổng phòng</th>
+                <th className="px-3 py-3.5">Đang thuê</th>
+                <th className="px-3 py-3.5">Còn trống</th>
+                <th className="px-3 py-3.5">Lấp đầy</th>
+                <th className="px-3 py-3.5">Nội quy</th>
                 <th className="py-3.5 pr-4 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
-              {filteredTypes.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/50 transition">
-                  <td className="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
-                    {item.name}
-                  </td>
-                  <td className="py-3.5 px-3 font-semibold text-blue-600 dark:text-blue-400">
-                    {item.price.toLocaleString("vi-VN")} đ
-                  </td>
-                  <td className="py-3.5 px-3">{item.area} m²</td>
-                  <td className="py-3.5 px-3">{item.maxRenters} người</td>
-                  <td className="py-3.5 px-3">
-                    <span className="font-semibold text-gray-800 dark:text-gray-200">
-                      {item.roomCount} phòng
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-3">
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400">
-                      {item.amenities?.length || 0} tiện ích
-                    </span>
-                  </td>
-                  <td className="py-3.5 pr-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditModal(item)}
-                        className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-800 rounded-lg transition"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item.id, item.name)}
-                        className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-gray-800 rounded-lg transition"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {filteredHouses.map((house) => {
+                const { empty, rate } = getStats(house);
+                return (
+                  <tr
+                    key={house.id}
+                    className="transition hover:bg-gray-50/70 dark:hover:bg-gray-800/50"
+                  >
+                    <td className="px-4 py-3.5">
+                      <p className="font-bold text-gray-900 dark:text-white">
+                        {house.name}
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        {house.address}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3.5 font-semibold text-gray-800 dark:text-gray-200">
+                      {house.roomCount} phòng
+                    </td>
+                    <td className="px-3 py-3.5 font-semibold text-emerald-600 dark:text-emerald-400">
+                      {house.occupiedRooms}
+                    </td>
+                    <td className="px-3 py-3.5 font-semibold text-amber-600 dark:text-amber-400">
+                      {empty}
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                          <div
+                            className="h-full rounded-full bg-emerald-500"
+                            style={{ width: `${rate}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                          {rate}%
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-3.5 text-[11px]">
+                      {house.rules?.length || 0} nội quy
+                    </td>
+                    <td className="py-3.5 pr-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => navigate("/rooms")}
+                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-gray-800"
+                          title="Xem phòng"
+                        >
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(house)}
+                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-gray-800"
+                          title="Sửa"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(house.id, house.name)}
+                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-gray-800"
+                          title="Xóa"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
 
-      {/* 5. MODAL THÊM / SỬA LOẠI PHÒNG */}
+      {/* 5. MODAL THÊM / SỬA DÃY TRỌ */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingType ? "Chỉnh sửa Loại phòng" : "Thêm Loại phòng mới"}
-        maxWidth="max-w-2xl"
+        title={editingHouse ? "Chỉnh sửa dãy trọ" : "Thêm dãy trọ mới"}
+        description={
+          editingHouse
+            ? "Cập nhật thông tin dãy trọ đang quản lý"
+            : "Tạo dãy trọ mới trực thuộc tài khoản của bạn"
+        }
+        maxWidth="max-w-xl"
         footer={
           <>
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition cursor-pointer"
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             >
               Hủy
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-500/20 transition cursor-pointer"
+              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
             >
-              {editingType ? "Cập nhật" : "Tạo loại phòng"}
+              {editingHouse ? "Cập nhật" : "Tạo dãy trọ"}
             </button>
           </>
         }
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Tên loại phòng <span className="text-red-500">*</span>
+            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+              Tên dãy trọ <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               required
-              placeholder="VD: Phòng VIP Ban Công, Căn hộ Studio..."
+              placeholder="VD: Nhà trọ Ninh Kiều 1"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 transition"
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:bg-gray-900"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Giá thuê mặc định (VNĐ) <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                required
-                placeholder="VD: 3500000"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Diện tích (m²)
-              </label>
-              <input
-                type="number"
-                placeholder="VD: 25"
-                value={formData.area}
-                onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Số người tối đa
-              </label>
-              <select
-                value={formData.maxRenters}
-                onChange={(e) => setFormData({ ...formData, maxRenters: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 transition"
-              >
-                <option value="1">1 người</option>
-                <option value="2">2 người</option>
-                <option value="3">3 người</option>
-                <option value="4">4 người</option>
-                <option value="6">6 người</option>
-              </select>
-            </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+              Địa chỉ <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Số nhà, đường, phường, quận, thành phố..."
+              value={formData.address}
+              onChange={(e) =>
+                setFormData({ ...formData, address: e.target.value })
+              }
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:bg-gray-900"
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Mô tả chi tiết loại phòng
+            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+              Nội quy dãy trọ
             </label>
             <textarea
-              rows={2}
-              placeholder="Nhập mô tả ngắn về không gian, đối tượng phù hợp..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 transition"
+              rows={4}
+              placeholder={"Mỗi dòng là một nội quy, ví dụ:\nGiữ trật tự sau 23h00\nKhông hút thuốc trong phòng"}
+              value={formData.rules}
+              onChange={(e) =>
+                setFormData({ ...formData, rules: e.target.value })
+              }
+              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:bg-gray-900"
             />
-          </div>
-
-          {/* Tiện ích Checkboxes */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Tiện ích có sẵn trong phòng:
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {AVAILABLE_AMENITIES.map((amenity) => {
-                const isSelected = formData.amenities.includes(amenity.id);
-                const IconComponent = amenity.icon;
-                return (
-                  <button
-                    key={amenity.id}
-                    type="button"
-                    onClick={() => handleToggleAmenity(amenity.id)}
-                    className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition cursor-pointer ${
-                      isSelected
-                        ? "bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 shadow-xs"
-                        : "bg-gray-50/70 dark:bg-gray-800/70 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
-                    }`}
-                  >
-                    <div
-                      className={`flex h-4 w-4 items-center justify-center rounded border ${
-                        isSelected
-                          ? "bg-blue-600 border-blue-600 text-white"
-                          : "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900"
-                      }`}
-                    >
-                      {isSelected && <Check className="w-3 h-3" />}
-                    </div>
-                    <IconComponent className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{amenity.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-gray-400">
+              <FileText className="h-3 w-3" />
+              Mỗi dòng sẽ được lưu thành một nội quy riêng.
+            </p>
           </div>
         </form>
       </Modal>

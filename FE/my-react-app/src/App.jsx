@@ -15,6 +15,7 @@ import { useUser } from "./context/UserContext";
 // ============================================================
 import HomePage from "./components/pages/HomePage";
 import LoginPage from "./components/pages/login_page";
+import PricingPage from "./components/pages/Pricing_page";
 
 // ============================================================
 // PAGES — LANDLORD
@@ -30,6 +31,7 @@ import ServicesPage from "./components/pages/Services_page";
 import SettingsPage from "./components/pages/Settings_page";
 import Room_Info from "./components/pages/Room_info";
 import UserProfile from "./components/pages/UserProfile";
+import LandlordTickets from "./components/pages/LandlordTickets";
 
 // ============================================================
 // PAGES — ADMIN
@@ -85,10 +87,7 @@ function MainLayout({ user, onLogout }) {
           <Routes>
             {/* ROUTES CHUNG (đã login) */}
             <Route path="profile" element={<UserProfile />} />
-            <Route
-              path="dashboard/profile"
-              element={<UserProfile />}
-            />
+            <Route path="dashboard/profile" element={<UserProfile />} />
             <Route path="admin/profile" element={<UserProfile />} />
 
             {/* ADMIN ROUTES */}
@@ -96,7 +95,10 @@ function MainLayout({ user, onLogout }) {
               <>
                 <Route path="admin/dashboard" element={<AdminDashboard />} />
                 <Route path="admin/usersmanage" element={<UserManage />} />
-                <Route path="admin/usersmanage/:id" element={<AdminUserDetail />} />
+                <Route
+                  path="admin/usersmanage/:id"
+                  element={<AdminUserDetail />}
+                />
                 <Route path="admin/packages" element={<PackagesPage />} />
                 <Route path="admin/tickets" element={<Tickets />} />
                 <Route path="admin/tickets/:id" element={<Tickets />} />
@@ -120,11 +122,9 @@ function MainLayout({ user, onLogout }) {
                   path="electricity"
                   element={<MeterReadingsPage initialType="electricity" />}
                 />
-                <Route
-                  path="request"
-                  element={<MeterReadingsPage initialType="water" />}
-                />
                 <Route path="services" element={<ServicesPage />} />
+                <Route path="tickets" element={<LandlordTickets />} />
+                <Route path="tickets/:id" element={<LandlordTickets />} />
                 <Route path="setting" element={<SettingsPage />} />
               </>
             )}
@@ -213,13 +213,10 @@ export default function App() {
         {/* NHÓM 1: HOMELAYOUT (CHO GUEST VÀ TENANT)              */}
         {/* Layout Route cha không path bọc <Outlet />             */}
         {/* ===================================================== */}
-        <Route
-          element={
-            <HomeLayout onLogout={handleLogout} />
-          }
-        >
+        <Route element={<HomeLayout onLogout={handleLogout} />}>
           <Route path="/" element={<HomePage user={currentUser} />} />
           <Route path="/home" element={<HomePage user={currentUser} />} />
+          <Route path="/pricing" element={<PricingPage />} />
           <Route
             path="/rooms-public"
             element={
@@ -240,10 +237,7 @@ export default function App() {
             path="/report"
             element={
               currentUser ? (
-                <TenantPortal
-                  user={currentUser}
-                  onLogout={handleLogout}
-                />
+                <TenantPortal user={currentUser} onLogout={handleLogout} />
               ) : (
                 <Navigate to="/login" replace />
               )

@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   DoorClosed,
-  ReceiptText,
+  Building2,
   Users,
   FileSignature,
   FileSpreadsheet,
@@ -13,7 +13,6 @@ import {
   UserCog,
   X,
   LogOut,
-  CircleCheck,
   Package,
   ClipboardList,
   Headset,
@@ -24,13 +23,13 @@ import { useUser } from "../../context/UserContext";
 const LANDLORD_ITEMS = [
   { path: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
   { path: "/rooms", label: "Quản lý phòng", icon: DoorClosed },
-  { path: "/room-types", label: "Loại phòng", icon: ReceiptText },
+  { path: "/room-types", label: "Dãy trọ", icon: Building2 },
   { path: "/tenants", label: "Người thuê", icon: Users },
   { path: "/contracts", label: "Hợp đồng", icon: FileSignature },
   { path: "/invoices", label: "Hóa đơn", icon: FileSpreadsheet },
   { path: "/payments", label: "Thanh toán", icon: CreditCard },
   { path: "/electricity", label: "Chỉ số điện nước", icon: Zap },
-  { path: "/request", label: "Yêu cầu và hỗ trợ", icon: CircleCheck },
+  { path: "/tickets", label: "Yêu cầu và hỗ trợ", icon: Headset },
   { path: "/services", label: "Dịch vụ", icon: Wrench },
   { path: "/setting", label: "Cài đặt", icon: UserCog },
 ];

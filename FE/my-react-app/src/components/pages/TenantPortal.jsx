@@ -1,12 +1,9 @@
 import React, { useState } from "react";
 import {
-  Home,
   FileText,
   AlertTriangle,
   LogOut,
-  User,
   Calendar,
-  Banknote,
   Send,
   CheckCircle2,
   ArrowUpRight,
@@ -14,21 +11,34 @@ import {
   Receipt,
   ShieldCheck,
   Wrench,
+  Printer,
 } from "lucide-react";
 import Modal from "../ui/Modal";
 
 // Dữ liệu hợp đồng mẫu
 const MOCK_CONTRACT = {
+  id: "HD-2026-001",
   roomNumber: "P.101",
   houseName: "Nhà trọ Bình An",
+  houseAddress: "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
   status: "Đang hiệu lực",
   landlord: {
     name: "Trần Thị Lan",
-    phone: "0912345678",
+    phone: "0912 345 678",
+    cccd: "123456789012",
+    cccdIssueDate: "01/01/2020",
+    cccdIssuePlace: "Công an TP. Cần Thơ",
+    address: "P. An Khánh, Q. Ninh Kiều, TP. Cần Thơ",
   },
   tenant: {
     name: "Nguyễn Văn Test",
-    phone: "0987654321",
+    phone: "0987 654 321",
+    cccd: "012345678906",
+    cccdIssueDate: "12/08/2021",
+    cccdIssuePlace: "Công an TP. Cần Thơ",
+    dob: "2002",
+    gender: "Nam",
+    address: "Ấp Mỹ Hòa, H. Bình Tân, Vĩnh Long",
   },
   financial: {
     price: "2.500.000 đ/tháng",
@@ -95,16 +105,232 @@ function ActionCard({ icon: Icon, title, description, cta, onClick }) {
   );
 }
 
-/* ─── Modal hợp đồng: một dòng thông tin ───────────────── */
-function InfoRow({ label, value }) {
+/* ─── Helpers cho bản hợp đồng ─────────────────────────── */
+const parseVnDate = (value) => {
+  const parts = String(value || "").split("/");
+  if (parts.length !== 3) return null;
+  const [day, month, year] = parts.map(Number);
+  return new Date(year, month - 1, day);
+};
+
+const getDurationMonths = (start, end) => {
+  const startDate = parseVnDate(start);
+  const endDate = parseVnDate(end);
+  if (!startDate || !endDate) return "—";
+  const days = (endDate.getTime() - startDate.getTime()) / 86400000;
+  return Math.max(Math.round(days / 30.44), 0);
+};
+
+/* ─── Bản xem trước hợp đồng (chỉ đọc, không input) ─────── */
+function ContractDocument({ contract, tenantName, tenantPhone }) {
+  const signedDate = new Date();
+  const duration = getDurationMonths(
+    contract.duration.startDate,
+    contract.duration.endDate,
+  );
+  const landlord = contract.landlord || {};
+  const tenant = contract.tenant || {};
+
   return (
-    <div className="flex items-center justify-between gap-4 py-1.5">
-      <span className="text-xs text-neutral-500 dark:text-neutral-400">
-        {label}
-      </span>
-      <span className="text-right text-xs font-semibold text-neutral-900 dark:text-white">
-        {value}
-      </span>
+    <div className="rounded-2xl border border-neutral-200 bg-[#fcfbf7] p-6 font-serif text-[13px] leading-relaxed text-neutral-800 shadow-sm sm:p-10">
+      {/* Mã hợp đồng */}
+      <div className="mb-4 flex items-center justify-between font-sans text-[10px] uppercase tracking-wider text-neutral-400">
+        <span>Mã hợp đồng: {contract.id}</span>
+        <span>{contract.status}</span>
+      </div>
+
+      {/* Quốc hiệu */}
+      <div className="text-center">
+        <p className="text-sm font-bold uppercase tracking-wide">
+          Cộng hòa xã hội chủ nghĩa Việt Nam
+        </p>
+        <p className="mt-0.5 text-sm font-bold">Độc lập – Tự do – Hạnh phúc</p>
+        <div className="mx-auto mt-1.5 h-px w-40 bg-neutral-400" />
+      </div>
+
+      <h2 className="mt-7 text-center text-xl font-bold uppercase tracking-wide">
+        Hợp đồng cho thuê nhà ở
+      </h2>
+
+      <p className="mt-2 text-right italic">
+        TP. Cần Thơ, ngày {signedDate.getDate()} tháng {signedDate.getMonth() + 1}{" "}
+        năm {signedDate.getFullYear()}
+      </p>
+
+      <p className="mt-4 text-justify">
+        Căn cứ Bộ luật Dân sự số 91/2015/QH13 và Luật Nhà ở số 65/2014/QH13;
+        căn cứ nhu cầu và khả năng của các bên, hôm nay hai bên chúng tôi gồm:
+      </p>
+
+      {/* Bên A */}
+      <div className="mt-4">
+        <p className="font-bold">1. Bên cho thuê (Bên A):</p>
+        <div className="mt-1 space-y-0.5 pl-4">
+          <p>
+            Ông/Bà: <b>{landlord.name}</b>
+          </p>
+          <p>
+            CMND/CCCD số: {landlord.cccd || "Chưa cập nhật"} — cấp ngày{" "}
+            {landlord.cccdIssueDate || "—"} tại {landlord.cccdIssuePlace || "—"}
+          </p>
+          <p>Hộ khẩu thường trú: {landlord.address || "Chưa cập nhật"}</p>
+          <p>Điện thoại: {landlord.phone || "Chưa cập nhật"}</p>
+          <p>
+            Là chủ sở hữu dãy trọ <b>{contract.houseName}</b> tại địa chỉ:{" "}
+            {contract.houseAddress}
+          </p>
+        </div>
+      </div>
+
+      {/* Bên B */}
+      <div className="mt-4">
+        <p className="font-bold">2. Bên thuê (Bên B):</p>
+        <div className="mt-1 space-y-0.5 pl-4">
+          <p>
+            Ông/Bà: <b>{tenantName}</b>
+          </p>
+          <p>
+            CMND/CCCD số: {tenant.cccd || "Chưa cập nhật"} — cấp ngày{" "}
+            {tenant.cccdIssueDate || "—"} tại {tenant.cccdIssuePlace || "—"}
+          </p>
+          <p>
+            Sinh năm: {tenant.dob || "—"} — Giới tính: {tenant.gender || "—"}
+          </p>
+          <p>Hộ khẩu thường trú: {tenant.address || "Chưa cập nhật"}</p>
+          <p>Điện thoại: {tenantPhone}</p>
+        </div>
+      </div>
+
+      <p className="mt-4 text-justify">
+        Hai bên cùng thỏa thuận ký kết hợp đồng thuê nhà ở với các điều khoản
+        sau:
+      </p>
+
+      {/* Điều 1 */}
+      <div className="mt-4 space-y-1">
+        <p className="font-bold">Điều 1. Đối tượng và mục đích thuê</p>
+        <p>
+          1.1. Bên A đồng ý cho Bên B thuê toàn bộ phòng{" "}
+          <b>{contract.roomNumber}</b> thuộc dãy trọ{" "}
+          <b>{contract.houseName}</b>, địa chỉ: {contract.houseAddress}.
+        </p>
+        <p>
+          1.2. Mục đích thuê: để ở và sinh hoạt cá nhân. Bên B không được tự ý
+          chuyển đổi mục đích sử dụng hoặc cho người khác thuê lại.
+        </p>
+      </div>
+
+      {/* Điều 2 */}
+      <div className="mt-4 space-y-1">
+        <p className="font-bold">Điều 2. Thời hạn thuê</p>
+        <p>
+          2.1. Thời hạn thuê là <b>{duration} tháng</b>, bắt đầu từ ngày{" "}
+          <b>{contract.duration.startDate}</b> đến ngày{" "}
+          <b>{contract.duration.endDate}</b>.
+        </p>
+        <p>
+          2.2. Trước khi hết hạn 30 ngày, nếu hai bên có nhu cầu tiếp tục thì
+          thương lượng gia hạn và ký phụ lục hợp đồng mới.
+        </p>
+      </div>
+
+      {/* Điều 3 */}
+      <div className="mt-4 space-y-1">
+        <p className="font-bold">Điều 3. Tiền thuê và tiền cọc</p>
+        <p>
+          3.1. Tiền thuê hàng tháng là{" "}
+          <b>{contract.financial.price}</b>. Bên B thanh toán trước ngày 05
+          hàng tháng.
+        </p>
+        <p>
+          3.2. Tiền cọc giữ chỗ là <b>{contract.financial.deposit}</b>, được
+          hoàn trả khi kết thúc hợp đồng sau khi trừ các khoản nợ tiền phòng,
+          điện, nước và chi phí hư hỏng (nếu có).
+        </p>
+        <p>
+          3.3. Tiền điện, nước và các dịch vụ khác được tính theo chỉ số thực tế
+          và bảng giá thỏa thuận của dãy trọ.
+        </p>
+      </div>
+
+      {/* Điều 4 */}
+      <div className="mt-4 space-y-1">
+        <p className="font-bold">Điều 4. Quyền và nghĩa vụ của các bên</p>
+        <p className="font-semibold">4.1. Bên A có trách nhiệm:</p>
+        <p className="pl-4">
+          – Bàn giao phòng và trang thiết bị đúng hiện trạng đã thỏa thuận.
+        </p>
+        <p className="pl-4">
+          – Đảm bảo điều kiện sinh hoạt, sửa chữa các hư hỏng thuộc kết cấu
+          công trình.
+        </p>
+        <p className="pl-4">
+          – Hoàn trả tiền cọc đúng thời hạn sau khi thanh lý hợp đồng.
+        </p>
+        <p className="font-semibold">4.2. Bên B có trách nhiệm:</p>
+        <p className="pl-4">
+          – Thanh toán đầy đủ tiền phòng và các khoản phí đúng hạn.
+        </p>
+        <p className="pl-4">
+          – Giữ gìn vệ sinh, bảo quản tài sản và không gây ồn ào ảnh hưởng đến
+          các hộ xung quanh.
+        </p>
+        <p className="pl-4">
+          – Không tự ý sửa chữa, thay đổi kết cấu phòng khi chưa có sự đồng ý
+          của Bên A.
+        </p>
+      </div>
+
+      {/* Điều 5 */}
+      <div className="mt-4 space-y-1">
+        <p className="font-bold">Điều 5. Nội quy dãy trọ</p>
+        <p className="whitespace-pre-line pl-4">{contract.rules}</p>
+      </div>
+
+      {/* Điều 6 */}
+      <div className="mt-4 space-y-1">
+        <p className="font-bold">Điều 6. Chấm dứt hợp đồng</p>
+        <p>
+          6.1. Một trong hai bên có quyền đơn phương chấm dứt hợp đồng khi bên
+          còn lại vi phạm nghiêm trọng các điều khoản đã cam kết.
+        </p>
+        <p>
+          6.2. Khi chấm dứt hợp đồng trước thời hạn, bên muốn chấm dứt phải báo
+          trước cho bên còn lại ít nhất 30 ngày và bàn giao lại phòng đúng hiện
+          trạng.
+        </p>
+      </div>
+
+      {/* Điều 7 */}
+      <div className="mt-4 space-y-1">
+        <p className="font-bold">Điều 7. Điều khoản chung</p>
+        <p>
+          7.1. Hợp đồng này được lập thành 02 bản có giá trị pháp lý như nhau,
+          mỗi bên giữ 01 bản.
+        </p>
+        <p>
+          7.2. Mọi sửa đổi, bổ sung hợp đồng phải được hai bên thống nhất bằng
+          văn bản và có chữ ký xác nhận.
+        </p>
+        <p>
+          7.3. Hợp đồng có hiệu lực kể từ ngày ký cho đến khi hết thời hạn thuê
+          hoặc hai bên thanh lý hợp đồng.
+        </p>
+      </div>
+
+      {/* Chữ ký */}
+      <div className="mt-10 grid grid-cols-2 gap-6 text-center">
+        <div>
+          <p className="font-bold uppercase">Bên A</p>
+          <p className="text-[11px] italic">(Ký, ghi rõ họ tên)</p>
+          <p className="mt-16 text-sm font-semibold">{landlord.name}</p>
+        </div>
+        <div>
+          <p className="font-bold uppercase">Bên B</p>
+          <p className="text-[11px] italic">(Ký, ghi rõ họ tên)</p>
+          <p className="mt-16 text-sm font-semibold">{tenantName}</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -229,123 +455,41 @@ export default function TenantPortal({ user, onLogout }) {
         </p>
       </div>
 
-      {/* ─── MODAL HỢP ĐỒNG ─────────────────────────────── */}
+      {/* ─── MODAL HỢP ĐỒNG (CHỈ ĐỌC) ───────────────────── */}
       <Modal
         isOpen={isContractOpen}
         onClose={() => setIsContractOpen(false)}
-        title="Hợp đồng thuê phòng"
-        description="Thông tin hợp đồng đang có hiệu lực"
-        maxWidth="max-w-2xl"
-        bodyClassName="space-y-6 text-sm"
+        title="Chi tiết hợp đồng"
+        description={`${MOCK_CONTRACT.id} · Phòng ${MOCK_CONTRACT.roomNumber} - ${MOCK_CONTRACT.houseName}`}
+        maxWidth="max-w-4xl"
+        bodyClassName="text-sm"
         footer={
-          <button
-            type="button"
-            onClick={() => setIsContractOpen(false)}
-            className="rounded-xl bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 sm:text-sm dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
-          >
-            Đóng
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setIsContractOpen(false)}
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                alert("Chức năng in hợp đồng sẽ được hoàn thiện sau.")
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
+            >
+              <Printer className="h-4 w-4" />
+              In hợp đồng
+            </button>
+          </>
         }
       >
-        {/* Phòng + trạng thái */}
-        <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
-              <Home className="h-4 w-4" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-neutral-950 dark:text-white">
-                {MOCK_CONTRACT.roomNumber} · {MOCK_CONTRACT.houseName}
-              </p>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Hợp đồng thuê nhà ở
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            {MOCK_CONTRACT.status}
-          </span>
-        </div>
-
-        {/* Các bên */}
-        <div>
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-            Các bên tham gia
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                <User className="h-3.5 w-3.5" />
-                Bên cho thuê
-              </p>
-              <p className="mt-2 text-sm font-semibold text-neutral-950 dark:text-white">
-                {MOCK_CONTRACT.landlord.name}
-              </p>
-              <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                {MOCK_CONTRACT.landlord.phone}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                <User className="h-3.5 w-3.5" />
-                Bên thuê
-              </p>
-              <p className="mt-2 text-sm font-semibold text-neutral-950 dark:text-white">
-                {tenantName}
-              </p>
-              <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                {user?.phone || MOCK_CONTRACT.tenant.phone}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Tài chính + thời hạn */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              <Banknote className="h-3.5 w-3.5" />
-              Tài chính
-            </p>
-            <div className="mt-2 divide-y divide-neutral-100 dark:divide-neutral-800">
-              <InfoRow label="Giá thuê" value={MOCK_CONTRACT.financial.price} />
-              <InfoRow
-                label="Tiền cọc"
-                value={MOCK_CONTRACT.financial.deposit}
-              />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              <Calendar className="h-3.5 w-3.5" />
-              Thời hạn
-            </p>
-            <div className="mt-2 divide-y divide-neutral-100 dark:divide-neutral-800">
-              <InfoRow
-                label="Bắt đầu"
-                value={MOCK_CONTRACT.duration.startDate}
-              />
-              <InfoRow
-                label="Kết thúc"
-                value={MOCK_CONTRACT.duration.endDate}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Nội quy */}
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-            <FileText className="h-3.5 w-3.5" />
-            Nội quy & điều khoản
-          </p>
-          <div className="whitespace-pre-line rounded-xl border border-neutral-200 bg-neutral-50/60 p-4 text-xs leading-relaxed text-neutral-600 dark:border-neutral-800 dark:bg-neutral-800/40 dark:text-neutral-300">
-            {MOCK_CONTRACT.rules}
-          </div>
-        </div>
+        <ContractDocument
+          contract={MOCK_CONTRACT}
+          tenantName={tenantName}
+          tenantPhone={user?.phone || MOCK_CONTRACT.tenant.phone}
+        />
       </Modal>
 
       {/* ─── MODAL BÁO SỰ CỐ ────────────────────────────── */}

@@ -12,6 +12,9 @@ import {
   Clock,
   Check,
   X as CloseIcon,
+  Star,
+  Quote,
+  BadgeCheck,
 } from "lucide-react";
 
 // Helper component for bouncing words on page load
@@ -25,6 +28,32 @@ function BouncingWord({ word, delay = 0, className = "" }) {
     </span>
   );
 }
+
+// Dữ liệu đánh giá minh hoạ cho phần PR hệ thống
+const TESTIMONIALS = [
+  {
+    name: "Nguyễn Văn Hùng",
+    role: "Chủ 3 dãy trọ · Cần Thơ",
+    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+    quote:
+      "Trước đây mỗi cuối tháng tôi phải mất gần 2 ngày để chốt điện nước cho 40 phòng. Giờ chỉ cần nhập chỉ số, hệ thống tự tính và xuất hoá đơn, sai sót gần như bằng 0.",
+  },
+  {
+    name: "PGS.TS. Trần Quốc Bảo",
+    role: "Giảng viên Đại học · Chủ khu trọ sinh viên",
+    avatar: "https://randomuser.me/api/portraits/men/46.jpg",
+    highlight: true,
+    quote:
+      "Tôi đánh giá cao cách Trọ Hub số hoá hợp đồng và hoá đơn. Sinh viên thuê trọ có thể tự tra cứu mọi khoản phí, minh bạch và chuyên nghiệp hơn hẳn cách làm thủ công.",
+  },
+  {
+    name: "Lê Minh Tuấn",
+    role: "Giám đốc chuỗi căn hộ dịch vụ",
+    avatar: "https://randomuser.me/api/portraits/men/75.jpg",
+    quote:
+      "Chúng tôi vận hành hơn 100 phòng trên hệ thống. Báo cáo doanh thu và tỷ lệ lấp đầy theo thời gian thực giúp việc ra quyết định mở rộng nhanh và chính xác.",
+  },
+];
 
 export default function HomeContent({ user }) {
   const line1Words = ["Quản", "lý", "nhà", "trọ", "thảnh", "thơi,"];
@@ -94,10 +123,10 @@ export default function HomeContent({ user }) {
                 style={{ animationDelay: "900ms" }}
               >
                 <Link
-                  to="/login"
+                  to="/pricing"
                   className="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm shadow-md shadow-neutral-900/15 transition active:scale-95 flex items-center gap-1.5"
                 >
-                  <span>Bắt đầu trải nghiệm</span>
+                  <span>Bảng giá</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <a
@@ -402,6 +431,135 @@ export default function HomeContent({ user }) {
                 <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center text-[11px] font-semibold text-neutral-800">
                   Kiểm soát công nợ tức thì
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* TESTIMONIALS SECTION */}
+        <section
+          id="testimonials"
+          className="py-14 sm:py-20 bg-white border-y border-neutral-200"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2">
+                Khách hàng nói về Trọ Hub
+              </p>
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-neutral-900 tracking-tight">
+                Được tin dùng bởi chủ trọ, doanh nhân &amp; chuyên gia
+              </h2>
+              <p className="mt-2.5 text-neutral-600 text-xs sm:text-sm leading-relaxed">
+                Hàng trăm chủ nhà và đơn vị vận hành đã chuyển từ sổ sách thủ
+                công sang Trọ Hub. Dưới đây là chia sẻ thực tế từ họ.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+              {TESTIMONIALS.map((item) => (
+                <figure
+                  key={item.name}
+                  className={`p-5 sm:p-7 rounded-2xl border flex flex-col justify-between shadow-sm ${
+                    item.highlight
+                      ? "bg-neutral-900 text-white border-neutral-900"
+                      : "bg-neutral-50 text-neutral-900 border-neutral-200"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            className={`w-3.5 h-3.5 ${
+                              item.highlight
+                                ? "fill-white text-white"
+                                : "fill-neutral-900 text-neutral-900"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <Quote
+                        className={`w-6 h-6 ${
+                          item.highlight ? "text-neutral-700" : "text-neutral-300"
+                        }`}
+                      />
+                    </div>
+
+                    <blockquote
+                      className={`mt-4 text-xs sm:text-[13px] leading-relaxed ${
+                        item.highlight ? "text-neutral-200" : "text-neutral-600"
+                      }`}
+                    >
+                      “{item.quote}”
+                    </blockquote>
+                  </div>
+
+                  <figcaption
+                    className={`mt-5 pt-4 border-t flex items-center gap-3 ${
+                      item.highlight ? "border-neutral-800" : "border-neutral-200"
+                    }`}
+                  >
+                    <img
+                      src={item.avatar}
+                      alt={item.name}
+                      loading="lazy"
+                      className={`w-10 h-10 rounded-full object-cover ring-2 ${
+                        item.highlight ? "ring-neutral-700" : "ring-neutral-200"
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`flex items-center gap-1 text-[13px] font-bold leading-tight ${
+                          item.highlight ? "text-white" : "text-neutral-900"
+                        }`}
+                      >
+                        <span className="truncate">{item.name}</span>
+                        <BadgeCheck
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            item.highlight ? "text-neutral-300" : "text-neutral-700"
+                          }`}
+                        />
+                      </p>
+                      <p
+                        className={`mt-0.5 text-[11px] leading-snug ${
+                          item.highlight ? "text-neutral-400" : "text-neutral-500"
+                        }`}
+                      >
+                        {item.role}
+                      </p>
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 border-t border-neutral-200 pt-8 text-center">
+              <div>
+                <p className="text-lg sm:text-xl font-bold text-neutral-900">
+                  500+
+                </p>
+                <p className="text-[11px] sm:text-xs text-neutral-500 font-medium">
+                  Chủ nhà tin dùng
+                </p>
+              </div>
+              <div className="hidden sm:block h-8 w-px bg-neutral-200" />
+              <div>
+                <p className="text-lg sm:text-xl font-bold text-neutral-900">
+                  12.000+
+                </p>
+                <p className="text-[11px] sm:text-xs text-neutral-500 font-medium">
+                  Phòng đang quản lý
+                </p>
+              </div>
+              <div className="hidden sm:block h-8 w-px bg-neutral-200" />
+              <div>
+                <p className="text-lg sm:text-xl font-bold text-neutral-900">
+                  4.9/5
+                </p>
+                <p className="text-[11px] sm:text-xs text-neutral-500 font-medium">
+                  Điểm hài lòng
+                </p>
               </div>
             </div>
           </div>
