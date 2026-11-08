@@ -1,12 +1,9 @@
 import React from "react";
 import { fmtMoney } from "./profileFormat";
 
-/**
- * Tab "Lịch sử hóa đơn" dành cho Tenant.
- */
 export default function ProfileInvoicesTab({ invoices }) {
   return (
-    <div className="w-full space-y-4 rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="w-full space-y-4 rounded-md border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="border-b border-neutral-100 pb-4 dark:border-neutral-800">
         <h3 className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
           Lịch sử hóa đơn phòng ({invoices.length})

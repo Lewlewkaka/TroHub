@@ -5,7 +5,6 @@ import Modal from "../ui/Modal";
 import AddButton from "../ui/Add_button";
 import api from "../util/api";
 
-// Map từ type của BE sang scope hiển thị của UI
 const SCOPE_OPTIONS = [
   { value: "THÔNG BÁO", label: "Thông báo chung", type: "ANNOUNCEMENT" },
   { value: "HỆ THỐNG", label: "Hệ thống", type: "SYSTEM" },
@@ -20,7 +19,6 @@ const TYPE_TO_SCOPE = {
   TICKET: "HỖ TRỢ",
 };
 
-// Hàm biến đổi data từ BE sang UI
 const mapData = (item) => ({
   id: item.id,
   header: {
@@ -63,15 +61,12 @@ export default function NotificationPage() {
   const [selectedNotif, setSelectedNotif] = useState(null);
 
   const [formData, setFormData] = useState(INITIAL_FORM);
-  const [sending, setSending] = useState(false); // Thêm state loading cho nút Gửi
+  const [sending, setSending] = useState(false);
 
-  // ============================================================
-  // 1. FETCH DATA TỪ API
-  // ============================================================
   const fetchNotifications = async () => {
     try {
       const res = await api.get("/notifications");
-      setNotifications(res.map(mapData)); // api.js trả thẳng mảng data
+      setNotifications(res.map(mapData));
     } catch (err) {
       console.error("Lỗi tải thông báo:", err);
     } finally {
@@ -93,9 +88,6 @@ export default function NotificationPage() {
     fetchRecipients();
   }, []);
 
-  // ============================================================
-  // 2. LOGIC FILTER & ĐẾM
-  // ============================================================
   const counts = useMemo(
     () => ({
       ALL: notifications.length,
@@ -122,9 +114,6 @@ export default function NotificationPage() {
     });
   }, [notifications, activeTab, searchTerm]);
 
-  // ============================================================
-  // 3. CÁC HÀM XỬ LÝ
-  // ============================================================
   const handleMarkAllRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     try {
@@ -149,7 +138,6 @@ export default function NotificationPage() {
     }
   };
 
-  // HÀM GỬI THÔNG BÁO (Đã gộp chung)
   const handleCreateNotification = async (e) => {
     e.preventDefault();
 
@@ -174,7 +162,7 @@ export default function NotificationPage() {
       alert("Đã gửi thông báo thành công!");
       setFormData(INITIAL_FORM);
       setIsAddModalOpen(false);
-      fetchNotifications(); // Load lại danh sách
+      fetchNotifications();
     } catch (err) {
       alert("Lỗi: " + err.message);
     } finally {
@@ -204,7 +192,7 @@ export default function NotificationPage() {
 
   return (
     <div className="space-y-6">
-      {/* HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -240,7 +228,7 @@ export default function NotificationPage() {
         </div>
       </div>
 
-      {/* TABS & SEARCH */}
+      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/60 bg-slate-100/80 p-1 dark:border-neutral-800 dark:bg-neutral-800/60">
           {TABS.map((tab) => (
@@ -280,7 +268,7 @@ export default function NotificationPage() {
         </div>
       </div>
 
-      {/* DANH SÁCH */}
+      
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((item) => (
@@ -306,7 +294,7 @@ export default function NotificationPage() {
         </div>
       )}
 
-      {/* MODAL THÊM THÔNG BÁO */}
+      
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => {
@@ -328,7 +316,7 @@ export default function NotificationPage() {
             >
               Hủy
             </button>
-            {/* 👈 SỬA NÚT NÀY: Chỉ dùng form="..." để kích hoạt onSubmit, bỏ onClick lỗi đi */}
+            
             <button
               type="submit"
               form="add-notification-form"
@@ -435,7 +423,7 @@ export default function NotificationPage() {
         </form>
       </Modal>
 
-      {/* MODAL XEM CHI TIẾT */}
+      
       <Modal
         isOpen={!!selectedNotif}
         onClose={() => setSelectedNotif(null)}

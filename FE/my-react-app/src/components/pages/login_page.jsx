@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import apiClient from '../services/api'; // Móc nối với FastAPI
+import apiClient from '../services/api';
 
 export default function LoginPage({ onLogin }) {
   const [isActive, setIsActive] = useState(true);
-  const [errorMsg, setErrorMsg] = useState(""); // State mới: Hiển thị lỗi từ Backend
-  const [isDarkMode, setIsDarkMode] = useState(false); // State quản lý Dark Mode
+  const [errorMsg, setErrorMsg] = useState("");
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
-  // Khôi phục dark mode từ localStorage khi mount và áp dụng class lên <html>
   useEffect(() => {
     const saved = localStorage.getItem("darkMode");
     const isSavedDark = saved === "true";
@@ -18,17 +17,14 @@ export default function LoginPage({ onLogin }) {
     }
   }, []);
 
-  // State form Đăng nhập
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
 
-  // State form Đăng ký
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regRole, setRegRole] = useState("TENANT");
 
-  // 1. XỬ LÝ ĐĂNG NHẬP (GỌI API)
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
@@ -47,7 +43,6 @@ export default function LoginPage({ onLogin }) {
     }
   };
 
-  // 2. XỬ LÝ ĐĂNG KÝ (GỌI API)
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
@@ -81,18 +76,17 @@ export default function LoginPage({ onLogin }) {
   };
 
   return (
-    // Bọc thêm class `dark` dựa trên state isDarkMode để kích hoạt Tailwind Darkmode
     <div className={`${isDarkMode ? 'dark' : ''} w-full h-screen`}>
       <div className="relative flex h-screen w-full items-center justify-center bg-gradient-to-r from-slate-50 to-neutral-100 dark:from-neutral-950 dark:to-neutral-900 transition-colors duration-200">
         
-        {/* LOGO - Đưa lên góc trái (Ô màu xanh) */}
+        
         <a href='#' className="absolute top-2 left-2 p-1 z-50 cursor-pointer">
           <p className="text-xl text-zinc-800 dark:text-white transition-colors">
             Trọ<b className="font-bold">Hub</b>
           </p>
         </a>
 
-        {/* NÚT DARK MODE - Đưa lên góc phải (Ô màu vàng) */}
+        
         <button
           onClick={() => {
             const next = !isDarkMode;
@@ -108,12 +102,10 @@ export default function LoginPage({ onLogin }) {
           title="Bật/Tắt Dark Mode"
         >
           {isDarkMode ? (
-            // Icon Mặt trời (Sáng)
             <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 17.05l-1.414 1.414M16.95 17.05l1.414 1.414M7.05 6.95L5.636 5.536M12 15a3 3 0 100-6 3 3 0 000 6z" />
             </svg>
           ) : (
-            // Icon Mặt trăng (Tối)
             <svg className="w-3 h-3 text-gray-700" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
@@ -121,14 +113,14 @@ export default function LoginPage({ onLogin }) {
         </button>
 
         <div className={`relative min-h-[480px] w-[768px] max-w-full overflow-hidden rounded-[30px] bg-white dark:bg-neutral-900 shadow-[0_5px_15px_rgba(0,0,0,0.35)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.8)] border border-transparent dark:border-neutral-800`}>
-          {/* FORM ĐĂNG KÝ */}
+          
           <div className={`absolute top-0 h-full w-1/2 left-0 transition-all duration-600 ease-in-out ${
             isActive ? 'translate-x-full opacity-100 z-50 animate-[move_0.6s]' : 'opacity-0 z-10'}`}>
 
             <form onSubmit={handleRegisterSubmit} className="flex h-full flex-col items-center justify-center bg-white dark:bg-neutral-900 px-10 text-center">
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Tạo tài khoản</h1>
               
-              {/* Hiển thị lỗi đăng ký */}
+              
               {errorMsg && isActive && <p className="text-red-500 text-xs mt-2">{errorMsg}</p>}
 
               <input type="text" placeholder="Họ và tên" value={regName} onChange={(e) => setRegName(e.target.value)} required
@@ -141,7 +133,7 @@ export default function LoginPage({ onLogin }) {
                 className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "
               />
               
-              {/* THÊM DROPDOWN CHỌN ROLE */}
+              
               <select 
                 value={regRole} 
                 onChange={(e) => setRegRole(e.target.value)}
@@ -157,14 +149,14 @@ export default function LoginPage({ onLogin }) {
             </form>
           </div>
 
-          {/* FORM ĐĂNG NHẬP */}
+          
           <div className={`absolute top-0 h-full w-1/2 left-0 z-20 transition-all duration-600 ease-in-out ${
             isActive ? 'translate-x-full' : '' }`}>
 
             <form onSubmit={handleLoginSubmit} className="flex h-full flex-col items-center justify-center bg-white dark:bg-neutral-900 px-10 text-center">
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Đăng nhập</h1>
               
-              {/* Hiển thị lỗi đăng nhập */}
+              
               {errorMsg && !isActive && <p className="text-red-500 text-xs mt-2">{errorMsg}</p>}
 
               <input type="email" placeholder="Email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required
@@ -180,7 +172,7 @@ export default function LoginPage({ onLogin }) {
             </form>
           </div>
 
-          {/* OVERLAY TRUYỀN CHUYỂN ĐỘNG (GIỮ NGUYÊN) */}
+          
           <div className={`absolute top-0 left-1/2 h-full w-1/2 overflow-hidden transition-all duration-600 ease-in-out z-[1000] ${ isActive ? '-translate-x-full rounded-r-[150px] rounded-l-none' : 'rounded-l-[150px] rounded-r-none'}`}>
               <div className={`relative -left-full h-full w-[200%] bg-gradient-to-r from-zinc-900 to-zinc-900 dark:from-neutral-800 dark:to-neutral-950 boder dark:shadow-sm text-white transition-all duration-600 ease-in-out ${
                         isActive ? 'translate-x-1/2' : 'translate-x-0'}`}>

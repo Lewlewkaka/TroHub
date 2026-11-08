@@ -15,7 +15,6 @@ import AddButton from "../ui/Add_button";
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("general");
 
-  // Tab 1: Thông tin nhà trọ
   const [generalInfo, setGeneralInfo] = useState({
     systemName: "Hệ Thống Nhà Trọ TrọHub Cần Thơ",
     hostName: "Lâm Gia Huy",
@@ -27,7 +26,6 @@ export default function SettingsPage() {
       "1. Giữ gìn vệ sinh chung, không xả rác bừa bãi.\n2. Khóa cửa cổng sau 23:00, không gây ồn ào ảnh hưởng phòng khác.\n3. Thanh toán tiền phòng đúng hạn từ ngày 1 đến ngày 5 hằng tháng.\n4. Đăng ký tạm trú đầy đủ với chủ nhà.",
   });
 
-  // Tab 2: Đơn giá mặc định
   const [priceConfig, setPriceConfig] = useState({
     electricityPrice: 3500,
     waterPrice: 25000,
@@ -37,7 +35,6 @@ export default function SettingsPage() {
     lateFeeDaily: 10000,
   });
 
-  // Tab 3: Ngân hàng & VietQR
   const [bankInfo, setBankInfo] = useState({
     bankId: "MB",
     bankName: "MBBank (Ngân hàng Quân Đội)",
@@ -46,7 +43,6 @@ export default function SettingsPage() {
     qrTransferPrefix: "TIEN TRO",
   });
 
-  // Tab 4: Tài khoản phân quyền
   const [accounts, setAccounts] = useState([
     { id: 1, name: "Quản trị viên chính", email: "admin@trohub.vn", role: "admin", roleName: "Admin (Toàn quyền)", branch: "Tất cả chi nhánh" },
     { id: 2, name: "Bảo vệ Ninh Kiều 1", email: "baove.nk1@trohub.vn", role: "manager", roleName: "Quản lý khu vực", branch: "Nhà trọ Ninh Kiều 1" },
@@ -102,7 +98,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+      
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Cài đặt Hệ thống (Settings)</h1>
@@ -112,7 +108,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* 2. TABS */}
+      
       <Tabs
         tabs={[
           { id: "general", label: "Thông tin nhà trọ", icon: Building2 },
@@ -124,8 +120,8 @@ export default function SettingsPage() {
         onChange={setActiveTab}   
       />
 
-      {/* 3. TAB CONTENT */}
-      {/* TAB 1: THÔNG TIN NHÀ TRỌ */}
+      
+      
       {activeTab === "general" && (
         <form onSubmit={handleSaveGeneral} className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="border-b border-gray-100 dark:border-neutral-800 pb-4">
@@ -233,7 +229,7 @@ export default function SettingsPage() {
         </form>
       )}
 
-      {/* TAB 2: ĐƠN GIÁ MẶC ĐỊNH */}
+      
       {activeTab === "pricing" && (
         <form onSubmit={handleSavePrices} className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="border-b border-gray-100 dark:border-neutral-800 pb-4">
@@ -326,7 +322,7 @@ export default function SettingsPage() {
         </form>
       )}
 
-      {/* TAB 3: TÀI KHOẢN NGÂN HÀNG & VIETQR */}
+      
       {activeTab === "banking" && (
         <form onSubmit={handleSaveBank} className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="border-b border-gray-100 dark:border-neutral-800 pb-4">
@@ -396,7 +392,7 @@ export default function SettingsPage() {
             </span>
           </div>
 
-          {/* Preview VietQR */}
+          
           <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-800 flex flex-col sm:flex-row items-center gap-4">
             <img
               src={`https://img.vietqr.io/image/${bankInfo.bankId}-${bankInfo.accountNo}-compact2.png?amount=100000&addInfo=DEMO&accountName=${encodeURIComponent(
@@ -423,7 +419,7 @@ export default function SettingsPage() {
         </form>
       )}
 
-      {/* TAB 4: PHÂN QUYỀN & TÀI KHOẢN */}
+      
       {activeTab === "accounts" && (
         <div className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-neutral-800 pb-4">
@@ -436,7 +432,7 @@ export default function SettingsPage() {
             </AddButton>
           </div>
 
-          {/* Bảng danh sách tài khoản */}
+          
           <div className="rounded-2xl border border-gray-100 dark:border-neutral-800 overflow-x-auto">
             <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
               <thead>
@@ -483,7 +479,7 @@ export default function SettingsPage() {
             </table>
           </div>
 
-          {/* Modal Thêm tài khoản */}
+          
           <Modal
             isOpen={isAddAccountOpen}
             onClose={() => setIsAddAccountOpen(false)}

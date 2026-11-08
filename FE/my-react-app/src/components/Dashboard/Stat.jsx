@@ -1,8 +1,16 @@
 import React, { useEffect, useState } from "react";
 
-// ============================================================
-// CACHE PROMISE — tránh 4 StatCard gọi 4 lần cùng 1 API
-// ============================================================
+const GLOW_BY_ACCENT = {
+  "bg-blue-500":
+    "dark:shadow-[0_0_20px_-10px_rgba(59,130,246,0.5)] dark:hover:shadow-[0_0_28px_-8px_rgba(59,130,246,0.65)]",
+  "bg-emerald-500":
+    "dark:shadow-[0_0_20px_-10px_rgba(16,185,129,0.5)] dark:hover:shadow-[0_0_28px_-8px_rgba(16,185,129,0.65)]",
+  "bg-purple-500":
+    "dark:shadow-[0_0_20px_-10px_rgba(168,85,247,0.5)] dark:hover:shadow-[0_0_28px_-8px_rgba(168,85,247,0.65)]",
+  "bg-amber-500":
+    "dark:shadow-[0_0_20px_-10px_rgba(245,158,11,0.5)] dark:hover:shadow-[0_0_28px_-8px_rgba(245,158,11,0.65)]",
+};
+
 const cache = new Map();
 
 function fetchWithCache(endpoint, token) {
@@ -14,7 +22,6 @@ function fetchWithCache(endpoint, token) {
 
   cache.set(endpoint, promise);
 
-  // Xóa cache sau 30s để lần sau reload lại
   setTimeout(() => cache.delete(endpoint), 30000);
 
   return promise;
@@ -34,6 +41,7 @@ export default function StatCard({
 }) {
   const [value, setValue] = useState(initialValue ?? 0);
   const Icon = typeof icon === "string" ? null : icon;
+  const glowClass = GLOW_BY_ACCENT[lineColor] || "";
 
   useEffect(() => {
     if (initialValue !== undefined || !endpoint || !field) return;
@@ -58,7 +66,7 @@ export default function StatCard({
   }, [initialValue, endpoint, field]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-200 dark:border-neutral-800 flex flex-col justify-between cursor-pointer hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-neutral-800/60 hover:scale-[1.02] transition-all duration-300 ease-out">
+    <div className={`relative overflow-hidden rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-200 dark:border-neutral-800 flex flex-col justify-between cursor-pointer hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-neutral-800/60 hover:scale-[1.02] transition-all duration-300 ease-out ${glowClass}`}>
       <div className="flex items-start justify-between gap-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
           {title}
@@ -100,7 +108,7 @@ export default function StatCard({
       </div>
 
       <div
-        className={`absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl ${lineColor}`}
+        className={`absolute bottom-0 left-0 right-0 h-1 rounded-b-md ${lineColor}`}
       />
     </div>
   );

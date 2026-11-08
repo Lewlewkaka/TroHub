@@ -79,8 +79,8 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
   });
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-neutral-950/60 transition-all duration-300 ease-out flex flex-col justify-between h-full">
-      {/* Header & Filter tabs */}
+    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-neutral-950/60 transition-all duration-300 ease-out flex flex-col justify-between h-full">
+      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between mb-5">
         <div>
           <div className="flex items-center gap-2">
@@ -92,12 +92,12 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
           <p className="text-xs text-gray-400 dark:text-gray-500">Danh sách các khoản thu và thanh toán phát sinh</p>
         </div>
 
-        {/* Filter buttons */}
-        <div className="flex items-center gap-1.5 p-1 bg-gray-50 dark:bg-neutral-800 rounded-xl border border-gray-100 dark:border-neutral-700 self-start sm:self-auto">
+        
+        <div className="flex items-center gap-1.5 p-1 bg-gray-50 dark:bg-neutral-800 rounded-md border border-gray-100 dark:border-neutral-700 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition cursor-pointer ${
+            className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
               filter === "all" ? "bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
@@ -106,7 +106,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
           <button
             type="button"
             onClick={() => setFilter("paid")}
-            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition cursor-pointer ${
+            className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
               filter === "paid" ? "bg-white dark:bg-neutral-900 text-emerald-600 dark:text-emerald-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
@@ -115,7 +115,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
           <button
             type="button"
             onClick={() => setFilter("pending")}
-            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition cursor-pointer ${
+            className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
               filter === "pending" ? "bg-white dark:bg-neutral-900 text-amber-600 dark:text-amber-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
@@ -124,7 +124,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
           <button
             type="button"
             onClick={() => setFilter("overdue")}
-            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition cursor-pointer ${
+            className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
               filter === "overdue" ? "bg-white dark:bg-neutral-900 text-red-600 dark:text-red-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
@@ -133,7 +133,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
         </div>
       </div>
 
-      {/* Table */}
+      
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
@@ -151,7 +151,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             {filteredOrders.length > 0 ? (
               filteredOrders.map((order) => (
                 <tr key={order.id} className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition-colors group">
-                  {/* Tenant */}
+                  
                   <td className="py-3.5 pr-4">
                     <div className="flex items-center gap-2.5">
                       <img
@@ -168,7 +168,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
                     </div>
                   </td>
 
-                  {/* Room */}
+                  
                   <td className="py-3.5 px-3">
                     <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
                       {order.room}
@@ -178,34 +178,34 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
                     </span>
                   </td>
 
-                  {/* Type */}
+                  
                   <td className="py-3.5 px-3">
                     <span className="text-gray-700 dark:text-gray-300 font-medium">{order.type}</span>
                   </td>
 
-                  {/* Amount */}
+                  
                   <td className="py-3.5 px-3 font-bold text-gray-900 dark:text-white whitespace-nowrap">
                     {order.amount.toLocaleString("vi-VN")} đ
                   </td>
 
-                  {/* Date */}
+                  
                   <td className="py-3.5 px-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">
                     {order.date}
                   </td>
 
-                  {/* Status */}
+                  
                   <td className="py-3.5 px-3">
                     <Badge variant={order.statusVariant} dot size="xs">
                       {order.statusText}
                     </Badge>
                   </td>
 
-                  {/* Action */}
+                  
                   <td className="py-3.5 pl-3 text-right">
                     <button
                       type="button"
                       onClick={() => alert(`Xem chi tiết hóa đơn: ${order.id}`)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-500/10 text-neutral-600 transition hover:bg-neutral-500/20 dark:text-neutral-400 cursor-pointer"
+                      className="flex h-8 w-8 items-center justify-center rounded bg-neutral-500/10 text-neutral-600 transition hover:bg-neutral-500/20 dark:text-neutral-400 cursor-pointer"
                       title="Xem chi tiết"
                     >
                       <Eye className="w-4 h-4" />
@@ -224,7 +224,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
         </table>
       </div>
 
-      {/* Footer link */}
+      
       <div className="mt-4 pt-3 border-t border-gray-50 dark:border-neutral-800 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
         <span>Hiển thị <b>{filteredOrders.length}</b> hóa đơn</span>
         <button

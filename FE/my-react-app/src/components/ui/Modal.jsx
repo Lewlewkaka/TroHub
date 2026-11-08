@@ -29,7 +29,6 @@ export default function Modal({
       }
     };
 
-    // 1. Tính độ rộng scrollbar để chống giật trang khi ẩn cuộn
     const scrollbarWidth =
       window.innerWidth - document.documentElement.clientWidth;
     const prevOverflow = document.body.style.overflow;
@@ -53,7 +52,7 @@ export default function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-      {/* Backdrop mờ - Bấm ra ngoài để đóng */}
+      
       <div
         className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm transition-opacity"
         onClick={
@@ -62,12 +61,12 @@ export default function Modal({
         aria-hidden="true"
       />
 
-      {/* Hộp thoại Modal Main */}
+      
       <div
-        className={`relative w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-neutral-900 p-6 sm:p-8 shadow-2xl border border-gray-100 dark:border-gray-800 transition-all duration-300 z-10 ${className}`}
-        onClick={(e) => e.stopPropagation()} // Chặn click bên trong lan ra backdrop
+        className={`relative w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-md bg-white dark:bg-neutral-900 p-6 sm:p-8 shadow-2xl border border-gray-100 dark:border-gray-800 transition-all duration-300 z-10 ${className}`}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Modal (Cố định ở trên) */}
+        
         {(title || showCloseButton) && (
           <div className="flex shrink-0 items-start justify-between border-b border-gray-100 dark:border-gray-800 pb-4 mb-5">
             <div>
@@ -86,7 +85,7 @@ export default function Modal({
               <button
                 type="button"
                 onClick={() => onCloseRef.current?.()}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition cursor-pointer"
                 aria-label="Đóng"
               >
                 <X className="w-5 h-5" />
@@ -95,14 +94,14 @@ export default function Modal({
           </div>
         )}
 
-        {/* Nội dung Modal (Chỉ cuộn khu vực này nếu quá dài) */}
+        
         <div
           className={`flex-1 overflow-y-auto pr-1 custom-scrollbar ${bodyClassName}`}
         >
           {children}
         </div>
 
-        {/* Footer Modal (Cố định ở dưới) */}
+        
         {footer && (
           <div className="mt-6 pt-4 shrink-0 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end gap-3">
             {footer}

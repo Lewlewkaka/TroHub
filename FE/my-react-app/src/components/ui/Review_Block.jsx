@@ -2,10 +2,6 @@ import React, { useMemo } from "react";
 import { MessageSquareQuote, Star } from "lucide-react";
 import ReviewCard, { StarRating } from "./Review_Card";
 
-/**
- * Review_Block: khối "Đánh giá từ người thuê".
- * Props: reviews = [{ id, rating, comment, createdAt, tenant }]
- */
 export default function ReviewBlock({
   reviews = [],
   title = "Đánh giá từ người thuê",
@@ -21,7 +17,7 @@ export default function ReviewBlock({
 
   return (
     <section className="mb-8">
-      {/* Header */}
+      
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
@@ -38,7 +34,7 @@ export default function ReviewBlock({
         </div>
 
         {count > 0 && (
-          <div className="flex items-center gap-3 rounded-xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
+          <div className="flex items-center gap-3 rounded-md border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
               {average.toFixed(1)}
             </span>
@@ -52,9 +48,9 @@ export default function ReviewBlock({
         )}
       </div>
 
-      {/* Danh sách review */}
+      
       {count === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50/60 px-6 py-12 text-center dark:border-neutral-700 dark:bg-neutral-800/30">
+        <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50/60 px-6 py-12 text-center dark:border-neutral-700 dark:bg-neutral-800/30">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-neutral-400 shadow-xs dark:bg-neutral-900 dark:text-neutral-500">
             <MessageSquareQuote className="h-6 w-6" />
           </div>
@@ -74,7 +70,7 @@ export default function ReviewBlock({
         </div>
       )}
 
-      {/* Ghi chú */}
+      
       {count > 0 && (
         <p className="mt-4 flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500">
           <Star className="h-3 w-3" />

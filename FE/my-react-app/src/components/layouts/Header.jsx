@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, ChevronLeft, ChevronRight, Bell, Sun, Moon } from "lucide-react";
-import SearchBar from "../ui/SearchBar";
+import { Menu, ChevronLeft, ChevronRight, Bell, Sun, Moon, CalendarDays } from "lucide-react";
 import { useUser } from "../../context/UserContext";
 
 export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
   const { user } = useUser();
-  const navigate = useNavigate(); // 👈 Đã sửa thành navigate
+  const navigate = useNavigate();
 
-  // Nhãn vai trò hiển thị cạnh tên
   const roleLabel =
     user?.role === "SUPER_ADMIN"
       ? "Quản trị viên"
@@ -42,6 +40,27 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
     }
   }, [isDarkMode]);
 
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const dateText = new Intl.DateTimeFormat("vi-VN", {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(now);
+
+  const timeText = new Intl.DateTimeFormat("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+
   const toggleDarkMode = () => {
     setIsDarkMode((prev) => !prev);
   };
@@ -49,7 +68,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-slate-100 bg-white pr-4 pl-1.5 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/80 transition-colors duration-200">
       <div className="flex items-center gap-2">
-        {/* Nút Mobile */}
+        
         <button
           type="button"
           onClick={() => {
@@ -60,7 +79,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
           <Menu className="h-[18px] w-[18px]" />
         </button>
 
-        {/* Nút PC */}
+        
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
@@ -73,24 +92,38 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
           )}
         </button>
 
-        <SearchBar
-          className="relative hidden sm:block w-65"
-          placeholder="Search..."
-        />
+        
+        <div className="hidden items-center gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-3 h-8 text-xs font-medium text-slate-600 sm:flex dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-slate-300">
+          <CalendarDays
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 text-slate-400 dark:text-neutral-400"
+          />
+          <time
+            dateTime={now.toISOString()}
+            className="whitespace-nowrap tabular-nums"
+            aria-label={`Hôm nay là ${dateText}, ${timeText}`}
+          >
+            <span className="capitalize">{dateText}</span>
+            <span aria-hidden="true" className="mx-1.5 text-slate-300 dark:text-neutral-600">
+              •
+            </span>
+            {timeText}
+          </time>
+        </div>
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2">
-        {/* Nút Chuông */}
+        
         <button
           type="button"
-          onClick={() => navigate(route)} // 👈 Giờ thì đã nhận diện được navigate
+          onClick={() => navigate(route)}
           className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800"
         >
           <Bell className="h-[18px] w-[18px]" />
           <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-red-500 dark:bg-white"></span>
         </button>
 
-        {/* Nút Dark Mode */}
+        
         <button
           type="button"
           onClick={toggleDarkMode}
@@ -105,7 +138,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
 
         <div className="mx-2 h-4 w-px bg-slate-200 dark:bg-slate-700"></div>
 
-        {/* Avatar */}
+        
         <Link
           to={
             user?.role === "SUPER_ADMIN"
@@ -115,14 +148,16 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
           className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition"
           title="Xem thông tin cá nhân"
         >
-          <img
-            src={
-              user?.avatar ||
-              `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "Admin")}`
-            }
-            alt="Avatar"
-            className="h-7 w-7 rounded-full bg-slate-100 dark:bg-slate-800"
-          />
+          <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70">
+            <img
+              src={
+                user?.avatar ||
+                `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "Admin")}`
+              }
+              alt="Avatar"
+              className="h-full w-full object-cover"
+            />
+          </div>
           <div className="hidden sm:flex flex-col text-left leading-tight">
             <span className="max-w-[120px] truncate text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {user?.name || "Người dùng"}

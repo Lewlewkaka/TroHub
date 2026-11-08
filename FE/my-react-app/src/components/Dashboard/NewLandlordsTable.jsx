@@ -7,7 +7,6 @@ export default function NewLandlordsTable() {
   const [landlords, setLandlords] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Lấy token từ LocalStorage
   const getToken = () => {
     const userStr = localStorage.getItem("trohub_user");
     if (!userStr) return null;
@@ -18,7 +17,6 @@ export default function NewLandlordsTable() {
     }
   };
 
-  // Hàm load danh sách landlord chờ duyệt
   const fetchPendingLandlords = async () => {
     const token = getToken();
     if (!token) return;
@@ -29,7 +27,6 @@ export default function NewLandlordsTable() {
       });
       const res = await response.json();
       
-      // Hỗ trợ cả trường hợp BE trả về { data: [...] } hoặc mảng [...] trực tiếp
       const list = Array.isArray(res) ? res : (res?.data || []);
       setLandlords(list);
     } catch (error) {
@@ -43,7 +40,6 @@ export default function NewLandlordsTable() {
     fetchPendingLandlords();
   }, []);
 
-  // Xử lý Duyệt Landlord
   const handleApprove = async (id, name) => {
     if (!window.confirm(`Duyệt tài khoản landlord "${name}"?`)) return;
 
@@ -56,7 +52,7 @@ export default function NewLandlordsTable() {
 
       if (response.ok) {
         alert(`Đã duyệt thành công: ${name}`);
-        fetchPendingLandlords(); // Reload lại danh sách
+        fetchPendingLandlords();
       } else {
         alert("Có lỗi xảy ra khi duyệt!");
       }
@@ -65,7 +61,6 @@ export default function NewLandlordsTable() {
     }
   };
 
-  // Xử lý Từ chối Landlord
   const handleReject = async (id, name) => {
     const reason = window.prompt(`Lý do từ chối "${name}"?`);
     if (!reason) return;
@@ -83,7 +78,7 @@ export default function NewLandlordsTable() {
 
       if (response.ok) {
         alert(`Đã từ chối: ${name}`);
-        fetchPendingLandlords(); // Reload lại danh sách
+        fetchPendingLandlords();
       } else {
         alert("Có lỗi xảy ra khi từ chối!");
       }
@@ -101,16 +96,16 @@ export default function NewLandlordsTable() {
   }
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-neutral-950/60 transition-all duration-300 ease-out">
+    <div className="flex h-full flex-col justify-between rounded-md border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-[0_0_22px_-16px_rgba(255,255,255,0.12)] hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-[0_0_28px_-14px_rgba(255,255,255,0.16)] transition-all duration-300 ease-out">
       <div>
-        {/* Header */}
+        
         <div className="mb-4 flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 Yêu cầu đăng ký mới
               </h2>
-              <span className="rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+              <span className="rounded bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
                 {landlords.length} chờ duyệt
               </span>
             </div>
@@ -127,16 +122,16 @@ export default function NewLandlordsTable() {
           </button>
         </div>
 
-        {/* List */}
+        
         <div className="space-y-3">
           {landlords.map((landlord) => (
             <div
               key={landlord.id}
-              className="group flex items-center justify-between rounded-xl border border-gray-100 p-3 transition-colors hover:bg-gray-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/50"
+              className="group flex items-center justify-between rounded border border-gray-100 p-3 transition-colors hover:bg-gray-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/50 dark:hover:shadow-[0_0_14px_-8px_rgba(255,255,255,0.18)]"
             >
-              {/* Left: Avatar + Info */}
+              
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-bold text-blue-600 ring-1 ring-blue-500/20 dark:text-blue-400">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-bold text-blue-600 ring-1 ring-blue-500/20 dark:text-blue-400 dark:ring-blue-400/25 dark:shadow-[0_0_14px_-6px_rgba(59,130,246,0.55)]">
                   {(landlord.name || "L").charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -156,12 +151,12 @@ export default function NewLandlordsTable() {
                 </div>
               </div>
 
-              {/* Right: Actions */}
+              
               <div className="ml-2 flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleApprove(landlord.id, landlord.name)}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-400"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-400 dark:hover:shadow-[0_0_14px_-6px_rgba(16,185,129,0.6)]"
                   title="Duyệt"
                 >
                   <CheckCircle2 size={16} />
@@ -169,7 +164,7 @@ export default function NewLandlordsTable() {
                 <button
                   type="button"
                   onClick={() => handleReject(landlord.id, landlord.name)}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400 dark:hover:shadow-[0_0_14px_-6px_rgba(244,63,94,0.6)]"
                   title="Từ chối"
                 >
                   <XCircle size={16} />
@@ -186,7 +181,7 @@ export default function NewLandlordsTable() {
         </div>
       </div>
 
-      {/* Footer */}
+      
       <div className="mt-4 flex items-center justify-between border-t border-gray-50 pt-3 text-xs text-gray-500 dark:border-neutral-800 dark:text-gray-400">
         <span>
           Hiển thị <b>{landlords.length}</b> yêu cầu

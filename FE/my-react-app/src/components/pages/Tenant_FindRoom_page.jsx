@@ -11,7 +11,6 @@ import {
   CAPACITY_OPTIONS,
 } from "../util/roomFilters";
 
-// Các quận/huyện phổ biến của Cần Thơ — dùng để nhận diện khu vực từ địa chỉ
 const CAN_THO_DISTRICTS = [
   "Ninh Kiều",
   "Cái Răng",
@@ -24,11 +23,6 @@ const CAN_THO_DISTRICTS = [
   "Thới Lai",
 ];
 
-/**
- * Tách tên quận/huyện từ chuỗi địa chỉ.
- * VD: "10 Lý Tự Trọng, Ninh Kiều, Cần Thơ" -> "Ninh Kiều"
- *     "45 Nguyễn Văn Cừ, Phường An Hòa, Quận Ninh Kiều" -> "Ninh Kiều"
- */
 function detectDistrict(address) {
   if (!address) return null;
 
@@ -38,7 +32,6 @@ function detectDistrict(address) {
   );
   if (known) return known;
 
-  // Fallback: tìm đoạn có "Quận ..." hoặc "Huyện ..."
   const segment = address
     .split(",")
     .map((s) => s.trim())
@@ -47,7 +40,6 @@ function detectDistrict(address) {
   return segment ? segment.replace(/^(quận|huyện|q\.|h\.)\s+/i, "") : null;
 }
 
-// Áp dụng filter + sort cho danh sách phòng
 function applyRoomFilters(rooms, filters) {
   const term = filters.searchTerm.trim().toLowerCase();
   const priceRule =
@@ -92,7 +84,7 @@ function applyRoomFilters(rooms, filters) {
     case "areaDesc":
       sorted.sort((a, b) => b.area - a.area);
       break;
-    default: // newest
+    default:
       sorted.sort(
         (a, b) =>
           new Date(b.createdAt || 0).getTime() -
@@ -109,7 +101,6 @@ export default function TenantFindRoomPage() {
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
-  // ─── FETCH DATA ────────────────────────────
   useEffect(() => {
     const fetchRooms = async () => {
       setLoading(true);
@@ -117,7 +108,6 @@ export default function TenantFindRoomPage() {
         const data = await api.get("/api/rooms/listings");
 
         const mappedData = data.map((item) => {
-          // Format ngày tháng: yyyy-mm-dd -> dd/mm/yyyy
           const dateObj = item.createdAt
             ? new Date(item.createdAt)
             : new Date();
@@ -129,7 +119,7 @@ export default function TenantFindRoomPage() {
             title: item.name
               ? `Phòng ${item.name} - Cao cấp, full nội thất`
               : "Phòng trọ",
-            house_name: "Nhà trọ", // BE chưa trả house_name
+            house_name: "Nhà trọ",
             room_number: item.name,
             price: Number(item.price) || 0,
             area: Number(item.area) || 0,
@@ -161,7 +151,6 @@ export default function TenantFindRoomPage() {
     fetchRooms();
   }, []);
 
-  // Danh sách quận/huyện: các quận Cần Thơ + khu vực khác phát hiện được từ dữ liệu
   const districtOptions = useMemo(() => {
     const detected = new Set();
     rooms.forEach((room) => {
@@ -188,10 +177,9 @@ export default function TenantFindRoomPage() {
 
   const handleReset = () => setFilters({ ...DEFAULT_FILTERS });
 
-  // ─── RENDER ──────────────────────────────────────────────
   return (
     <div className="space-y-5">
-      {/* HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
@@ -203,7 +191,7 @@ export default function TenantFindRoomPage() {
         </div>
       </div>
 
-      {/* SEARCH & FILTER */}
+      
       <RoomFilterBar
         filters={filters}
         onChange={handleFilterChange}
@@ -214,7 +202,7 @@ export default function TenantFindRoomPage() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* LIST */}
+      
       {loading ? (
         <div className="flex flex-col items-center justify-center p-20">
           <Loader2 className="mb-3 h-8 w-8 animate-spin text-blue-500" />

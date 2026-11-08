@@ -1,4 +1,3 @@
-// src/utils/iconMap.js
 import { 
   Wind, Flame, BedDouble, Shirt, LayoutGrid, 
   Bath, Wifi, Bed, WashingMachine, Box, Sofa, Fan, Tv, Refrigerator 

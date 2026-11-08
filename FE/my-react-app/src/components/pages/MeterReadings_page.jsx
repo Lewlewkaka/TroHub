@@ -30,14 +30,13 @@ const MOCK_READINGS = [
 ];
 
 export default function MeterReadingsPage({ initialType = "electricity" }) {
-  const [meterType, setMeterType] = useState(initialType); // 'electricity' | 'water'
+  const [meterType, setMeterType] = useState(initialType);
   const [records, setRecords] = useState(MOCK_READINGS);
   const [selectedHouse, setSelectedHouse] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [billingMonth, setBillingMonth] = useState("2026-08");
 
-  // Modal Hoá đơn hàng loạt
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [invoiceCount, setInvoiceCount] = useState(0);
 
@@ -45,7 +44,6 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
   const unitLabel = isElec ? "kWh" : "m³";
   const defaultPrice = isElec ? 3500 : 25000;
 
-  // Cập nhật giá trị nhập cho từng hàng
   const handleInputChange = (id, value) => {
     const numVal = value === "" ? "" : Number(value);
     setRecords((prev) =>
@@ -82,7 +80,6 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
     setIsInvoiceModalOpen(true);
   };
 
-  // Lọc dữ liệu
   const filteredRecords = records.filter((item) => {
     const matchesHouse = selectedHouse === "all" || item.house === selectedHouse;
     const matchesSearch =
@@ -101,7 +98,6 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
     return matchesHouse && matchesSearch && matchesStatus;
   });
 
-  // Tính tổng
   const totalRecorded = records.filter((r) =>
     isElec ? r.newElec !== "" && r.newElec >= r.oldElec : r.newWater !== "" && r.newWater >= r.oldWater
   ).length;
@@ -119,7 +115,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -155,7 +151,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
         </div>
       </div>
 
-      {/* 2. TABS CHỌN ĐIỆN / NƯỚC & THÁNG */}
+      
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <Tabs
           tabs={[
@@ -178,7 +174,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
         </div>
       </div>
 
-      {/* 3. THỐNG KÊ NHANH */}
+      
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
@@ -228,7 +224,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
         </div>
       </div>
 
-      {/* 4. THANH LỌC & TÌM KIẾM */}
+      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo số phòng hoặc tên khách thuê..."
@@ -262,7 +258,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
         </div>
       </div>
 
-      {/* 5. BULK INPUT TABLE */}
+      
       <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
@@ -297,7 +293,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
                       : "hover:bg-gray-50/70 dark:hover:bg-neutral-800/50"
                   }`}
                 >
-                  {/* Mã phòng */}
+                  
                   <td className="py-3 px-4">
                     <span className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-neutral-800 px-2 py-1 rounded-md">
                       {item.room}
@@ -305,17 +301,17 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
                     <span className="block text-[10px] text-gray-400 mt-0.5">{item.house || "Ninh Kiều"}</span>
                   </td>
 
-                  {/* Người thuê */}
+                  
                   <td className="py-3 px-3 font-medium text-gray-800 dark:text-gray-200">
                     {item.tenant}
                   </td>
 
-                  {/* Chỉ số cũ (Readonly) */}
+                  
                   <td className="py-3 px-3 font-semibold text-gray-700 dark:text-gray-300">
                     {oldVal}
                   </td>
 
-                  {/* Chỉ số mới (Input có thể gõ nhanh tab) */}
+                  
                   <td className="py-3 px-3">
                     <div className="relative">
                       <input
@@ -339,7 +335,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
                     </div>
                   </td>
 
-                  {/* Tiêu thụ */}
+                  
                   <td className="py-3 px-3">
                     <span
                       className={`font-bold ${
@@ -352,17 +348,17 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
                     </span>
                   </td>
 
-                  {/* Đơn giá */}
+                  
                   <td className="py-3 px-3 text-gray-500 dark:text-gray-400">
                     {price.toLocaleString("vi-VN")} đ
                   </td>
 
-                  {/* Thành tiền */}
+                  
                   <td className="py-3 px-3 font-bold text-gray-900 dark:text-white">
                     {isRecorded ? `${amount.toLocaleString("vi-VN")} đ` : "-"}
                   </td>
 
-                  {/* Trạng thái */}
+                  
                   <td className="py-3 pr-4 text-right">
                     {isRecorded ? (
                       <Badge variant="success" dot size="xs">
@@ -381,7 +377,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
         </table>
       </div>
 
-      {/* 6. MODAL TẠO HÓA ĐƠN HÀNG LOẠT */}
+      
       <Modal
         isOpen={isInvoiceModalOpen}
         onClose={() => setIsInvoiceModalOpen(false)}

@@ -6,10 +6,6 @@ const fmtMoney = (val) =>
     ? val.toLocaleString("vi-VN", { style: "currency", currency: "VND" })
     : val || "—";
 
-/**
- * PaymentSection: Khối thanh toán dùng chung cho Tenant và Landlord.
- * QR hiện là placeholder — sau này truyền `qrUrl` riêng theo role/gói.
- */
 export default function PaymentSection({
   role = "TENANT",
   amount,
@@ -24,8 +20,8 @@ export default function PaymentSection({
   const isPaid = status === "PAID";
 
   return (
-    <div className="w-full space-y-6 rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
-      {/* Header */}
+    <div className="w-full space-y-6 rounded-md border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
+      
       <div className="flex flex-col gap-2 border-b border-neutral-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
         <div>
           <h3 className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
@@ -49,9 +45,9 @@ export default function PaymentSection({
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-        {/* QR thanh toán */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 lg:col-span-2 dark:border-neutral-800 dark:bg-neutral-800/30">
-          <div className="flex h-48 w-48 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-neutral-300 bg-white dark:border-neutral-600 dark:bg-neutral-900">
+        
+        <div className="flex flex-col items-center justify-center rounded-md border border-neutral-200 bg-neutral-50/60 p-5 lg:col-span-2 dark:border-neutral-800 dark:bg-neutral-800/30">
+          <div className="flex h-48 w-48 items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-neutral-300 bg-white dark:border-neutral-600 dark:bg-neutral-900">
             {qrUrl ? (
               <img
                 src={qrUrl}
@@ -74,10 +70,10 @@ export default function PaymentSection({
           </p>
         </div>
 
-        {/* Thông tin thanh toán */}
+        
         <div className="space-y-4 lg:col-span-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+            <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-500">
                 <Wallet className="h-3.5 w-3.5" />
                 Số tiền cần thanh toán
@@ -87,7 +83,7 @@ export default function PaymentSection({
               </b>
             </div>
 
-            <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+            <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-500">
                 <Clock3 className="h-3.5 w-3.5" />
                 {isLandlord ? "Chu kỳ gói cước" : "Kỳ thanh toán"}
@@ -98,7 +94,7 @@ export default function PaymentSection({
             </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+          <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
             <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-500">
               <Landmark className="h-3.5 w-3.5" />
               Thông tin nhận thanh toán
@@ -125,7 +121,7 @@ export default function PaymentSection({
             </div>
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-[11px] text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-300">
+          <div className="flex items-start gap-2 rounded-md border border-blue-100 bg-blue-50/70 p-3 text-[11px] text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-300">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
               Vui lòng giữ lại biên lai chuyển khoản. Hệ thống sẽ đối soát và

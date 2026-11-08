@@ -2,14 +2,12 @@ import React, { useState, useEffect, useCallback } from "react";
 import api from "../util/api";
 import { useUser } from "../../context/UserContext";
 
-// UI Components theo phong cách Gmail
 import GmailHeader from "../ui/GmailHeader";
 import GmailMessage from "../ui/GmailMessage";
 import GmailActionButtons from "../ui/GmailActionButtons";
 import GmailReplyComposer from "../ui/GmailReplyComposer";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 
-// Phản hồi mẫu cho chế độ UI-only
 const MOCK_REPLIES = {
   "demo-1": [],
   "demo-2": [
@@ -83,12 +81,6 @@ const MOCK_REPLIES = {
   "demo-5": [],
 };
 
-/**
- * Trang chi tiết yêu cầu dành cho CHỦ TRỌ.
- * - Chỉ xử lý các ticket thuộc dãy trọ của mình (BE đã giới hạn theo landlordId).
- * - Có thể phản hồi, đánh dấu "Đã giải quyết" hoặc "Đóng" yêu cầu.
- * - Fallback tên người gửi vì API list của landlord không trả kèm senderName.
- */
 export default function LandlordTicketDetail({
   ticket: initialTicket,
   isDemo = false,
@@ -114,7 +106,6 @@ export default function LandlordTicketDetail({
     setTimeout(() => setToast(null), 3500);
   };
 
-  // Tải danh sách phản hồi (demo: lấy từ dữ liệu mẫu)
   const fetchReplies = useCallback(async () => {
     if (!ticketId) return;
 
@@ -142,7 +133,6 @@ export default function LandlordTicketDetail({
     }
   }, [ticketId, fetchReplies]);
 
-  // Gửi phản hồi
   const handleSendReply = async (content) => {
     setIsSubmitting(true);
     try {
@@ -173,7 +163,6 @@ export default function LandlordTicketDetail({
         replyCount: (ticket.replyCount || 0) + 1,
       };
 
-      // Ticket đang chờ tiếp nhận -> tự chuyển sang Đang xử lý
       if (ticket.status === "OPEN") {
         if (isDemo) {
           updatedTicket.status = "IN_PROGRESS";
@@ -184,7 +173,6 @@ export default function LandlordTicketDetail({
             });
             updatedTicket.status = res?.status || "IN_PROGRESS";
           } catch {
-            // Bỏ qua lỗi đổi trạng thái nếu không quan trọng
           }
         }
       }
@@ -203,7 +191,6 @@ export default function LandlordTicketDetail({
     }
   };
 
-  // Đổi trạng thái xử lý
   const handleUpdateStatus = async (newStatus) => {
     if (isUpdatingStatus || !ticket?.id) return;
     setIsUpdatingStatus(true);
@@ -237,7 +224,6 @@ export default function LandlordTicketDetail({
     }
   };
 
-  // Thông tin người gửi (API landlord không trả senderName/email)
   const senderName =
     ticket?.senderName ||
     (isOwnTicket ? user?.name || "Bạn" : "Người thuê");
@@ -245,7 +231,6 @@ export default function LandlordTicketDetail({
     ticket?.senderEmail ||
     (isOwnTicket ? user?.email || "landlord@trohub.vn" : "tenant@trohub.vn");
 
-  // Nếu chủ trọ tự gửi -> người nhận là Ban quản trị, ngược lại là chính chủ trọ
   const recipientName = isOwnTicket
     ? ticket?.assigneeName || "Ban Quản Trị"
     : user?.name || "Chủ trọ";
@@ -255,7 +240,7 @@ export default function LandlordTicketDetail({
 
   return (
     <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
-      {/* Toast thông báo */}
+      
       {toast && (
         <div
           className={`fixed top-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold shadow-xl transition-all animate-in fade-in slide-in-from-top-4 ${
@@ -273,7 +258,7 @@ export default function LandlordTicketDetail({
         </div>
       )}
 
-      {/* 1. HEADER */}
+      
       <GmailHeader
         title={ticket?.title}
         status={ticket?.status}
@@ -282,7 +267,7 @@ export default function LandlordTicketDetail({
         onClose={() => handleUpdateStatus("CLOSED")}
       />
 
-      {/* 2. NỘI DUNG YÊU CẦU GỐC */}
+      
       <GmailMessage
         senderName={senderName}
         senderEmail={senderEmail}
@@ -295,7 +280,7 @@ export default function LandlordTicketDetail({
         avatarBg="bg-[#c0392b]"
       />
 
-      {/* 3. CÁC PHẢN HỒI TIẾP THEO */}
+      
       {loadingReplies ? (
         <div className="flex items-center gap-2 pl-13 py-4 text-xs text-neutral-400">
           <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
@@ -351,7 +336,7 @@ export default function LandlordTicketDetail({
         })
       )}
 
-      {/* 4. KHUNG HÀNH ĐỘNG / SOẠN THẢO TRẢ LỜI */}
+      
       <div className="border-t border-neutral-100 dark:border-neutral-800/80 pt-4">
         {!isReplying ? (
           <GmailActionButtons

@@ -1,9 +1,10 @@
 import React from "react";
 import { Building2, DoorOpen, Percent, Wallet } from "lucide-react";
 import StatCard from "../Dashboard/Stat";
-import RevenueChart from "../Dashboard/Chart";
+import RevenueLineChart from "../Dashboard/LineChart";
 import QuickActions from "../Dashboard/QuickActions";
 import AlertsBanner from "../Dashboard/AlertsBanner";
+import RoundChart from "../Dashboard/RoundChart4Landlord";
 
 const formatCompact = (amount) => {
   if (!amount) return "0";
@@ -20,14 +21,14 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="TỔNG NHÀ"
+          title="TỔNG DÃY NHÀ"
           endpoint="/landlord/dashboard/stats"
           field="totalHouses"
           icon={Building2}
           lineColor="bg-blue-500"
         />
         <StatCard
-          title="PHÒNG ĐANG THUÊ"
+          title="SỐ PHÒNG ĐANG ĐƯỢC THUÊ"
           endpoint="/landlord/dashboard/stats"
           field="rentedRooms"
           icon={DoorOpen}
@@ -53,9 +54,15 @@ export default function Dashboard() {
 
       <QuickActions />
 
-      <RevenueChart endpoint="/landlord/dashboard/revenue" />
-
       <AlertsBanner />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <RevenueLineChart endpoint="/landlord/dashboard/revenue" />
+        </div>
+        <div className="lg:col-span-1">
+          <RoundChart />
+        </div>
+      </div>
     </div>
   );
 }

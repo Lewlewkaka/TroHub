@@ -1,9 +1,6 @@
 import React, { useEffect } from "react";
 import { CheckCircle2, X } from "lucide-react";
 
-/**
- * Modal thông báo đặt phòng thành công.
- */
 export default function BookingSuccessModal({ open, onClose, roomName, priceDisplay }) {
   useEffect(() => {
     if (!open) return;
@@ -25,19 +22,19 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
+      
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Dialog */}
+      
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-success-title"
-        className="relative w-full max-w-md rounded-3xl border border-emerald-100 bg-white p-6 text-center shadow-2xl dark:border-emerald-900/50 dark:bg-neutral-900 sm:p-8"
+        className="relative w-full max-w-md rounded-md border border-emerald-100 bg-white p-6 text-center shadow-2xl dark:border-emerald-900/50 dark:bg-neutral-900 sm:p-8"
       >
         <button
           type="button"
@@ -69,7 +66,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
         </p>
 
         {priceDisplay && (
-          <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm dark:border-emerald-900/50 dark:bg-emerald-950/30">
+          <div className="mt-4 rounded-md border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm dark:border-emerald-900/50 dark:bg-emerald-950/30">
             <span className="text-neutral-500 dark:text-neutral-400">
               Giá thuê:{" "}
             </span>
@@ -82,7 +79,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98]"
+          className="mt-6 w-full cursor-pointer rounded-md bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98]"
         >
           Đã hiểu
         </button>

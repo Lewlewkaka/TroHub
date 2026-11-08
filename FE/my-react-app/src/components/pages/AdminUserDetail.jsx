@@ -14,7 +14,6 @@ import {
 import ProfileHero from "../ui/ProfileHero";
 import IdentityInfoCard from "../ui/IdentityInfoCard";
 
-// ─── FORMAT HELPERS ──────────────────────────────
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString("vi-VN") : "—";
 
@@ -62,7 +61,6 @@ export default function AdminUserDetail() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  // ─── DERIVED ─────────────────────────────────
   const user = detail?.user || {};
   const contract = detail?.contract;
   const houses = detail?.houses || [];
@@ -76,7 +74,6 @@ export default function AdminUserDetail() {
     ? `${houses.length} dãy trọ`
     : contract?.room?.name || "Chưa xếp phòng";
 
-  // ─── HANDLERS ────────────────────────────────
   const handleToggleLock = async () => {
     const token = JSON.parse(localStorage.getItem("trohub_user"))?.access_token;
     const newStatus = isLocked ? "ACTIVE" : "SUSPENDED";
@@ -107,7 +104,6 @@ export default function AdminUserDetail() {
     }
   };
 
-  // ─── LOADING / ERROR / EMPTY ─────────────────
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-20">
@@ -139,10 +135,9 @@ export default function AdminUserDetail() {
     );
   }
 
-  // ─── MAIN RENDER ─────────────────────────────
   return (
     <div className="w-full space-y-6">
-      {/* BREADCRUMB */}
+      
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
           <Link
@@ -174,7 +169,7 @@ export default function AdminUserDetail() {
         </button>
       </div>
 
-      {/* TOAST */}
+      
       {toastMessage && (
         <div className="flex items-center justify-between p-4 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-md">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
@@ -190,7 +185,7 @@ export default function AdminUserDetail() {
         </div>
       )}
 
-      {/* PROFILE HERO */}
+      
       <ProfileHero
         name={user.name}
         roleLabel={isLandlord ? "Chủ trọ" : "Khách thuê"}
@@ -323,7 +318,7 @@ export default function AdminUserDetail() {
         }
       />
 
-      {/* TABS */}
+      
       <div className="flex items-center gap-2 p-2 bg-neutral-100/90 dark:bg-neutral-900 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 overflow-x-auto scrollbar-hide">
         {[
           { id: "info", icon: User, label: "Hồ sơ & Định danh" },
@@ -354,7 +349,7 @@ export default function AdminUserDetail() {
         })}
       </div>
 
-      {/* TAB 1: INFO */}
+      
       {activeTab === "info" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-12 gap-6">
           <div className="lg:col-span-2 xl:col-span-8">
@@ -406,7 +401,7 @@ export default function AdminUserDetail() {
         </div>
       )}
 
-      {/* TAB 2: RESIDENCE */}
+      
       {activeTab === "residence" && (
         <div className="w-full p-6 sm:p-7 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-6 shadow-xs">
           <div className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
@@ -529,7 +524,7 @@ export default function AdminUserDetail() {
         </div>
       )}
 
-      {/* TAB 3: INVOICES */}
+      
       {activeTab === "invoices" && (
         <div className="w-full p-6 sm:p-7 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4 shadow-xs">
           <div className="pb-4 border-b border-neutral-100 dark:border-neutral-800">

@@ -110,7 +110,7 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
   return (
     <div className="group flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl dark:border-neutral-800 dark:bg-neutral-900 dark:hover:shadow-neutral-950/60">
       <div>
-        {/* Header */}
+        
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <Building2
@@ -132,7 +132,7 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
           </Badge>
         </div>
 
-        {/* Số liệu phòng */}
+        
         <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs dark:border-neutral-800 dark:bg-neutral-800/60">
           <div>
             <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-400">
@@ -160,7 +160,7 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
           </div>
         </div>
 
-        {/* Tỷ lệ lấp đầy */}
+        
         <div className="mb-4">
           <div className="mb-1.5 flex items-center justify-between text-[11px]">
             <span className="font-medium text-gray-500 dark:text-gray-400">
@@ -176,14 +176,14 @@ function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
           </div>
         </div>
 
-        {/* Nội quy */}
+        
         <div className="mb-4 flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
           <FileText className="h-3.5 w-3.5" />
           <span>{house.rules?.length || 0} nội quy · Tạo ngày {house.createdAt}</span>
         </div>
       </div>
 
-      {/* Actions */}
+      
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-neutral-800">
         <button
           type="button"
@@ -221,7 +221,7 @@ export default function HouseManagePage() {
   const navigate = useNavigate();
   const [houses, setHouses] = useState(INITIAL_HOUSES);
   const [searchTerm, setSearchTerm] = useState("");
-  const [viewMode, setViewMode] = useState("grid"); // 'grid' | 'table'
+  const [viewMode, setViewMode] = useState("grid");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHouse, setEditingHouse] = useState(null);
@@ -309,7 +309,7 @@ export default function HouseManagePage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -328,7 +328,7 @@ export default function HouseManagePage() {
         <AddButton onClick={openAddModal}>Thêm dãy trọ</AddButton>
       </div>
 
-      {/* 2. THỐNG KÊ */}
+      
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={Building2}
@@ -356,7 +356,7 @@ export default function HouseManagePage() {
         />
       </div>
 
-      {/* 3. TÌM KIẾM & CHẾ ĐỘ XEM */}
+      
       <div className="flex flex-col justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center dark:border-neutral-800 dark:bg-neutral-900">
         <SearchBar
           placeholder="Tìm theo tên dãy trọ hoặc địa chỉ..."
@@ -392,7 +392,7 @@ export default function HouseManagePage() {
         </div>
       </div>
 
-      {/* 4. DANH SÁCH */}
+      
       {filteredHouses.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
           <Building2 className="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" />
@@ -507,7 +507,7 @@ export default function HouseManagePage() {
         </div>
       )}
 
-      {/* 5. MODAL THÊM / SỬA DÃY TRỌ */}
+      
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

@@ -2,10 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Camera, X, ChevronLeft, ChevronRight } from "lucide-react";
 import ImageGrid from "./Image_Layout";
 
-/**
- * RoomImageGallery: thư viện ảnh phòng dùng chung layout với ImageGrid
- * (1 ảnh lớn + 2 ảnh nhỏ) và modal Lightbox xem chi tiết.
- */
 export default function RoomImageGallery({ images = [], roomName = "Phòng trọ" }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
@@ -17,7 +13,6 @@ export default function RoomImageGallery({ images = [], roomName = "Phòng trọ
     setLightboxOpen(true);
   };
 
-  // Phím tắt: Escape đóng, mũi tên trái/phải chuyển ảnh
   useEffect(() => {
     if (!lightboxOpen) return;
     const handleKeyDown = (e) => {
@@ -39,7 +34,7 @@ export default function RoomImageGallery({ images = [], roomName = "Phòng trọ
 
   return (
     <>
-      {/* KHỐI LƯỚI ẢNH */}
+      
       <div className="relative">
         <ImageGrid
           images={displayImages}
@@ -51,7 +46,7 @@ export default function RoomImageGallery({ images = [], roomName = "Phòng trọ
           <button
             type="button"
             onClick={() => openLightbox(0)}
-            className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-gray-900/80 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-md backdrop-blur-md transition hover:bg-gray-900 active:scale-95"
+            className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded border border-white/20 bg-gray-900/80 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-md backdrop-blur-md transition hover:bg-gray-900 active:scale-95"
           >
             <Camera className="h-3.5 w-3.5" />
             <span>Xem {displayImages.length} ảnh</span>
@@ -59,7 +54,7 @@ export default function RoomImageGallery({ images = [], roomName = "Phòng trọ
         )}
       </div>
 
-      {/* MODAL LIGHTBOX */}
+      
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md animate-in fade-in duration-200"
@@ -77,11 +72,11 @@ export default function RoomImageGallery({ images = [], roomName = "Phòng trọ
               <X className="h-5 w-5" />
             </button>
 
-            <div className="relative flex max-h-[70vh] w-full items-center justify-center overflow-hidden rounded-2xl">
+            <div className="relative flex max-h-[70vh] w-full items-center justify-center overflow-hidden rounded-md">
               <img
                 src={displayImages[activePhotoIdx]?.url}
                 alt={displayImages[activePhotoIdx]?.caption || roomName}
-                className="max-h-[70vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+                className="max-h-[70vh] w-auto max-w-full rounded-md object-contain shadow-2xl"
               />
 
               {displayImages.length > 1 && (
@@ -129,7 +124,7 @@ export default function RoomImageGallery({ images = [], roomName = "Phòng trọ
                     key={img.id || idx}
                     type="button"
                     onClick={() => setActivePhotoIdx(idx)}
-                    className={`relative h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition ${
+                    className={`relative h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded border-2 transition ${
                       activePhotoIdx === idx
                         ? "scale-105 border-amber-500"
                         : "border-transparent opacity-60 hover:opacity-100"

@@ -16,7 +16,6 @@ const MOCK_DATA = [
   { id: 9, name: "Lâm Gia Huy", tuoi: "21", date_in: "27/11/2023", loaiphong: 3, thanh_toan: "yes", phone: "0938 998 877", room_number: "P.303", role: "TENANT", status: "active" },
   { id: 10, name: "Trần Hà Linh", tuoi: "25", date_in: "24/06/2025", loaiphong: 2, thanh_toan: "yes", phone: "0971 123 456", room_number: "P.401", role: "TENANT", status: "active" },
   { id: 11, name: "Đoàn Hải My", tuoi: "24", date_in: "24/11/2026", loaiphong: 2, thanh_toan: "yes", phone: "0988 776 655", room_number: "P.402", role: "TENANT", status: "active" },
-  // Hồ sơ đăng ký thuê đang chờ duyệt
   { id: 12, name: "Bùi Thanh Tùng", tuoi: "22", date_in: "05/11/2026", loaiphong: 2, thanh_toan: "no", phone: "0901 234 567", room_number: "Chưa xếp phòng", role: "TENANT", status: "pending" },
   { id: 13, name: "Ngô Thị Mai", tuoi: "20", date_in: "06/11/2026", loaiphong: 1, thanh_toan: "no", phone: "0932 456 789", room_number: "Chưa xếp phòng", role: "TENANT", status: "pending" },
 ];
@@ -32,7 +31,6 @@ export default function UserList() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [activeTab, setActiveTab] = useState("all");
 
-  // Lọc danh sách theo tab, từ khóa và trạng thái thanh toán
   const filteredUsers = users.filter((user) => {
     const matchesTab =
       activeTab === "all" || user.status === "pending";
@@ -57,7 +55,7 @@ export default function UserList() {
 
   return (
     <div className="space-y-6">
-      {/* KHỐI 1: HEADER & NÚT THÊM KHÁCH THUÊ */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -76,7 +74,7 @@ export default function UserList() {
         </AddButton>
       </div>
 
-      {/* KHỐI MINI STATS */}
+      
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
@@ -109,10 +107,10 @@ export default function UserList() {
         </div>
       </div>
 
-      {/* KHỐI 2: THANH LỌC & TÌM KIẾM */}
+      
       <div className="flex flex-col gap-3 rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Tab điều hướng */}
+          
           <div className="inline-flex w-fit items-center gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
             {TABS.map((tab) => (
               <button
@@ -165,7 +163,7 @@ export default function UserList() {
         </div>
       </div>
 
-      {/* KHỐI 3: DANH SÁCH USER CARD */}
+      
       {filteredUsers.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredUsers.map((user) => (

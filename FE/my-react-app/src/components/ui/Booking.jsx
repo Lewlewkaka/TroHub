@@ -30,12 +30,10 @@ export default function BookingFormWidget({
   };
 
   return (
-    <div className="rounded-3xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-lg shadow-slate-200/50 dark:shadow-none space-y-5">
-      {/* Header của Widget */}
+    <div className="rounded-md border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-lg shadow-slate-200/50 dark:shadow-none space-y-5">
+      
       <div>
-        {/* <span className="text-[11px] font-bold tracking-widest text-teal-600 dark:text-teal-400 uppercase block">
-          BƯỚC 1 · YÊU CẦU XEM PHÒNG
-        </span> */}
+        
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
           Bạn muốn ghé xem {roomName}?
         </h2>
@@ -45,8 +43,7 @@ export default function BookingFormWidget({
       </div>
 
       {formSubmitted ? (
-        /* Trạng thái Gửi Thành Công */
-        <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-3 text-center">
+        <div className="p-5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-3 text-center">
           <div className="flex h-12 w-12 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/60 dark:text-emerald-400 items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" />
           </div>
@@ -68,9 +65,8 @@ export default function BookingFormWidget({
           </button>
         </div>
       ) : (
-        /* Form Điền Thông Tin */
         <form onSubmit={handleBookingSubmit} className="space-y-4 text-xs sm:text-sm">
-          {/* Họ và tên */}
+          
           <div className="space-y-1.5">
             <label className="font-semibold text-slate-700 dark:text-slate-300 block">
               Họ và tên
@@ -80,11 +76,11 @@ export default function BookingFormWidget({
               value={formData.fullName}
               onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
               placeholder="Nhập họ và tên..."
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-3.5 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-teal-600/20 transition"
+              className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-3.5 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-teal-600/20 transition"
             />
           </div>
 
-          {/* Số điện thoại Zalo */}
+          
           <div className="space-y-1.5">
             <label className="font-semibold text-slate-700 dark:text-slate-300 block">
               Số điện thoại dùng trên Zalo <span className="text-red-500">*</span>
@@ -96,11 +92,11 @@ export default function BookingFormWidget({
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
               placeholder="09xx xxx xxx"
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-3.5 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-teal-600/20 transition"
+              className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-3.5 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-teal-600/20 transition"
             />
           </div>
 
-          {/* Ghi chú */}
+          
           <div className="space-y-1.5">
             <label className="font-semibold text-slate-700 dark:text-slate-300 block">
               Ghi chú
@@ -109,11 +105,11 @@ export default function BookingFormWidget({
               rows={3}
               value={formData.note}
               onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 p-3 text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-teal-600/20 transition resize-none"
+              className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 p-3 text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-teal-600/20 transition resize-none"
             />
           </div>
 
-          {/* Checkbox điều khoản */}
+          
           <div className="flex items-start gap-2.5 pt-1">
             <input
               type="checkbox"
@@ -131,8 +127,8 @@ export default function BookingFormWidget({
             </label>
           </div>
 
-          {/* Cloudflare Badge */}
-          <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 select-none">
+          
+          <div className="flex items-center justify-between p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 select-none">
             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="w-5 h-5 text-emerald-500" />
               <span>Thành công!</span>
@@ -143,11 +139,11 @@ export default function BookingFormWidget({
             </div>
           </div>
 
-          {/* Nút Submit */}
+          
           <button
             type="submit"
             disabled={formLoading}
-            className="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] shadow-md shadow-emerald-900/20 transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 text-sm uppercase tracking-wider"
+            className="w-full py-3.5 px-4 rounded-md font-bold text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] shadow-md shadow-emerald-900/20 transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 text-sm uppercase tracking-wider"
           >
             {formLoading ? (
               <span className="inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -158,7 +154,7 @@ export default function BookingFormWidget({
         </form>
       )}
 
-      {/* Hotline & Hỗ trợ */}
+      
       <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-3">
         <span>Bạn cần chúng tôi hỗ trợ?</span>
         <a

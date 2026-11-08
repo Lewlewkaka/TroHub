@@ -7,7 +7,6 @@ const DEFAULT_ROOM_STATS = [
   { label: "Gói Enterprise", count: 0, percent: 0, color: "#f59e0b", bgClass: "bg-amber-500" },
 ];
 
-// Cache promise — tránh fetch nhiều lần
 let chartCache = null;
 let chartPromise = null;
 
@@ -47,14 +46,12 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
   const [activeItem, setActiveItem] = useState(null);
 
   useEffect(() => {
-    // Nếu cha truyền data → dùng luôn
     if (propData && propData.length > 0) {
       setData(propData);
       setTotalRooms(propTotal || propData.reduce((s, i) => s + (i.count || 0), 0));
       return;
     }
 
-    // Ngược lại → tự fetch
     const userStr = localStorage.getItem("trohub_user");
     const token = userStr ? JSON.parse(userStr)?.access_token : null;
     if (!token) return;
@@ -78,10 +75,9 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
   const circumference = 2 * Math.PI * radius;
   const segments = useMemo(() => calculateSegments(data, circumference), [data, circumference]);
 
-  // Guard: chưa có data
   if (totalRooms === 0) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800">
+      <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800">
         <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Phân bố gói</h2>
         <p className="text-center py-10 text-gray-400 text-sm">Chưa có dữ liệu</p>
       </div>
@@ -89,7 +85,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
   }
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-gray-950/60 hover:scale-[1.02] transition-all duration-300 ease-out h-full">
+    <div className="flex flex-col justify-between rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 dark:shadow-[0_0_22px_-16px_rgba(255,255,255,0.12)] hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-[0_0_28px_-14px_rgba(255,255,255,0.16)] hover:scale-[1.02] transition-all duration-300 ease-out h-full">
       <div className="flex items-center justify-between mb-2">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Phân bố gói dịch vụ</h2>
@@ -113,7 +109,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
                 strokeDashoffset={item.strokeDashoffset}
                 strokeLinecap="round"
                 fill="transparent"
-                className="transition-all duration-300 cursor-pointer"
+                className="transition-all duration-300 cursor-pointer dark:[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.18))]"
                 onMouseEnter={() => setActiveItem(index)}
                 onMouseLeave={() => setActiveItem(null)}
               />
@@ -135,14 +131,14 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
         {data.map((item, idx) => (
           <div
             key={item.label}
-            className={`flex items-center justify-between p-2 rounded-xl text-xs transition cursor-pointer ${
+            className={`flex items-center justify-between p-2 rounded text-xs transition cursor-pointer ${
               activeItem === idx ? "bg-gray-50 dark:bg-gray-800 font-semibold" : "hover:bg-gray-50/60 dark:hover:bg-gray-800/50"
             }`}
             onMouseEnter={() => setActiveItem(idx)}
             onMouseLeave={() => setActiveItem(null)}
           >
             <div className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${item.bgClass}`} />
+              <span className={`h-2.5 w-2.5 rounded-full dark:shadow-[0_0_5px_rgba(255,255,255,0.35)] ${item.bgClass}`} />
               <span className="text-gray-700 dark:text-gray-300">{item.label}</span>
             </div>
             <div className="flex items-center gap-2">

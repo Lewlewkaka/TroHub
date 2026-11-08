@@ -1,11 +1,6 @@
 import React from "react";
 import { Mail, Phone, MapPin, CheckCircle2, Sparkles } from "lucide-react";
 
-/**
- * ProfileHero: Component Header/Hero hiển thị thông tin tổng quan của người dùng
- * - Tái sử dụng được cho cả trang cá nhân (UserProfile) và trang quản trị (AdminUserDetail).
- * - Cho phép tùy biến `actions` (nút thao tác) và `metrics` (dải thông số nhanh).
- */
 export default function ProfileHero({
   name = "Người dùng",
   roleLabel = "Khách thuê",
@@ -19,14 +14,19 @@ export default function ProfileHero({
   partnerBadge = "TrọHub Member",
   actions = null,
   metrics = null,
+  embedded = false,
 }) {
   const avatarUrl =
     avatar ||
     `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
 
+  const shellClass = embedded
+    ? "w-full overflow-hidden bg-white dark:bg-neutral-900 transition-colors"
+    : "w-full overflow-hidden rounded-md border border-neutral-200/90 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900 transition-colors";
+
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900 transition-colors">
-      {/* 1. Cover Banner (Rộng rãi, to rõ h-32 sm:h-40 lg:h-48) */}
+    <div className={shellClass}>
+      
       <div className="relative h-32 sm:h-40 lg:h-48 w-full bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-950 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
         <div className="absolute inset-0 bg-white/5 backdrop-blur-[1px]" />
         {partnerBadge && (
@@ -39,14 +39,14 @@ export default function ProfileHero({
         )}
       </div>
 
-      {/* 2. Details Bar (Chỉ có Avatar nhô lên -mt, chữ & nút nằm ở nền trắng rõ ràng) */}
+      
       <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-0">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-          {/* Avatar & Profile Identity */}
+          
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
-            {/* Chỉ Avatar có -mt để nhô lên 1 nửa vào banner */}
+            
             <div className="relative shrink-0 -mt-16 sm:-mt-20 lg:-mt-24 z-10">
-              <div className="h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40 rounded-2xl sm:rounded-3xl border-4 border-white bg-neutral-100 shadow-md dark:border-neutral-900 dark:bg-neutral-800 overflow-hidden">
+              <div className="h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40 rounded-md sm:rounded-md border-4 border-white bg-neutral-100 shadow-md dark:border-neutral-900 dark:bg-neutral-800 overflow-hidden">
                 <img
                   src={avatarUrl}
                   alt={name}
@@ -63,7 +63,7 @@ export default function ProfileHero({
               )}
             </div>
 
-            {/* Khối chữ: Tên, Badge, Liên hệ nằm hoàn toàn trên nền trắng, không bị banner che */}
+            
             <div className="pt-2 sm:pt-4 space-y-1.5 flex-1">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                 <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-neutral-950 dark:text-white">
@@ -72,7 +72,7 @@ export default function ProfileHero({
                 {roleBadge ? (
                   roleBadge
                 ) : (
-                  <span className="rounded-lg bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
+                  <span className="rounded bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
                     {roleLabel}
                   </span>
                 )}
@@ -84,7 +84,7 @@ export default function ProfileHero({
                 </p>
               )}
 
-              {/* Quick Contacts */}
+              
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 pt-1">
                 {email && (
                   <span className="flex items-center gap-1.5">
@@ -112,7 +112,7 @@ export default function ProfileHero({
             </div>
           </div>
 
-          {/* Action Buttons Slot (Nằm bên phải nền trắng rõ ràng) */}
+          
           {actions && (
             <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2.5 pt-2 sm:pt-4 shrink-0">
               {actions}
@@ -120,7 +120,7 @@ export default function ProfileHero({
           )}
         </div>
 
-        {/* 3. Quick Metrics Bar */}
+        
         {metrics && (
           <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 border-t border-neutral-100 dark:border-neutral-800/80 pt-5">
             {metrics}

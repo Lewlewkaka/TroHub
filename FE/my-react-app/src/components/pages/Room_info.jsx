@@ -12,7 +12,6 @@ import RoomAmenities from "../ui/Amenity-info";
 import BookingFormWidget from "../ui/Booking";
 import BookingSuccessModal from "../ui/BookingSuccessModal";
 
-// tinh tien
 const formatPrice = (price) => {
   if (!price) return "0 đ";
   if (price >= 1000000) {
@@ -32,21 +31,19 @@ export default function Room_Info({ user }) {
   const [error, setError] = useState(null);
   const [showBookingSuccess, setShowBookingSuccess] = useState(false);
 
-  // ─── FETCH DATA TỪ BE ────────────────────────────────────
   useEffect(() => {
     const fetchRoomDetail = async () => {
       setLoading(true);
       try {
         const data = await api.get(`/api/rooms/${id}`);
 
-        // Map dữ liệu thô từ BE -> cấu trúc UI cần
         const mappedRoom = {
           id: data.id,
           name: `Phòng ${data.name} - ${data.house.name}`,
           subtitle: data.name,
           statusBadge:
             data.status === "EMPTY" ? "CÓ THỂ DỌN VÀO NGAY" : "ĐÃ CHO THUÊ",
-          status: data.status.toLowerCase(), // "EMPTY" -> "empty"
+          status: data.status.toLowerCase(),
           description:
             data.description?.intro || "Đang cập nhật mô tả chi tiết...",
           basePrice: data.price,
@@ -57,7 +54,7 @@ export default function Room_Info({ user }) {
           moveInCostValue: data.price + data.deposit,
           area: data.area ? `${data.area} m²` : "Chưa rõ",
           capacity: data.capacity ? `Tối đa ${data.capacity} người` : "Chưa rõ",
-          roomType: "Phòng khép kín", // BE chưa trả cái này
+          roomType: "Phòng khép kín",
           supportPhone: data.landlord.phone,
 
           house: {
@@ -65,24 +62,20 @@ export default function Room_Info({ user }) {
             address: data.house.address,
           },
 
-          // Map ảnh từ BE, thêm caption tự động
           images: data.images.map((img, index) => ({
             id: img.id,
             url: img.url,
             caption: `Hình ảnh phòng ${index + 1}`,
           })),
 
-          // Lấy rules từ description (nếu m lưu features trong JSONB) hoặc tạo mảng mặc định
           rules: data.description?.features || [
             `Giá thuê: ${formatPrice(data.price)}/tháng`,
             `Tiền cọc: ${formatPrice(data.deposit)}`,
             `Điện, nước tính theo giá nhà nước`,
           ],
 
-          // Mảng tiện nghi lấy từ DB
           amenities: data.amenities || [],
 
-          // Đánh giá (BE chưa trả về -> mặc định rỗng, ReviewBlock hiện empty state)
           reviews: data.reviews || [],
         };
 
@@ -97,7 +90,6 @@ export default function Room_Info({ user }) {
     if (id) fetchRoomDetail();
   }, [id]);
 
-  // Cuộn mượt đến form đặt lịch
   const scrollToBookingForm = () => {
     if (bookingFormRef.current) {
       bookingFormRef.current.scrollIntoView({
@@ -109,12 +101,10 @@ export default function Room_Info({ user }) {
     }
   };
 
-  // Callback khi Landlord đổi trạng thái phòng trực tiếp trên UI
   const handleStatusChange = (newStatus) => {
     setRoom((prev) => ({ ...prev, status: newStatus }));
   };
 
-  // Chỉ tenant/khách mới thấy nút "Đặt phòng"
   const currentUser = (() => {
     if (user) return user;
     try {
@@ -127,7 +117,6 @@ export default function Room_Info({ user }) {
   const canBook =
     currentUser?.role !== "LANDLORD" && currentUser?.role !== "SUPER_ADMIN";
 
-  // ─── RENDER LOADING / ERROR ──────────────────────────────
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-20">
@@ -154,10 +143,9 @@ export default function Room_Info({ user }) {
     );
   }
 
-  // ─── RENDER CHÍNH ────────────────────────────────────────
   return (
     <div className="space-y-6 pb-12">
-      {/* 1. HEADER & KHỐI GIÁ */}
+      
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
         <div className="flex-1">
           <RoomDetailHeader
@@ -177,10 +165,10 @@ export default function Room_Info({ user }) {
         />
       </div>
 
-      {/* 2. ẢNH */}
+      
       <RoomImageGallery images={room.images} roomName={room.name} />
 
-      {/* 3. THÔNG SỐ NHANH */}
+      
       <RoomQuickSpecs
         area={room.area}
         capacity={room.capacity}
@@ -188,10 +176,10 @@ export default function Room_Info({ user }) {
         status={room.status}
       />
 
-      {/* 4. NỘI DUNG CHÍNH */}
+      
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-          {/* Mô tả & Quy định */}
+          
           <div className="rounded-2xl border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 sm:p-6 shadow-sm">
             <RoomDescription
               description={{
@@ -201,7 +189,7 @@ export default function Room_Info({ user }) {
             />
           </div>
 
-          {/* Tiện nghi - DÙNG DATA TỪ BE THAY VÌ MOCK */}
+          
           <div className="rounded-2xl border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 sm:p-6 shadow-sm">
             <RoomAmenities
               amenities={room.amenities}
@@ -211,7 +199,7 @@ export default function Room_Info({ user }) {
           </div>
         </div>
 
-        {/* Cột phải: Form Đặt Lịch */}
+        
         <div
           ref={bookingFormRef}
           className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24"
@@ -227,7 +215,7 @@ export default function Room_Info({ user }) {
         </div>
       </div>
 
-      {/* Modal đặt phòng thành công */}
+      
       <BookingSuccessModal
         open={showBookingSuccess}
         onClose={() => setShowBookingSuccess(false)}

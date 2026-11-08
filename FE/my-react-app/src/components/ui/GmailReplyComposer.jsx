@@ -66,7 +66,7 @@ export default function GmailReplyComposer({
 
   return (
     <div className="flex items-start gap-3 pt-4">
-      {/* Cột trái: Avatar của người trả lời */}
+      
       {senderAvatar ? (
         <img
           src={senderAvatar}
@@ -81,9 +81,9 @@ export default function GmailReplyComposer({
         </div>
       )}
 
-      {/* Cột phải: Toàn bộ Khung Soạn Thảo của Gmail */}
-      <div className="flex-1 rounded-2xl border border-neutral-300 bg-white shadow-xs dark:border-neutral-700 dark:bg-neutral-900 overflow-hidden">
-        {/* HEADER CỦA KHUNG TRẢ LỜI */}
+      
+      <div className="flex-1 rounded-md border border-neutral-300 bg-white shadow-xs dark:border-neutral-700 dark:bg-neutral-900 overflow-hidden">
+        
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
             <button
@@ -107,9 +107,9 @@ export default function GmailReplyComposer({
           </button>
         </div>
 
-        {/* NỘI DUNG SOẠN THẢO */}
+        
         <div className="p-4 space-y-2">
-          {/* Nút 3 chấm (Trimmed content) */}
+          
           <div>
             <button
               type="button"
@@ -137,7 +137,7 @@ export default function GmailReplyComposer({
           />
         </div>
 
-        {/* THANH CÔNG CỤ ĐỊNH DẠNG (FORMATTING TOOLBAR) */}
+        
         {showFormatting && (
           <div className="mx-4 mb-2 inline-flex flex-wrap items-center gap-1 rounded-full bg-[#edf2fa] px-3 py-1 text-xs text-neutral-700 shadow-2xs dark:bg-neutral-800 dark:text-neutral-300">
             <button
@@ -258,11 +258,11 @@ export default function GmailReplyComposer({
           </div>
         )}
 
-        {/* THANH TÁC VỤ DƯỚI CÙNG (SEND & ACTIONS BAR) */}
+        
         <div className="flex items-center justify-between px-4 py-2.5 border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50">
-          {/* Nhóm nút Gửi & icons */}
+          
           <div className="flex flex-wrap items-center gap-1.5">
-            {/* Nút Gửi kiểu Gmail (Split Button: Gửi | Mũi tên) */}
+            
             <div className="inline-flex rounded-full bg-[#0b57d0] text-white shadow-xs hover:bg-[#0842a0] transition">
               <button
                 type="button"
@@ -285,7 +285,7 @@ export default function GmailReplyComposer({
               </button>
             </div>
 
-            {/* Toggle thanh định dạng chữ (Aa) */}
+            
             <button
               type="button"
               onClick={() => setShowFormatting(!showFormatting)}
@@ -299,7 +299,7 @@ export default function GmailReplyComposer({
               </span>
             </button>
 
-            {/* Các icon đính kèm chuẩn Gmail */}
+            
             <button
               type="button"
               title="Đính kèm tệp"
@@ -373,7 +373,7 @@ export default function GmailReplyComposer({
             </button>
           </div>
 
-          {/* Nút Thùng rác (Hủy thư nháp) bên phải */}
+          
           <button
             type="button"
             onClick={onDiscard}

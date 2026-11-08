@@ -3,9 +3,6 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import Badge from "../ui/Badge";
 
-/**
- * Phần breadcrumb + tiêu đề + badge xác thực của trang hồ sơ.
- */
 export default function ProfileHeader({
   isDashboard,
   dashboardLink,
@@ -48,7 +45,7 @@ export default function ProfileHeader({
         <Badge variant="neutral" size="md" dot>
           {cccdVerified ? "Đã xác thực CCCD" : "Chưa xác thực"}
         </Badge>
-        <span className="inline-flex items-center rounded-lg bg-neutral-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs dark:bg-neutral-100 dark:text-neutral-900">
+        <span className="inline-flex items-center rounded bg-neutral-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs dark:bg-neutral-100 dark:text-neutral-900">
           {isLandlord ? "Gói Pro Doanh Nghiệp" : "Thành viên TrọHub"}
         </span>
       </div>

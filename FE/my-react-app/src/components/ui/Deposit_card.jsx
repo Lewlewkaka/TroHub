@@ -8,9 +8,6 @@ const formatMoney = (value) => {
   return value || "0 đ";
 };
 
-/**
- * DepositCard: Khối "Chi phí khi thuê" — tổng tiền cần chuẩn bị khi nhận phòng.
- */
 export default function DepositCard({ money }) {
   if (!money) return null;
 
@@ -31,7 +28,7 @@ export default function DepositCard({ money }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-emerald-50/60 to-orange-50/80 p-6 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-neutral-900 dark:to-orange-950/20">
+      <div className="rounded-md border border-emerald-100 bg-gradient-to-r from-emerald-50 via-emerald-50/60 to-orange-50/80 p-6 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-neutral-900 dark:to-orange-950/20">
         <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800/70 dark:text-emerald-300/80">
           Cần chuẩn bị khi nhận phòng
         </p>

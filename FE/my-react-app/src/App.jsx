@@ -10,16 +10,10 @@ import Header from "./components/layouts/Header";
 import HomeLayout from "./components/layouts/HomeLayout";
 import { useUser } from "./context/UserContext";
 
-// ============================================================
-// PAGES — PUBLIC
-// ============================================================
 import HomePage from "./components/pages/HomePage";
 import LoginPage from "./components/pages/login_page";
 import PricingPage from "./components/pages/Pricing_page";
 
-// ============================================================
-// PAGES — LANDLORD
-// ============================================================
 import Dashboard from "./components/pages/dashboard";
 import RoomsPage from "./components/pages/Room-manage";
 import RoomTypesPage from "./components/pages/RoomTypes_page";
@@ -33,9 +27,6 @@ import Room_Info from "./components/pages/Room_info";
 import UserProfile from "./components/pages/UserProfile";
 import LandlordTickets from "./components/pages/LandlordTickets";
 
-// ============================================================
-// PAGES — ADMIN
-// ============================================================
 import UserManage from "./components/pages/UserManage";
 import AdminUserDetail from "./components/pages/AdminUserDetail";
 import PackagesPage from "./components/pages/Packages";
@@ -44,19 +35,10 @@ import SettingsSystem from "./components/pages/SettingSaaS";
 import AdminDashboard from "./components/pages/AdminDashboard";
 import NotificationPage from "./components/pages/Notify_page";
 
-// ============================================================
-// PAGES — TENANT
-// ============================================================
 import TenantFindRoomPage from "./components/pages/Tenant_FindRoom_page";
 import TenantPortal from "./components/pages/TenantPortal";
 
-// ============================================================
-// ICONS
-// ============================================================
 
-// ============================================================
-// MAIN LAYOUT — Dùng cho Admin + Landlord
-// ============================================================
 function MainLayout({ user, onLogout }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -85,12 +67,12 @@ function MainLayout({ user, onLogout }) {
 
         <main className="flex-1 p-6 lg:p-8">
           <Routes>
-            {/* ROUTES CHUNG (đã login) */}
+            
             <Route path="profile" element={<UserProfile />} />
             <Route path="dashboard/profile" element={<UserProfile />} />
             <Route path="admin/profile" element={<UserProfile />} />
 
-            {/* ADMIN ROUTES */}
+            
             {isAdmin && (
               <>
                 <Route path="admin/dashboard" element={<AdminDashboard />} />
@@ -107,7 +89,7 @@ function MainLayout({ user, onLogout }) {
               </>
             )}
 
-            {/* LANDLORD ROUTES */}
+            
             {!isAdmin && (
               <>
                 <Route path="dashboard" element={<Dashboard />} />
@@ -128,7 +110,7 @@ function MainLayout({ user, onLogout }) {
               </>
             )}
 
-            {/* Fallback khi gõ sai URL bên trong dashboard */}
+            
             <Route
               path="*"
               element={
@@ -145,11 +127,7 @@ function MainLayout({ user, onLogout }) {
   );
 }
 
-// ============================================================
-// APP — Root component
-// ============================================================
 export default function App() {
-  // Context dùng chung cho Header/Sidebar/HomeHeader
   const { setUser: setContextUser, refreshUser } = useUser();
 
   const [currentUser, setCurrentUser] = useState(() => {
@@ -168,19 +146,15 @@ export default function App() {
     };
     setCurrentUser(userData);
     localStorage.setItem("trohub_user", JSON.stringify(userData));
-    // Cập nhật Context ngay để Header/Sidebar có tên + role tức thì,
-    // sau đó refreshUser() gọi /api/user/me để lấy thêm avatar/houses...
     setContextUser(userData);
     refreshUser();
   };
 
   const handleLogout = () => {
     setCurrentUser(null);
-    // setUser(null) xoá luôn state context + localStorage "trohub_user"
     setContextUser(null);
   };
 
-  // Đồng bộ dark mode toàn app: đọc từ localStorage và áp dụng class "dark" lên <html>
   useEffect(() => {
     const saved = localStorage.getItem("darkMode");
     const isSavedDark = saved === "true";
@@ -194,9 +168,9 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        {/* ===================================================== */}
-        {/* NHÓM 3 (PUBLIC): LOGIN FORM (FULL MÀN HÌNH KHÔNG LAYOUT) */}
-        {/* ===================================================== */}
+        
+        
+        
         <Route
           path="/login"
           element={
@@ -208,10 +182,10 @@ export default function App() {
           }
         />
 
-        {/* ===================================================== */}
-        {/* NHÓM 1: HOMELAYOUT (CHO GUEST VÀ TENANT)              */}
-        {/* Layout Route cha không path bọc <Outlet />             */}
-        {/* ===================================================== */}
+        
+        
+        
+        
         <Route element={<HomeLayout onLogout={handleLogout} />}>
           <Route path="/" element={<HomePage user={currentUser} />} />
           <Route path="/home" element={<HomePage user={currentUser} />} />
@@ -256,9 +230,9 @@ export default function App() {
           />
         </Route>
 
-        {/* ===================================================== */}
-        {/* NHÓM 2: MAINLAYOUT (CHO LANDLORD VÀ SUPER_ADMIN)       */}
-        {/* ===================================================== */}
+        
+        
+        
         <Route
           path="/*"
           element={

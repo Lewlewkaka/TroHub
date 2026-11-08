@@ -92,7 +92,6 @@ const MOCK_CONTRACTS = [
   },
 ];
 
-// Thông tin bên cho thuê (chủ trọ đang đăng nhập)
 const LANDLORD_INFO = {
   name: "Trần Thị Lan",
   phone: "0912 345 678",
@@ -102,14 +101,12 @@ const LANDLORD_INFO = {
   address: "Khu II, Đ. 3/2, Q. Ninh Kiều, TP. Cần Thơ",
 };
 
-// Địa chỉ từng dãy trọ
 const HOUSE_ADDRESSES = {
   "Ninh Kiều 1": "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
   "Ninh Kiều 2": "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
   "Nam Long": "KDC Nam Long, Q. Cái Răng, TP. Cần Thơ",
 };
 
-// Hồ sơ định danh khách thuê (dữ liệu mẫu — BE lưu ở bảng User)
 const TENANT_PROFILES = {
   "Nguyễn Văn Mười": {
     cccd: "012345678901",
@@ -172,7 +169,6 @@ const getDurationMonths = (start, end) => {
   return Math.max(Math.round(days / 30.44), 0);
 };
 
-/* ─── Bản xem trước hợp đồng (chỉ đọc, không input) ─────── */
 function ContractDocument({ contract }) {
   const tenantInfo = TENANT_PROFILES[contract.tenant] || {};
   const houseAddress = HOUSE_ADDRESSES[contract.house] || "TP. Cần Thơ";
@@ -181,13 +177,13 @@ function ContractDocument({ contract }) {
 
   return (
     <div className="rounded-2xl border border-neutral-200 bg-[#fcfbf7] p-6 font-serif text-[13px] leading-relaxed text-neutral-800 shadow-sm sm:p-10">
-      {/* Mã hợp đồng */}
+      
       <div className="mb-4 flex items-center justify-between text-[10px] font-sans uppercase tracking-wider text-neutral-400">
         <span>Mã hợp đồng: {contract.id}</span>
         <span>{contract.statusText}</span>
       </div>
 
-      {/* Quốc hiệu */}
+      
       <div className="text-center">
         <p className="text-sm font-bold uppercase tracking-wide">
           Cộng hòa xã hội chủ nghĩa Việt Nam
@@ -210,7 +206,7 @@ function ContractDocument({ contract }) {
         căn cứ nhu cầu và khả năng của các bên, hôm nay hai bên chúng tôi gồm:
       </p>
 
-      {/* Bên A */}
+      
       <div className="mt-4">
         <p className="font-bold">1. Bên cho thuê (Bên A):</p>
         <div className="mt-1 space-y-0.5 pl-4">
@@ -230,7 +226,7 @@ function ContractDocument({ contract }) {
         </div>
       </div>
 
-      {/* Bên B */}
+      
       <div className="mt-4">
         <p className="font-bold">2. Bên thuê (Bên B):</p>
         <div className="mt-1 space-y-0.5 pl-4">
@@ -256,7 +252,7 @@ function ContractDocument({ contract }) {
         sau:
       </p>
 
-      {/* Điều 1 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 1. Đối tượng và mục đích thuê</p>
         <p>
@@ -270,7 +266,7 @@ function ContractDocument({ contract }) {
         </p>
       </div>
 
-      {/* Điều 2 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 2. Thời hạn thuê</p>
         <p>
@@ -284,7 +280,7 @@ function ContractDocument({ contract }) {
         </p>
       </div>
 
-      {/* Điều 3 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 3. Tiền thuê và tiền cọc</p>
         <p>
@@ -302,7 +298,7 @@ function ContractDocument({ contract }) {
         </p>
       </div>
 
-      {/* Điều 4 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 4. Quyền và nghĩa vụ của các bên</p>
         <p className="font-semibold">4.1. Bên A có trách nhiệm:</p>
@@ -330,7 +326,7 @@ function ContractDocument({ contract }) {
         </p>
       </div>
 
-      {/* Điều 5 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 5. Nội quy dãy trọ</p>
         <p className="pl-4">– Giữ trật tự chung, không gây ồn ào sau 23h00.</p>
@@ -344,7 +340,7 @@ function ContractDocument({ contract }) {
         <p className="pl-4">– Không hút thuốc, không sử dụng chất cấm trong phòng.</p>
       </div>
 
-      {/* Điều 6 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 6. Chấm dứt hợp đồng</p>
         <p>
@@ -358,7 +354,7 @@ function ContractDocument({ contract }) {
         </p>
       </div>
 
-      {/* Điều 7 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 7. Điều khoản chung</p>
         <p>
@@ -375,7 +371,7 @@ function ContractDocument({ contract }) {
         </p>
       </div>
 
-      {/* Chữ ký */}
+      
       <div className="mt-10 grid grid-cols-2 gap-6 text-center">
         <div>
           <p className="font-bold uppercase">Bên A</p>
@@ -397,7 +393,6 @@ export default function ContractsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Modal Tạo Hợp đồng mới
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [viewingContract, setViewingContract] = useState(null);
   const [formData, setFormData] = useState({
@@ -412,7 +407,6 @@ export default function ContractsPage() {
     note: "",
   });
 
-  // Modal Thanh lý / Trả phòng
   const [isTerminateModalOpen, setIsTerminateModalOpen] = useState(false);
   const [selectedContract, setSelectedContract] = useState(null);
   const [terminationForm, setTerminationForm] = useState({
@@ -507,7 +501,7 @@ export default function ContractsPage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -526,7 +520,7 @@ export default function ContractsPage() {
         </AddButton>
       </div>
 
-      {/* 2. STATS SUMMARY */}
+      
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
@@ -561,7 +555,7 @@ export default function ContractsPage() {
         </div>
       </div>
 
-      {/* 3. THANH TÌM KIẾM & BỘ LỌC */}
+      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo mã HĐ, tên khách thuê, số phòng..."
@@ -584,7 +578,7 @@ export default function ContractsPage() {
         </div>
       </div>
 
-      {/* 4. CONTRACTS TABLE */}
+      
       <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
@@ -602,12 +596,12 @@ export default function ContractsPage() {
           <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
             {filteredContracts.map((item) => (
               <tr key={item.id} className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition">
-                {/* Mã HĐ */}
+                
                 <td className="py-3.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
                   {item.id}
                 </td>
 
-                {/* Khách thuê */}
+                
                 <td className="py-3.5 px-3">
                   <span className="font-semibold text-gray-800 dark:text-gray-200 block">
                     {item.tenant}
@@ -615,7 +609,7 @@ export default function ContractsPage() {
                   <span className="text-[11px] text-gray-400 font-mono">{item.phone}</span>
                 </td>
 
-                {/* Phòng */}
+                
                 <td className="py-3.5 px-3">
                   <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
                     {item.room}
@@ -623,31 +617,31 @@ export default function ContractsPage() {
                   <span className="block text-[10px] text-gray-400 mt-0.5">{item.house}</span>
                 </td>
 
-                {/* Thời hạn */}
+                
                 <td className="py-3.5 px-3 whitespace-nowrap">
                   <span className="text-gray-700 dark:text-gray-300 font-medium">
                     {item.startDate} ➔ {item.endDate}
                   </span>
                 </td>
 
-                {/* Tiền cọc */}
+                
                 <td className="py-3.5 px-3 font-semibold text-gray-800 dark:text-gray-200">
                   {item.deposit.toLocaleString("vi-VN")} đ
                 </td>
 
-                {/* Giá thuê */}
+                
                 <td className="py-3.5 px-3 font-bold text-blue-600 dark:text-blue-400">
                   {item.monthlyRent.toLocaleString("vi-VN")} đ
                 </td>
 
-                {/* Trạng thái */}
+                
                 <td className="py-3.5 px-3">
                   <Badge variant={item.statusVariant} dot size="xs">
                     {item.statusText}
                   </Badge>
                 </td>
 
-                {/* Thao tác */}
+                
                 <td className="py-3.5 pr-4 text-right">
                   <div className="flex items-center justify-end gap-1.5">
                     <button
@@ -676,7 +670,7 @@ export default function ContractsPage() {
         </table>
       </div>
 
-      {/* 5. MODAL TẠO MỚI HỢP ĐỒNG */}
+      
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -789,7 +783,7 @@ export default function ContractsPage() {
             </div>
           </div>
 
-          {/* Upload ảnh HĐ ký tay */}
+          
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Đính kèm file Hợp đồng ký tay (PDF / Ảnh)
@@ -803,7 +797,7 @@ export default function ContractsPage() {
         </form>
       </Modal>
 
-      {/* 6. MODAL THANH LÝ / TRẢ PHÒNG & TÍNH HOÀN CỌC */}
+      
       <Modal
         isOpen={isTerminateModalOpen}
         onClose={() => setIsTerminateModalOpen(false)}
@@ -865,7 +859,7 @@ export default function ContractsPage() {
               />
             </div>
 
-            {/* Tính toán tiền hoàn lại */}
+            
             {(() => {
               const refund =
                 selectedContract.deposit -
@@ -887,7 +881,7 @@ export default function ContractsPage() {
         )}
       </Modal>
 
-      {/* 7. MODAL XEM CHI TIẾT HỢP ĐỒNG (CHỈ ĐỌC) */}
+      
       <Modal
         isOpen={Boolean(viewingContract)}
         onClose={() => setViewingContract(null)}

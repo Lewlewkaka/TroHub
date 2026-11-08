@@ -9,7 +9,7 @@ import {
 export default function GmailActionButtons({ onReply, onForward, onShare }) {
   return (
     <div className="flex flex-wrap items-center gap-2.5 pt-6 pl-13">
-      {/* Nút Trả lời */}
+      
       <button
         type="button"
         onClick={onReply}

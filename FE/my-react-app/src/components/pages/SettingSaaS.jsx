@@ -198,7 +198,7 @@ export default function SettingsSystem() {
 
   return (
     <div className="space-y-6">
-      {/* HEADER */}
+      
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
           Cài đặt Hệ thống
@@ -219,7 +219,7 @@ export default function SettingsSystem() {
         onChange={setActiveTab}
       />
 
-      {/* ── TAB 1: PLATFORM ── */}
+      
       {activeTab === "general" && (
         <form
           onSubmit={handleSaveGeneral}
@@ -250,7 +250,7 @@ export default function SettingsSystem() {
               />
             </div>
             <div>
-              {/* Label hiển thị "Tên pháp lý" nhưng field thật là companyName */}
+              
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                 Tên pháp lý công ty
               </label>
@@ -350,7 +350,7 @@ export default function SettingsSystem() {
         </form>
       )}
 
-      {/* ── TAB 2: BANKING ── */}
+      
       {activeTab === "banking" && (
         <form
           onSubmit={handleSaveBank}
@@ -454,7 +454,7 @@ export default function SettingsSystem() {
         </form>
       )}
 
-      {/* ── TAB 3: ACCOUNTS (mock) ── */}
+      
       {activeTab === "accounts" && (
         <div className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-neutral-800 pb-4">

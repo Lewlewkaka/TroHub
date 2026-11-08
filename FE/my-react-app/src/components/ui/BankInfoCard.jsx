@@ -1,10 +1,6 @@
 import React, { useState } from "react";
 import { CreditCard, Copy, Check, QrCode, Wifi, X } from "lucide-react";
 
-/**
- * BankInfoCard: Khối hiển thị thông tin tài khoản ngân hàng nhận tiền / thanh toán
- * Giao diện thẻ kim loại sang trọng, chuẩn responsive và hỗ trợ xem nhanh mã VietQR
- */
 export default function BankInfoCard({
   bankName = "MBBank (Ngân hàng Quân Đội)",
   bankAccount = "0912345678",
@@ -22,7 +18,6 @@ export default function BankInfoCard({
     }
   };
 
-  // Trích xuất mã viết tắt ngân hàng (ví dụ: MB, VCB, TCB...) để tạo link VietQR
   const cleanBankCode = bankName.toLowerCase().includes("mbbank")
     ? "MB"
     : bankName.toLowerCase().includes("vietcombank")
@@ -40,10 +35,10 @@ export default function BankInfoCard({
 
   return (
     <>
-      <div className="w-full rounded-2xl border border-neutral-200/80 bg-white p-6 sm:p-7 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 transition-colors">
+      <div className="w-full rounded-md border border-neutral-200/80 bg-white p-6 sm:p-7 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 transition-colors">
         <div className="flex items-center justify-between pb-4 mb-5 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
+            <div className="p-2 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
               <CreditCard className="w-4 h-4" />
             </div>
             <div>
@@ -59,7 +54,7 @@ export default function BankInfoCard({
           <button
             type="button"
             onClick={() => setShowQrModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 transition cursor-pointer"
             title="Xem mã VietQR nhận tiền"
           >
             <QrCode className="w-3.5 h-3.5" />
@@ -67,13 +62,13 @@ export default function BankInfoCard({
           </button>
         </div>
 
-        {/* THẺ NGÂN HÀNG THIẾT KẾ KIM LOẠI CAO CẤP */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-800 p-5 sm:p-6 text-white shadow-md border border-neutral-800">
-          {/* Hiệu ứng hào quang nền */}
+        
+        <div className="relative overflow-hidden rounded-md bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-800 p-5 sm:p-6 text-white shadow-md border border-neutral-800">
+          
           <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
           <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
 
-          {/* Dòng 1: Tên ngân hàng & Chip EMV + Sóng contactless */}
+          
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-xs sm:text-sm font-bold tracking-wide text-neutral-200">
@@ -94,7 +89,7 @@ export default function BankInfoCard({
             </div>
           </div>
 
-          {/* Dòng 2: Mô phỏng chip thẻ thông minh */}
+          
           <div className="relative z-10 my-4 flex items-center gap-3">
             <div className="h-7 w-9 sm:h-8 sm:w-11 rounded-md bg-gradient-to-tr from-amber-200 via-amber-300 to-amber-100 border border-amber-300/60 shadow-inner flex items-center justify-center">
               <div className="w-full h-[1px] bg-amber-400/60" />
@@ -104,7 +99,7 @@ export default function BankInfoCard({
             </span>
           </div>
 
-          {/* Dòng 3: Số tài khoản & Nút sao chép */}
+          
           <div className="relative z-10 space-y-1">
             <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-medium">
               Số tài khoản
@@ -117,7 +112,7 @@ export default function BankInfoCard({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-semibold text-neutral-100 backdrop-blur-sm transition border border-white/15 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-semibold text-neutral-100 backdrop-blur-sm transition border border-white/15 cursor-pointer shadow-xs"
               >
                 {copied ? (
                   <>
@@ -134,7 +129,7 @@ export default function BankInfoCard({
             </div>
           </div>
 
-          {/* Dòng 4: Chủ tài khoản & Mã số thuế */}
+          
           <div className="relative z-10 mt-5 pt-3.5 border-t border-white/10 flex items-end justify-between gap-4 text-xs">
             <div>
               <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-medium">
@@ -158,7 +153,7 @@ export default function BankInfoCard({
           </div>
         </div>
 
-        {/* Ghi chú tính năng */}
+        
         <div className="mt-4 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 px-1">
           <span>Tự động xuất mã QR trên hợp đồng & hóa đơn</span>
           <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
@@ -167,13 +162,13 @@ export default function BankInfoCard({
         </div>
       </div>
 
-      {/* POPUP XEM MÃ VIETQR NHẬN TIỀN */}
+      
       {showQrModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-sm rounded-md bg-white p-6 shadow-2xl dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => setShowQrModal(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-xl text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
+              className="absolute top-4 right-4 p-1.5 rounded-md text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -187,11 +182,11 @@ export default function BankInfoCard({
               </p>
             </div>
 
-            <div className="p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl flex items-center justify-center border border-neutral-200 dark:border-neutral-700">
+            <div className="p-3 bg-neutral-50 dark:bg-neutral-800 rounded-md flex items-center justify-center border border-neutral-200 dark:border-neutral-700">
               <img
                 src={qrImageUrl}
                 alt="VietQR"
-                className="w-56 h-auto rounded-lg shadow-xs"
+                className="w-56 h-auto rounded shadow-xs"
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src =
@@ -214,7 +209,7 @@ export default function BankInfoCard({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex-1 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 font-semibold text-xs hover:bg-neutral-800 dark:hover:bg-white transition cursor-pointer"
+                className="flex-1 py-2.5 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 font-semibold text-xs hover:bg-neutral-800 dark:hover:bg-white transition cursor-pointer"
               >
                 {copied ? "Đã chép số tài khoản" : "Sao chép số tài khoản"}
               </button>

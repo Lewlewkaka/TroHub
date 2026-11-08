@@ -29,7 +29,6 @@ export default function UserProfile() {
     location.pathname.startsWith("/dashboard") ||
     location.pathname.startsWith("/admin");
 
-  // ─── STATE ──────────────────────────────────────────
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -55,7 +54,6 @@ export default function UserProfile() {
     bio: "",
   });
 
-  // ─── FETCH API ──────────────────────────────────────
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -92,7 +90,6 @@ export default function UserProfile() {
     fetchProfile();
   }, []);
 
-  // ─── DERIVED ────────────────────────────────────────
   const user = detail?.user || (detail?.id ? detail : {});
   const contract = detail?.contract;
   const houses = detail?.houses || [];
@@ -133,7 +130,6 @@ export default function UserProfile() {
       formData.taxCode,
   );
 
-  // ─── HANDLERS ───────────────────────────────────────
   const handleSaveInfo = async (e) => {
     e.preventDefault();
     try {
@@ -190,7 +186,6 @@ export default function UserProfile() {
           : [{ id: "payment", label: "Đóng tiền", icon: CreditCard }]),
       ];
 
-  // ─── RENDER LOADING / ERROR ─────────────────────────
   if (loading) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center p-20">
@@ -209,7 +204,7 @@ export default function UserProfile() {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-5">
       <ProfileHeader
         isDashboard={isDashboard}
         dashboardLink={dashboardLink}
@@ -217,50 +212,69 @@ export default function UserProfile() {
         cccdVerified={Boolean(user.cccd || formData.cccd)}
       />
 
-      <ProfileHeroSection
-        user={user}
-        formData={formData}
-        roleLabel={roleLabel}
-        isLandlord={isLandlord}
-        isSuperAdmin={isSuperAdmin}
-        isLocked={isLocked}
-        isPaid={isPaid}
-        contract={contract}
-        roomDisplay={roomDisplay}
-        totalRooms={totalRooms}
-        dashboardLink={dashboardLink}
-      />
-
-      <ProfileTabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
-
       <ProfileToast show={saveSuccess} />
 
-      {activeTab === "personal" && (
-        <ProfilePersonalTab
-          formData={formData}
+      
+      <div className="overflow-hidden rounded-md border border-neutral-200/90 bg-white shadow-xs transition-colors dark:border-neutral-800 dark:bg-neutral-900">
+        <ProfileHeroSection
+          embedded
           user={user}
-          hasBankInfo={hasBankInfo}
-          onFieldChange={handleFieldChange}
-          onSubmit={handleSaveInfo}
+          formData={formData}
+          roleLabel={roleLabel}
+          isLandlord={isLandlord}
+          isSuperAdmin={isSuperAdmin}
+          isLocked={isLocked}
+          isPaid={isPaid}
+          contract={contract}
+          roomDisplay={roomDisplay}
+          totalRooms={totalRooms}
+          dashboardLink={dashboardLink}
         />
-      )}
 
-      {activeTab === "properties" && <ProfilePropertiesTab houses={houses} />}
+        <div className="border-t border-neutral-100 px-4 dark:border-neutral-800 sm:px-6">
+          <ProfileTabs
+            embedded
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
+        </div>
 
-      {activeTab === "residence" && <ProfileResidenceTab contract={contract} />}
+        <div className="border-t border-neutral-100 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-950/30 sm:p-6">
+          {activeTab === "personal" && (
+            <ProfilePersonalTab
+              formData={formData}
+              user={user}
+              hasBankInfo={hasBankInfo}
+              onFieldChange={handleFieldChange}
+              onSubmit={handleSaveInfo}
+            />
+          )}
 
-      {activeTab === "invoices" && <ProfileInvoicesTab invoices={invoices} />}
+          {activeTab === "properties" && (
+            <ProfilePropertiesTab houses={houses} />
+          )}
 
-      {activeTab === "payment" && !isSuperAdmin && (
-        <PaymentSection
-          role={user.role}
-          amount={isLandlord ? undefined : paymentAmount}
-          period={isLandlord ? undefined : paymentPeriod}
-          status={isLandlord ? "UNPAID" : paymentStatus}
-        />
-      )}
+          {activeTab === "residence" && (
+            <ProfileResidenceTab contract={contract} />
+          )}
 
-      {activeTab === "subscription" && <ProfileSubscriptionTab />}
+          {activeTab === "invoices" && (
+            <ProfileInvoicesTab invoices={invoices} />
+          )}
+
+          {activeTab === "payment" && !isSuperAdmin && (
+            <PaymentSection
+              role={user.role}
+              amount={isLandlord ? undefined : paymentAmount}
+              period={isLandlord ? undefined : paymentPeriod}
+              status={isLandlord ? "UNPAID" : paymentStatus}
+            />
+          )}
+
+          {activeTab === "subscription" && <ProfileSubscriptionTab />}
+        </div>
+      </div>
     </div>
   );
 }

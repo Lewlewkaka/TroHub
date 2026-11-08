@@ -1,12 +1,9 @@
 import React from "react";
 import { fmtDate, fmtMoney } from "./profileFormat";
 
-/**
- * Tab "Phòng & Hợp đồng" dành cho Tenant.
- */
 export default function ProfileResidenceTab({ contract }) {
   return (
-    <div className="w-full space-y-6 rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="w-full space-y-6 rounded-md border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="border-b border-neutral-100 pb-4 dark:border-neutral-800">
         <h3 className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
           Hợp đồng & Phòng đang thuê
@@ -20,7 +17,7 @@ export default function ProfileResidenceTab({ contract }) {
 
       {contract ? (
         <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 sm:gap-5 sm:text-sm lg:grid-cols-3">
-          <div className="space-y-2 rounded-xl border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
+          <div className="space-y-2 rounded-md border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
             <span className="block text-[11px] font-semibold uppercase text-neutral-500">
               Phòng ở
             </span>
@@ -32,7 +29,7 @@ export default function ProfileResidenceTab({ contract }) {
             </p>
           </div>
 
-          <div className="space-y-2 rounded-xl border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
+          <div className="space-y-2 rounded-md border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
             <span className="block text-[11px] font-semibold uppercase text-neutral-500">
               Thời hạn thuê
             </span>
@@ -50,7 +47,7 @@ export default function ProfileResidenceTab({ contract }) {
             </p>
           </div>
 
-          <div className="space-y-2 rounded-xl border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
+          <div className="space-y-2 rounded-md border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
             <span className="block text-[11px] font-semibold uppercase text-neutral-500">
               Giá thuê & Tiền cọc
             </span>
@@ -62,7 +59,7 @@ export default function ProfileResidenceTab({ contract }) {
             </p>
           </div>
 
-          <div className="space-y-2 rounded-xl border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
+          <div className="space-y-2 rounded-md border border-neutral-100 bg-neutral-50 p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-800/50">
             <span className="block text-[11px] font-semibold uppercase text-neutral-500">
               Chủ trọ quản lý
             </span>
@@ -74,7 +71,7 @@ export default function ProfileResidenceTab({ contract }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 sm:col-span-2 sm:p-5 lg:col-span-2 dark:border-neutral-800 dark:bg-neutral-800/50">
+          <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 sm:col-span-2 sm:p-5 lg:col-span-2 dark:border-neutral-800 dark:bg-neutral-800/50">
             <span className="mb-1 block text-[11px] font-semibold uppercase text-neutral-500">
               Địa chỉ nhà trọ
             </span>

@@ -95,7 +95,6 @@ export default function UserManage() {
         };
       }
 
-      // PENDING
       return {
         id: u.id,
         name: u.name,
@@ -137,7 +136,7 @@ export default function UserManage() {
 
   return (
     <div className="space-y-6">
-      {/* HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -154,7 +153,7 @@ export default function UserManage() {
         </div>
       </div>
 
-      {/* STATS CARDS */}
+      
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
@@ -199,7 +198,7 @@ export default function UserManage() {
         </div>
       </div>
 
-      {/* FILTER BAR */}
+      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
           {TABS.map((tab) => (
@@ -241,7 +240,7 @@ export default function UserManage() {
         </div>
       </div>
 
-      {/* LIST */}
+      
       {loading ? (
         <div className="flex flex-col items-center justify-center p-12 text-center">
           <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />

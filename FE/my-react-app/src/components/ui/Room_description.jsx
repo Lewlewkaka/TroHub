@@ -1,6 +1,5 @@
 import React from "react";
 
-// 1. SỬA LỖI: Đổi ngoặc vuông [] thành ngoặc nhọn {} để biến nó thành Object
 const mockData = {
     "intro": "Phòng 203 thuộc mô hình thuê theo giường, phù hợp với các bạn muốn ở ghép nhưng vẫn có không gian ngủ riêng tư.",
     "features": [
@@ -17,7 +16,6 @@ const mockData = {
     ]
 };
 
-// 2. BIẾN THÀNH PROPS: Để truyền data động từ API vào dễ dàng
 export default function Description({ description = mockData }) {
     if (!description) return null;
 
@@ -40,7 +38,7 @@ export default function Description({ description = mockData }) {
                 <ul className="space-y-3">
                     {description.features.map((item, index) => (
                         <li key={index} className="flex items-start text-sm text-slate-600 dark:text-slate-400">
-                            {/* Chấm tròn nhỏ */}
+                            
                             <span className="mr-3 mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"></span>
                             <span className="leading-relaxed">{item}</span>
                         </li>

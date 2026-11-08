@@ -16,7 +16,6 @@ import {
   SORT_OPTIONS,
 } from "../util/roomFilters";
 
-// Ô select dùng chung cho các bộ lọc
 function FilterSelect({ icon: Icon, value, onChange, label, children }) {
   return (
     <div className="relative min-w-[150px] flex-1">
@@ -27,7 +26,7 @@ function FilterSelect({ icon: Icon, value, onChange, label, children }) {
         aria-label={label}
         value={value}
         onChange={onChange}
-        className={`w-full cursor-pointer appearance-none rounded-xl border border-neutral-200 bg-neutral-50/50 py-2 pr-8 text-sm text-neutral-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:focus:bg-neutral-900 ${
+        className={`w-full cursor-pointer appearance-none rounded-md border border-neutral-200 bg-neutral-50/50 py-2 pr-8 text-sm text-neutral-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:focus:bg-neutral-900 ${
           Icon ? "pl-9" : "pl-3"
         }`}
       >
@@ -49,17 +48,6 @@ function FilterSelect({ icon: Icon, value, onChange, label, children }) {
   );
 }
 
-/**
- * Thanh bộ lọc phòng trọ (presentational component).
- *
- * @param {object} filters - { searchTerm, priceRange, district, capacity, areaRange, sortBy }
- * @param {function} onChange - (key, value) => void
- * @param {function} onReset - Reset toàn bộ filter
- * @param {string[]} districtOptions - Danh sách quận/huyện cho dropdown
- * @param {number} resultCount - Số kết quả sau khi lọc
- * @param {boolean} loading - Đang tải dữ liệu
- * @param {boolean} hasActiveFilters - Có filter nào khác mặc định không
- */
 export default function RoomFilterBar({
   filters,
   onChange,
@@ -70,9 +58,9 @@ export default function RoomFilterBar({
   hasActiveFilters = false,
 }) {
   return (
-    <div className="rounded-2xl border border-neutral-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="rounded-md border border-neutral-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        {/* Search chiếm ~40% bề ngang */}
+        
         <SearchBar
           placeholder="Tìm theo số phòng, tiêu đề hoặc địa chỉ..."
           value={filters.searchTerm}
@@ -80,7 +68,7 @@ export default function RoomFilterBar({
           className="relative w-full lg:w-[40%] lg:shrink-0"
         />
 
-        {/* Quick filters */}
+        
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <FilterSelect
             icon={Banknote}
@@ -150,7 +138,7 @@ export default function RoomFilterBar({
         </div>
       </div>
 
-      {/* SUB-HEADER: số kết quả + reset */}
+      
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
         <p className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
           <Filter className="h-4 w-4 text-neutral-400" />
@@ -171,7 +159,7 @@ export default function RoomFilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Đặt lại

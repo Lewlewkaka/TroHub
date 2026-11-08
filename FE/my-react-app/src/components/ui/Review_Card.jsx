@@ -18,10 +18,6 @@ const getInitials = (name = "") => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
-/**
- * StarRating: hàng sao dùng chung cho Review_Card và Review_Block.
- * Hỗ trợ điểm lẻ (VD: 4.5) bằng cách tô nửa sao qua gradient.
- */
 export function StarRating({ value = 0, size = "sm", className = "" }) {
   const rating = Math.max(0, Math.min(5, Number(value) || 0));
   const sizeClass = size === "lg" ? "h-5 w-5" : size === "md" ? "h-4 w-4" : "h-3.5 w-3.5";
@@ -50,10 +46,6 @@ export function StarRating({ value = 0, size = "sm", className = "" }) {
   );
 }
 
-/**
- * Review_Card: một đánh giá của người thuê.
- * Props: review = { id, rating, comment, createdAt, tenant: { name, avatar } }
- */
 export default function ReviewCard({ review }) {
   if (!review) return null;
 
@@ -62,7 +54,7 @@ export default function ReviewCard({ review }) {
   const rating = Number(review.rating) || 0;
 
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
+    <article className="flex flex-col gap-3 rounded-md border border-neutral-200/80 bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-start gap-3">
         {avatar ? (
           <img

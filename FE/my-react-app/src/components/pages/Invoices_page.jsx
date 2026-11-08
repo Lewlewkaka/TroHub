@@ -35,7 +35,7 @@ const MOCK_INVOICES = [
     waterUnits: 7,
     waterPrice: 25000,
     waterTotal: 175000,
-    servicesTotal: 130000, // Wifi 100k + Rác 30k
+    servicesTotal: 130000,
     servicesDetail: [
       { name: "Wifi cáp quang", amount: 100000 },
       { name: "Tiền rác vệ sinh", amount: 30000 },
@@ -61,7 +61,7 @@ const MOCK_INVOICES = [
     waterUnits: 6,
     waterPrice: 25000,
     waterTotal: 150000,
-    servicesTotal: 230000, // Wifi 100k + Rác 30k + Gửi xe 100k
+    servicesTotal: 230000,
     servicesDetail: [
       { name: "Wifi cáp quang", amount: 100000 },
       { name: "Tiền rác vệ sinh", amount: 30000 },
@@ -162,12 +162,10 @@ export default function InvoicesPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedMonth, setSelectedMonth] = useState("2026-08");
 
-  // Modal Chi tiết Hóa đơn & VietQR
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
-  // Bank Info cho VietQR
   const bankConfig = {
     bankId: "MB",
     bankName: "MBBank (Quân Đội)",
@@ -226,7 +224,7 @@ export default function InvoicesPage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -253,7 +251,7 @@ export default function InvoicesPage() {
         </div>
       </div>
 
-      {/* 2. STATS OVERVIEW */}
+      
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
@@ -292,7 +290,7 @@ export default function InvoicesPage() {
         </div>
       </div>
 
-      {/* 3. THANH TÌM KIẾM & BỘ LỌC */}
+      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo mã HĐ, tên khách thuê, số phòng..."
@@ -315,7 +313,7 @@ export default function InvoicesPage() {
         </div>
       </div>
 
-      {/* 4. BẢNG HÓA ĐƠN */}
+      
       <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
@@ -368,7 +366,7 @@ export default function InvoicesPage() {
 
                 <td className="py-3.5 pr-4 text-right">
                   <div className="flex items-center justify-end gap-1.5">
-                    {/* Xem chi tiết */}
+                    
                     <button
                       type="button"
                       onClick={() => handleOpenDetail(item)}
@@ -378,7 +376,7 @@ export default function InvoicesPage() {
                       <Eye className="w-4 h-4" />
                     </button>
 
-                    {/* QR VietQR */}
+                    
                     <button
                       type="button"
                       onClick={() => handleOpenQr(item)}
@@ -388,7 +386,7 @@ export default function InvoicesPage() {
                       <QrCode className="w-4 h-4" />
                     </button>
 
-                    {/* Nút Thu tiền */}
+                    
                     {item.status !== "paid" && (
                       <button
                         type="button"
@@ -406,7 +404,7 @@ export default function InvoicesPage() {
         </table>
       </div>
 
-      {/* 5. MODAL CHI TIẾT HÓA ĐƠN */}
+      
       <Modal
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
@@ -450,7 +448,7 @@ export default function InvoicesPage() {
       >
         {selectedInvoice && (
           <div className="space-y-4">
-            {/* Header info */}
+            
             <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-gray-50 dark:bg-neutral-800/60 text-xs">
               <div>
                 <span className="text-gray-400 block">Phòng:</span>
@@ -472,20 +470,20 @@ export default function InvoicesPage() {
               </div>
             </div>
 
-            {/* Bảng kê chi phí */}
+            
             <div className="space-y-2">
               <span className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider block">
                 Bảng kê các khoản mục:
               </span>
 
               <div className="border border-gray-100 dark:border-neutral-800 rounded-xl divide-y divide-gray-100 dark:divide-gray-800 text-xs">
-                {/* Tiền phòng */}
+                
                 <div className="flex justify-between p-2.5">
                   <span className="text-gray-700 dark:text-gray-300">1. Tiền thuê phòng</span>
                   <b className="text-gray-900 dark:text-white">{selectedInvoice.roomRent.toLocaleString("vi-VN")} đ</b>
                 </div>
 
-                {/* Tiền điện */}
+                
                 <div className="flex justify-between p-2.5">
                   <div>
                     <span className="text-gray-700 dark:text-gray-300 block">2. Tiền điện tiêu thụ</span>
@@ -496,7 +494,7 @@ export default function InvoicesPage() {
                   <b className="text-gray-900 dark:text-white">{selectedInvoice.elecTotal.toLocaleString("vi-VN")} đ</b>
                 </div>
 
-                {/* Tiền nước */}
+                
                 <div className="flex justify-between p-2.5">
                   <div>
                     <span className="text-gray-700 dark:text-gray-300 block">3. Tiền nước tiêu thụ</span>
@@ -507,7 +505,7 @@ export default function InvoicesPage() {
                   <b className="text-gray-900 dark:text-white">{selectedInvoice.waterTotal.toLocaleString("vi-VN")} đ</b>
                 </div>
 
-                {/* Dịch vụ cố định */}
+                
                 {selectedInvoice.servicesDetail?.map((svc, idx) => (
                   <div key={idx} className="flex justify-between p-2.5 bg-gray-50/40 dark:bg-neutral-800/30">
                     <span className="text-gray-600 dark:text-gray-400">{4 + idx}. {svc.name}</span>
@@ -515,7 +513,7 @@ export default function InvoicesPage() {
                   </div>
                 ))}
 
-                {/* Tổng cộng */}
+                
                 <div className="flex justify-between p-3.5 bg-blue-50/60 dark:bg-blue-950/40 text-sm">
                   <span className="font-bold text-blue-900 dark:text-blue-300">TỔNG CỘNG THANH TOÁN:</span>
                   <b className="text-base font-extrabold text-blue-600 dark:text-blue-400">
@@ -528,7 +526,7 @@ export default function InvoicesPage() {
         )}
       </Modal>
 
-      {/* 6. MODAL VIETQR TỰ ĐỘNG */}
+      
       <Modal
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
@@ -538,7 +536,7 @@ export default function InvoicesPage() {
         {selectedInvoice && (
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="p-4 bg-white rounded-3xl border-2 border-blue-100 shadow-md">
-              {/* VietQR dynamic QR image generator */}
+              
               <img
                 src={`https://img.vietqr.io/image/${bankConfig.bankId}-${bankConfig.accountNo}-compact2.png?amount=${selectedInvoice.totalAmount}&addInfo=${encodeURIComponent(
                   `TIEN TRO ${selectedInvoice.room} ${selectedInvoice.month}`

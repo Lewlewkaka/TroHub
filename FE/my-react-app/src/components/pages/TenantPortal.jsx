@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import Modal from "../ui/Modal";
 
-// Dữ liệu hợp đồng mẫu
 const MOCK_CONTRACT = {
   id: "HD-2026-001",
   roomNumber: "P.101",
@@ -55,7 +54,6 @@ const MOCK_CONTRACT = {
 5. Tuân thủ các quy định về an toàn phòng cháy chữa cháy và an ninh trật tự.`,
 };
 
-/* ─── Thẻ số liệu tối giản ─────────────────────────────── */
 function StatCard({ icon: Icon, label, value, hint, badge }) {
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
@@ -78,7 +76,6 @@ function StatCard({ icon: Icon, label, value, hint, badge }) {
   );
 }
 
-/* ─── Thẻ thao tác ─────────────────────────────────────── */
 function ActionCard({ icon: Icon, title, description, cta, onClick }) {
   return (
     <button
@@ -105,7 +102,6 @@ function ActionCard({ icon: Icon, title, description, cta, onClick }) {
   );
 }
 
-/* ─── Helpers cho bản hợp đồng ─────────────────────────── */
 const parseVnDate = (value) => {
   const parts = String(value || "").split("/");
   if (parts.length !== 3) return null;
@@ -121,7 +117,6 @@ const getDurationMonths = (start, end) => {
   return Math.max(Math.round(days / 30.44), 0);
 };
 
-/* ─── Bản xem trước hợp đồng (chỉ đọc, không input) ─────── */
 function ContractDocument({ contract, tenantName, tenantPhone }) {
   const signedDate = new Date();
   const duration = getDurationMonths(
@@ -133,13 +128,13 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
 
   return (
     <div className="rounded-2xl border border-neutral-200 bg-[#fcfbf7] p-6 font-serif text-[13px] leading-relaxed text-neutral-800 shadow-sm sm:p-10">
-      {/* Mã hợp đồng */}
+      
       <div className="mb-4 flex items-center justify-between font-sans text-[10px] uppercase tracking-wider text-neutral-400">
         <span>Mã hợp đồng: {contract.id}</span>
         <span>{contract.status}</span>
       </div>
 
-      {/* Quốc hiệu */}
+      
       <div className="text-center">
         <p className="text-sm font-bold uppercase tracking-wide">
           Cộng hòa xã hội chủ nghĩa Việt Nam
@@ -162,7 +157,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         căn cứ nhu cầu và khả năng của các bên, hôm nay hai bên chúng tôi gồm:
       </p>
 
-      {/* Bên A */}
+      
       <div className="mt-4">
         <p className="font-bold">1. Bên cho thuê (Bên A):</p>
         <div className="mt-1 space-y-0.5 pl-4">
@@ -182,7 +177,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </div>
       </div>
 
-      {/* Bên B */}
+      
       <div className="mt-4">
         <p className="font-bold">2. Bên thuê (Bên B):</p>
         <div className="mt-1 space-y-0.5 pl-4">
@@ -206,7 +201,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         sau:
       </p>
 
-      {/* Điều 1 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 1. Đối tượng và mục đích thuê</p>
         <p>
@@ -220,7 +215,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      {/* Điều 2 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 2. Thời hạn thuê</p>
         <p>
@@ -234,7 +229,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      {/* Điều 3 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 3. Tiền thuê và tiền cọc</p>
         <p>
@@ -253,7 +248,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      {/* Điều 4 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 4. Quyền và nghĩa vụ của các bên</p>
         <p className="font-semibold">4.1. Bên A có trách nhiệm:</p>
@@ -281,13 +276,13 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      {/* Điều 5 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 5. Nội quy dãy trọ</p>
         <p className="whitespace-pre-line pl-4">{contract.rules}</p>
       </div>
 
-      {/* Điều 6 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 6. Chấm dứt hợp đồng</p>
         <p>
@@ -301,7 +296,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      {/* Điều 7 */}
+      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 7. Điều khoản chung</p>
         <p>
@@ -318,7 +313,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      {/* Chữ ký */}
+      
       <div className="mt-10 grid grid-cols-2 gap-6 text-center">
         <div>
           <p className="font-bold uppercase">Bên A</p>
@@ -339,7 +334,6 @@ export default function TenantPortal({ user, onLogout }) {
   const [isContractOpen, setIsContractOpen] = useState(false);
   const [isIssueOpen, setIsIssueOpen] = useState(false);
 
-  // Form báo sự cố
   const [issueType, setIssueType] = useState("dien");
   const [issueContent, setIssueContent] = useState("");
   const [issueSent, setIssueSent] = useState(false);
@@ -359,7 +353,7 @@ export default function TenantPortal({ user, onLogout }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* ─── HEADER ─────────────────────────────────────── */}
+      
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400 dark:text-neutral-500">
@@ -389,7 +383,7 @@ export default function TenantPortal({ user, onLogout }) {
         </div>
       </header>
 
-      {/* ─── TÓM TẮT ────────────────────────────────────── */}
+      
       <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           icon={Building2}
@@ -417,7 +411,7 @@ export default function TenantPortal({ user, onLogout }) {
         />
       </section>
 
-      {/* ─── THAO TÁC ───────────────────────────────────── */}
+      
       <section className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">
@@ -446,7 +440,7 @@ export default function TenantPortal({ user, onLogout }) {
         </div>
       </section>
 
-      {/* ─── GHI CHÚ ────────────────────────────────────── */}
+      
       <div className="mt-8 flex items-start gap-3 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
         <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
@@ -455,7 +449,7 @@ export default function TenantPortal({ user, onLogout }) {
         </p>
       </div>
 
-      {/* ─── MODAL HỢP ĐỒNG (CHỈ ĐỌC) ───────────────────── */}
+      
       <Modal
         isOpen={isContractOpen}
         onClose={() => setIsContractOpen(false)}
@@ -492,7 +486,7 @@ export default function TenantPortal({ user, onLogout }) {
         />
       </Modal>
 
-      {/* ─── MODAL BÁO SỰ CỐ ────────────────────────────── */}
+      
       <Modal
         isOpen={isIssueOpen}
         onClose={() => setIsIssueOpen(false)}

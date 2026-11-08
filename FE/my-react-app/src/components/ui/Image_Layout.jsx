@@ -7,11 +7,6 @@ const getUrl = (img) =>
 const getAlt = (img, fallback) =>
   (typeof img === "object" && img?.caption) || fallback;
 
-/**
- * ImageGrid: khung ảnh bố cục 1 lớn + 2 nhỏ (kiểu Airbnb/Chợ Tốt).
- * Hỗ trợ ảnh dạng string hoặc object { url, caption }.
- * onImageClick(index) được gọi khi bấm vào một ảnh.
- */
 export default function ImageGrid({
   images = [],
   className = "",
@@ -36,19 +31,17 @@ export default function ImageGrid({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl bg-neutral-100 p-1.5 dark:bg-neutral-800 ${className}`}
+      className={`relative overflow-hidden rounded-md bg-neutral-100 p-1.5 dark:bg-neutral-800 ${className}`}
     >
       {count === 0 ? (
-        /* Không có ảnh: khung placeholder gọn gàng */
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200 text-neutral-400 dark:from-neutral-800 dark:to-neutral-900 dark:text-neutral-500">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-md bg-gradient-to-br from-neutral-100 to-neutral-200 text-neutral-400 dark:from-neutral-800 dark:to-neutral-900 dark:text-neutral-500">
           <ImageOff className="h-7 w-7" />
           <span className="text-[11px] font-medium">Chưa có ảnh</span>
         </div>
       ) : count === 1 ? (
-        /* 1 ẢNH: phủ kín khung */
         <div
           {...clickProps(0)}
-          className={`group h-full w-full overflow-hidden rounded-xl ${
+          className={`group h-full w-full overflow-hidden rounded-md ${
             clickable ? "cursor-pointer" : ""
           }`}
         >
@@ -61,12 +54,11 @@ export default function ImageGrid({
           />
         </div>
       ) : (
-        /* 2 ẢNH TRỞ LÊN: trái lớn 2/3, phải 1/3 xếp dọc */
         <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-1.5">
-          {/* Ảnh chính */}
+          
           <div
             {...clickProps(0)}
-            className={`group relative col-span-2 row-span-2 overflow-hidden rounded-xl ${
+            className={`group relative col-span-2 row-span-2 overflow-hidden rounded-md ${
               clickable ? "cursor-pointer" : ""
             }`}
           >
@@ -80,10 +72,10 @@ export default function ImageGrid({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           </div>
 
-          {/* Ảnh phụ 1 */}
+          
           <div
             {...clickProps(1)}
-            className={`group relative overflow-hidden rounded-xl ${
+            className={`group relative overflow-hidden rounded-md ${
               count === 2 ? "row-span-2" : "row-span-1"
             } ${clickable ? "cursor-pointer" : ""}`}
           >
@@ -96,11 +88,11 @@ export default function ImageGrid({
             />
           </div>
 
-          {/* Ảnh phụ 2 + lớp phủ số ảnh còn lại */}
+          
           {count >= 3 && (
             <div
               {...clickProps(2)}
-              className={`group relative row-span-1 overflow-hidden rounded-xl ${
+              className={`group relative row-span-1 overflow-hidden rounded-md ${
                 clickable ? "cursor-pointer" : ""
               }`}
             >

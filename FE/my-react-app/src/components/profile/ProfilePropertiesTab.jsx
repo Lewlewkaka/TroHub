@@ -2,9 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Home, MapPin } from "lucide-react";
 
-/**
- * Tab "Cơ sở nhà trọ" dành cho Landlord.
- */
 export default function ProfilePropertiesTab({ houses }) {
   return (
     <div className="space-y-6">
@@ -19,7 +16,7 @@ export default function ProfilePropertiesTab({ houses }) {
         </div>
         <Link
           to="/rooms"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-neutral-800 sm:text-sm"
+          className="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-neutral-800 sm:text-sm"
         >
           <Home className="h-4 w-4" /> Đi đến Quản lý phòng
         </Link>
@@ -27,14 +24,14 @@ export default function ProfilePropertiesTab({ houses }) {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {houses.length === 0 ? (
-          <div className="col-span-full rounded-2xl border border-neutral-200/80 bg-white p-8 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+          <div className="col-span-full rounded-md border border-neutral-200/80 bg-white p-8 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
             Chưa có dãy trọ nào.
           </div>
         ) : (
           houses.map((prop) => (
             <div
               key={prop.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-xs transition hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
+              className="flex flex-col overflow-hidden rounded-md border border-neutral-200/80 bg-white shadow-xs transition hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
             >
               <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
                 <div>

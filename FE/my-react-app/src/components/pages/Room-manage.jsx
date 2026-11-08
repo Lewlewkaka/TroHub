@@ -6,7 +6,6 @@ import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
 
 const MOCK_ROOMS = [
-  // --- NHÀ TRỌ NINH KIỀU 1 ---
   { id: 1, house_name: "Nhà trọ Ninh Kiều 1", room_number: "P.101", price: 2500000, max_renters: 2, current_renters: 2, status: "occupied" },
   { id: 2, house_name: "Nhà trọ Ninh Kiều 1", room_number: "P.102", price: 2500000, max_renters: 2, current_renters: 0, status: "available" },
   { id: 3, house_name: "Nhà trọ Ninh Kiều 1", room_number: "P.103", price: 2400000, max_renters: 2, current_renters: 1, status: "occupied" },
@@ -15,7 +14,6 @@ const MOCK_ROOMS = [
   { id: 6, house_name: "Nhà trọ Ninh Kiều 1", room_number: "P.203", price: 2700000, max_renters: 2, current_renters: 0, status: "maintenance" },
   { id: 7, house_name: "Nhà trọ Ninh Kiều 1", room_number: "P.301", price: 3000000, max_renters: 4, current_renters: 4, status: "occupied" },
 
-  // --- NHÀ TRỌ NINH KIỀU 2 ---
   { id: 8, house_name: "Nhà trọ Ninh Kiều 2", room_number: "P.101", price: 2200000, max_renters: 2, current_renters: 0, status: "available" },
   { id: 9, house_name: "Nhà trọ Ninh Kiều 2", room_number: "P.102", price: 2200000, max_renters: 2, current_renters: 2, status: "occupied" },
   { id: 10, house_name: "Nhà trọ Ninh Kiều 2", room_number: "P.103", price: 2300000, max_renters: 2, current_renters: 0, status: "maintenance" },
@@ -24,7 +22,6 @@ const MOCK_ROOMS = [
   { id: 13, house_name: "Nhà trọ Ninh Kiều 2", room_number: "P.203", price: 2600000, max_renters: 3, current_renters: 3, status: "occupied" },
   { id: 14, house_name: "Nhà trọ Ninh Kiều 2", room_number: "P.301", price: 2900000, max_renters: 4, current_renters: 0, status: "available" },
 
-  // --- NHÀ TRỌ NAM LONG ---
   { id: 15, house_name: "Nhà trọ Nam Long", room_number: "P.101", price: 3200000, max_renters: 2, current_renters: 2, status: "occupied" },
   { id: 16, house_name: "Nhà trọ Nam Long", room_number: "P.102", price: 3200000, max_renters: 2, current_renters: 0, status: "available" },
   { id: 17, house_name: "Nhà trọ Nam Long", room_number: "P.201", price: 3500000, max_renters: 3, current_renters: 3, status: "occupied" },
@@ -39,7 +36,6 @@ export default function RoomsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Lọc dữ liệu phòng theo từ khóa và trạng thái
   const filteredRooms = rooms.filter((room) => {
     const matchesSearch = room.room_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           room.house_name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -49,7 +45,7 @@ export default function RoomsPage() {
 
   return (
     <div className="space-y-6">
-      {/* KHỐI 1: HEADER & NÚT TẠO PHÒNG MỚI */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">Quản lý phòng</h1>
@@ -58,7 +54,7 @@ export default function RoomsPage() {
         <AddButton type="phòng" />
       </div>
 
-      {/* KHỐI 2: THANH LỌC & TÌM KIẾM */}
+      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-neutral-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo số phòng hoặc tên nhà..."
@@ -81,7 +77,7 @@ export default function RoomsPage() {
         </div>
       </div>
 
-      {/* KHỐI 3: RENDER QUA ROOMCARD */}
+      
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredRooms.map((room) => (
           <RoomCard

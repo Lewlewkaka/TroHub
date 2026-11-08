@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import api from "../util/api";
 import { useUser } from "../../context/UserContext";
 
-// UI Components theo phong cách Gmail
 import GmailHeader from "../ui/GmailHeader";
 import GmailMessage from "../ui/GmailMessage";
 import GmailActionButtons from "../ui/GmailActionButtons";
@@ -27,7 +26,6 @@ export default function TicketDetail({
     setTimeout(() => setToast(null), 3500);
   };
 
-  // Tải danh sách phản hồi
   const fetchReplies = async () => {
     setLoadingReplies(true);
     try {
@@ -46,7 +44,6 @@ export default function TicketDetail({
     }
   }, [ticket?.id]);
 
-  // Xử lý gửi phản hồi
   const handleSendReply = async (content) => {
     setIsSubmitting(true);
     try {
@@ -57,7 +54,6 @@ export default function TicketDetail({
       setReplies((prev) => [...prev, newReply]);
       setIsReplying(false);
 
-      // Nếu đang là OPEN thì tự động chuyển sang IN_PROGRESS
       let updatedTicket = {
         ...ticket,
         replyCount: (ticket.replyCount || 0) + 1,
@@ -70,7 +66,6 @@ export default function TicketDetail({
           });
           updatedTicket.status = res.status;
         } catch {
-          // Bỏ qua lỗi đổi trạng thái nếu không quan trọng
         }
       }
 
@@ -88,7 +83,6 @@ export default function TicketDetail({
     }
   };
 
-  // Admin hoặc Chủ trọ mới được đổi trạng thái xử lý
   const canManage = user?.role === "SUPER_ADMIN" || user?.role === "LANDLORD";
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
@@ -120,7 +114,7 @@ export default function TicketDetail({
 
   return (
     <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
-      {/* Toast thông báo */}
+      
       {toast && (
         <div
           className={`fixed top-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold shadow-xl transition-all animate-in fade-in slide-in-from-top-4 ${
@@ -138,7 +132,7 @@ export default function TicketDetail({
         </div>
       )}
 
-      {/* 1. HEADER (Tiêu đề email, nút Back, nút In, Mở cửa sổ mới) */}
+      
       <GmailHeader
         title={ticket?.title}
         status={ticket?.status}
@@ -147,7 +141,7 @@ export default function TicketDetail({
         onClose={canManage ? () => handleUpdateStatus("CLOSED") : undefined}
       />
 
-      {/* 2. NỘI DUNG EMAIL GỐC */}
+      
       <GmailMessage
         senderName={ticket?.senderName || "Người dùng"}
         senderEmail={ticket?.senderEmail || "user@student.ctu.edu.vn"}
@@ -160,7 +154,7 @@ export default function TicketDetail({
         avatarBg="bg-[#c0392b]"
       />
 
-      {/* 3. CÁC PHẢN HỒI TIẾP THEO TRONG THREAD */}
+      
       {loadingReplies ? (
         <div className="flex items-center gap-2 pl-13 py-4 text-xs text-neutral-400">
           <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
@@ -169,8 +163,6 @@ export default function TicketDetail({
       ) : (
         replies.map((reply) => {
           const isMe = String(reply.authorId) === String(user?.id);
-          // Nếu người trả lời chính là người tạo ticket -> gửi cho người nhận (assignee)
-          // Ngược lại (staff trả lời) -> gửi cho người tạo ticket
           const fromTicketOwner =
             String(reply.authorId) === String(ticket?.createdBy);
           const toName = fromTicketOwner
@@ -206,7 +198,7 @@ export default function TicketDetail({
         })
       )}
 
-      {/* 4. KHUNG HÀNH ĐỘNG / SOẠN THẢO TRẢ LỜI */}
+      
       <div className="border-t border-neutral-100 dark:border-neutral-800/80 pt-4">
         {!isReplying ? (
           <GmailActionButtons

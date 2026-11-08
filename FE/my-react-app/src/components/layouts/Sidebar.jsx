@@ -68,13 +68,12 @@ export default function Sidebar({
       )}
 
       <aside
-        // Thu hẹp sidebar từ w-64 xuống w-56
         className={`fixed inset-y-0 left-0 z-50 flex h-dvh flex-col bg-white border-r border-slate-100 dark:bg-neutral-900 dark:border-neutral-800 transition-all duration-300 ease-in-out
           ${isMobileOpen ? "translate-x-0 w-56 shadow-2xl" : "-translate-x-full lg:translate-x-0"}
           ${isExpanded ? "lg:w-56" : "lg:w-16"} 
         `}
       >
-        {/* Header Logo - Đồng bộ h-14 với Header ngang */}
+        
         <div
           className={`flex h-14 items-center border-b border-slate-100 dark:border-neutral-800 transition-all ${
             isExpanded || isMobileOpen
@@ -113,7 +112,7 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* Menu Navigation - Giảm padding */}
+        
         <nav className="flex-1 space-y-0.5 px-2.5 py-3 overflow-y-auto scrollbar-hide">
           {MENU_ITEMS.map((item) => {
             const isActive =
@@ -122,7 +121,6 @@ export default function Sidebar({
                 location.pathname.startsWith(item.path + "/"));
             const IconComponent = item.icon;
 
-            // Xóa gradient cồng kềnh, dùng màu sắc Minimalist cho Active
             const linkStyle = isActive
               ? "bg-slate-100/80 dark:bg-neutral-800/80 text-slate-900 dark:text-white font-semibold"
               : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800/50 hover:text-slate-800 dark:hover:text-slate-200";
@@ -132,12 +130,11 @@ export default function Sidebar({
                 key={item.path}
                 to={item.path}
                 onClick={() => setIsMobileOpen && setIsMobileOpen(false)}
-                // Đổi py-2.5 xuống py-1.5, size text cố định 13px
                 className={`flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-colors duration-150 group ${linkStyle}`}
                 title={!isExpanded && !isMobileOpen ? item.label : undefined}
               >
                 <div className="flex items-center gap-3">
-                  {/* Icon thu nhỏ xuống 16px-18px */}
+                  
                   <IconComponent
                     className={`w-[18px] h-[18px] shrink-0 ${isActive ? "text-slate-900 dark:text-white" : "text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300"}`}
                   />
@@ -150,7 +147,7 @@ export default function Sidebar({
           })}
         </nav>
 
-        {/* Footer User Profile */}
+        
         <div className="p-2.5 border-t border-slate-100 dark:border-neutral-800">
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition">
             <Link
@@ -163,14 +160,16 @@ export default function Sidebar({
               className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-80 transition cursor-pointer"
               title="Xem thông tin cá nhân"
             >
-              <img
-                src={
-                  user?.avatar ||
-                  `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "SUPER_ADMIN")}`
-                }
-                alt="Avatar"
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 shrink-0"
-              />
+              <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/70 dark:bg-neutral-800 dark:ring-neutral-700/70">
+                <img
+                  src={
+                    user?.avatar ||
+                    `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "SUPER_ADMIN")}`
+                  }
+                  alt="Avatar"
+                  className="h-full w-full object-cover"
+                />
+              </div>
               {(isExpanded || isMobileOpen) && (
                 <div className="flex flex-col min-w-0">
                   <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 truncate">

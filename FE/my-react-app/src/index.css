@@ -11,7 +11,7 @@
   }
 }
 
-/* Animations for HomeContent bouncy text on load */
+
 @keyframes textBounceJump {
   0% {
     opacity: 0;
@@ -83,4 +83,29 @@
 
 .animate-soft-bounce {
   animation: softBounceUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-soft-bounce,
+  .animate-word-bounce,
+  .animate-badge-bounce {
+    animation: none;
+  }
 }

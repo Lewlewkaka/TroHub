@@ -1,11 +1,8 @@
 import React from "react";
 
-/**
- * Tab "Gói cước SaaS" dành cho Landlord.
- */
 export default function ProfileSubscriptionTab() {
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="rounded-md border border-neutral-200 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
       <h3 className="text-lg font-bold text-neutral-950 dark:text-white">
         Gói TrọHub Pro Doanh Nghiệp
       </h3>

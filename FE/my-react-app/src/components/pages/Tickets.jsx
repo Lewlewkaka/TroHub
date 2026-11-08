@@ -77,12 +77,9 @@ export default function Tickets() {
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // ==========================================
-  // 🎯 3 STATE QUYẾT ĐỊNH BỘ LỌC (FILTER)
-  // ==========================================
-  const [searchTerm, setSearchTerm] = useState(""); // Tìm theo chữ
-  const [statusFilter, setStatusFilter] = useState("OPEN"); // Lọc theo Tab trạng thái
-  const [sourceFilter, setSourceFilter] = useState("ALL"); // Lọc theo Nguồn (All / Hệ thống)
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("OPEN");
+  const [sourceFilter, setSourceFilter] = useState("ALL");
 
   useEffect(() => {
     const fetchTickets = async () => {
@@ -98,10 +95,8 @@ export default function Tickets() {
     fetchTickets();
   }, []);
 
-  // Đồng bộ URL route params với selectedTicket
   useEffect(() => {
     if (routeTicketId) {
-      // Nếu có ID trên URL
       if (tickets.length > 0) {
         const found = tickets.find(
           (t) => String(t.id) === String(routeTicketId),
@@ -109,17 +104,15 @@ export default function Tickets() {
         if (found) {
           setSelectedTicket(found);
         } else {
-          // Nếu không tìm thấy trong list (VD: đang bị filter ẩn đi), gọi API lấy riêng
           api
             .get(`/api/ticket/${routeTicketId}`)
             .then((data) => setSelectedTicket(data))
             .catch((err) => {
               console.error("Không tìm thấy ticket:", err);
-              navigate("/admin/tickets"); // F5 mà vé bị xóa thì đá về trang chủ
+              navigate("/admin/tickets");
             });
         }
       } else if (!loading) {
-        // Nếu list rỗng (do F5 trực tiếp vào URL), vẫn phải gọi API để hiển thị
         api
           .get(`/api/ticket/${routeTicketId}`)
           .then((data) => setSelectedTicket(data))
@@ -129,7 +122,6 @@ export default function Tickets() {
           });
       }
     } else {
-      // Không có ID trên URL thì đóng chi tiết
       setSelectedTicket(null);
     }
   }, [routeTicketId, tickets, loading, navigate]);
@@ -142,7 +134,6 @@ export default function Tickets() {
       ),
     );
 
-    // 👈 Tự động chuyển tab nếu trạng thái thay đổi (VD: Đang xem OPEN mà Admin reply -> Chuyển IN_PROGRESS)
     if (updated.status && updated.status !== statusFilter) {
       setStatusFilter(updated.status);
     }
@@ -153,52 +144,35 @@ export default function Tickets() {
     navigate("/admin/tickets");
   };
 
-  // ==========================================
-  // 🎯 HÀM 1: ĐẾM SỐ LƯỢNG TRÊN CÁC TAB (COUNTS)
-  // ==========================================
   const statusCounts = useMemo(() => {
-    // Khởi tạo object đếm, mặc định = 0
     const c = { OPEN: 0, IN_PROGRESS: 0, RESOLVED: 0, CLOSED: 0 };
 
-    // Duyệt qua toàn bộ danh sách gốc (tickets)
     tickets.forEach((t) => {
-      // BƯỚC 1: Lọc theo Nguồn (Nếu đang xem "Hệ thống" thì bỏ qua vé của Chủ trọ/Người thuê)
       const matchSource =
         sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN";
 
-      // BƯỚC 2: Nếu thỏa mãn Nguồn thì mới đếm
       if (matchSource) {
         c[t.status] = (c[t.status] || 0) + 1;
       }
     });
 
     return c;
-  }, [tickets, sourceFilter]); // Chạy lại khi data đổi hoặc đổi bộ lọc Nguồn
+  }, [tickets, sourceFilter]);
 
-  // ==========================================
-  // 🎯 HÀM 2: LỌC TỔNG HỢP (HIỂN THỊ LÊN UI)
-  // ==========================================
   const filteredTickets = useMemo(() => {
-    // Duyệt qua toàn bộ danh sách gốc (tickets)
     return tickets.filter((t) => {
-      // ĐIỀU KIỆN 1: Kiểm tra xem vé này có đúng Nguồn không?
-      // (Nếu chọn "ALL" thì vé nào cũng đúng. Nếu chọn "SYSTEM" thì phải là SUPER_ADMIN)
       const matchSource =
         sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN";
 
-      // ĐIỀU KIỆN 2: Kiểm tra xem vé này có đúng Tab Trạng thái không?
-      // (Phải khớp chính xác chữ OPEN, IN_PROGRESS...)
       const matchStatus = t.status === statusFilter;
 
-      // ĐIỀU KIỆN 3: Kiểm tra xem vé này có chứa từ khóa tìm kiếm không?
-      const q = searchTerm.toLowerCase(); // Đưa từ khóa về chữ thường
+      const q = searchTerm.toLowerCase();
       const matchSearch =
-        !q || // Nếu không gõ gì (q rỗng) thì coi như Đúng
-        t.title?.toLowerCase().includes(q) || // Hoặc tiêu đề có chứa từ khóa
-        t.senderName?.toLowerCase().includes(q) || // Hoặc tên người gửi có chứa
-        t.senderEmail?.toLowerCase().includes(q); // Hoặc email người gửi có chứa
+        !q ||
+        t.title?.toLowerCase().includes(q) ||
+        t.senderName?.toLowerCase().includes(q) ||
+        t.senderEmail?.toLowerCase().includes(q);
 
-      // TỔNG HỢP: Phải ĐÚNG CẢ 3 ĐIỀU KIỆN thì vé mới được giữ lại hiển thị
       return matchSource && matchStatus && matchSearch;
     });
   }, [tickets, searchTerm, statusFilter, sourceFilter]);
@@ -223,14 +197,14 @@ export default function Tickets() {
 
   return (
     <div className="space-y-6">
-      {/* HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Yêu cầu hỗ trợ
             </h1>
-            <span className="rounded-lg bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+            <span className="rounded bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
               {tickets.length} yêu cầu
             </span>
           </div>
@@ -241,22 +215,22 @@ export default function Tickets() {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* GÕ TÌM KIẾM */}
+        
         <div className="relative w-full sm:w-80">
           <input
             type="text"
             placeholder="Tìm theo tiêu đề, người gửi, email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full h-9 px-3 text-xs rounded-md border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
 
-        {/* BỘ LỌC NGUỒN (ALL / SYSTEM) */}
-        <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
+        
+        <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
           <button
             onClick={() => setSourceFilter("ALL")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded transition-all ${
               sourceFilter === "ALL"
                 ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
                 : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
@@ -266,7 +240,7 @@ export default function Tickets() {
           </button>
           <button
             onClick={() => setSourceFilter("SYSTEM")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded transition-all ${
               sourceFilter === "SYSTEM"
                 ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
                 : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
@@ -277,7 +251,7 @@ export default function Tickets() {
         </div>
       </div>
 
-      {/* TABS TRẠNG THÁI (Bấm vào đây để đổi statusFilter) */}
+      
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -287,15 +261,15 @@ export default function Tickets() {
           return (
             <button
               key={tab.id}
-              onClick={() => setStatusFilter(tab.id)} // 👈 CLICK ĐỔI STATE
-              className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+              onClick={() => setStatusFilter(tab.id)}
+              className={`flex items-center gap-3 rounded-md border p-3.5 text-left transition-all cursor-pointer ${
                 isActive
                   ? "border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 shadow-sm"
                   : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/80"
               }`}
             >
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tab.iconCls}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tab.iconCls}`}
               >
                 <Icon className="h-5 w-5" />
               </div>
@@ -314,7 +288,7 @@ export default function Tickets() {
         })}
       </div>
 
-      {/* LIST (Render cái mảng đã được LỌC) */}
+      
       {filteredTickets.length > 0 ? (
         <div className="space-y-3">
           {filteredTickets.map((ticket) => {
@@ -330,7 +304,7 @@ export default function Tickets() {
                   setSelectedTicket(ticket);
                   navigate(`/admin/tickets/${ticket.id}`);
                 }}
-                className="group relative cursor-pointer rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-500/30"
+                className="group relative cursor-pointer rounded-md border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-500/30"
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <Badge variant={statusCfg.variant} dot size="xs">
@@ -377,7 +351,7 @@ export default function Tickets() {
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
+        <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
           <Users className="w-12 h-12 text-gray-300 mb-3" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
             Không có yêu cầu nào

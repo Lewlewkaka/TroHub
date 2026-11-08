@@ -15,10 +15,6 @@ import Badge from "../ui/Badge";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
 
-// ============================================================
-// MOCK DATA: Dịch vụ hệ thống (do Admin quản lý)
-// Landlord sẽ chọn từ danh sách này khi setup House của mình
-// ============================================================
 const UNIT_MAP = {
   room: "phòng / tháng",
   person: "người / tháng",
@@ -116,14 +112,12 @@ const DEFAULT_FORM_DATA = {
 };
 
 export default function SystemServicesPage() {
-  // State: danh sách dịch vụ hệ thống
   const [systemServices, setSystemServices] = useState(INITIAL_SYSTEM_SERVICES);
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
 
-  // Mở Modal (gộp Add/Edit)
   const handleOpenModal = (service = null) => {
     setEditingService(service);
     setFormData(
@@ -190,7 +184,7 @@ export default function SystemServicesPage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -209,7 +203,7 @@ export default function SystemServicesPage() {
         <AddButton type="dịch vụ hệ thống" onClick={() => handleOpenModal()} />
       </div>
 
-      {/* 2. SEARCH BAR */}
+      
       <div className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <SearchBar
           placeholder="Tìm theo tên dịch vụ hoặc mô tả..."
@@ -218,7 +212,7 @@ export default function SystemServicesPage() {
         />
       </div>
 
-      {/* 3. GRID CARDS */}
+      
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {filteredServices.map((item) => {
           const IconComponent = item.icon || Wrench;
@@ -242,7 +236,7 @@ export default function SystemServicesPage() {
                       <h3 className="text-base font-bold text-gray-900 dark:text-white">
                         {item.name}
                       </h3>
-                      {/* Đổi text: không phải "phòng đang dùng" vì đây là template hệ thống */}
+                      
                       <span className="text-[11px] text-gray-400">
                         {item.isMetered ? "Chốt chỉ số hàng tháng" : "Thu cố định hàng tháng"}
                       </span>
@@ -300,7 +294,7 @@ export default function SystemServicesPage() {
         })}
       </div>
 
-      {/* 4. MODAL THÊM / SỬA */}
+      
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -373,7 +367,7 @@ export default function SystemServicesPage() {
             </div>
           </div>
 
-          {/* Checkbox: đánh dấu dịch vụ có chốt chỉ số không */}
+          
           <div className="flex items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/60">
             <input
               type="checkbox"

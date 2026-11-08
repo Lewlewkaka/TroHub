@@ -6,7 +6,6 @@ import AddButton from "../ui/Add_button";
 import ServiceCard from "../ui/ServiceCard";
 import api from "../util/api";
 
-// Hàm quy đổi số ngày (từ BE) sang unit (cho FE hiển thị)
 const mapDaysToUnit = (days) => {
   if (days >= 365) return "year";
   if (days >= 180) return "halfyear";
@@ -14,7 +13,6 @@ const mapDaysToUnit = (days) => {
   return "month";
 };
 
-// Hàm quy đổi unit (từ FE) sang số ngày (để gửi xuống BE)
 const mapUnitToDays = (unit) => {
   switch (unit) {
     case "year":
@@ -48,7 +46,6 @@ export default function PackagesPage() {
   const [editingService, setEditingService] = useState(null);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
 
-  // ─── 1. FETCH DATA TỪ BE ─────────────────────────────────
   const fetchServices = async () => {
     setLoading(true);
     try {
@@ -57,7 +54,7 @@ export default function PackagesPage() {
       const mappedData = data.map((pkg, index) => ({
         id: pkg.id,
         name: pkg.name,
-        price: Number(pkg.price), // 👈 Ép sang Number để toLocaleString không bị lỗi
+        price: Number(pkg.price),
         unit: mapDaysToUnit(pkg.durationDays),
         maxHouses: pkg.maxHouses,
         maxRooms: pkg.maxRooms,
@@ -68,7 +65,7 @@ export default function PackagesPage() {
       }));
 
       setServices(mappedData);
-      setError(null); // Xóa lỗi cũ nếu có
+      setError(null);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -80,7 +77,6 @@ export default function PackagesPage() {
     fetchServices();
   }, []);
 
-  // ─── 2. HANDLE SUBMIT (THÊM / SỬA) ───────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -105,23 +101,20 @@ export default function PackagesPage() {
 
     try {
       if (editingService) {
-        // GỌI API SỬA
         await api.put(`/package/${editingService.id}`, payload);
         alert("Cập nhật gói thành công!");
       } else {
-        // GỌI API THÊM
         await api.post("/package/add", payload);
         alert("Tạo gói thành công!");
       }
 
       setIsModalOpen(false);
-      fetchServices(); // Load lại danh sách
+      fetchServices();
     } catch (err) {
       alert("Lỗi: " + err.message);
     }
   };
 
-  // ─── 3. HANDLE DELETE ────────────────────────────────────
   const handleDelete = async (id, name) => {
     if (window.confirm(`Bạn có chắc chắn muốn xóa gói "${name}"?`)) {
       try {
@@ -129,13 +122,11 @@ export default function PackagesPage() {
         alert("Xóa thành công!");
         fetchServices();
       } catch (err) {
-        // Nếu BE báo lỗi (VD: Đang có người dùng không cho xóa), nó sẽ hiện ở đây
         alert("Không thể xóa: " + err.message);
       }
     }
   };
 
-  // ─── 4. CÁC HÀM PHỤ ──────────────────────────────────────
   const handleToggleStatus = (id) => {
     setServices((prev) =>
       prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s)),
@@ -159,7 +150,6 @@ export default function PackagesPage() {
     setIsModalOpen(true);
   };
 
-  // ─── RENDER LOADING / ERROR ──────────────────────────────
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -176,10 +166,9 @@ export default function PackagesPage() {
     );
   }
 
-  // ─── RENDER CHÍNH ────────────────────────────────────────
   return (
     <div className="space-y-6">
-      {/* HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -199,7 +188,7 @@ export default function PackagesPage() {
         <AddButton type="gói dịch vụ" onClick={() => handleOpenModal()} />
       </div>
 
-      {/* DANH SÁCH */}
+      
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {services.map((item) => (
           <ServiceCard
@@ -212,7 +201,7 @@ export default function PackagesPage() {
         ))}
       </div>
 
-      {/* MODAL THÊM / SỬA */}
+      
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -240,7 +229,7 @@ export default function PackagesPage() {
         }
       >
         <form id="service-form" onSubmit={handleSubmit} className="space-y-4">
-          {/* Tên */}
+          
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
               Tên gói <span className="text-rose-500">*</span>
@@ -258,7 +247,7 @@ export default function PackagesPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {/* Giá */}
+            
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
                 Giá gói (VNĐ) <span className="text-rose-500">*</span>
@@ -276,7 +265,7 @@ export default function PackagesPage() {
               />
             </div>
 
-            {/* Thời hạn */}
+            
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
                 Thời hạn gói
@@ -297,7 +286,7 @@ export default function PackagesPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {/* Giới hạn dãy nhà */}
+            
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
                 Giới hạn dãy nhà <span className="text-rose-500">*</span>
@@ -315,7 +304,7 @@ export default function PackagesPage() {
               />
             </div>
 
-            {/* Giới hạn số phòng */}
+            
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
                 Giới hạn số phòng <span className="text-rose-500">*</span>
@@ -334,7 +323,7 @@ export default function PackagesPage() {
             </div>
           </div>
 
-          {/* Mô tả */}
+          
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
               Mô tả gói

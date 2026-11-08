@@ -75,7 +75,6 @@ const SOURCE_TABS = [
   { id: "SELF", label: "Tôi đã gửi", icon: Send },
 ];
 
-// Dữ liệu mẫu để UI chạy được khi chưa kết nối BE
 const MOCK_TICKETS = [
   {
     id: "demo-1",
@@ -170,13 +169,6 @@ const getSenderNameOf = (ticket, userId, userName) =>
 const getSenderRoleOf = (ticket, userId) =>
   ticket?.senderRole || (isOwnTicketOf(ticket, userId) ? "LANDLORD" : "TENANT");
 
-/**
- * Trang danh sách yêu cầu hỗ trợ dành cho CHỦ TRỌ.
- * Khác bản Admin:
- * - Gọi /api/ticket (BE tự giới hạn ticket thuộc dãy trọ của chủ trọ).
- * - Bộ lọc nguồn: Tất cả / Từ người thuê / Tôi đã gửi (thay cho "Hệ thống").
- * - Có thể tạo yêu cầu gửi lên Ban quản trị.
- */
 export default function LandlordTickets() {
   const { id: routeTicketId } = useParams();
   const navigate = useNavigate();
@@ -185,14 +177,12 @@ export default function LandlordTickets() {
   const [tickets, setTickets] = useState([]);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [loading, setLoading] = useState(true);
-  // true = đang dùng dữ liệu mẫu (chưa kết nối được BE)
   const [isDemo, setIsDemo] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("OPEN");
   const [sourceFilter, setSourceFilter] = useState("ALL");
 
-  // Modal tạo yêu cầu mới
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({ title: "", description: "" });
   const [isCreating, setIsCreating] = useState(false);
@@ -210,7 +200,6 @@ export default function LandlordTickets() {
       setTickets(Array.isArray(data) ? data : []);
       setIsDemo(false);
     } catch (err) {
-      // BE chưa chạy -> dùng dữ liệu mẫu để xem UI
       console.warn("Không tải được tickets, dùng dữ liệu mẫu:", err.message);
       setTickets(MOCK_TICKETS);
       setIsDemo(true);
@@ -224,7 +213,6 @@ export default function LandlordTickets() {
     fetchTickets();
   }, []);
 
-  // Đồng bộ URL route params với selectedTicket
   useEffect(() => {
     if (routeTicketId) {
       if (tickets.length > 0) {
@@ -283,7 +271,6 @@ export default function LandlordTickets() {
     navigate("/tickets");
   };
 
-  // Đếm số lượng theo từng tab (tôn trọng bộ lọc nguồn)
   const statusCounts = useMemo(() => {
     const c = { OPEN: 0, IN_PROGRESS: 0, RESOLVED: 0, CLOSED: 0 };
 
@@ -310,7 +297,6 @@ export default function LandlordTickets() {
     [tickets, user?.id],
   );
 
-  // Lọc tổng hợp
   const filteredTickets = useMemo(() => {
     return tickets.filter((t) => {
       const matchSource =
@@ -332,7 +318,6 @@ export default function LandlordTickets() {
     });
   }, [tickets, searchTerm, statusFilter, sourceFilter, user?.id, user?.name]);
 
-  // Tạo yêu cầu mới gửi Ban quản trị
   const handleCreateTicket = async () => {
     const title = createForm.title.trim();
     if (!title) {
@@ -346,7 +331,6 @@ export default function LandlordTickets() {
       let created;
 
       if (isDemo) {
-        // Chế độ UI-only: tạo ticket ngay trên FE
         const now = new Date().toISOString();
         created = {
           id: `demo-${Date.now()}`,
@@ -404,7 +388,7 @@ export default function LandlordTickets() {
 
   return (
     <div className="space-y-6">
-      {/* HEADER */}
+      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -426,7 +410,7 @@ export default function LandlordTickets() {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* TÌM KIẾM */}
+        
         <div className="relative w-full sm:w-80">
           <input
             type="text"
@@ -437,7 +421,7 @@ export default function LandlordTickets() {
           />
         </div>
 
-        {/* BỘ LỌC NGUỒN */}
+        
         <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
           {SOURCE_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -470,7 +454,7 @@ export default function LandlordTickets() {
         </div>
       </div>
 
-      {/* TABS TRẠNG THÁI */}
+      
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -511,7 +495,7 @@ export default function LandlordTickets() {
         })}
       </div>
 
-      {/* LIST */}
+      
       {isDemo && (
         <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400">
           <span className="inline-flex items-center gap-2">
@@ -602,7 +586,7 @@ export default function LandlordTickets() {
         </div>
       )}
 
-      {/* MODAL TẠO YÊU CẦU */}
+      
       <Modal
         isOpen={isCreateOpen}
         onClose={() => {

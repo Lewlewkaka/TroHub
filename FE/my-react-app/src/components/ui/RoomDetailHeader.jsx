@@ -3,13 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, MapPin } from "lucide-react";
 import RoomActionButtons from "./RoomActionButtons";
 
-/**
- * RoomDetailHeader: Phần đầu của trang chi tiết phòng bao gồm:
- * - Breadcrumb điều hướng thông minh theo vai trò
- * - Badge trạng thái
- * - Tiêu đề & Địa chỉ
- * - Nhóm nút hành động theo vai trò (RoomActionButtons)
- */
 export default function RoomDetailHeader({
   user,
   room,
@@ -18,7 +11,6 @@ export default function RoomDetailHeader({
 }) {
   const navigate = useNavigate();
 
-  // Kiểm tra vai trò để quyết định đường dẫn quay lại danh sách
   const currentUser = (() => {
     if (user) return user;
     try {
@@ -51,7 +43,7 @@ export default function RoomDetailHeader({
 
   return (
     <div className="space-y-4">
-      {/* 1. THANH ĐIỀU HƯỚNG BREADCRUMB */}
+      
       <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 pt-1">
         <button
           type="button"
@@ -71,9 +63,9 @@ export default function RoomDetailHeader({
         </span>
       </div>
 
-      {/* 2. TIÊU ĐỀ & ĐỊA CHỈ & ACTION BUTTONS */}
+      
       <div className="space-y-3">
-        {/* Badge trạng thái: bo nhẹ (rounded-md) thay vì bo tròn kiểu capsule */}
+        
         <div
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide border ${getBadgeStyle()}`}
         >
@@ -97,7 +89,7 @@ export default function RoomDetailHeader({
           <span>{room?.house?.address}</span>
         </div>
 
-        {/* Nút thao tác theo vai trò */}
+        
         <RoomActionButtons
           user={currentUser}
           room={room}

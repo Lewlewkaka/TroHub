@@ -3,9 +3,6 @@ import IdentityInfoCard from "../ui/IdentityInfoCard";
 import BankInfoCard from "../ui/BankInfoCard";
 import { fmtDate } from "./profileFormat";
 
-/**
- * Tab "Hồ sơ cá nhân": form định danh + thông tin tài khoản + ngân hàng.
- */
 export default function ProfilePersonalTab({
   formData,
   user,
@@ -27,8 +24,8 @@ export default function ProfilePersonalTab({
       </div>
 
       <div className="space-y-6 lg:col-span-1 xl:col-span-4">
-        {/* THÔNG TIN HỆ THỐNG */}
-        <div className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
+        
+        <div className="rounded-md border border-neutral-200/80 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
           <h3 className="mb-4 border-b border-neutral-100 pb-3 text-base font-bold text-neutral-950 dark:border-neutral-800 dark:text-white">
             Thông tin tài khoản hệ thống
           </h3>
@@ -68,7 +65,7 @@ export default function ProfilePersonalTab({
             taxCode={formData.taxCode}
           />
         ) : (
-          <div className="w-full rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
+          <div className="w-full rounded-md border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
             <h3 className="text-base font-bold text-neutral-950 dark:text-white">
               Thông tin thanh toán ngân hàng
             </h3>

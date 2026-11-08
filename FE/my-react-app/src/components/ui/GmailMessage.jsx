@@ -21,10 +21,8 @@ export default function GmailMessage({
   const [isStarred, setIsStarred] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
-  // Lấy ký tự đầu tiên cho Avatar
   const initial = (senderName || "U").trim().charAt(0).toUpperCase();
 
-  // Định dạng ngày giờ chuẩn tiếng Việt như Gmail (vd: 07:02 Thứ 4, 28 thg 10)
   const formatGmailTime = (isoString) => {
     if (!isoString) return "";
     try {
@@ -44,7 +42,6 @@ export default function GmailMessage({
       const day = date.getDate();
       const month = date.getMonth() + 1;
 
-      // Tính khoảng thời gian tương đối
       const diffDays = Math.floor(
         (new Date().getTime() - date.getTime()) / (1000 * 3600 * 24)
       );
@@ -63,9 +60,9 @@ export default function GmailMessage({
 
   return (
     <div className="py-2">
-      {/* SENDER INFO & ACTIONS ROW */}
+      
       <div className="flex items-start justify-between gap-4">
-        {/* Left: Avatar & Names */}
+        
         <div className="flex items-start gap-3">
           {avatarUrl ? (
             <img
@@ -91,7 +88,7 @@ export default function GmailMessage({
               </span>
             </div>
 
-            {/* Đến ... dropdown indicator */}
+            
             <div className="relative mt-0.5">
               <button
                 type="button"
@@ -102,9 +99,9 @@ export default function GmailMessage({
                 <ChevronDown className="w-3 h-3" />
               </button>
 
-              {/* Chi tiết người nhận (khi bấm vào dropdown) */}
+              
               {showDetails && (
-                <div className="absolute left-0 top-full mt-1 z-20 w-72 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-800 text-xs space-y-1">
+                <div className="absolute left-0 top-full mt-1 z-20 w-72 rounded-md border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-800 text-xs space-y-1">
                   <div className="flex justify-between">
                     <span className="text-neutral-400">Từ:</span>
                     <span className="font-medium text-neutral-800 dark:text-neutral-200">
@@ -129,7 +126,7 @@ export default function GmailMessage({
           </div>
         </div>
 
-        {/* Right: Date and Action Icons */}
+        
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="hidden sm:inline text-xs text-neutral-500 dark:text-neutral-400 mr-1">
             {formatGmailTime(createdAt)}
@@ -175,7 +172,7 @@ export default function GmailMessage({
         </div>
       </div>
 
-      {/* MESSAGE BODY */}
+      
       <div className="mt-5 pl-13 text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap font-sans">
         {content}
       </div>

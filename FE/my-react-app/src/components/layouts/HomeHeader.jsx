@@ -58,7 +58,6 @@ function UserDropdown({ user, onLogout }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Đóng dropdown khi click ra ngoài
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -78,7 +77,7 @@ function UserDropdown({ user, onLogout }) {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Nút trigger dropdown - chiều cao gọn ~34px */}
+      
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -105,10 +104,10 @@ function UserDropdown({ user, onLogout }) {
         />
       </button>
 
-      {/* Dropdown Menu xổ xuống */}
+      
       {isOpen && (
         <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white border border-neutral-100 shadow-xl shadow-neutral-900/10 py-1 z-50 animate-in fade-in zoom-in-95 duration-150">
-          {/* Header trong popup */}
+          
           <div className="px-3.5 py-2.5 border-b border-neutral-100">
             <p className="text-xs sm:text-sm font-semibold text-neutral-900 truncate">
               {user?.name}
@@ -123,7 +122,7 @@ function UserDropdown({ user, onLogout }) {
             </span>
           </div>
 
-          {/* Danh sách Options */}
+          
           <div className="py-1">
             <Link
               to="/profile"
@@ -165,7 +164,6 @@ export default function HomeHeader({ onLogout = () => {} }) {
   const toggleMobileMenu = () => setMobileMenuOpen((p) => !p);
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
-  // Xử lý click — hash thì scroll, route thì navigate
   const handleNavClick = (item) => {
     closeMobileMenu();
     if (item.isHash) {
@@ -174,7 +172,6 @@ export default function HomeHeader({ onLogout = () => {} }) {
       if (el) {
         el.scrollIntoView({ behavior: "smooth" });
       } else {
-        // Nếu đang ở route khác, về "/" rồi scroll
         navigate("/");
         setTimeout(() => {
           document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -183,7 +180,6 @@ export default function HomeHeader({ onLogout = () => {} }) {
     }
   };
 
-  // Render link trong menu
   const renderNavItem = (item, className) => {
     if (item.isHash) {
       return (
@@ -216,7 +212,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
     <header className="sticky top-0 z-50 h-14 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200 transition-all flex items-center">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="flex items-center justify-between h-14">
-          {/* LOGO — ĐỒNG BỘ H-8 NHƯ HEADER VÀ SIDEBAR */}
+          
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center shadow-xs group-hover:scale-105 transition duration-200 overflow-hidden">
               <img
@@ -235,11 +231,10 @@ export default function HomeHeader({ onLogout = () => {} }) {
             </div>
           </Link>
 
-          {/* DESKTOP NAV — TỰ ĐỘNG THEO ROLE */}
+          
           <nav className="hidden md:flex items-center gap-1">
             {menuItems.map((item) => {
               if (item.isManage) {
-                // Nút "Quản lý" — nổi bật gọn gàng
                 return (
                   <Link
                     key={item.path}
@@ -258,7 +253,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
             })}
           </nav>
 
-          {/* DESKTOP AUTH — DROPDOWN HOẶC ĐĂNG NHẬP / ĐĂNG KÝ */}
+          
           <div className="hidden md:flex items-center gap-2">
             {user ? (
               <UserDropdown user={user} onLogout={onLogout} />
@@ -282,7 +277,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
             )}
           </div>
 
-          {/* MOBILE HAMBURGER */}
+          
           <div className="md:hidden flex items-center">
             <button
               type="button"
@@ -300,10 +295,10 @@ export default function HomeHeader({ onLogout = () => {} }) {
         </div>
       </div>
 
-      {/* MOBILE DRAWER */}
+      
       {mobileMenuOpen && (
         <div className="md:hidden fixed top-14 left-0 w-full border-t border-neutral-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg animate-fadeIn">
-          {/* Card profile trên mobile nếu đã đăng nhập */}
+          
           {user && (
             <div className="p-2.5 mb-2 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center gap-2.5">
               <img

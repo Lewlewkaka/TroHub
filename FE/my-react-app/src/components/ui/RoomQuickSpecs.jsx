@@ -1,9 +1,6 @@
 import React from "react";
 import { Maximize2, Users, ShieldCheck, DoorOpen } from "lucide-react";
 
-/**
- * RoomQuickSpecs: Dải thông số nhanh của phòng (Diện tích, Sức chứa, Tiền cọc, Trạng thái)
- */
 export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người", deposit = "2.5 triệu", status = "available" }) {
   const getStatusText = () => {
     switch (status) {
@@ -32,10 +29,10 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 sm:p-4 shadow-sm gap-3 sm:gap-0 sm:divide-x divide-gray-100 dark:divide-neutral-800">
-      {/* Diện tích */}
+    <div className="grid grid-cols-2 sm:grid-cols-4 rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 sm:p-4 shadow-sm gap-3 sm:gap-0 sm:divide-x divide-gray-100 dark:divide-neutral-800">
+      
       <div className="flex items-center gap-3 sm:pl-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
           <Maximize2 className="w-5 h-5" />
         </div>
         <div>
@@ -48,9 +45,9 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
         </div>
       </div>
 
-      {/* Sức chứa */}
+      
       <div className="flex items-center gap-3 sm:pl-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
           <Users className="w-5 h-5" />
         </div>
         <div>
@@ -63,9 +60,9 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
         </div>
       </div>
 
-      {/* Tiền cọc */}
+      
       <div className="flex items-center gap-3 sm:pl-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div>
@@ -78,9 +75,9 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
         </div>
       </div>
 
-      {/* Trạng thái */}
+      
       <div className="flex items-center gap-3 sm:pl-5">
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${getStatusColor()}`}>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${getStatusColor()}`}>
           <DoorOpen className="w-5 h-5" />
         </div>
         <div>

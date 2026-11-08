@@ -5,22 +5,22 @@ import { Link } from "react-router-dom";
 const COLOR_STYLES = {
   amber: {
     wrapper:
-      "bg-amber-500/10 border-amber-500/20 dark:bg-amber-500/10 dark:border-amber-500/20",
-    icon: "text-amber-600 dark:text-amber-400",
+      "bg-amber-500/10 border-amber-500/20 dark:bg-amber-950/40 dark:border-amber-500/20 dark:shadow-[0_0_18px_-10px_rgba(245,158,11,0.35)]",
+    icon: "text-amber-600 dark:text-amber-300 dark:drop-shadow-[0_0_6px_rgba(245,158,11,0.55)]",
     title: "text-slate-900 dark:text-white",
     desc: "text-amber-700/80 dark:text-amber-300/80",
   },
   rose: {
     wrapper:
-      "bg-rose-500/10 border-rose-500/20 dark:bg-rose-500/10 dark:border-rose-500/20",
-    icon: "text-rose-600 dark:text-rose-400",
+      "bg-rose-500/10 border-rose-500/20 dark:bg-rose-950/40 dark:border-rose-500/20 dark:shadow-[0_0_18px_-10px_rgba(244,63,94,0.35)]",
+    icon: "text-rose-600 dark:text-rose-300 dark:drop-shadow-[0_0_6px_rgba(244,63,94,0.55)]",
     title: "text-slate-900 dark:text-white",
     desc: "text-rose-700/80 dark:text-rose-300/80",
   },
   blue: {
     wrapper:
-      "bg-blue-500/10 border-blue-500/20 dark:bg-blue-500/10 dark:border-blue-500/20",
-    icon: "text-blue-600 dark:text-blue-400",
+      "bg-blue-500/10 border-blue-500/20 dark:bg-blue-950/40 dark:border-blue-500/20 dark:shadow-[0_0_18px_-10px_rgba(59,130,246,0.35)]",
+    icon: "text-blue-600 dark:text-blue-300 dark:drop-shadow-[0_0_6px_rgba(59,130,246,0.55)]",
     title: "text-slate-900 dark:text-white",
     desc: "text-blue-700/80 dark:text-blue-300/80",
   },
@@ -91,7 +91,7 @@ export default function AlertsBanner() {
           <Link
             key={item.id}
             to={item.link}
-            className={`flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md cursor-pointer group ${styles.wrapper}`}
+            className={`flex items-center gap-4 p-4 rounded-md border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md cursor-pointer group ${styles.wrapper}`}
           >
             <Icon
               className={`h-6 w-6 shrink-0 transition-transform group-hover:scale-110 ${styles.icon}`}

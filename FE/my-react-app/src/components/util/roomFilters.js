@@ -1,5 +1,3 @@
-// Cấu hình các bộ lọc phòng trọ dùng chung cho RoomFilterBar và trang tìm phòng.
-// Mỗi option có hàm `test(value)` để trang cha dùng lại khi filter dữ liệu.
 
 export const PRICE_OPTIONS = [
   { value: "all", label: "Tất cả mức giá", test: () => true },

@@ -1,4 +1,4 @@
-from sqlalchemy import select, func, text, or_
+from sqlalchemy import select, func, text, or_, case
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
@@ -304,6 +304,113 @@ def get_landlord_stats(session: Session, landlord_id: UUID) -> dict | None:
         "occupancyRate": occupancy_rate,
     }
 
+
+
+_PALETTE = [
+    {"color": "#6366f1", "bgClass": "bg-indigo-500"},
+    {"color": "#10b981", "bgClass": "bg-emerald-500"},
+    {"color": "#f59e0b", "bgClass": "bg-amber-500"},
+    {"color": "#8b5cf6", "bgClass": "bg-violet-500"},
+    {"color": "#06b6d4", "bgClass": "bg-cyan-500"},
+    {"color": "#ef4444", "bgClass": "bg-red-500"},
+]
+
+
+def get_round_chart_house_effectiveness(
+    session: Session,
+    landlord_id: UUID,
+    billing_month: str | None = None,
+) -> dict | None:
+    if not _has_scope(session, landlord_id, {"LANDLORD"}):
+        return None
+
+    if billing_month is None:
+        billing_month = datetime.now(timezone.utc).strftime("%Y-%m")
+
+    rows = session.execute(
+        select(
+            House.id.label("house_id"),
+            House.name.label("house_name"),
+            func.coalesce(func.sum(Invoice.amountPaid), 0).label("revenue"),
+            func.count(func.distinct(Room.id)).label("total_rooms"),
+            func.count(func.distinct(
+                func.nullif(Room.status, None)
+            )).label("_dummy"),
+        )
+        .select_from(House)
+        .outerjoin(Room, Room.houseId == House.id)
+        .outerjoin(Contract, Contract.roomId == Room.id)
+        .outerjoin(
+            Invoice,
+            (Invoice.contractId == Contract.id) & (Invoice.billingMonth == billing_month),
+        )
+        .where(House.landlord_id == landlord_id)
+        .group_by(House.id, House.name)
+    ).all()
+
+    if not rows:
+        return {"billingMonth": billing_month, "totalRevenue": 0, "slices": []}
+
+    rented_map = {}
+    for r in session.execute(
+        select(Room.houseId, func.count(Room.id))
+        .where(Room.landlordId == landlord_id, Room.status == "RENTED")
+        .group_by(Room.houseId)
+    ).all():
+        rented_map[r[0]] = r[1]
+
+    total_revenue = sum(float(r.revenue or 0) for r in rows)
+    total_rooms_all = sum(r.total_rooms for r in rows)
+
+    if total_revenue == 0:
+        return {
+            "billingMonth": billing_month,
+            "totalRevenue": 0,
+            "totalRooms": total_rooms_all,
+            "slices": [],
+            "message": f"Chưa có doanh thu tháng {billing_month}",
+        }
+
+    slices = []
+    for i, r in enumerate(sorted(rows, key=lambda x: float(x.revenue or 0), reverse=True)):
+        revenue = float(r.revenue or 0)
+
+        rented = rented_map.get(r.house_id, 0)
+        occupancy = round(rented * 100 / r.total_rooms, 1) if r.total_rooms else 0
+        avg_per_room = round(revenue / r.total_rooms, 0) if r.total_rooms else 0
+        palette = _PALETTE[i % len(_PALETTE)]
+
+        slices.append({
+            "houseId": str(r.house_id),
+            "label": r.house_name,
+            "value": revenue,
+            "percent": round(revenue * 100 / total_revenue, 1),
+            "totalRooms": r.total_rooms,
+            "rentedRooms": rented,
+            "occupancyRate": occupancy,
+            "avgPerRoom": avg_per_room,
+            "color": palette["color"],
+            "bgClass": palette["bgClass"],
+        })
+
+    most_effective = max(slices, key=lambda s: s["avgPerRoom"]) if slices else None
+
+    avg_all = total_revenue / total_rooms_all if total_rooms_all else 0
+    for s in slices:
+        s["effectiveness"] = (
+            "HIGH" if s["avgPerRoom"] >= avg_all * 1.3
+            else "LOW" if s["avgPerRoom"] <= avg_all * 0.7
+            else "MEDIUM"
+        )
+
+    return {
+        "billingMonth": billing_month,
+        "totalRevenue": total_revenue,
+        "totalRooms": total_rooms_all,
+        "avgPerRoomAll": round(avg_all, 0),
+        "mostEffective": most_effective,
+        "slices": slices,
+    }
 
 def get_landlord_revenue(session: Session, landlord_id: UUID) -> dict | None:
     if not _has_scope(session, landlord_id, {"LANDLORD"}):

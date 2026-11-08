@@ -17,7 +17,6 @@ const MOCK_ACTIVITIES = [
     description: "P.201 (Nguyễn Văn An) đã thanh toán 2.800.000 đ",
     time: "10 phút trước",
     icon: CreditCard,
-    // Chỉ chứa class màu: Nền 10% - Chữ Light 600 / Dark 400 - Viền ring mờ 20%
     colorClass: "text-emerald-500 dark:text-emerald-400",
   },
   {
@@ -60,8 +59,8 @@ const MOCK_ACTIVITIES = [
 
 export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
   return (
-    <div className="rounded-2xl bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 hover:scale-105 hover:shadow-gray-200/80 dark:hover:shadow-black/40 transition-all duration-300 ease-out flex flex-col justify-between h-full">
-      {/* Header */}
+    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 dark:shadow-[0_0_22px_-16px_rgba(255,255,255,0.12)] hover:scale-105 hover:shadow-gray-200/80 dark:hover:shadow-[0_0_28px_-14px_rgba(255,255,255,0.16)] transition-all duration-300 ease-out flex flex-col justify-between h-full">
+      
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Hoạt động gần đây</h2>
@@ -70,19 +69,19 @@ export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
         <Clock className="h-6 w-6 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
       </div>
 
-      {/* Timeline List */}
+      
       <div className="relative space-y-4 my-2">
-        {/* Timeline vertical track */}
-        {/* <div className="absolute left-[17px] top-2 bottom-2 w-[2px]" /> */}
+        
+        
 
         {activities.map((item) => {
           const IconComponent = item.icon;
           return (
             <div key={item.id} className="relative z-10 flex items-start gap-3.5 group">
-              {/* Icon avatar - Xóa border cứng, bo tròn hoàn toàn rounded-full */}
-              <IconComponent className={`h-5 w-5 shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200 ${item.colorClass}`} strokeWidth={1.6} />
+              
+              <IconComponent className={`h-5 w-5 shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200 dark:[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.25))] ${item.colorClass}`} strokeWidth={1.6} />
 
-              {/* Text info */}
+              
               <div className="flex-1 min-w-0 pt-0.5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-gray-900 dark:text-gray-200 truncate">
@@ -99,7 +98,7 @@ export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
         })}
       </div>
 
-      {/* Footer */}
+      
       <div className="mt-4 pt-3 border-t border-gray-50 dark:border-neutral-800 flex items-center justify-end">
         <button
           type="button"
