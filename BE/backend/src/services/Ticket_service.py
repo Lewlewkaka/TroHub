@@ -13,7 +13,6 @@ from src.models.Image import Image
 
 
 def _avatar_map(session: Session, user_ids) -> dict:
-    """{userId: url ảnh mới nhất} — lấy 1 avatar/user để tránh nhân đôi dòng."""
     ids = [uid for uid in user_ids if uid]
     if not ids:
         return {}
@@ -29,7 +28,6 @@ def _avatar_map(session: Session, user_ids) -> dict:
 
 
 def get_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
-    """Lấy thông tin 1 sự cố theo ID (Tối ưu bằng session.get)"""
     ticket = session.get(Ticket, ticket_id)
     if not ticket:
         return None
@@ -43,7 +41,6 @@ def get_tickets(
     status: Optional[TicketStatus] = None,
     landlord_id: Optional[UUID] = None,
 ) -> List[TicketResponse]:
-    """Lấy danh sách sự cố (có thể lọc theo phòng, người tạo, trạng thái, chủ trọ)"""
     stmt = select(Ticket)
 
     if room_id is not None:
@@ -53,12 +50,12 @@ def get_tickets(
     if status is not None:
         stmt = stmt.where(Ticket.status == status)
     if landlord_id is not None:
-        # Ticket do chính chủ trọ tạo HOẶC thuộc phòng của chủ trọ đó
+
         stmt = stmt.outerjoin(Room, Room.id == Ticket.roomId).where(
             or_(Ticket.createdBy == landlord_id, Room.landlordId == landlord_id)
         )
 
-    # Sắp xếp sự cố mới nhất lên đầu
+
     stmt = stmt.order_by(Ticket.createdAt.desc())
 
     tickets = session.scalars(stmt).all()
@@ -68,7 +65,6 @@ def get_tickets(
 def add_ticket(
     session: Session, ticket_create: TicketCreate, created_by: UUID
 ) -> TicketResponse:
-    """Tạo sự cố mới"""
     ticket = Ticket(**ticket_create.model_dump(), createdBy=created_by)
     session.add(ticket)
     session.commit()
@@ -77,13 +73,12 @@ def add_ticket(
 
 
 def delete_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
-    """Xóa sự cố theo ID"""
     ticket_deleted = session.get(Ticket, ticket_id)
     if not ticket_deleted:
         return None
 
-    # Chụp dữ liệu TRƯỚC khi xóa: sau khi commit object đã bị expire,
-    # đọc lại các field sẽ ném ObjectDeletedError.
+
+
     deleted = TicketResponse.model_validate(ticket_deleted)
 
     session.delete(ticket_deleted)
@@ -96,7 +91,6 @@ def update_ticket(
     ticket_id: UUID,
     new_ticket: TicketUpdate,
 ) -> Optional[TicketResponse]:
-    """Cập nhật thông tin sự cố (chỉ các field được gửi lên)"""
     ticket_updated = session.get(Ticket, ticket_id)
     if not ticket_updated:
         return None
@@ -112,14 +106,12 @@ def update_ticket(
 
 
 def get_landlord_id_of_ticket(session: Session, ticket: Ticket) -> Optional[UUID]:
-    """Lấy landlordId của phòng gắn với ticket (None nếu ticket không gắn phòng)"""
     if not ticket.roomId:
         return None
     return session.scalar(select(Room.landlordId).where(Room.id == ticket.roomId))
 
 
 def user_can_access_ticket(session: Session, ticket: Ticket, user: User) -> bool:
-    """Admin, người tạo, người được giao hoặc chủ trọ của phòng đều xem được"""
     if user.role == "SUPER_ADMIN":
         return True
     if ticket.createdBy == user.id or ticket.assignedTo == user.id:
@@ -128,11 +120,10 @@ def user_can_access_ticket(session: Session, ticket: Ticket, user: User) -> bool
 
 
 def get_admin_tickets_view(session: Session):
-    """Lấy danh sách ticket kèm thông tin người gửi, người nhận và số lượng reply"""
-    # Alias User cho người được giao (người nhận)
+
     Assignee = aliased(User)
 
-    # Đếm số lượng reply cho mỗi ticket (dùng subquery)
+
     reply_count_subq = (
         select(TicketReply.ticketId, func.count(TicketReply.id).label("replyCount"))
         .group_by(TicketReply.ticketId)
@@ -158,7 +149,7 @@ def get_admin_tickets_view(session: Session):
 
     results = session.execute(stmt).all()
 
-    # Lấy avatar của cả người gửi và người nhận trong 1 query
+
     avatars = _avatar_map(
         session,
         {t.createdBy for t, *_ in results} | {t.assignedTo for t, *_ in results},

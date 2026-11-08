@@ -1,86 +1,61 @@
 import React from "react";
-import { DollarSign, Users, ShoppingCart, Eye } from "lucide-react";
+import { Building2, DoorOpen, Percent, Wallet } from "lucide-react";
 import StatCard from "../Dashboard/Stat";
 import RevenueChart from "../Dashboard/Chart";
-import CategoryChart from "../Dashboard/CategoryChart";
-import RecentOrdersTable from "../Dashboard/RecentOrdersTable";
-import ActivityFeed from "../Dashboard/ActivityFeed";
 import QuickActions from "../Dashboard/QuickActions";
 import AlertsBanner from "../Dashboard/AlertsBanner";
+
+const formatCompact = (amount) => {
+  if (!amount) return "0";
+  if (amount >= 1_000_000_000) return (amount / 1_000_000_000).toFixed(1) + "B";
+  if (amount >= 1_000_000) return (amount / 1_000_000).toFixed(1) + "M";
+  if (amount >= 1_000) return (amount / 1_000).toFixed(0) + "K";
+  return String(amount);
+};
+
+const formatPercent = (value) => `${value ?? 0}%`;
 
 export default function Dashboard() {
   return (
     <div className="space-y-6">
-      {/* 0. TẦNG CẢNH BÁO NHANH */}
-      <AlertsBanner />
-
-      {/* 1. TẦNG CARD THỐNG KÊ (4 CỘT BẰNG NHAU) */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Total Revenue"
-          value="$124,563"
-          change="+12.5%"
-          isIncrease={true}
-          icon={DollarSign}
-          lineColor="bg-emerald-500"
-        />
-
-        <StatCard
-          title="Active Users"
-          value="8,549"
-          change="+8.2%"
-          isIncrease={true}
-          icon={Users}
+          title="TỔNG NHÀ"
+          endpoint="/landlord/dashboard/stats"
+          field="totalHouses"
+          icon={Building2}
           lineColor="bg-blue-500"
         />
-
         <StatCard
-          title="Total Orders"
-          value="2,847"
-          change="+15.3%"
-          isIncrease={true}
-          icon={ShoppingCart}
-          lineColor="bg-purple-500"
+          title="PHÒNG ĐANG THUÊ"
+          endpoint="/landlord/dashboard/stats"
+          field="rentedRooms"
+          icon={DoorOpen}
+          lineColor="bg-emerald-500"
         />
-
         <StatCard
-          title="Page Views"
-          value="45,892"
-          change="-2.1%"
-          isIncrease={false}
-          icon={Eye}
+          title="TỶ LỆ LẤP ĐẦY"
+          endpoint="/landlord/dashboard/stats"
+          field="occupancyRate"
+          icon={Percent}
+          lineColor="bg-purple-500"
+          formatter={formatPercent}
+        />
+        <StatCard
+          title="DOANH THU THÁNG"
+          endpoint="/landlord/dashboard/revenue"
+          field="currentMonth"
+          icon={Wallet}
           lineColor="bg-amber-500"
+          formatter={formatCompact}
         />
       </div>
 
-      {/* THAO TÁC NHANH */}
       <QuickActions />
 
-      {/* 2. TẦNG BIỂU ĐỒ (TỶ LỆ 2 : 1) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* <RevenueChart /> (Chiếm 2/3) */}
-        <div className="lg:col-span-2">
-          <RevenueChart />
-        </div>
+      <RevenueChart endpoint="/landlord/dashboard/revenue" />
 
-        {/* <CategoryChart /> (Chiếm 1/3) */}
-        <div className="lg:col-span-1">
-          <CategoryChart />
-        </div>
-      </div>
-
-      {/* 3. TẦNG DỮ LIỆU BẢNG & FEED (TỶ LỆ 2 : 1) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* <RecentOrdersTable /> (Chiếm 2/3) */}
-        <div className="lg:col-span-2">
-          <RecentOrdersTable />
-        </div>
-
-        {/* <ActivityFeed /> (Chiếm 1/3) */}
-        <div className="lg:col-span-1">
-          <ActivityFeed />
-        </div>
-      </div>
+      <AlertsBanner />
     </div>
   );
 }

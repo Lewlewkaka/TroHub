@@ -5,7 +5,7 @@ from src.models.Service import Service
 from uuid import UUID
 
 
-# Lấy thông tin 1 dịch vụ theo id
+
 def get_service(session: Session, service_id: UUID) -> Optional[ServiceResponse]:
     stmt = session.query(Service).where(Service.id == service_id)
     service = session.scalars(stmt).one_or_none()
@@ -14,7 +14,7 @@ def get_service(session: Session, service_id: UUID) -> Optional[ServiceResponse]
     return ServiceResponse.model_validate(service)
 
 
-# Lấy danh sách dịch vụ (có thể lọc theo houseId)
+
 def get_services(session: Session, house_id: Optional[UUID] = None) -> List[ServiceResponse]:
     stmt = session.query(Service)
     if house_id is not None:
@@ -23,7 +23,7 @@ def get_services(session: Session, house_id: Optional[UUID] = None) -> List[Serv
     return [ServiceResponse.model_validate(s) for s in services]
 
 
-# Tạo dịch vụ mới
+
 def add_service(session: Session, service_create: ServiceCreate) -> ServiceResponse:
     service = Service(**service_create.model_dump())
     session.add(service)
@@ -32,7 +32,7 @@ def add_service(session: Session, service_create: ServiceCreate) -> ServiceRespo
     return ServiceResponse.model_validate(service)
 
 
-# Xóa dịch vụ theo id
+
 def delete_service(session: Session, service_id: UUID) -> Optional[ServiceResponse]:
     stmt = session.query(Service).where(Service.id == service_id)
     service_deleted = session.scalars(stmt).one_or_none()
@@ -43,7 +43,7 @@ def delete_service(session: Session, service_id: UUID) -> Optional[ServiceRespon
     return ServiceResponse.model_validate(service_deleted)
 
 
-# Cập nhật dịch vụ theo id
+
 def update_service(
     session: Session,
     service_id: UUID,

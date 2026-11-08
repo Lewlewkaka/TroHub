@@ -31,7 +31,7 @@ class TicketReply(Base):
         nullable=False,
     )
 
-    # Khớp với kiểu enum public."ReplyAuthorRole" trong DB
+
     authorRole: Mapped[ReplyAuthorRole] = mapped_column(
         Enum(ReplyAuthorRole, name="ReplyAuthorRole"), nullable=False
     )
@@ -42,6 +42,6 @@ class TicketReply(Base):
         default=datetime.utcnow, nullable=False
     )
 
-    # Relationships
+
     ticket: Mapped["Ticket"] = relationship(back_populates="replies")
     author: Mapped["User"] = relationship()

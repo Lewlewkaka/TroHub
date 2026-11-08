@@ -29,7 +29,7 @@ export default function StatCard({
   isIncrease = true,
   icon,
   iconColor = "text-neutral-400 dark:text-neutral-300",
-  lineColor = "bg-emerald-500",
+  lineColor = "bg-neutral-500",
   formatter,
 }) {
   const [value, setValue] = useState(initialValue ?? 0);
@@ -52,7 +52,9 @@ export default function StatCard({
       })
       .catch(console.error);
 
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [initialValue, endpoint, field]);
 
   return (
@@ -81,15 +83,25 @@ export default function StatCard({
 
         {change && (
           <div className="mt-2 flex items-center text-xs font-semibold">
-            <span className={isIncrease ? "text-emerald-500 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}>
+            <span
+              className={
+                isIncrease
+                  ? "text-emerald-500 dark:text-emerald-400"
+                  : "text-red-500 dark:text-red-400"
+              }
+            >
               {isIncrease ? "↗" : "↘"} {change}
             </span>
-            <span className="ml-1.5 font-normal text-gray-400 dark:text-gray-500">vs last month</span>
+            <span className="ml-1.5 font-normal text-gray-400 dark:text-gray-500">
+              vs last month
+            </span>
           </div>
         )}
       </div>
 
-      <div className={`absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl ${lineColor}`} />
+      <div
+        className={`absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl ${lineColor}`}
+      />
     </div>
   );
 }

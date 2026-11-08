@@ -5,7 +5,7 @@ from src.models.Invoice import Invoice
 from uuid import UUID
 
 
-# Lấy thông tin 1 hóa đơn theo id
+
 def get_invoice(session: Session, invoice_id: UUID) -> Optional[InvoiceResponse]:
     stmt = session.query(Invoice).where(Invoice.id == invoice_id)
     invoice = session.scalars(stmt).one_or_none()
@@ -14,7 +14,7 @@ def get_invoice(session: Session, invoice_id: UUID) -> Optional[InvoiceResponse]
     return InvoiceResponse.model_validate(invoice)
 
 
-# Lấy danh sách hóa đơn (có thể lọc theo contractId hoặc billingMonth)
+
 def get_invoices(
     session: Session,
     contract_id: Optional[UUID] = None,
@@ -29,7 +29,7 @@ def get_invoices(
     return [InvoiceResponse.model_validate(inv) for inv in invoices]
 
 
-# Tạo hóa đơn mới
+
 def add_invoice(session: Session, invoice_create: InvoiceCreate) -> InvoiceResponse:
     invoice = Invoice(**invoice_create.model_dump())
     session.add(invoice)
@@ -38,7 +38,7 @@ def add_invoice(session: Session, invoice_create: InvoiceCreate) -> InvoiceRespo
     return InvoiceResponse.model_validate(invoice)
 
 
-# Xóa hóa đơn theo id
+
 def delete_invoice(session: Session, invoice_id: UUID) -> Optional[InvoiceResponse]:
     stmt = session.query(Invoice).where(Invoice.id == invoice_id)
     invoice_deleted = session.scalars(stmt).one_or_none()
@@ -49,7 +49,7 @@ def delete_invoice(session: Session, invoice_id: UUID) -> Optional[InvoiceRespon
     return InvoiceResponse.model_validate(invoice_deleted)
 
 
-# Cập nhật hóa đơn theo id
+
 def update_invoice(
     session: Session,
     invoice_id: UUID,

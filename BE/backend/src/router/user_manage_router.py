@@ -10,9 +10,9 @@ from src.services import User_manage_service
 router = APIRouter(prefix="/admin/user", tags=["UserManage"])
 
 
-# ⚠️ QUAN TRỌNG: /list phải khai báo TRƯỚC /{user_id}
-# Nếu không, FastAPI sẽ match /admin/user/list thành /admin/user/{user_id="list"}
-# → crash vì "list" không phải UUID
+
+
+
 @router.get("/list")
 def list_users(
     type: str = Query("TENANT"),
@@ -34,7 +34,7 @@ def get_user_detail_endpoint(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("SUPER_ADMIN")),
 ):
-    # Validate format UUID trước — tránh db.get() crash DataError
+
     try:
         UUID(user_id)
     except ValueError:
@@ -61,7 +61,7 @@ def update_user_status_endpoint(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    # Không cho admin tự khóa chính mình
+
     if str(user.id) == str(current_user.id):
         raise HTTPException(status_code=400, detail="Không thể tự khóa chính mình")
 

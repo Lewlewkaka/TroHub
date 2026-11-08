@@ -20,9 +20,8 @@ def create_new_request(
     landlord_id: UUID,
     room_id: UUID,
 ) -> NotificationResponse:
-    """Tenant bấm 'đặt phòng' → tạo thông báo cho landlord."""
 
-    # --- 1. Validate ---
+
     tenant = session.get(User, tenant_id)
     if tenant is None:
         raise ValueError(f"Tenant {tenant_id} không tồn tại")
@@ -38,12 +37,12 @@ def create_new_request(
     if room.landlordId != landlord_id:
         raise ValueError(f"Phòng '{room.name}' không thuộc landlord này")
 
-    # Bắt buộc phòng còn trống mới cho đặt
+
     room_status = room.status.value if hasattr(room.status, "value") else str(room.status)
     if room_status != "EMPTY":
         raise ValueError(f"Phòng '{room.name}' hiện không còn trống (status={room_status})")
 
-    # --- 2. Build notification ---
+
     notification_create = NotificationCreate(
         title="Yêu cầu đặt phòng mới",
         content=(
@@ -55,7 +54,7 @@ def create_new_request(
         receiverId=landlord_id,
     )
 
-    # --- 3. Gửi (sender = tenant) ---
+
     return add_notification(
         session=session,
         notification_create=notification_create,

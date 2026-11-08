@@ -13,9 +13,8 @@ from src.models.Package import Package
 from src.models.Image import Image
 
 
-# hàm helper
+
 def _batch_avatar_map(session: Session, user_ids: list) -> dict:
-    """{str(userId): url ảnh mới nhất}"""
     if not user_ids:
         return {}
     rows = session.execute(
@@ -30,7 +29,6 @@ def _batch_avatar_map(session: Session, user_ids: list) -> dict:
 
 
 def _batch_paid_contract_ids(session: Session, contract_ids: list, month: str) -> set:
-    """Set các contractId đã có invoice PAID trong tháng."""
     if not contract_ids:
         return set()
     rows = session.scalars(
@@ -46,7 +44,6 @@ def _batch_paid_contract_ids(session: Session, contract_ids: list, month: str) -
 
 
 def _batch_house_counts(session: Session, landlord_ids: list) -> dict:
-    """{str(landlordId): số House}"""
     if not landlord_ids:
         return {}
     rows = session.execute(
@@ -58,7 +55,6 @@ def _batch_house_counts(session: Session, landlord_ids: list) -> dict:
 
 
 def _batch_package_names(session: Session, landlord_ids: list) -> dict:
-    """{str(landlordId): tên gói ACTIVE}"""
     if not landlord_ids:
         return {}
     rows = session.execute(
@@ -72,7 +68,7 @@ def _batch_package_names(session: Session, landlord_ids: list) -> dict:
     return {str(lid): name for lid, name in rows}
 
 
-# hàm chính
+
 def get_all_active_users(session: Session) -> list:
     current_month = func.to_char(func.now(), 'YYYY-MM')
 
@@ -93,9 +89,9 @@ def get_all_active_users(session: Session) -> list:
         .where(User.status == "ACTIVE", User.role == "TENANT")
         .order_by(User.createdAt.desc())
     )
-    tenant_rows = session.execute(tenant_stmt).mappings().all() # ra 1 dict phẳng luôn
+    tenant_rows = session.execute(tenant_stmt).mappings().all()
 
-    # --- Tenant (chưa có paymentStatus, chưa có avatar) ---
+
     unique_tenants = {}
     for r in tenant_rows:
         if r.id not in unique_tenants:
@@ -105,7 +101,7 @@ def get_all_active_users(session: Session) -> list:
                 "roomName": r.roomName, "capacity": r.capacity,
                 "houseName": r.houseName, "categoryName": r.categoryName,
                 "startDate": r.startDate.isoformat() if r.startDate else None,
-                "_contractId": r.contractId,   # tạm, dùng cho batch paid
+                "_contractId": r.contractId,
             }
 
     landlords = session.scalars(
@@ -114,7 +110,7 @@ def get_all_active_users(session: Session) -> list:
         .order_by(User.createdAt.desc())
     ).all()
 
-    # --- Batch 1: paymentStatus cho tenant ---
+
     contract_ids = [t["_contractId"] for t in unique_tenants.values() if t["_contractId"]]
     paid_set = _batch_paid_contract_ids(session, contract_ids, current_month)
 
@@ -124,7 +120,7 @@ def get_all_active_users(session: Session) -> list:
         t["paymentStatus"] = "PAID" if cid and str(cid) in paid_set else "UNPAID"
         result.append(t)
 
-    # --- Batch 2: house_count + package cho landlord ---
+
     landlord_ids = [u.id for u in landlords]
     house_counts = _batch_house_counts(session, landlord_ids)
     pkg_names = _batch_package_names(session, landlord_ids)
@@ -132,10 +128,10 @@ def get_all_active_users(session: Session) -> list:
     for u in landlords:
         uid = str(u.id)
         result.append({
-            "id": uid, 
-            "name": u.name, 
-            "phone": u.phone or "Chưa có", 
-            "email": u.email, 
+            "id": uid,
+            "name": u.name,
+            "phone": u.phone or "Chưa có",
+            "email": u.email,
             "role": "LANDLORD",
             "roomName": None, "capacity": None,
             "houseName": f"{house_counts.get(uid, 0)} dãy trọ",
@@ -143,7 +139,7 @@ def get_all_active_users(session: Session) -> list:
             "startDate": None, "paymentStatus": "PAID",
         })
 
-    # --- Batch 3: avatar toàn bộ ---
+
     avatar_map = _batch_avatar_map(session, list(unique_tenants.keys()) + landlord_ids)
     for item in result:
         item["avatar"] = avatar_map.get(item["id"])
@@ -194,12 +190,12 @@ def get_pending_users(session: Session) -> list:
     } for u in users]
 
 def get_user_detail(session: Session, user_id: str):
-    # Lấy user theo id (nhanh vì dùng PK)
+
     user = session.get(User, user_id)
     if user is None:
         return None
 
-    # Lấy avatar — ảnh mới nhất trong bảng Image (query riêng vì Image là bảng phụ)
+
     avatar = session.scalar(
         select(Image.url)
         .where(Image.userId == user.id)
@@ -207,9 +203,9 @@ def get_user_detail(session: Session, user_id: str):
         .limit(1)
     )
 
-    # Khung detail mặc định — luôn có 5 key để FE không phải check null mỗi chỗ.
-    # Mặc định contract=None, houses=[], invoices=[], paymentStatus="UNPAID".
-    # Sau đó tùy role mà điền vào.
+
+
+
     detail = {
         "user": {
             "id": str(user.id), "name": user.name, "email": user.email,
@@ -228,9 +224,9 @@ def get_user_detail(session: Session, user_id: str):
         "paymentStatus": "UNPAID",
     }
 
-    # ============ TENANT ============
-    # Nếu là khách thuê: tìm hợp đồng đang active + phòng + nhà + chủ trọ + loại phòng
-    # trong 1 query (multi-entity select — trả về tuple 5 object cùng lúc).
+
+
+
     if user.role == "TENANT":
         row = session.execute(
             select(Contract, Room, House, RoomCategory, User)
@@ -238,13 +234,13 @@ def get_user_detail(session: Session, user_id: str):
             .join(ContractTenant, ContractTenant.contractId == Contract.id)
             .join(Room, Room.id == Contract.roomId)
             .join(House, House.id == Room.houseId)
-            .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)  # LEFT vì category có thể null
-            .join(User, User.id == House.landlord_id)                     # User thứ 2 = chủ trọ
+            .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
+            .join(User, User.id == House.landlord_id)
             .where(ContractTenant.tenantId == user.id, Contract.isActive == True)
             .limit(1)
         ).first()
 
-        # Nếu tìm được hợp đồng → đổ data vào detail
+
         if row:
             contract, room, house, category, landlord = row
 
@@ -268,7 +264,7 @@ def get_user_detail(session: Session, user_id: str):
                 },
             }
 
-            # Lấy tất cả hóa đơn của hợp đồng này, mới nhất trước
+
             invoices = session.scalars(
                 select(Invoice)
                 .where(Invoice.contractId == contract.id)
@@ -284,10 +280,10 @@ def get_user_detail(session: Session, user_id: str):
                 "createdAt": inv.createdAt.isoformat() if inv.createdAt else None,
             } for inv in invoices]
 
-            # Xác định paymentStatus của tháng hiện tại:
-            # - Không có hóa đơn tháng này → giữ UNPAID
-            # - Có hóa đơn status = PAID → đổi thành PAID
-            # - Có hóa đơn nhưng PARTIAL/UNPAID → vẫn UNPAID (vì chưa đóng đủ)
+
+
+
+
             current_month = session.scalar(select(func.to_char(func.now(), 'YYYY-MM')))
             current_inv = None
             for inv in detail["invoices"]:
@@ -297,43 +293,43 @@ def get_user_detail(session: Session, user_id: str):
             if current_inv and current_inv["status"] == "PAID":
                 detail["paymentStatus"] = "PAID"
 
-    # ============ LANDLORD ============
-    # Nếu là chủ trọ: lấy danh sách dãy trọ + đếm số phòng của mỗi dãy.
-    # Lý do phải làm 2 bước: bảng House không có cột "roomCount",
-    # muốn biết mỗi nhà có bao nhiêu phòng phải đếm từ bảng Room.
+
+
+
+
     elif user.role == "LANDLORD":
-        # Bước 1: Lấy tất cả dãy trọ của chủ này (mới nhất trước).
-        # Lúc này mỗi House chưa có thông tin số phòng.
+
+
         houses = session.scalars(
             select(House)
             .where(House.landlord_id == user.id)
             .order_by(House.createdAt.desc())
         ).all()
 
-        # Bước 2: Đếm số phòng cho TẤT CẢ dãy trọ trong 1 query duy nhất
-        # (thay vì loop từng nhà rồi query riêng = N+1).
-        # Kết quả SQL: SELECT houseId, count(*) FROM Room
-        #              WHERE houseId IN (...) GROUP BY houseId
-        # → trả về [(houseId_1, 5), (houseId_2, 3), ...]
-        house_ids = [h.id for h in houses]
-        count_map = {}   # {str(houseId): số phòng}
 
-        if house_ids:   # guard: nếu chưa có nhà nào thì bỏ qua, tránh SQL "IN ()" bị lỗi
+
+
+
+
+        house_ids = [h.id for h in houses]
+        count_map = {}
+
+        if house_ids:
             counts = session.execute(
                 select(Room.houseId, func.count())
                 .where(Room.houseId.in_(house_ids))
                 .group_by(Room.houseId)
             ).all()
 
-            # Gom kết quả thành dict để tra cứu O(1) ở bước 3.
-            # Ép str vì house.id là UUID object, còn khi tra sẽ dùng str(h.id).
+
+
             for house_id, room_count in counts:
                 count_map[str(house_id)] = room_count
 
-        # Bước 3: Ghép houses + count_map thành list kết quả.
-        # Với mỗi house, tạo dict và tra số phòng từ count_map.
-        # Dùng .get(key, 0) vì nhà chưa có phòng nào sẽ không xuất hiện
-        # trong count_map (do GROUP BY bỏ qua) → trả 0 thay vì crash KeyError.
+
+
+
+
         detail["houses"] = [{
             "id": str(h.id),
             "name": h.name,

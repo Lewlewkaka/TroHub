@@ -41,7 +41,7 @@ def get_one_user(
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ):
-    # Chỉ admin HOẶC chính user đó mới được xem
+
     if current_user.role != "SUPER_ADMIN" and str(current_user.id) != str(user_id):
         raise HTTPException(403, "Không có quyền xem user này")
 

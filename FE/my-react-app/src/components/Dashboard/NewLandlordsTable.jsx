@@ -24,7 +24,7 @@ export default function NewLandlordsTable() {
     if (!token) return;
 
     try {
-      const response = await fetch("http://localhost:8000/dashboard/admin/pending-landlords", {
+      const response = await fetch("http://localhost:8000/admin/dashboard/pending-landlords", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const res = await response.json();

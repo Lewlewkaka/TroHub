@@ -8,7 +8,7 @@ from src.schema.notification import NotificationCreate, NotificationResponse
 from src.models.Notification import Notification
 
 
-# Lấy thông tin 1 thông báo theo id
+
 def get_notification(session: Session, notification_id: UUID) -> Optional[NotificationResponse]:
     notif = session.get(Notification, notification_id)
     if notif is None:
@@ -16,7 +16,7 @@ def get_notification(session: Session, notification_id: UUID) -> Optional[Notifi
     return NotificationResponse.model_validate(notif)
 
 
-# Lấy danh sách thông báo (có thể lọc theo người nhận receiverId hoặc trạng thái đã đọc isRead)
+
 def get_notifications(
     session: Session,
     receiver_id: Optional[UUID] = None,
@@ -31,7 +31,7 @@ def get_notifications(
     return [NotificationResponse.model_validate(n) for n in notifs]
 
 
-# Tạo thông báo mới
+
 def add_notification(
     session: Session,
     notification_create: NotificationCreate,
@@ -44,13 +44,13 @@ def add_notification(
     return NotificationResponse.model_validate(notif)
 
 
-# Xóa thông báo theo id
+
 def delete_notification(session: Session, notification_id: UUID) -> Optional[NotificationResponse]:
     notif_deleted = session.get(Notification, notification_id)
     if notif_deleted is None:
         return None
 
-    # Snapshot TRƯỚC khi xóa: sau commit object bị expire, đọc lại field sẽ ném ObjectDeletedError
+
     deleted = NotificationResponse.model_validate(notif_deleted)
 
     session.delete(notif_deleted)
@@ -58,7 +58,7 @@ def delete_notification(session: Session, notification_id: UUID) -> Optional[Not
     return deleted
 
 
-# Cập nhật thông báo theo id
+
 def update_notification(
     session: Session,
     notification_id: UUID,

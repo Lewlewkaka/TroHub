@@ -36,7 +36,7 @@ class Ticket(Base):
         default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
     )
 
-    # Quan hệ 1-n với TicketReply (xóa ticket thì xóa luôn reply)
+
     replies: Mapped[List["TicketReply"]] = relationship(
         back_populates="ticket",
         cascade="all, delete-orphan",

@@ -18,7 +18,7 @@ class TicketReplyCreate(BaseModel):
         return value
 
 
-# Schema trả về cho FE
+
 class TicketReplyResponse(BaseModel):
     id: UUID
     ticketId: UUID

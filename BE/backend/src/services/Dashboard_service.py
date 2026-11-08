@@ -1,8 +1,11 @@
-from sqlalchemy import select, func, text
+from sqlalchemy import select, func, text, or_
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
+
+from src.models.Invoice import Invoice
+from src.models.Enum import InvoiceStatus
 from src.models.User import User
 from src.models.Room import Room
 from src.models.Ticket import Ticket
@@ -10,14 +13,23 @@ from src.models.Subcription import Subscription
 from src.models.Subcription_payment import SubscriptionPayment
 from src.models.House import House
 from src.models.Package import Package
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
+
+def _get_role(session: Session, user_id: UUID | None) -> str | None:
+    if not user_id:
+        return None
+    return session.scalar(select(User.role).where(User.id == user_id))
 
 
-def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict:
-    """
-    Chỉ trả 3 số cho banner alerts.
-    Response: { pendingLandlords, openTickets, expiringSubscriptions }
-    Dùng cho endpoint: GET /admin/dashboard/alerts
-    """
+def _has_scope(session: Session, user_id: UUID | None, allowed_roles: set[str]) -> bool:
+    return _get_role(session, user_id) in allowed_roles
+
+
+def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict | None:
+    if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
+        return None
+
     now = datetime.utcnow()
     seven_days = now + timedelta(days=7)
     pending_landlords = session.scalar(
@@ -51,8 +63,10 @@ def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict:
     }
 
 
-def get_revenue_chart(session: Session) -> list:
-    """Doanh thu 6 tháng gần đây"""
+def get_revenue_chart(session: Session, admin_id: UUID) -> list | None:
+    if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
+        return None
+
     rows = session.execute(
         select(
             func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM').label('month'),
@@ -67,7 +81,7 @@ def get_revenue_chart(session: Session) -> list:
     ).all()
     return [
         {
-            "month": f"T{int(r.month.split('-')[1])}",  # "2026-10" → "T10"
+            "month": f"T{int(r.month.split('-')[1])}",
             "revenue": round(float(r.revenue or 0) / 1_000_000, 1),
             "expenses": round(float(r.revenue or 0) / 1_000_000 * 0.6, 1),
         }
@@ -75,8 +89,10 @@ def get_revenue_chart(session: Session) -> list:
     ]
 
 
-def get_categoryChart_admin(session: Session) -> list:
-    """Phân bố landlord theo gói — dùng cho donut chart"""
+def get_categoryChart_admin(session: Session, admin_id: UUID) -> list | None:
+    if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
+        return None
+
     rows = session.execute(
         select(
             Package.name.label("label"),
@@ -90,9 +106,9 @@ def get_categoryChart_admin(session: Session) -> list:
         .group_by(Package.id, Package.name)
         .order_by(Package.price)
     ).all()
-    # Tính tổng để tính phần trăm
-    total = sum(r.count for r in rows) or 1  # Tránh chia 0
-    # Map màu theo gói
+
+    total = sum(r.count for r in rows) or 1
+
     COLORS = {
         "Gói Cơ Bản":    {"color": "#6366f1", "bgClass": "bg-indigo-500"},
         "Gói Pro":       {"color": "#10b981", "bgClass": "bg-emerald-500"},
@@ -110,21 +126,23 @@ def get_categoryChart_admin(session: Session) -> list:
     ]
 
 
-def get_dashboard_stat(session: Session, admin_id: UUID) -> dict:
+def get_dashboard_stat(session: Session, admin_id: UUID) -> dict | None:
+    if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
+        return None
+
     total_landlord = session.scalar(
         select(func.count()).select_from(User)
         .where(User.role == "LANDLORD", User.status == "ACTIVE")
     ) or 0
-    
+
     total_tenant = session.scalar(
         select(func.count()).select_from(User)
         .where(User.role == "TENANT", User.status == "ACTIVE")
     ) or 0
-    
+
     total_room = session.scalar(
         select(func.count()).select_from(Room)
     ) or 0
-    
 
     now = datetime.now()
     monthly_revenue = session.scalar(
@@ -143,7 +161,10 @@ def get_dashboard_stat(session: Session, admin_id: UUID) -> dict:
         "monthlyRevenue": float(monthly_revenue),
     }
 
-def get_PendingLandlord(session: Session) -> dict:
+def get_PendingLandlord(session: Session, admin_id: UUID) -> dict | None:
+    if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
+        return None
+
     pending_landlords = session.scalars(
         select(User)
         .where(User.role == "LANDLORD", User.status == "PENDING")
@@ -151,15 +172,15 @@ def get_PendingLandlord(session: Session) -> dict:
         .limit(5)
     ).all()
 
-    # Biến đổi danh sách Object User thành danh sách Dict
+
     data = [
         {
             "id": str(user.id),
-            "name": user.name or "Chủ trọ",        # Sửa thành user.name
+            "name": user.name or "Chủ trọ",
             "email": user.email,
-            "phone": user.phone or "Chưa cập nhật", # Sửa thành user.phone
+            "phone": user.phone or "Chưa cập nhật",
             "package": "Chưa đăng ký",
-            "time": str(user.createdAt) if user.createdAt else "Mới đây", # Ép kiểu chuỗi cho an toàn 100%
+            "time": str(user.createdAt) if user.createdAt else "Mới đây",
             "status": user.status,
         }
         for user in pending_landlords
@@ -170,92 +191,77 @@ def get_PendingLandlord(session: Session) -> dict:
         "data": data
     }
 
-# ============================================================
-# ADMIN DASHBOARD (FULL) — endpoint /dashboard
-# ============================================================
-def get_admin_dashboard(session: Session, admin_id: UUID) -> dict:
-    now = datetime.utcnow()
-    seven_days = now + timedelta(days=7)
 
-    # Alerts
-    pending_landlords = session.scalar(
-        select(func.count()).select_from(User)
-        .where(User.role == "LANDLORD", User.status == "PENDING")
-    ) or 0
+def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
+    if not _has_scope(session, landlord_id, {"LANDLORD"}):
+        return None
+
+    now = datetime.now(timezone.utc)
+    in_30_days = now + timedelta(days=30)
+
     open_tickets = session.scalar(
-        select(func.count()).select_from(Ticket)
-        .where(Ticket.status == "OPEN", Ticket.assignedTo == admin_id)
-    ) or 0
-    expiring_subs = session.scalar(
-        select(func.count()).select_from(Subscription)
+        select(func.count())
+        .select_from(Ticket)
+        .outerjoin(Room, Room.id == Ticket.roomId)
         .where(
-            Subscription.status == "ACTIVE",
-            Subscription.endDate <= seven_days,
-            Subscription.endDate >= now,
+            Ticket.status == "OPEN",
+            or_(
+                Ticket.assignedTo == landlord_id,
+                Room.landlordId == landlord_id,
+            ),
         )
     ) or 0
 
-    # Stats
-    total_landlords = session.scalar(
-        select(func.count()).select_from(User)
-        .where(User.role == "LANDLORD", User.status == "ACTIVE")
-    ) or 0
-    total_tenants = session.scalar(
-        select(func.count()).select_from(User)
-        .where(User.role == "TENANT", User.status == "ACTIVE")
-    ) or 0
-    total_rooms = session.scalar(select(func.count()).select_from(Room)) or 0
-
-    monthly_revenue = session.scalar(
-        select(func.coalesce(func.sum(SubscriptionPayment.amount), 0))
+    unpaid_count = session.scalar(
+        select(func.count())
+        .select_from(Invoice)
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(Room, Room.id == Contract.roomId)
         .where(
-            SubscriptionPayment.status == "COMPLETED",
-            func.date_trunc("month", SubscriptionPayment.paymentDate)
-                == func.date_trunc("month", func.now()),
+            Room.landlordId == landlord_id,
+            Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
         )
     ) or 0
 
-    # Landlord chờ duyệt (5 cái mới)
-    recent_landlords_rows = session.scalars(
-        select(User)
-        .where(User.role == "LANDLORD", User.status == "PENDING")
-        .order_by(User.createdAt.desc())
-        .limit(5)
-    ).all()
+    unpaid_amount = session.scalar(
+        select(func.coalesce(
+            func.sum(Invoice.totalAmount - Invoice.amountPaid), 0
+        ))
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .where(
+            Room.landlordId == landlord_id,
+            Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
+        )
+    ) or 0
+
+    expiring_contracts = session.scalar(
+        select(func.count())
+        .select_from(Contract)
+        .join(Room, Room.id == Contract.roomId)
+        .where(
+            Room.landlordId == landlord_id,
+            Contract.isActive == True,
+            Contract.endDate >= now,
+            Contract.endDate <= in_30_days,
+        )
+    ) or 0
 
     return {
-        "role": "SUPER_ADMIN",
-        "alerts": {
-            "pendingLandlords": pending_landlords,
-            "openTickets": open_tickets,
-            "expiringSubscriptions": expiring_subs,
-        },
-        "stats": {
-            "totalLandlords": total_landlords,
-            "totalTenants": total_tenants,
-            "totalRooms": total_rooms,
-            "monthlyRevenue": float(monthly_revenue),
-        },
-        "recentLandlords": [
-            {
-                "id": str(u.id),
-                "name": u.name,
-                "email": u.email,
-                "phone": u.phone,
-                "createdAt": u.createdAt.isoformat() if u.createdAt else None,
-            }
-            for u in recent_landlords_rows
-        ],
+        "openTickets": open_tickets,
+        "unpaidInvoices": unpaid_count,
+        "unpaidAmount": float(unpaid_amount),
+        "expiringContracts": expiring_contracts,
     }
 
 
-# ============================================================
-# LANDLORD DASHBOARD
-# ============================================================
-def get_landlord_dashboard(session: Session, landlord_id: UUID) -> dict:
+def get_landlord_stats(session: Session, landlord_id: UUID) -> dict | None:
+    if not _has_scope(session, landlord_id, {"LANDLORD"}):
+        return None
+
     total_houses = session.scalar(
         select(func.count()).select_from(House)
-        .where(House.landlordId == landlord_id)
+        .where(House.landlord_id == landlord_id)
     ) or 0
 
     total_rooms = session.scalar(
@@ -276,9 +282,6 @@ def get_landlord_dashboard(session: Session, landlord_id: UUID) -> dict:
         .where(Room.landlordId == landlord_id, Room.status == "MAINTENANCE")
     ) or 0
 
-    from src.models.Contract import Contract
-    from src.models.Contract_tenant import ContractTenant
-
     total_tenants = session.scalar(
         select(func.count(func.distinct(ContractTenant.tenantId)))
         .select_from(ContractTenant)
@@ -287,60 +290,63 @@ def get_landlord_dashboard(session: Session, landlord_id: UUID) -> dict:
         .where(Room.landlordId == landlord_id, Contract.isActive == True)
     ) or 0
 
-    open_tickets = session.scalar(
-        select(func.count()).select_from(Ticket)
-        .where(Ticket.assignedTo == landlord_id, Ticket.status == "OPEN")
-    ) or 0
+    occupancy_rate = (
+        round(rented_rooms / total_rooms * 100, 1) if total_rooms else 0
+    )
 
     return {
-        "role": "LANDLORD",
-        "alerts": {
-            "openTickets": open_tickets,
-            "unpaidInvoices": 0,
-            "expiringContracts": 0,
-        },
-        "stats": {
-            "totalHouses": total_houses,
-            "totalRooms": total_rooms,
-            "rentedRooms": rented_rooms,
-            "emptyRooms": empty_rooms,
-            "maintenanceRooms": maintenance_rooms,
-            "totalTenants": total_tenants,
-        },
-        "occupancy": {
-            "rate": round(rented_rooms / total_rooms * 100, 0) if total_rooms else 0,
-            "rented": rented_rooms,
-            "empty": empty_rooms,
-            "maintenance": maintenance_rooms,
-        },
+        "totalHouses": total_houses,
+        "totalRooms": total_rooms,
+        "rentedRooms": rented_rooms,
+        "emptyRooms": empty_rooms,
+        "maintenanceRooms": maintenance_rooms,
+        "totalTenants": total_tenants,
+        "occupancyRate": occupancy_rate,
     }
 
-def get_tenant_dashboard(session: Session, tenant_id: UUID) -> dict:
-    """
-    Dashboard cho tenant:
-    - Số ticket đang mở
-    - Thông tin hợp đồng hiện tại
-    """
-    from src.models.Contract import Contract
-    from src.models.Contract_tenant import ContractTenant
 
-    # Đếm ticket của tenant đang OPEN/IN_PROGRESS
-    open_tickets = session.scalar(
-        select(func.count()).select_from(Ticket)
+def get_landlord_revenue(session: Session, landlord_id: UUID) -> dict | None:
+    if not _has_scope(session, landlord_id, {"LANDLORD"}):
+        return None
+
+    now = datetime.now(timezone.utc)
+    current_month = now.strftime("%Y-%m")
+    six_months_ago = (now - timedelta(days=183)).strftime("%Y-%m")
+
+    monthly_revenue = session.scalar(
+        select(func.coalesce(func.sum(Invoice.amountPaid), 0))
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(Room, Room.id == Contract.roomId)
         .where(
-            Ticket.createdBy == tenant_id,
-            Ticket.status.in_(["OPEN", "IN_PROGRESS"]),
+            Room.landlordId == landlord_id,
+            Invoice.billingMonth == current_month,
         )
     ) or 0
 
+    rows = session.execute(
+        select(
+            Invoice.billingMonth.label("month"),
+            func.coalesce(func.sum(Invoice.amountPaid), 0).label("revenue"),
+        )
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .where(
+            Room.landlordId == landlord_id,
+            Invoice.billingMonth >= six_months_ago,
+        )
+        .group_by(Invoice.billingMonth)
+        .order_by(Invoice.billingMonth)
+    ).all()
+
     return {
-        "role": "TENANT",
-        "alerts": {
-            "openTickets": open_tickets,
-            "unpaidInvoices": 0,  # TODO: query Invoice UNPAID
-        },
-        "stats": {
-            "monthlyRent": 0,     # TODO: query từ Contract
-            "deposit": 0,          # TODO
-        },
+        "currentMonth": float(monthly_revenue),
+        "billingMonth": current_month,
+        "chart": [
+            {
+                "month": f"T{int(row.month.split('-')[1])}",
+                "revenue": round(float(row.revenue or 0) / 1_000_000, 1),
+                "expenses": 0,
+            }
+            for row in rows
+        ],
     }

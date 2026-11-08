@@ -15,7 +15,7 @@ function fetchCategoryChart(token) {
   if (chartCache) return Promise.resolve(chartCache);
   if (chartPromise) return chartPromise;
 
-  chartPromise = fetch("http://localhost:8000/dashboard/admin/categorychart", {
+  chartPromise = fetch("http://localhost:8000/admin/dashboard/categorychart", {
     headers: { Authorization: `Bearer ${token}` },
   })
     .then((r) => {

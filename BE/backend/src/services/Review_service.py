@@ -5,7 +5,7 @@ from src.models.Review import Review
 from uuid import UUID
 
 
-# Lấy thông tin 1 đánh giá theo id
+
 def get_review(session: Session, review_id: UUID) -> Optional[ReviewResponse]:
     stmt = session.query(Review).where(Review.id == review_id)
     review = session.scalars(stmt).one_or_none()
@@ -14,7 +14,7 @@ def get_review(session: Session, review_id: UUID) -> Optional[ReviewResponse]:
     return ReviewResponse.model_validate(review)
 
 
-# Lấy danh sách đánh giá (có thể lọc theo roomId hoặc houseId)
+
 def get_reviews(
     session: Session,
     room_id: Optional[UUID] = None,
@@ -32,7 +32,7 @@ def get_reviews(
     return [ReviewResponse.model_validate(r) for r in reviews]
 
 
-# Thêm đánh giá mới (gắn tenantId)
+
 def add_review(
     session: Session,
     review_create: ReviewCreate,
@@ -45,7 +45,7 @@ def add_review(
     return ReviewResponse.model_validate(review)
 
 
-# Xóa đánh giá theo id
+
 def delete_review(session: Session, review_id: UUID) -> Optional[ReviewResponse]:
     stmt = session.query(Review).where(Review.id == review_id)
     review_deleted = session.scalars(stmt).one_or_none()
@@ -56,7 +56,7 @@ def delete_review(session: Session, review_id: UUID) -> Optional[ReviewResponse]
     return ReviewResponse.model_validate(review_deleted)
 
 
-# Cập nhật đánh giá theo id
+
 def update_review(
     session: Session,
     review_id: UUID,

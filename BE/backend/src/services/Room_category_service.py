@@ -5,7 +5,7 @@ from src.models.RoomCategory import RoomCategory
 from uuid import UUID
 
 
-# Lấy thông tin 1 loại phòng theo id
+
 def get_room_category(session: Session, category_id: UUID) -> Optional[RoomCategoryResponse]:
     stmt = session.query(RoomCategory).where(RoomCategory.id == category_id)
     category = session.scalars(stmt).one_or_none()
@@ -14,7 +14,7 @@ def get_room_category(session: Session, category_id: UUID) -> Optional[RoomCateg
     return RoomCategoryResponse.model_validate(category)
 
 
-# Lấy danh sách loại phòng (có thể lọc theo chủ trọ landlord_id)
+
 def get_room_categories(
     session: Session,
     landlord_id: Optional[UUID] = None,
@@ -26,7 +26,7 @@ def get_room_categories(
     return [RoomCategoryResponse.model_validate(c) for c in categories]
 
 
-# Thêm loại phòng mới
+
 def add_room_category(
     session: Session,
     category_create: RoomCategoryCreate,
@@ -39,7 +39,7 @@ def add_room_category(
     return RoomCategoryResponse.model_validate(category)
 
 
-# Xóa loại phòng theo id
+
 def delete_room_category(session: Session, category_id: UUID) -> Optional[RoomCategoryResponse]:
     stmt = session.query(RoomCategory).where(RoomCategory.id == category_id)
     category_deleted = session.scalars(stmt).one_or_none()
@@ -50,7 +50,7 @@ def delete_room_category(session: Session, category_id: UUID) -> Optional[RoomCa
     return RoomCategoryResponse.model_validate(category_deleted)
 
 
-# Cập nhật loại phòng theo id
+
 def update_room_category(
     session: Session,
     category_id: UUID,

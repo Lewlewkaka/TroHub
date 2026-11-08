@@ -6,7 +6,7 @@ from src.models.Contract_tenant import ContractTenant
 from uuid import UUID
 
 
-# Lấy thông tin 1 hợp đồng theo id
+
 def get_contract(session: Session, contract_id: UUID) -> Optional[ContractResponse]:
     stmt = session.query(Contract).where(Contract.id == contract_id)
     contract = session.scalars(stmt).one_or_none()
@@ -15,7 +15,7 @@ def get_contract(session: Session, contract_id: UUID) -> Optional[ContractRespon
     return ContractResponse.model_validate(contract)
 
 
-# Lấy danh sách hợp đồng (có thể lọc theo roomId hoặc trạng thái isActive)
+
 def get_contracts(
     session: Session,
     room_id: Optional[UUID] = None,
@@ -30,16 +30,16 @@ def get_contracts(
     return [ContractResponse.model_validate(c) for c in contracts]
 
 
-# Tạo hợp đồng mới và liên kết khách thuê (tenantIds)
+
 def add_contract(session: Session, contract_create: ContractCreate) -> ContractResponse:
     contract_data = contract_create.model_dump()
     tenant_ids = contract_data.pop("tenantIds", [])
-    
+
     contract = Contract(**contract_data)
     session.add(contract)
     session.flush()
 
-    # Lưu danh sách khách thuê thuộc hợp đồng
+
     for index, tenant_id in enumerate(tenant_ids):
         link = ContractTenant(
             contractId=contract.id,
@@ -53,7 +53,7 @@ def add_contract(session: Session, contract_create: ContractCreate) -> ContractR
     return ContractResponse.model_validate(contract)
 
 
-# Xóa hợp đồng theo id
+
 def delete_contract(session: Session, contract_id: UUID) -> Optional[ContractResponse]:
     stmt = session.query(Contract).where(Contract.id == contract_id)
     contract_deleted = session.scalars(stmt).one_or_none()
@@ -64,7 +64,7 @@ def delete_contract(session: Session, contract_id: UUID) -> Optional[ContractRes
     return ContractResponse.model_validate(contract_deleted)
 
 
-# Cập nhật hợp đồng theo id
+
 def update_contract(
     session: Session,
     contract_id: UUID,
@@ -76,7 +76,7 @@ def update_contract(
         return None
 
     contract_data = new_contract.model_dump()
-    contract_data.pop("tenantIds", None)  # tenantIds quản lý riêng qua bảng trung gian
+    contract_data.pop("tenantIds", None)
 
     for key, value in contract_data.items():
         setattr(contract_updated, key, value)

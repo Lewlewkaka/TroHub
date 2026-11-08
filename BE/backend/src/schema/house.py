@@ -7,7 +7,7 @@ from datetime import datetime
 class HouseCreate(BaseModel):
     name: str
     address: str
-    rules: Optional[Any] = None  # JSONB: có thể là str, list, dict tùy DB
+    rules: Optional[Any] = None
 
 
 class HouseResponse(HouseCreate):

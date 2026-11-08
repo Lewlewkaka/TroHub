@@ -4,7 +4,7 @@ from uuid import UUID
 from datetime import datetime
 
 class Create_User(BaseModel):
-    email: EmailStr  
+    email: EmailStr
     password: str
     name: str
     phone: Optional[str] = None
@@ -25,7 +25,7 @@ class Response_User(BaseModel):
     phone: Optional[str] = None
     role: str
     status: str
-    createdAt: datetime 
+    createdAt: datetime
     updatedAt: datetime
     avatar: Optional[str] = None
     cccd: Optional[str] = None

@@ -1,8 +1,7 @@
-import React from "react";
-import { AlertCircle, Calendar, Wrench, ChevronRight } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ReceiptText, Calendar, Wrench, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-// Đồng bộ bảng màu với AdminAlertsBanner
 const COLOR_STYLES = {
   amber: {
     wrapper:
@@ -27,34 +26,62 @@ const COLOR_STYLES = {
   },
 };
 
-const MOCK_NOTIFICATIONS = [
-  {
-    id: 1,
-    title: "2 hóa đơn quá hạn",
-    detail: "P.301 & P.103 chưa thanh toán tiền phòng T8",
-    icon: AlertCircle,
-    color: "rose",
-    link: "/invoices",
-  },
-  {
-    id: 2,
-    title: "1 hợp đồng sắp hết hạn",
-    detail: "P.202 (Đặng Thu Thảo) hết hạn sau 7 ngày",
-    icon: Calendar,
-    color: "amber",
-    link: "/contracts",
-  },
-  {
-    id: 3,
-    title: "2 phòng cần bảo trì",
-    detail: "P.203 sửa vòi nước, P.103 kiểm tra máy lạnh",
-    icon: Wrench,
-    color: "blue",
-    link: "/rooms",
-  },
-];
+const formatCurrency = (amount) =>
+  `${new Intl.NumberFormat("vi-VN").format(Math.round(amount || 0))}đ`;
 
-export default function AlertsBanner({ items = MOCK_NOTIFICATIONS }) {
+export default function AlertsBanner() {
+  const [alerts, setAlerts] = useState({
+    openTickets: 0,
+    unpaidInvoices: 0,
+    unpaidAmount: 0,
+    expiringContracts: 0,
+  });
+
+  useEffect(() => {
+    const userStr = localStorage.getItem("trohub_user");
+    const userData = userStr ? JSON.parse(userStr) : null;
+    const token = userData?.access_token;
+
+    if (!token) return;
+
+    fetch("http://localhost:8000/landlord/dashboard/alerts", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => setAlerts(data.alerts || data))
+      .catch((err) => console.error("Lỗi load alerts:", err));
+  }, []);
+
+  const items = [
+    {
+      id: 1,
+      title: `${alerts.unpaidInvoices} hóa đơn chưa thanh toán`,
+      detail: `${formatCurrency(alerts.unpaidAmount)} chưa thu`,
+      icon: ReceiptText,
+      color: "rose",
+      link: "/invoices",
+    },
+    {
+      id: 2,
+      title: `${alerts.expiringContracts} hợp đồng sắp hết hạn`,
+      detail: "Trong 30 ngày tới",
+      icon: Calendar,
+      color: "amber",
+      link: "/contracts",
+    },
+    {
+      id: 3,
+      title: `${alerts.openTickets} ticket chưa xử lý`,
+      detail: "Cần phản hồi khách thuê",
+      icon: Wrench,
+      color: "blue",
+      link: "/tickets",
+    },
+  ];
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {items.map((item) => {
@@ -66,7 +93,10 @@ export default function AlertsBanner({ items = MOCK_NOTIFICATIONS }) {
             to={item.link}
             className={`flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md cursor-pointer group ${styles.wrapper}`}
           >
-            <Icon className={`h-6 w-6 shrink-0 transition-transform group-hover:scale-110 ${styles.icon}`} strokeWidth={1.6} />
+            <Icon
+              className={`h-6 w-6 shrink-0 transition-transform group-hover:scale-110 ${styles.icon}`}
+              strokeWidth={1.6}
+            />
             <div className="min-w-0 flex-1">
               <h4 className={`text-sm font-bold truncate ${styles.title}`}>
                 {item.title}

@@ -1,10 +1,9 @@
-"""Router Authentication — SQLAlchemy 2.0 style."""
 from typing import Literal, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr, ConfigDict
-from sqlalchemy import select         
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.auth.security import (
@@ -32,7 +31,7 @@ class LoginRequest(BaseModel):
 
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: UUID         
+    id: UUID
     email: str
     name: str
     phone: Optional[str] = None
@@ -43,7 +42,6 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme), session: Session = Depends(get_session),) -> User:
-    """Lấy user hiện tại từ JWT trong header Authorization."""
     if not credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -74,7 +72,6 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depen
     return user
 
 def require_role(*allowed_roles: str):
-    """Factory: yêu cầu user có 1 trong các role cho trước."""
     def checker(user: User = Depends(get_current_user)) -> User:
         if user.role not in allowed_roles:
             raise HTTPException(

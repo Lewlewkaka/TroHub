@@ -5,7 +5,7 @@ from src.models.Room_amenity import RoomAmenity
 from uuid import UUID
 
 
-# Lấy danh sách liên kết tiện nghi của phòng (có thể lọc theo roomId hoặc amenityId)
+
 def get_room_amenities(
     session: Session,
     room_id: Optional[UUID] = None,
@@ -20,7 +20,7 @@ def get_room_amenities(
     return [RoomAmenityResponse.model_validate(l) for l in links]
 
 
-# Gắn tiện ích vào phòng
+
 def add_room_amenity(
     session: Session,
     room_amenity: RoomAmenityCreate,
@@ -31,7 +31,7 @@ def add_room_amenity(
     return RoomAmenityResponse.model_validate(link)
 
 
-# Gỡ bỏ tiện ích khỏi phòng
+
 def delete_room_amenity(
     session: Session,
     room_id: UUID,
@@ -49,16 +49,16 @@ def delete_room_amenity(
     return True
 
 
-# Cập nhật toàn bộ tiện ích cho 1 phòng (đồng bộ danh sách)
+
 def set_room_amenities(
     session: Session,
     room_id: UUID,
     amenity_ids: List[UUID],
 ) -> List[RoomAmenityResponse]:
-    # Xóa các tiện ích cũ của phòng
+
     session.query(RoomAmenity).where(RoomAmenity.roomId == room_id).delete()
-    
-    # Thêm danh sách tiện ích mới
+
+
     new_links = [RoomAmenity(roomId=room_id, amenityId=aid) for aid in amenity_ids]
     session.add_all(new_links)
     session.commit()

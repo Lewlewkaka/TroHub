@@ -46,7 +46,6 @@ def get_all_ticket(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("SUPER_ADMIN")),
 ):
-    """Danh sách ticket tổng hợp cho trang quản trị"""
     try:
         return Ticket_service.get_admin_tickets_view(session)
     except Exception as e:
@@ -63,7 +62,6 @@ def get_tickets(
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ):
-    """Danh sách ticket, tự giới hạn theo quyền của người dùng"""
     if current_user.role == "SUPER_ADMIN":
         return Ticket_service.get_tickets(
             session, room_id=room_id, status=ticket_status
@@ -103,20 +101,20 @@ def create_ticket(
     data = payload.model_dump()
 
     if current_user.role == "TENANT":
-        # Tenant gửi
+
         if payload.roomId:
             room = session.get(Room, payload.roomId)
             if not room:
                 raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
-            data["assignedTo"] = room.landlordId 
+            data["assignedTo"] = room.landlordId
         else:
-            data["assignedTo"] = None 
-            
+            data["assignedTo"] = None
+
     elif current_user.role == "LANDLORD":
-        # Nếu Landlord tạo, gán cho 1 ông Admin (VD: lấy ông Admin đầu tiên trong DB)
+
         admin = session.scalars(select(User).where(User.role == "SUPER_ADMIN")).first()
-        data["assignedTo"] = admin.id if admin else None # 
-        
+        data["assignedTo"] = admin.id if admin else None
+
     elif current_user.role == "SUPER_ADMIN":
         pass
 
@@ -210,7 +208,7 @@ def create_reply(
     ticket = _get_ticket_or_404(session, ticket_id)
     _ensure_can_access(session, ticket, current_user)
 
-    # ticketId lấy theo path để tránh FE gửi lệch
+
     payload = payload.model_copy(update={"ticketId": ticket_id})
 
     try:

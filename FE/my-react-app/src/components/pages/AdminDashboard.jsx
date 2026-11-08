@@ -4,7 +4,7 @@ import StatCard from "../Dashboard/Stat";
 import RevenueChart from "../Dashboard/Chart";
 import CategoryChart from "../Dashboard/CategoryChart";
 import ActivityFeed from "../Dashboard/ActivityFeed";
-import AdminAlertsBanner from "../Dashboard/AdminAlertsBanner";  // ← BỎ dấu cách cuối
+import AdminAlertsBanner from "../Dashboard/AdminAlertsBanner";
 import AdminQuickActions from "../Dashboard/AdminQuickActions";
 import NewLandlordsTable from "../Dashboard/NewLandlordsTable";
 
@@ -24,28 +24,28 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="TỔNG LANDLORD"
-          endpoint="/dashboard/stats"
+          endpoint="/admin/dashboard/stats"
           field="totalLandlords"
           icon={Building2}
           lineColor="bg-blue-500"
         />
         <StatCard
           title="TỔNG TENANT"
-          endpoint="/dashboard/stats"
+          endpoint="/admin/dashboard/stats"
           field="totalTenants"
           icon={Users}
           lineColor="bg-purple-500"
         />
         <StatCard
           title="TỔNG PHÒNG"
-          endpoint="/dashboard/stats"
+          endpoint="/admin/dashboard/stats"
           field="totalRooms"
           icon={DoorOpen}
           lineColor="bg-emerald-500"
         />
         <StatCard
           title="DOANH THU THÁNG"
-          endpoint="/dashboard/stats"
+          endpoint="/admin/dashboard/stats"
           field="monthlyRevenue"
           icon={Wallet}
           lineColor="bg-amber-500"

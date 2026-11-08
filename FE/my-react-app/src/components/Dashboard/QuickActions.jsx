@@ -15,40 +15,35 @@ const ACTIONS = [
     desc: "Tạo phòng trọ mới",
     icon: DoorClosed,
     link: "/rooms",
-    color:
-      "text-blue-500 dark:text-blue-400",
+    color: "text-blue-500 dark:text-blue-400",
   },
   {
     title: "Lập hóa đơn",
     desc: "Thu tiền phòng & phí",
     icon: ReceiptText,
     link: "/invoices",
-    color:
-      "text-emerald-500 dark:text-emerald-400",
+    color: "text-emerald-500 dark:text-emerald-400",
   },
   {
     title: "Ghi điện nước",
     desc: "Nhập chỉ số công tơ",
     icon: Zap,
     link: "/electricity",
-    color:
-      "text-amber-500 dark:text-amber-400",
+    color: "text-amber-500 dark:text-amber-400",
   },
   {
-    title: "Thêm khách thuê",
+    title: "Duyệt khách thuê",
     desc: "Tạo hồ sơ người ở",
     icon: UserPlus,
     link: "/tenants",
-    color:
-      "text-purple-500 dark:text-purple-400",
+    color: "text-purple-500 dark:text-purple-400",
   },
   {
-    title: "Báo cáo thu chi",
+    title: "Yêu cầu và hỗ trợ",
     desc: "Xem thống kê chi tiết",
     icon: FileSpreadsheet,
-    link: "/payments",
-    color:
-      "text-pink-500 dark:text-pink-400",
+    link: "/tickets",
+    color: "text-pink-500 dark:text-pink-400",
   },
 ];
 
@@ -76,7 +71,10 @@ export default function QuickActions() {
               <div
                 className={`mb-2.5 transition-all duration-200 ${action.color}`}
               >
-                <Icon className="w-6 h-6 group-hover:scale-110 transition-transform" strokeWidth={1.6} />
+                <Icon
+                  className="w-6 h-6 group-hover:scale-110 transition-transform"
+                  strokeWidth={1.6}
+                />
               </div>
               <span className="text-xs font-bold text-gray-800 dark:text-gray-200 group-hover:text-neutral-600 dark:group-hover:text-neutral-100 transition">
                 {action.title}

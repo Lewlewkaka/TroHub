@@ -5,7 +5,7 @@ from src.models.Subcription import Subscription
 from uuid import UUID
 
 
-# Lấy thông tin 1 lượt đăng ký gói theo id
+
 def get_subscription(session: Session, subscription_id: UUID) -> Optional[SubscriptionResponse]:
     stmt = session.query(Subscription).where(Subscription.id == subscription_id)
     sub = session.scalars(stmt).one_or_none()
@@ -14,7 +14,7 @@ def get_subscription(session: Session, subscription_id: UUID) -> Optional[Subscr
     return SubscriptionResponse.model_validate(sub)
 
 
-# Lấy danh sách đăng ký gói (có thể lọc theo landlordId hoặc status)
+
 def get_subscriptions(
     session: Session,
     landlord_id: Optional[UUID] = None,
@@ -29,16 +29,16 @@ def get_subscriptions(
     return [SubscriptionResponse.model_validate(s) for s in subs]
 
 
-# Thêm lượt đăng ký gói mới
+
 def add_subscription(session, subscription_create: SubscriptionCreate):
-    # Bước 1: Set tất cả sub ACTIVE cũ của landlord thành EXPIRED
+
     old_subs = session.query(Subscription).where(
         Subscription.landlordId == subscription_create.landlordId,
         Subscription.status == "ACTIVE",
     ).all()
     for old in old_subs:
         old.status = "EXPIRED"
-    
+
     sub = Subscription(**subscription_create.model_dump())
     session.add(sub)
     session.commit()
@@ -46,7 +46,7 @@ def add_subscription(session, subscription_create: SubscriptionCreate):
     return SubscriptionResponse.model_validate(sub)
 
 
-# Xóa lượt đăng ký theo id
+
 def delete_subscription(
     session: Session,
     subscription_id: UUID,
@@ -60,7 +60,7 @@ def delete_subscription(
     return SubscriptionResponse.model_validate(sub_deleted)
 
 
-# Cập nhật thông tin gói đăng ký theo id
+
 def update_subscription(
     session: Session,
     subscription_id: UUID,

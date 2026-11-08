@@ -21,12 +21,12 @@ class SendNotificationRequest(BaseModel):
 
 @router.get("")
 def list_notifications(
-    limit: int = Query(100, le=200), 
+    limit: int = Query(100, le=200),
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ):
     try:
-        # Truyền đúng 3 tham số (session, user_id, limit)
+
         return Notification_service.get_notifications(session, current_user.id, limit)
     except Exception as e:
         raise HTTPException(500, f"Lỗi: {str(e)}")

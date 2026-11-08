@@ -9,6 +9,7 @@ from src.router import (
     auth_router,
     user_router,
     admin_router,
+    landlord_router,
     user_manage_router,
     System_router,
     Notify_router,
@@ -38,6 +39,7 @@ app.add_middleware(
 app.include_router(auth_router.router)
 app.include_router(user_router.User_router)
 app.include_router(admin_router.router)
+app.include_router(landlord_router.router)
 app.include_router(user_manage_router.router)
 app.include_router(System_router.router)     
 app.include_router(Payment_account_router.router)  

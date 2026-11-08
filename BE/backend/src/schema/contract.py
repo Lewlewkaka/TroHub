@@ -10,7 +10,7 @@ class ContractCreate(BaseModel):
     endDate: datetime
     deposit: Decimal
     roomId: UUID
-    tenantIds: List[UUID] 
+    tenantIds: List[UUID]
 
 class ContractResponse(BaseModel):
     id: UUID
@@ -20,4 +20,4 @@ class ContractResponse(BaseModel):
     isActive: bool
     roomId: UUID
     createdAt: datetime
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)

@@ -17,7 +17,6 @@ def create_reply(
     author: User,
     author_role: ReplyAuthorRole,
 ) -> TicketReplyResponse:
-    """Tạo phản hồi mới cho ticket"""
     if not reply_in.ticketId:
         raise ValueError("Thiếu ticketId")
 
@@ -35,7 +34,7 @@ def create_reply(
     session.commit()
     session.refresh(reply)
 
-    # Lấy avatar tác giả để trả về luôn cho FE (ảnh mới nhất)
+
     avatar = session.scalar(
         select(Image.url)
         .where(Image.userId == author.id)
@@ -57,20 +56,19 @@ def create_reply(
 
 
 def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReplyResponse]:
-    """Lấy toàn bộ phản hồi của 1 ticket (Sắp xếp từ cũ đến mới)"""
     stmt = (
         select(TicketReply, User.name, User.email)
         .select_from(TicketReply)
         .join(User, User.id == TicketReply.authorId)
         .where(TicketReply.ticketId == ticket_id)
-        .order_by(TicketReply.createdAt.asc())  # Tin nhắn cũ xếp trước
+        .order_by(TicketReply.createdAt.asc())
     )
 
     rows = session.execute(stmt).all()
     if not rows:
         return []
 
-    # Mỗi user có thể có nhiều ảnh -> lấy avatar mới nhất/user để tránh nhân đôi reply
+
     author_ids = {reply.authorId for reply, _, _ in rows}
     avatar_rows = session.execute(
         select(Image.userId, Image.url)
@@ -94,7 +92,6 @@ def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReply
 
 
 def delete_reply(session: Session, reply_id: UUID, user: User) -> bool:
-    """Xóa phản hồi (chỉ người tạo ra hoặc SUPER_ADMIN mới được xóa)"""
     reply = session.get(TicketReply, reply_id)
     if not reply:
         return False

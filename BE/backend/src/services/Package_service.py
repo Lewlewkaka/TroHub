@@ -6,15 +6,14 @@ from sqlalchemy.exc import IntegrityError
 
 from src.schema.package import PackageCreate, PackageResponse, PackageUpdate
 from src.models.Package import Package
-from src.models.Subcription import Subscription 
-from fastapi import HTTPException 
+from src.models.Subcription import Subscription
+from fastapi import HTTPException
 
-# ============================================================
-# CRUD CƠ BẢN: PACKAGE (GÓI DỊCH VỤ)
-# ============================================================
+
+
+
 
 def get_package(session: Session, package_id: UUID) -> Optional[PackageResponse]:
-    """Lấy thông tin 1 gói cước theo ID (Tối ưu bằng session.get)"""
     pkg = session.get(Package, package_id)
     if not pkg:
         return None
@@ -22,14 +21,12 @@ def get_package(session: Session, package_id: UUID) -> Optional[PackageResponse]
 
 
 def get_packages(session: Session) -> List[PackageResponse]:
-    """Lấy danh sách toàn bộ gói cước (Sắp xếp theo giá tăng dần cho đẹp)"""
     stmt = select(Package).order_by(Package.price.asc())
     packages = session.scalars(stmt).all()
     return [PackageResponse.model_validate(p) for p in packages]
 
 
 def add_package(session: Session, package_create: PackageCreate) -> PackageResponse:
-    """Thêm gói cước mới"""
     pkg = Package(**package_create.model_dump())
     session.add(pkg)
     session.commit()
@@ -66,10 +63,10 @@ def delete_package(session: Session, package_id: UUID) -> Optional[PackageRespon
             Subscription.status == "ACTIVE"
         )
     )
-    
+
     if active_subs > 0:
         raise HTTPException(
-            status_code=400, 
+            status_code=400,
             detail=f"Không thể xóa! Đang có {active_subs} chủ trọ sử dụng gói này."
         )
 
@@ -80,6 +77,6 @@ def delete_package(session: Session, package_id: UUID) -> Optional[PackageRespon
     except IntegrityError:
         session.rollback()
         raise HTTPException(
-            status_code=400, 
+            status_code=400,
             detail="Không thể xóa gói này do vướng dữ liệu liên quan trong hệ thống."
         )

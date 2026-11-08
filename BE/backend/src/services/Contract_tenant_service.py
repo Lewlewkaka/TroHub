@@ -5,7 +5,7 @@ from src.models.Contract_tenant import ContractTenant
 from uuid import UUID
 
 
-# Lấy danh sách khách thuê theo hợp đồng hoặc hợp đồng của 1 khách thuê
+
 def get_contract_tenants(
     session: Session,
     contract_id: Optional[UUID] = None,
@@ -20,7 +20,7 @@ def get_contract_tenants(
     return [ContractTenantResponse.model_validate(l) for l in links]
 
 
-# Thêm 1 khách thuê vào hợp đồng
+
 def add_contract_tenant(
     session: Session,
     link_create: ContractTenantCreate,
@@ -31,7 +31,7 @@ def add_contract_tenant(
     return ContractTenantResponse.model_validate(link)
 
 
-# Xóa 1 khách thuê khỏi hợp đồng
+
 def delete_contract_tenant(
     session: Session,
     contract_id: UUID,
@@ -49,17 +49,17 @@ def delete_contract_tenant(
     return True
 
 
-# Cập nhật/thay thế danh sách khách thuê cho 1 hợp đồng
+
 def set_contract_tenants(
     session: Session,
     contract_id: UUID,
     tenant_ids: List[UUID],
     main_tenant_id: Optional[UUID] = None,
 ) -> List[ContractTenantResponse]:
-    # Xóa liên kết cũ
+
     session.query(ContractTenant).where(ContractTenant.contractId == contract_id).delete()
 
-    # Thêm liên kết mới
+
     new_links = []
     for idx, tid in enumerate(tenant_ids):
         is_main = (tid == main_tenant_id) if main_tenant_id else (idx == 0)

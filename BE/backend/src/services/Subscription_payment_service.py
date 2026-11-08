@@ -8,7 +8,7 @@ from src.models.Subcription_payment import SubscriptionPayment
 from uuid import UUID
 
 
-# Lấy thông tin 1 giao dịch thanh toán gói cước theo id
+
 def get_subscription_payment(
     session: Session,
     payment_id: UUID,
@@ -20,7 +20,7 @@ def get_subscription_payment(
     return SubscriptionPaymentResponse.model_validate(payment)
 
 
-# Lấy danh sách thanh toán (có thể lọc theo subscriptionId hoặc status)
+
 def get_subscription_payments(
     session: Session,
     subscription_id: Optional[UUID] = None,
@@ -35,7 +35,7 @@ def get_subscription_payments(
     return [SubscriptionPaymentResponse.model_validate(p) for p in payments]
 
 
-# Tạo giao dịch thanh toán gói cước mới
+
 def add_subscription_payment(
     session: Session,
     payment_create: SubscriptionPaymentCreate,
@@ -47,7 +47,7 @@ def add_subscription_payment(
     return SubscriptionPaymentResponse.model_validate(payment)
 
 
-# Xóa giao dịch thanh toán theo id
+
 def delete_subscription_payment(
     session: Session,
     payment_id: UUID,
@@ -61,7 +61,7 @@ def delete_subscription_payment(
     return SubscriptionPaymentResponse.model_validate(payment_deleted)
 
 
-# Cập nhật thông tin giao dịch thanh toán theo id
+
 def update_subscription_payment(
     session: Session,
     payment_id: UUID,

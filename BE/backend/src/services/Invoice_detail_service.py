@@ -5,7 +5,7 @@ from src.models.Invoice_detail import InvoiceDetail
 from uuid import UUID
 
 
-# Lấy thông tin 1 mục chi tiết hóa đơn theo id
+
 def get_invoice_detail(session: Session, detail_id: UUID) -> Optional[InvoiceDetailResponse]:
     stmt = session.query(InvoiceDetail).where(InvoiceDetail.id == detail_id)
     detail = session.scalars(stmt).one_or_none()
@@ -14,7 +14,7 @@ def get_invoice_detail(session: Session, detail_id: UUID) -> Optional[InvoiceDet
     return InvoiceDetailResponse.model_validate(detail)
 
 
-# Lấy danh sách chi tiết các khoản thu (có thể lọc theo invoiceId)
+
 def get_invoice_details(
     session: Session,
     invoice_id: Optional[UUID] = None,
@@ -26,7 +26,7 @@ def get_invoice_details(
     return [InvoiceDetailResponse.model_validate(d) for d in details]
 
 
-# Thêm mục chi tiết vào hóa đơn
+
 def add_invoice_detail(
     session: Session,
     detail_create: InvoiceDetailCreate,
@@ -38,7 +38,7 @@ def add_invoice_detail(
     return InvoiceDetailResponse.model_validate(detail)
 
 
-# Xóa 1 mục chi tiết hóa đơn theo id
+
 def delete_invoice_detail(session: Session, detail_id: UUID) -> Optional[InvoiceDetailResponse]:
     stmt = session.query(InvoiceDetail).where(InvoiceDetail.id == detail_id)
     detail_deleted = session.scalars(stmt).one_or_none()
@@ -49,7 +49,7 @@ def delete_invoice_detail(session: Session, detail_id: UUID) -> Optional[Invoice
     return InvoiceDetailResponse.model_validate(detail_deleted)
 
 
-# Cập nhật mục chi tiết hóa đơn theo id
+
 def update_invoice_detail(
     session: Session,
     detail_id: UUID,

@@ -12,14 +12,14 @@ const DATA_MAU = [
 ];
 
 // Cache promise — tránh fetch nhiều lần
-let chartCache = null;
-let chartPromise = null;
+const chartCache = new Map();
+const chartPromises = new Map();
 
-function fetchChart(token) {
-  if (chartCache) return Promise.resolve(chartCache);
-  if (chartPromise) return chartPromise;
+function fetchChart(endpoint, token) {
+  if (chartCache.has(endpoint)) return Promise.resolve(chartCache.get(endpoint));
+  if (chartPromises.has(endpoint)) return chartPromises.get(endpoint);
 
-  chartPromise = fetch("http://localhost:8000/dashboard/chart", {
+  const promise = fetch(`http://localhost:8000${endpoint}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
     .then((r) => {
@@ -27,27 +27,31 @@ function fetchChart(token) {
       return r.json();
     })
     .then((raw) => {
-      // FIX: Bổ sung raw?.data đề phòng BE trả về format { data: [...] }
-      const chartData = Array.isArray(raw) ? raw : (raw?.revenueChart || raw?.data || []);
-      chartCache = chartData;
-      
-      setTimeout(() => { 
-        chartCache = null; 
-        chartPromise = null; 
+      const chartData = Array.isArray(raw)
+        ? raw
+        : raw?.chart || raw?.revenueChart || raw?.data || [];
+      chartCache.set(endpoint, chartData);
+
+      setTimeout(() => {
+        chartCache.delete(endpoint);
+        chartPromises.delete(endpoint);
       }, 30000);
-      
+
       return chartData;
     })
     .catch((err) => {
-      // FIX: Giải phóng promise nếu fetch bị lỗi để lần sau còn gọi lại được
-      chartPromise = null;
+      chartPromises.delete(endpoint);
       throw err;
     });
 
-  return chartPromise;
+  chartPromises.set(endpoint, promise);
+  return promise;
 }
 
-export default function RevenueChart({ data: propData }) {
+export default function RevenueChart({
+  data: propData,
+  endpoint = "/admin/dashboard/chart",
+}) {
   const [data, setData] = useState(propData || DATA_MAU);
 
   useEffect(() => {
@@ -73,7 +77,7 @@ export default function RevenueChart({ data: propData }) {
 
     if (!token) return;
 
-    fetchChart(token)
+    fetchChart(endpoint, token)
       .then((d) => {
         if (Array.isArray(d) && d.length > 0) {
           // Format lại dữ liệu đề phòng BE trả về số quá lớn (VD: 45000000 thay vì 45) hoặc lệch tên biến
@@ -91,7 +95,7 @@ export default function RevenueChart({ data: propData }) {
         console.error("Lỗi load chart:", err);
         // Giữ mock data nếu lỗi
       });
-  }, [propData]);
+  }, [propData, endpoint]);
 
   // Guard: nếu data rỗng
   if (!data || data.length === 0) {

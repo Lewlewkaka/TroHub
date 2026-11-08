@@ -7,7 +7,7 @@ from src.models.Enum import RoomStatus, InvoiceStatus, TicketStatus
 
 class InvoiceDetailCreate(BaseModel):
     name: str
-    quantity: float         # số lượng, không phải tiền → giữ float
+    quantity: float
     unitPrice: Decimal
     total: Decimal
     type: str = "SERVICE"
@@ -16,4 +16,4 @@ class InvoiceDetailCreate(BaseModel):
 
 class InvoiceDetailResponse(InvoiceDetailCreate):
     id: UUID
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)

@@ -27,7 +27,6 @@ const LANDLORD_ITEMS = [
   { path: "/tenants", label: "Người thuê", icon: Users },
   { path: "/contracts", label: "Hợp đồng", icon: FileSignature },
   { path: "/invoices", label: "Hóa đơn", icon: FileSpreadsheet },
-  { path: "/payments", label: "Thanh toán", icon: CreditCard },
   { path: "/electricity", label: "Chỉ số điện nước", icon: Zap },
   { path: "/tickets", label: "Yêu cầu và hỗ trợ", icon: Headset },
   { path: "/services", label: "Dịch vụ", icon: Wrench },

@@ -58,7 +58,7 @@ import TenantPortal from "./components/pages/TenantPortal";
 // MAIN LAYOUT — Dùng cho Admin + Landlord
 // ============================================================
 function MainLayout({ user, onLogout }) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const isAdmin = user?.role === "SUPER_ADMIN";
@@ -117,7 +117,6 @@ function MainLayout({ user, onLogout }) {
                 <Route path="tenants" element={<UserList />} />
                 <Route path="contracts" element={<ContractsPage />} />
                 <Route path="invoices" element={<InvoicesPage />} />
-                <Route path="payments" element={<InvoicesPage />} />
                 <Route
                   path="electricity"
                   element={<MeterReadingsPage initialType="electricity" />}

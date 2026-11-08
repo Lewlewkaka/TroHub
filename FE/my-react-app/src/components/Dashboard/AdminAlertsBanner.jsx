@@ -41,7 +41,7 @@ export default function AdminAlertsBanner() {
       return;
     }
 
-    fetch("http://localhost:8000/dashboard/alerts", {
+    fetch("http://localhost:8000/admin/dashboard/alerts", {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {

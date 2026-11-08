@@ -29,7 +29,7 @@ class RoomCreate(BaseModel):
     name: str
     price: Decimal
     deposit: Decimal
-    area: Optional[float] = None   
+    area: Optional[float] = None
     capacity: Optional[int] = None
     description: Optional[Dict[str, Any]] = None
     houseId: UUID
@@ -42,7 +42,7 @@ class RoomResponse(RoomCreate):
     landlordId: UUID
     createdAt: datetime
     updatedAt: datetime
-    images: List[str] = [] 
+    images: List[str] = []
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -54,13 +54,13 @@ class RoomListingResponse(BaseModel):
     price: float
     createdAt: Optional[str] = None
     images: List[str] = []
-    house: RoomHouseInfo         
-    landlord: RoomLandlordInfo   
+    house: RoomHouseInfo
+    landlord: RoomLandlordInfo
 
 class RoomDetailResponse(BaseModel):
     id: UUID
     name: str
-    status: RoomStatus 
+    status: RoomStatus
     area: Optional[float] = None
     capacity: Optional[int] = None
     price: float
@@ -68,7 +68,7 @@ class RoomDetailResponse(BaseModel):
     description: Optional[Dict[str, Any]] = None
     house: HouseResponse
     amenities: List[AmenityResponse] = []
-    images: List[RoomImageSchema] = [] 
+    images: List[RoomImageSchema] = []
     landlord: RoomLandlordInfo
-    
+
     model_config = ConfigDict(from_attributes=True)

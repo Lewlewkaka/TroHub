@@ -5,7 +5,7 @@ from src.models.Image import Image
 from uuid import UUID
 
 
-# Lấy thông tin 1 hình ảnh theo id
+
 def get_image(session: Session, image_id: UUID) -> Optional[ImageResponse]:
     stmt = session.query(Image).where(Image.id == image_id)
     image = session.scalars(stmt).one_or_none()
@@ -14,7 +14,7 @@ def get_image(session: Session, image_id: UUID) -> Optional[ImageResponse]:
     return ImageResponse.model_validate(image)
 
 
-# Lấy danh sách ảnh (có thể lọc theo roomId, houseId, ticketId, hoặc userId)
+
 def get_images(
     session: Session,
     room_id: Optional[UUID] = None,
@@ -35,7 +35,7 @@ def get_images(
     return [ImageResponse.model_validate(img) for img in images]
 
 
-# Lưu hình ảnh mới
+
 def add_image(session: Session, image_create: ImageCreate) -> ImageResponse:
     image = Image(**image_create.model_dump())
     session.add(image)
@@ -44,7 +44,7 @@ def add_image(session: Session, image_create: ImageCreate) -> ImageResponse:
     return ImageResponse.model_validate(image)
 
 
-# Xóa ảnh theo id
+
 def delete_image(session: Session, image_id: UUID) -> Optional[ImageResponse]:
     stmt = session.query(Image).where(Image.id == image_id)
     image_deleted = session.scalars(stmt).one_or_none()
@@ -55,7 +55,7 @@ def delete_image(session: Session, image_id: UUID) -> Optional[ImageResponse]:
     return ImageResponse.model_validate(image_deleted)
 
 
-# Cập nhật thông tin ảnh theo id
+
 def update_image(
     session: Session,
     image_id: UUID,

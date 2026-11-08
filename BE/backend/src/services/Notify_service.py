@@ -42,7 +42,7 @@ def get_notifications(
             "type": r.type,
             "isRead": r.isRead,
             "createdAt": r.createdAt.isoformat() if r.createdAt else None,
-            "senderName": r.senderName or "Hệ thống", 
+            "senderName": r.senderName or "Hệ thống",
             "senderRole": r.senderRole,
         }
         for r in rows
@@ -89,7 +89,7 @@ def get_recipients(session: Session, sender: User) -> dict:
             .where(User.role == "LANDLORD", User.status == "ACTIVE")
             .order_by(User.name)
         ).all()
-        
+
         return {
             "canBroadcast": True,
             "broadcastLabel": "Gửi tất cả landlord",
@@ -156,7 +156,7 @@ def send_notifications(session: Session, sender: User, receiver_ids: list[UUID],
     receivers = session.scalars(
         select(User).where(User.id.in_(receiver_ids))
     ).all()
-    
+
     if len(receivers) != len(receiver_ids):
         raise ValueError("Có người nhận không tồn tại")
 
