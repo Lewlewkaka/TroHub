@@ -12,6 +12,15 @@ from src.models.RoomImage import RoomImage
 from src.models.Amenity import Amenity
 from src.models.RoomAmenity import RoomAmenity
 
+def _get_role(session: Session, user_id: UUID | None) -> str | None:
+    if not user_id:
+        return None
+    return session.scalar(select(User.role).where(User.id == user_id))
+
+
+def _has_scope(session: Session, user_id: UUID | None, allowed_roles: set[str]) -> bool:
+    return _get_role(session, user_id) in allowed_roles
+
 
 def _batch_avatar_map(session: Session, user_ids: list) -> dict:
     if not user_ids:
@@ -76,9 +85,7 @@ def update_room(session: Session, room_id: UUID, new_room: RoomCreate) -> Option
     return RoomResponse.model_validate(room_updated)
 
 
-
 def get_room_listings(session: Session):
-
     rooms = session.execute(
         select(Room, House, User)
         .select_from(Room)
@@ -188,3 +195,38 @@ def get_room_detail(session: Session, room_id: str):
             "avatar": avatar
         }
     }
+
+def get_room_for_landlord(session: Session, landlord_id: UUID):
+    if not _has_scope(session, landlord_id, {"LANDLORD"}):
+        return None
+
+    rows = session.execute(
+        select(
+            Room.id, Room.name, Room.status, Room.price, Room.deposit,
+            Room.area, Room.capacity,
+            House.id.label("house_id"),
+            House.name.label("house_name"),
+            User.name.label("landlord_name"),
+        )
+        .select_from(Room)
+        .join(House, House.id == Room.houseId)
+        .join(User, User.id == House.landlord_id)
+        .where(House.landlord_id == landlord_id)
+        .order_by(Room.createdAt.desc())
+    ).all()
+
+    return [
+        {
+            "id": str(r.id),
+            "name": r.name,
+            "status": r.status.value if hasattr(r.status, "value") else r.status,
+            "price": float(r.price or 0),
+            "deposit": float(r.deposit or 0),
+            "area": r.area,
+            "capacity": r.capacity,
+            "houseId": str(r.house_id),
+            "houseName": r.house_name,
+            "landlordName": r.landlord_name,
+        }
+        for r in rows
+    ]
