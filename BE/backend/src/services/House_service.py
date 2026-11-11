@@ -1,28 +1,40 @@
 from typing import List, Optional
-from sqlalchemy.orm import Session
-from src.schema.house import HouseCreate, HouseResponse
-from src.models.House import House
 from uuid import UUID
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from src.models.User import User
+from src.models.House import House
+from src.models.Room import Room
+from src.schema.house import HouseCreate, HouseResponse
 
 
-def get_house(session: Session, house_id: UUID) -> Optional[HouseResponse]:
-    stmt = session.query(House).where(House.id == house_id)
-    house = session.scalars(stmt).one_or_none()
+def _get_role(session: Session, user_id: UUID | None) -> str | None:
+    if not user_id:
+        return None
+    return session.scalar(select(User.role).where(User.id == user_id))
+
+def _has_scope(session: Session, user_id: UUID | None, allowed_roles: set[str]) -> bool:
+    return _get_role(session, user_id) in allowed_roles
+
+
+def get_house(session: Session, house_id: UUID, landlord_id: UUID) -> Optional[HouseResponse]:
+    house = session.scalar(
+        select(House).where(House.id == house_id, House.landlord_id == landlord_id)
+    )
     if house is None:
         return None
     return HouseResponse.model_validate(house)
 
 
-
-def get_houses(session: Session, landlord_id: Optional[UUID] = None) -> List[HouseResponse]:
-    stmt = session.query(House)
-    if landlord_id is not None:
-        stmt = stmt.where(House.landlord_id == landlord_id)
-    houses = session.scalars(stmt).all()
-    return [HouseResponse.model_validate(h) for h in houses]
-
-
+def get_houses(session: Session, landlord_id: UUID) -> List[HouseResponse]:
+    house = []
+    House = session.scalar(
+        select(House)
+        .join(Room, House.id == Room.houseId)
+        .where(House.id == landlord_id)
+    )
 
 def add_house(session: Session, house_create: HouseCreate, landlord_id: UUID) -> HouseResponse:
     house = House(**house_create.model_dump(), landlord_id=landlord_id)
@@ -32,25 +44,27 @@ def add_house(session: Session, house_create: HouseCreate, landlord_id: UUID) ->
     return HouseResponse.model_validate(house)
 
 
-
 def delete_house(session: Session, house_id: UUID) -> Optional[HouseResponse]:
-    stmt = session.query(House).where(House.id == house_id)
-    house_deleted = session.scalars(stmt).one_or_none()
+    house_deleted = session.get(House, house_id)
     if house_deleted is None:
         return None
+    deleted = HouseResponse.model_validate(house_deleted)
+
     session.delete(house_deleted)
     session.commit()
-    return HouseResponse.model_validate(house_deleted)
-
+    return deleted
 
 
 def update_house(session: Session, house_id: UUID, new_house: HouseCreate) -> Optional[HouseResponse]:
-    stmt = session.query(House).where(House.id == house_id)
-    house_updated = session.scalars(stmt).one_or_none()
+    house_updated = session.get(House, house_id)
     if house_updated is None:
         return None
-    for key, value in new_house.model_dump().items():
-        setattr(house_updated, key, value)
-    session.commit()
-    session.refresh(house_updated)
-    return HouseResponse.model_validate(house_updated)
+    try:
+        for key, value in new_house.model_dump().items():
+            setattr(house_updated, key, value)
+        session.commit()
+        session.refresh(house_updated)
+        return HouseResponse.model_validate(house_updated)
+    except Exception as e:
+        session.rollback()
+        raise e
