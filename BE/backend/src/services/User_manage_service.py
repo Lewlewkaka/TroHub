@@ -1,5 +1,6 @@
 from sqlalchemy import select, func, and_
 from sqlalchemy.orm import Session
+from uuid import UUID
 
 from src.models.User import User
 from src.models.Room import Room
@@ -11,7 +12,6 @@ from src.models.Invoice import Invoice
 from src.models.Subcription import Subscription
 from src.models.Package import Package
 from src.models.Image import Image
-
 
 
 def _batch_avatar_map(session: Session, user_ids: list) -> dict:
@@ -68,8 +68,84 @@ def _batch_package_names(session: Session, landlord_ids: list) -> dict:
     return {str(lid): name for lid, name in rows}
 
 
-
 def get_all_active_users(session: Session) -> list:
+    current_month = func.to_char(func.now(), 'YYYY-MM')
+
+    tenant_stmt = (
+        select(
+            User.id, User.name, User.phone, User.email, User.role,
+            Room.name.label("roomName"), Room.capacity,
+            House.name.label("houseName"),
+            RoomCategory.name.label("categoryName"),
+            Contract.id.label("contractId"), Contract.startDate,
+        )
+        .select_from(User)
+        .outerjoin(ContractTenant, ContractTenant.tenantId == User.id)
+        .outerjoin(Contract, and_(Contract.id == ContractTenant.contractId, Contract.isActive == True))
+        .outerjoin(Room, Room.id == Contract.roomId)
+        .outerjoin(House, House.id == Room.houseId)
+        .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
+        .where(User.status == "ACTIVE", User.role == "TENANT")
+        .order_by(User.createdAt.desc())
+    )
+    tenant_rows = session.execute(tenant_stmt).mappings().all()
+
+
+    unique_tenants = {}
+    for r in tenant_rows:
+        if r.id not in unique_tenants:
+            unique_tenants[r.id] = {
+                "id": str(r.id), "name": r.name, "phone": r.phone or "Chưa có",
+                "email": r.email, "role": r.role,
+                "roomName": r.roomName, "capacity": r.capacity,
+                "houseName": r.houseName, "categoryName": r.categoryName,
+                "startDate": r.startDate.isoformat() if r.startDate else None,
+                "_contractId": r.contractId,
+            }
+
+    landlords = session.scalars(
+        select(User)
+        .where(User.status == "ACTIVE", User.role == "LANDLORD")
+        .order_by(User.createdAt.desc())
+    ).all()
+
+
+    contract_ids = [t["_contractId"] for t in unique_tenants.values() if t["_contractId"]]
+    paid_set = _batch_paid_contract_ids(session, contract_ids, current_month)
+
+    result = []
+    for t in unique_tenants.values():
+        cid = t.pop("_contractId")
+        t["paymentStatus"] = "PAID" if cid and str(cid) in paid_set else "UNPAID"
+        result.append(t)
+
+
+    landlord_ids = [u.id for u in landlords]
+    house_counts = _batch_house_counts(session, landlord_ids)
+    pkg_names = _batch_package_names(session, landlord_ids)
+
+    for u in landlords:
+        uid = str(u.id)
+        result.append({
+            "id": uid,
+            "name": u.name,
+            "phone": u.phone or "Chưa có",
+            "email": u.email,
+            "role": "LANDLORD",
+            "roomName": None, "capacity": None,
+            "houseName": f"{house_counts.get(uid, 0)} dãy trọ",
+            "categoryName": pkg_names.get(uid) or "Chưa đăng ký gói",
+            "startDate": None, "paymentStatus": "PAID",
+        })
+
+
+    avatar_map = _batch_avatar_map(session, list(unique_tenants.keys()) + landlord_ids)
+    for item in result:
+        item["avatar"] = avatar_map.get(item["id"])
+
+    return result
+
+def landlord_get_all_active_users(session: Session, landlord_id: UUID) -> list:
     current_month = func.to_char(func.now(), 'YYYY-MM')
 
     tenant_stmt = (
@@ -189,23 +265,17 @@ def get_pending_users(session: Session) -> list:
         "avatar": avatar_map.get(str(u.id)),
     } for u in users]
 
-def get_user_detail(session: Session, user_id: str):
 
+def get_user_detail(session: Session, user_id: str):
     user = session.get(User, user_id)
     if user is None:
         return None
-
-
     avatar = session.scalar(
         select(Image.url)
         .where(Image.userId == user.id)
         .order_by(Image.createdAt.desc())
         .limit(1)
     )
-
-
-
-
     detail = {
         "user": {
             "id": str(user.id), "name": user.name, "email": user.email,
@@ -223,10 +293,6 @@ def get_user_detail(session: Session, user_id: str):
         "invoices": [],
         "paymentStatus": "UNPAID",
     }
-
-
-
-
     if user.role == "TENANT":
         row = session.execute(
             select(Contract, Room, House, RoomCategory, User)
@@ -239,8 +305,6 @@ def get_user_detail(session: Session, user_id: str):
             .where(ContractTenant.tenantId == user.id, Contract.isActive == True)
             .limit(1)
         ).first()
-
-
         if row:
             contract, room, house, category, landlord = row
 
@@ -264,7 +328,6 @@ def get_user_detail(session: Session, user_id: str):
                 },
             }
 
-
             invoices = session.scalars(
                 select(Invoice)
                 .where(Invoice.contractId == contract.id)
@@ -279,11 +342,6 @@ def get_user_detail(session: Session, user_id: str):
                 "status": inv.status,
                 "createdAt": inv.createdAt.isoformat() if inv.createdAt else None,
             } for inv in invoices]
-
-
-
-
-
             current_month = session.scalar(select(func.to_char(func.now(), 'YYYY-MM')))
             current_inv = None
             for inv in detail["invoices"]:
@@ -293,24 +351,12 @@ def get_user_detail(session: Session, user_id: str):
             if current_inv and current_inv["status"] == "PAID":
                 detail["paymentStatus"] = "PAID"
 
-
-
-
-
     elif user.role == "LANDLORD":
-
-
         houses = session.scalars(
             select(House)
             .where(House.landlord_id == user.id)
             .order_by(House.createdAt.desc())
         ).all()
-
-
-
-
-
-
         house_ids = [h.id for h in houses]
         count_map = {}
 
@@ -320,16 +366,8 @@ def get_user_detail(session: Session, user_id: str):
                 .where(Room.houseId.in_(house_ids))
                 .group_by(Room.houseId)
             ).all()
-
-
-
             for house_id, room_count in counts:
                 count_map[str(house_id)] = room_count
-
-
-
-
-
         detail["houses"] = [{
             "id": str(h.id),
             "name": h.name,
@@ -337,5 +375,4 @@ def get_user_detail(session: Session, user_id: str):
             "roomCount": count_map.get(str(h.id), 0),
             "createdAt": h.createdAt.isoformat() if h.createdAt else None,
         } for h in houses]
-
     return detail

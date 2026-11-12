@@ -1,5 +1,5 @@
 import React from "react";
-import { MapPin, Maximize2, BedDouble, Heart, User } from "lucide-react";
+import { MapPin, Maximize2, BedDouble, Heart, User, Tag } from "lucide-react";
 import ImageGrid from "./Image_Layout";
 
 export default function SaleRoomCard({ room, actionButton }) {
@@ -19,6 +19,13 @@ export default function SaleRoomCard({ room, actionButton }) {
       <div className="flex flex-col justify-between flex-1 py-1">
         <div>
           
+          {room.category && (
+            <span className="mb-1.5 inline-flex items-center gap-1 rounded bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+              <Tag className="h-3 w-3" />
+              {room.category}
+            </span>
+          )}
+
           <h3 className="text-base font-bold text-gray-900 dark:text-white line-clamp-2 leading-tight transition-colors">
             {room.title ||
               `Cho thuê phòng ${room.room_number} - ${room.house_name}`}

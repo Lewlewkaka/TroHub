@@ -11,6 +11,7 @@ from src.models.Image import Image
 from src.models.RoomImage import RoomImage
 from src.models.Amenity import Amenity
 from src.models.RoomAmenity import RoomAmenity
+from src.models.RoomCategory import RoomCategory
 
 def _get_role(session: Session, user_id: UUID | None) -> str | None:
     if not user_id:
@@ -87,10 +88,11 @@ def update_room(session: Session, room_id: UUID, new_room: RoomCreate) -> Option
 
 def get_room_listings(session: Session):
     rooms = session.execute(
-        select(Room, House, User)
+        select(Room, House, User, RoomCategory)
         .select_from(Room)
         .join(House, House.id == Room.houseId)
         .join(User, User.id == House.landlord_id)
+        .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
         .where(Room.status == "EMPTY")
         .order_by(Room.createdAt.desc())
     ).all()
@@ -116,7 +118,7 @@ def get_room_listings(session: Session):
 
 
     result = []
-    for room, house, landlord in rooms:
+    for room, house, landlord, category in rooms:
         result.append({
             "id": str(room.id),
             "name": room.name,
@@ -124,6 +126,8 @@ def get_room_listings(session: Session):
             "capacity": room.capacity,
             "price": float(room.price),
             "createdAt": room.createdAt.isoformat() if room.createdAt else None,
+            "categoryId": str(room.categoryId) if room.categoryId else None,
+            "categoryName": category.name if category else None,
             "images": img_map.get(str(room.id), []),
             "house": {
                 "address": house.address
@@ -145,17 +149,18 @@ def get_room_detail(session: Session, room_id: str):
         return None
 
     row = session.execute(
-        select(Room, House, User)
+        select(Room, House, User, RoomCategory)
         .select_from(Room)
         .join(House, House.id == Room.houseId)
         .join(User, User.id == House.landlord_id)
+        .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
         .where(Room.id == room_uuid)
     ).first()
 
     if not row:
         return None
 
-    room, house, landlord = row
+    room, house, landlord, category = row
 
 
     images = session.scalars(
@@ -185,6 +190,8 @@ def get_room_detail(session: Session, room_id: str):
         "capacity": room.capacity,
         "price": float(room.price),
         "deposit": float(room.deposit),
+        "categoryId": str(room.categoryId) if room.categoryId else None,
+        "categoryName": category.name if category else None,
         "description": room.description,
         "house": house,
         "amenities": amenities,

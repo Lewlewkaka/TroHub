@@ -63,13 +63,16 @@ function applyRoomFilters(rooms, filters) {
     const matchesCapacity = capacityRule.test(Number(room.capacity) || 0);
     const matchesDistrict =
       filters.district === "all" || room.district === filters.district;
+    const matchesCategory =
+      filters.category === "all" || room.category === filters.category;
 
     return (
       matchesSearch &&
       matchesPrice &&
       matchesArea &&
       matchesCapacity &&
-      matchesDistrict
+      matchesDistrict &&
+      matchesCategory
     );
   });
 
@@ -129,6 +132,7 @@ export default function TenantFindRoomPage() {
             status: "available",
             address,
             district: detectDistrict(address),
+            category: item.categoryName || "Chưa phân loại",
             createdAt: item.createdAt,
             landlordName: item.landlord?.name || "Chủ trọ",
             landlordAvatar:
@@ -160,6 +164,14 @@ export default function TenantFindRoomPage() {
       .filter((d) => !CAN_THO_DISTRICTS.includes(d))
       .sort((a, b) => a.localeCompare(b, "vi"));
     return [...CAN_THO_DISTRICTS, ...extras];
+  }, [rooms]);
+
+  const categoryOptions = useMemo(() => {
+    const names = new Set();
+    rooms.forEach((room) => {
+      if (room.category) names.add(room.category);
+    });
+    return Array.from(names).sort((a, b) => a.localeCompare(b, "vi"));
   }, [rooms]);
 
   const filteredRooms = useMemo(
@@ -197,6 +209,7 @@ export default function TenantFindRoomPage() {
         onChange={handleFilterChange}
         onReset={handleReset}
         districtOptions={districtOptions}
+        categoryOptions={categoryOptions}
         resultCount={filteredRooms.length}
         loading={loading}
         hasActiveFilters={hasActiveFilters}

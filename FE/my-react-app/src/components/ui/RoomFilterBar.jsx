@@ -6,6 +6,7 @@ import {
   ArrowUpDown,
   Users,
   Maximize2,
+  Tag,
   RotateCcw,
 } from "lucide-react";
 import SearchBar from "./SearchBar";
@@ -53,6 +54,7 @@ export default function RoomFilterBar({
   onChange,
   onReset,
   districtOptions = [],
+  categoryOptions = [],
   resultCount = 0,
   loading = false,
   hasActiveFilters = false,
@@ -98,9 +100,22 @@ export default function RoomFilterBar({
           </FilterSelect>
 
           <FilterSelect
+            icon={Tag}
+            label="Loại phòng"
+            value={filters.category}
+            onChange={(e) => onChange("category", e.target.value)}
+          >
+            <option value="all">Tất cả loại phòng</option>
+            {categoryOptions.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </FilterSelect>
+
+          <FilterSelect
             icon={Maximize2}
-            label="Diện tích"
-            value={filters.areaRange}
+            label="Diện tích"            value={filters.areaRange}
             onChange={(e) => onChange("areaRange", e.target.value)}
           >
             {AREA_OPTIONS.map((o) => (

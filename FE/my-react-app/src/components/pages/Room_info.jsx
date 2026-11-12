@@ -54,7 +54,7 @@ export default function Room_Info({ user }) {
           moveInCostValue: data.price + data.deposit,
           area: data.area ? `${data.area} m²` : "Chưa rõ",
           capacity: data.capacity ? `Tối đa ${data.capacity} người` : "Chưa rõ",
-          roomType: "Phòng khép kín",
+          roomType: data.categoryName || "Chưa phân loại",
           supportPhone: data.landlord.phone,
 
           house: {

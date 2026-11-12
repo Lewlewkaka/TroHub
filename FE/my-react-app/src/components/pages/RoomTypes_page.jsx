@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Building2,
@@ -11,6 +11,7 @@ import {
   Users,
   KeyRound,
   ArrowRight,
+  Loader2,
 } from "lucide-react";
 import Modal from "../ui/Modal";
 import SearchBar from "../ui/SearchBar";
@@ -18,41 +19,25 @@ import AddButton from "../ui/Add_button";
 import Badge from "../ui/Badge";
 import HouseCard from "../ui/HouseCard";
 import { getHouseStats } from "../util/houseStats";
-
-const INITIAL_HOUSES = [
-  {
-    id: 1,
-    name: "Nhà trọ Ninh Kiều 1",
-    address: "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
-    roomCount: 7,
-    occupiedRooms: 5,
-    maintenanceRooms: 1,
-    createdAt: "12/05/2024",
-  },
-  {
-    id: 2,
-    name: "Nhà trọ Ninh Kiều 2",
-    address: "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
-    roomCount: 7,
-    occupiedRooms: 4,
-    maintenanceRooms: 1,
-    createdAt: "20/08/2024",
-  },
-  {
-    id: 3,
-    name: "Nhà trọ Nam Long",
-    address: "KDC Nam Long, Q. Cái Răng, TP. Cần Thơ",
-    roomCount: 6,
-    occupiedRooms: 4,
-    maintenanceRooms: 0,
-    createdAt: "02/01/2025",
-  },
-];
+import api from "../util/api";
 
 const EMPTY_FORM = {
   name: "",
   address: "",
 };
+
+const formatDate = (value) =>
+  value ? new Date(value).toLocaleDateString("vi-VN") : null;
+
+const mapHouse = (house) => ({
+  ...house,
+  roomCount: Number(house.roomCount) || 0,
+  occupiedRooms: Number(house.occupiedRooms) || 0,
+  maintenanceRooms: Number(house.maintenanceRooms) || 0,
+  emptyRooms: Number(house.emptyRooms) || 0,
+  createdAt: formatDate(house.createdAt) || "—",
+  updatedAt: formatDate(house.updatedAt),
+});
 
 function StatCard({ icon: Icon, label, value, tone }) {
   const valueClass = {
@@ -84,17 +69,40 @@ function StatCard({ icon: Icon, label, value, tone }) {
 
 export default function HouseManagePage() {
   const navigate = useNavigate();
-  const [houses, setHouses] = useState(INITIAL_HOUSES);
+  const [houses, setHouses] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState("grid");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHouse, setEditingHouse] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchHouses = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.get("/house/all");
+        const list = Array.isArray(res) ? res : res?.data || [];
+        setHouses(list.map(mapHouse));
+      } catch (err) {
+        setError(err?.message || "Không tải được danh sách dãy trọ");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHouses();
+  }, []);
 
   const openAddModal = () => {
     setEditingHouse(null);
     setFormData(EMPTY_FORM);
+    setFormError(null);
     setIsModalOpen(true);
   };
 
@@ -104,49 +112,56 @@ export default function HouseManagePage() {
       name: house.name,
       address: house.address,
     });
+    setFormError(null);
     setIsModalOpen(true);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.address.trim()) {
-      alert("Vui lòng nhập tên dãy trọ và địa chỉ!");
+      setFormError("Vui lòng nhập tên dãy trọ và địa chỉ!");
       return;
     }
 
-    if (editingHouse) {
-      setHouses((prev) =>
-        prev.map((house) =>
-          house.id === editingHouse.id
-            ? {
-                ...house,
-                name: formData.name,
-                address: formData.address,
-              }
-            : house,
-        ),
-      );
-    } else {
-      setHouses((prev) => [
-        {
-          id: Date.now(),
-          name: formData.name,
-          address: formData.address,
-          roomCount: 0,
-          occupiedRooms: 0,
-          maintenanceRooms: 0,
-          createdAt: new Date().toLocaleDateString("vi-VN"),
-        },
-        ...prev,
-      ]);
-    }
+    setSaving(true);
+    setFormError(null);
+    try {
+      const body = {
+        name: formData.name.trim(),
+        address: formData.address.trim(),
+      };
 
-    setIsModalOpen(false);
+      if (editingHouse) {
+        const updated = await api.put(`/house/${editingHouse.id}`, body);
+        setHouses((prev) =>
+          prev.map((house) =>
+            house.id === updated.id
+              ? { ...house, name: updated.name, address: updated.address }
+              : house,
+          ),
+        );
+      } else {
+        const created = await api.post("/house", body);
+        setHouses((prev) => [mapHouse(created), ...prev]);
+      }
+
+      setIsModalOpen(false);
+    } catch (err) {
+      setFormError(err?.message || "Không lưu được dãy trọ");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDelete = (id, name) => {
-    if (window.confirm(`Bạn có chắc chắn muốn xóa dãy trọ "${name}"?`)) {
+  const handleDelete = async (id, name) => {
+    if (!window.confirm(`Bạn có chắc chắn muốn xóa dãy trọ "${name}"?`)) {
+      return;
+    }
+    try {
+      await api.delete(`/house/${id}`);
       setHouses((prev) => prev.filter((house) => house.id !== id));
+    } catch (err) {
+      setError(err?.message || "Không xóa được dãy trọ");
     }
   };
 
@@ -251,7 +266,25 @@ export default function HouseManagePage() {
         </div>
       </div>
 
-      {filteredHouses.length === 0 ? (
+      {loading ? (
+        <div className="flex items-center justify-center rounded-2xl border border-gray-100 bg-white py-16 text-sm text-gray-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Đang tải danh sách dãy trọ...
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center dark:border-red-900 dark:bg-red-950/40">
+          <p className="text-sm font-semibold text-red-700 dark:text-red-300">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-3 rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : filteredHouses.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
           <Building2 className="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" />
           <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
@@ -387,14 +420,24 @@ export default function HouseManagePage() {
             <button
               type="button"
               onClick={handleSave}
-              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
+              disabled={saving}
+              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {editingHouse ? "Cập nhật" : "Tạo dãy trọ"}
+              {saving
+                ? "Đang lưu..."
+                : editingHouse
+                ? "Cập nhật"
+                : "Tạo dãy trọ"}
             </button>
           </>
         }
       >
         <form onSubmit={handleSave} className="space-y-4">
+          {formError && (
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+              {formError}
+            </div>
+          )}
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
               Tên dãy trọ <span className="text-red-500">*</span>

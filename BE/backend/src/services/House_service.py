@@ -1,7 +1,7 @@
 from typing import List, Optional
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from src.models.User import User
@@ -28,13 +28,51 @@ def get_house(session: Session, house_id: UUID, landlord_id: UUID) -> Optional[H
     return HouseResponse.model_validate(house)
 
 
-def get_houses(session: Session, landlord_id: UUID) -> List[HouseResponse]:
-    house = []
-    House = session.scalar(
-        select(House)
-        .join(Room, House.id == Room.houseId)
-        .where(House.id == landlord_id)
+def get_houses(session: Session, landlord_id: UUID) -> List[dict]:
+    stmt = (
+        select(
+            House,
+            func.count(Room.id).label("room_count"),
+            func.count(Room.id).filter(Room.status == "RENTED").label("occupied_rooms"),
+            func.count(Room.id).filter(Room.status == "EMPTY").label("empty_rooms"),
+            func.count(Room.id).filter(Room.status == "MAINTENANCE").label("maintenance_rooms"),
+            func.coalesce(func.min(Room.price), 0).label("price_from"),
+            func.coalesce(func.max(Room.price), 0).label("price_to"),
+        )
+        .outerjoin(Room, Room.houseId == House.id)
+        .where(House.landlord_id == landlord_id)
+        .group_by(House.id)
+        .order_by(House.createdAt.desc())
     )
+
+    results = session.execute(stmt).all()
+    houses_data = []
+
+    for row in results:
+        house = row.House
+        room_count = row.room_count
+        occupied = row.occupied_rooms
+        empty = row.empty_rooms
+        maintenance = row.maintenance_rooms
+        occupancy_rate = round((occupied / room_count * 100)) if room_count > 0 else 0
+
+        houses_data.append({
+            "id": str(house.id),
+            "name": house.name,
+            "address": house.address,
+            "createdAt": house.createdAt.isoformat() if house.createdAt else None,
+            "updatedAt": house.updatedAt.isoformat() if house.updatedAt else None,
+            "roomCount": room_count,
+            "occupiedRooms": occupied,
+            "emptyRooms": empty,
+            "maintenanceRooms": maintenance,
+            "occupancyRate": occupancy_rate,
+            "priceFrom": float(row.price_from) if row.price_from else 0,
+            "priceTo": float(row.price_to) if row.price_to else 0,
+            "status": "EMPTY_HOUSE" if room_count == 0 else "ACTIVE",
+        })
+    return houses_data
+
 
 def add_house(session: Session, house_create: HouseCreate, landlord_id: UUID) -> HouseResponse:
     house = House(**house_create.model_dump(), landlord_id=landlord_id)

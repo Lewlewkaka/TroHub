@@ -42,5 +42,6 @@ export const DEFAULT_FILTERS = {
   district: "all",
   capacity: "all",
   areaRange: "all",
+  category: "all",
   sortBy: "newest",
 };

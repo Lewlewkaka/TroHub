@@ -53,6 +53,8 @@ class RoomListingResponse(BaseModel):
     capacity: Optional[int] = None
     price: float
     createdAt: Optional[str] = None
+    categoryId: Optional[str] = None
+    categoryName: Optional[str] = None
     images: List[str] = []
     house: RoomHouseInfo
     landlord: RoomLandlordInfo
@@ -65,6 +67,8 @@ class RoomDetailResponse(BaseModel):
     capacity: Optional[int] = None
     price: float
     deposit: float
+    categoryId: Optional[UUID] = None
+    categoryName: Optional[str] = None
     description: Optional[Dict[str, Any]] = None
     house: HouseResponse
     amenities: List[AmenityResponse] = []
