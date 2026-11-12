@@ -1,35 +1,62 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Filter, Users, CheckCircle2, AlertCircle } from "lucide-react";
+import api from "../util/api";
 import UserInformation from "../ui/UserInfo";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
-
-const MOCK_DATA = [
-  { id: 1, name: "Nguyễn Văn Mười", tuoi: "36", date_in: "23/04/2026", loaiphong: 2, thanh_toan: "yes", phone: "0912 345 678", room_number: "P.101", role: "TENANT", status: "active" },
-  { id: 2, name: "Nguyễn Kiều Anh", tuoi: "26", date_in: "04/04/2024", loaiphong: 2, thanh_toan: "yes", phone: "0987 654 321", room_number: "P.102", role: "TENANT", status: "active" },
-  { id: 3, name: "Nguyễn Văn Anh Ba", tuoi: "56", date_in: "15/03/2024", loaiphong: 4, thanh_toan: "no", phone: "0933 221 144", room_number: "P.103", role: "TENANT", status: "active" },
-  { id: 4, name: "Lâm Văn Hùng", tuoi: "46", date_in: "16/04/2026", loaiphong: 4, thanh_toan: "yes", phone: "0977 889 900", room_number: "P.201", role: "TENANT", status: "active" },
-  { id: 5, name: "Nguyễn Văn Hợi", tuoi: "60", date_in: "23/01/2023", loaiphong: 2, thanh_toan: "no", phone: "0908 112 233", room_number: "P.202", role: "TENANT", status: "active" },
-  { id: 6, name: "Lê Minh Trí", tuoi: "26", date_in: "01/04/2024", loaiphong: 3, thanh_toan: "yes", phone: "0945 678 123", room_number: "P.203", role: "TENANT", status: "active" },
-  { id: 7, name: "Phạm Thu Hằng", tuoi: "28", date_in: "21/04/2021", loaiphong: 4, thanh_toan: "no", phone: "0966 554 433", room_number: "P.301", role: "TENANT", status: "active" },
-  { id: 8, name: "Võ Hoàng Yến", tuoi: "19", date_in: "13/06/2024", loaiphong: 2, thanh_toan: "yes", phone: "0911 223 344", room_number: "P.302", role: "TENANT", status: "active" },
-  { id: 9, name: "Lâm Gia Huy", tuoi: "21", date_in: "27/11/2023", loaiphong: 3, thanh_toan: "yes", phone: "0938 998 877", room_number: "P.303", role: "TENANT", status: "active" },
-  { id: 10, name: "Trần Hà Linh", tuoi: "25", date_in: "24/06/2025", loaiphong: 2, thanh_toan: "yes", phone: "0971 123 456", room_number: "P.401", role: "TENANT", status: "active" },
-  { id: 11, name: "Đoàn Hải My", tuoi: "24", date_in: "24/11/2026", loaiphong: 2, thanh_toan: "yes", phone: "0988 776 655", room_number: "P.402", role: "TENANT", status: "active" },
-  { id: 12, name: "Bùi Thanh Tùng", tuoi: "22", date_in: "05/11/2026", loaiphong: 2, thanh_toan: "no", phone: "0901 234 567", room_number: "Chưa xếp phòng", role: "TENANT", status: "pending" },
-  { id: 13, name: "Ngô Thị Mai", tuoi: "20", date_in: "06/11/2026", loaiphong: 1, thanh_toan: "no", phone: "0932 456 789", room_number: "Chưa xếp phòng", role: "TENANT", status: "pending" },
-];
 
 const TABS = [
   { id: "all", label: "Tất cả" },
   { id: "pending", label: "Đang chờ duyệt" },
 ];
 
+const mapUser = (item) => ({
+  id: item.id,
+  name: item.name,
+  date_in: item.startDate
+    ? new Date(item.startDate).toLocaleDateString("vi-VN")
+    : "—",
+  loaiphong: item.categoryName || item.houseName || null,
+  thanh_toan: item.paymentStatus === "PAID" ? "yes" : "no",
+  phone: item.phone,
+  room_number: item.roomName || "Chưa xếp phòng",
+  role: item.role,
+  status: "active",
+  avatar: item.avatar,
+});
+
 export default function UserList() {
-  const [users] = useState(MOCK_DATA);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [activeTab, setActiveTab] = useState("all");
+
+  useEffect(() => {
+    const fetchTenants = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const stored = JSON.parse(localStorage.getItem("trohub_user") || "null");
+        const landlordId = stored?.id;
+
+        if (!landlordId) {
+          throw new Error("Không tìm thấy tài khoản đang đăng nhập");
+        }
+
+        const res = await api.get(`/api/user/get4landlord/${landlordId}`);
+        const list = Array.isArray(res) ? res : res?.data || [];
+        setUsers(list.map(mapUser));
+      } catch (err) {
+        setError(err?.message || "Không tải được danh sách người thuê");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTenants();
+  }, []);
 
   const filteredUsers = users.filter((user) => {
     const matchesTab =
@@ -164,7 +191,22 @@ export default function UserList() {
       </div>
 
       
-      {filteredUsers.length > 0 ? (
+      {loading ? (
+        <div className="flex items-center justify-center rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 py-16 text-sm text-gray-500 dark:text-gray-400">
+          Đang tải danh sách người thuê...
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-red-200 dark:border-red-900 p-8 text-center">
+          <p className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-3 rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : filteredUsers.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredUsers.map((user) => (
             <UserInformation

@@ -162,11 +162,14 @@ def landlord_get_all_active_users(session: Session, landlord_id: UUID) -> list:
         .outerjoin(Room, Room.id == Contract.roomId)
         .outerjoin(House, House.id == Room.houseId)
         .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
-        .where(User.status == "ACTIVE", User.role == "TENANT")
-        .order_by(User.createdAt.desc())
+        .where(
+            User.status == "ACTIVE",
+            User.role == "TENANT",
+            House.landlord_id == landlord_id,
+        )
+        .order_by(User.createdAt.desc(), Contract.startDate.desc())
     )
     tenant_rows = session.execute(tenant_stmt).mappings().all()
-
 
     unique_tenants = {}
     for r in tenant_rows:
@@ -180,13 +183,6 @@ def landlord_get_all_active_users(session: Session, landlord_id: UUID) -> list:
                 "_contractId": r.contractId,
             }
 
-    landlords = session.scalars(
-        select(User)
-        .where(User.status == "ACTIVE", User.role == "LANDLORD")
-        .order_by(User.createdAt.desc())
-    ).all()
-
-
     contract_ids = [t["_contractId"] for t in unique_tenants.values() if t["_contractId"]]
     paid_set = _batch_paid_contract_ids(session, contract_ids, current_month)
 
@@ -196,27 +192,7 @@ def landlord_get_all_active_users(session: Session, landlord_id: UUID) -> list:
         t["paymentStatus"] = "PAID" if cid and str(cid) in paid_set else "UNPAID"
         result.append(t)
 
-
-    landlord_ids = [u.id for u in landlords]
-    house_counts = _batch_house_counts(session, landlord_ids)
-    pkg_names = _batch_package_names(session, landlord_ids)
-
-    for u in landlords:
-        uid = str(u.id)
-        result.append({
-            "id": uid,
-            "name": u.name,
-            "phone": u.phone or "Chưa có",
-            "email": u.email,
-            "role": "LANDLORD",
-            "roomName": None, "capacity": None,
-            "houseName": f"{house_counts.get(uid, 0)} dãy trọ",
-            "categoryName": pkg_names.get(uid) or "Chưa đăng ký gói",
-            "startDate": None, "paymentStatus": "PAID",
-        })
-
-
-    avatar_map = _batch_avatar_map(session, list(unique_tenants.keys()) + landlord_ids)
+    avatar_map = _batch_avatar_map(session, list(unique_tenants.keys()))
     for item in result:
         item["avatar"] = avatar_map.get(item["id"])
 

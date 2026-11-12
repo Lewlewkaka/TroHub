@@ -35,6 +35,18 @@ def update_my_profile(
     session.refresh(current_user)
     return Response_User.model_validate(current_user)
 
+@User_router.get("/get4landlord/{landlord_id}")
+def get_tenant_for_landlord(
+    landlord_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.role != "SUPER_ADMIN" and str(current_user.id) != str(landlord_id):
+        raise HTTPException(403, "Không có quyền xem người thuê của chủ trọ này")
+
+    return User_manage_service.landlord_get_all_active_users(session, landlord_id)
+
+
 @User_router.get("/{user_id}", response_model=Response_User)
 def get_one_user(
     user_id: UUID,

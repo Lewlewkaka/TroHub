@@ -9,10 +9,6 @@ from src.services import User_manage_service
 
 router = APIRouter(prefix="/admin/user", tags=["UserManage"])
 
-
-
-
-
 @router.get("/list")
 def list_users(
     type: str = Query("TENANT"),
