@@ -59,7 +59,7 @@ const MOCK_ACTIVITIES = [
 
 export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
   return (
-    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 dark:shadow-[0_0_22px_-16px_rgba(255,255,255,0.12)] hover:scale-105 hover:shadow-gray-200/80 dark:hover:shadow-[0_0_28px_-14px_rgba(255,255,255,0.16)] transition-all duration-300 ease-out flex flex-col justify-between h-full">
+    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 flex flex-col justify-between h-full">
       
       <div className="flex items-center justify-between mb-4">
         <div>
@@ -79,7 +79,7 @@ export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
           return (
             <div key={item.id} className="relative z-10 flex items-start gap-3.5 group">
               
-              <IconComponent className={`h-5 w-5 shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200 dark:[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.25))] ${item.colorClass}`} strokeWidth={1.6} />
+              <IconComponent className={`h-5 w-5 shrink-0 mt-0.5 transition-transform duration-200 ${item.colorClass}`} strokeWidth={1.6} />
 
               
               <div className="flex-1 min-w-0 pt-0.5">

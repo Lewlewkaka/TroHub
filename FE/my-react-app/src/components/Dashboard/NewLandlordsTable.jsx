@@ -96,7 +96,7 @@ export default function NewLandlordsTable() {
   }
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-md border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-[0_0_22px_-16px_rgba(255,255,255,0.12)] hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-[0_0_28px_-14px_rgba(255,255,255,0.16)] transition-all duration-300 ease-out">
+    <div className="flex h-full flex-col justify-between rounded-md border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div>
         
         <div className="mb-4 flex items-center justify-between">
@@ -127,11 +127,11 @@ export default function NewLandlordsTable() {
           {landlords.map((landlord) => (
             <div
               key={landlord.id}
-              className="group flex items-center justify-between rounded border border-gray-100 p-3 transition-colors hover:bg-gray-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/50 dark:hover:shadow-[0_0_14px_-8px_rgba(255,255,255,0.18)]"
+              className="group flex items-center justify-between rounded border border-gray-100 p-3 transition-colors hover:bg-gray-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/50"
             >
               
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-bold text-blue-600 ring-1 ring-blue-500/20 dark:text-blue-400 dark:ring-blue-400/25 dark:shadow-[0_0_14px_-6px_rgba(59,130,246,0.55)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-bold text-blue-600 ring-1 ring-blue-500/20 dark:text-blue-400 dark:ring-blue-400/25">
                   {(landlord.name || "L").charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -156,7 +156,7 @@ export default function NewLandlordsTable() {
                 <button
                   type="button"
                   onClick={() => handleApprove(landlord.id, landlord.name)}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-400 dark:hover:shadow-[0_0_14px_-6px_rgba(16,185,129,0.6)]"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-400"
                   title="Duyệt"
                 >
                   <CheckCircle2 size={16} />
@@ -164,7 +164,7 @@ export default function NewLandlordsTable() {
                 <button
                   type="button"
                   onClick={() => handleReject(landlord.id, landlord.name)}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400 dark:hover:shadow-[0_0_14px_-6px_rgba(244,63,94,0.6)]"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
                   title="Từ chối"
                 >
                   <XCircle size={16} />

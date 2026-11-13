@@ -85,7 +85,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
   }
 
   return (
-    <div className="flex flex-col justify-between rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 dark:shadow-[0_0_22px_-16px_rgba(255,255,255,0.12)] hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-[0_0_28px_-14px_rgba(255,255,255,0.16)] hover:scale-[1.02] transition-all duration-300 ease-out h-full">
+    <div className="flex flex-col justify-between rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 h-full">
       <div className="flex items-center justify-between mb-2">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Phân bố gói dịch vụ</h2>
@@ -109,7 +109,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
                 strokeDashoffset={item.strokeDashoffset}
                 strokeLinecap="round"
                 fill="transparent"
-                className="transition-all duration-300 cursor-pointer dark:[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.18))]"
+                className="transition-all duration-300 cursor-pointer"
                 onMouseEnter={() => setActiveItem(index)}
                 onMouseLeave={() => setActiveItem(null)}
               />
@@ -138,7 +138,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
             onMouseLeave={() => setActiveItem(null)}
           >
             <div className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full dark:shadow-[0_0_5px_rgba(255,255,255,0.35)] ${item.bgClass}`} />
+              <span className={`h-2.5 w-2.5 rounded-full ${item.bgClass}`} />
               <span className="text-gray-700 dark:text-gray-300">{item.label}</span>
             </div>
             <div className="flex items-center gap-2">

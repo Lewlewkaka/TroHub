@@ -79,7 +79,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
   });
 
   return (
-    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-neutral-950/60 transition-all duration-300 ease-out flex flex-col justify-between h-full">
+    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 flex flex-col justify-between h-full">
       
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between mb-5">
         <div>

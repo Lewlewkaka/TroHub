@@ -172,9 +172,6 @@ export default function RevenueLineChart({
   const revenuePath = buildSmoothPath(revenuePoints);
   const expensePath = buildSmoothPath(expensePoints);
   const baseY = padding.top + plotH;
-  const areaPath = revenuePoints.length
-    ? `${revenuePath} L ${revenuePoints[revenuePoints.length - 1].x} ${baseY} L ${revenuePoints[0].x} ${baseY} Z`
-    : "";
 
   const activePoint = activeIndex !== null ? revenuePoints[activeIndex] : null;
   const activeExpensePoint =
@@ -202,7 +199,7 @@ export default function RevenueLineChart({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-md border border-gray-100 bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-gray-200/80 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:shadow-sm">
+    <div className="relative overflow-hidden rounded-md border border-gray-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="relative">
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -238,13 +235,6 @@ export default function RevenueLineChart({
             role="img"
             aria-label="Biểu đồ đường doanh thu theo tháng"
           >
-            <defs>
-              <linearGradient id="revenueAreaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#d4d4d4" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#d4d4d4" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
             {ticks.map((tick, index) => {
               const y = padding.top + (index / tickCount) * plotH;
               return (
@@ -287,23 +277,21 @@ export default function RevenueLineChart({
               <path
                 d={expensePath}
                 fill="none"
-                strokeWidth="2"
-                strokeDasharray="6 6"
+                strokeWidth="1.5"
+                strokeDasharray="5 5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="stroke-neutral-400 dark:stroke-neutral-500 [filter:drop-shadow(0_0_2px_rgba(163,163,163,0.35))] dark:[filter:drop-shadow(0_0_3px_rgba(255,255,255,0.2))]"
+                className="stroke-neutral-400 dark:stroke-neutral-500"
               />
             )}
-
-            <path d={areaPath} fill="url(#revenueAreaFill)" className="hidden dark:block" />
 
             <path
               d={revenuePath}
               fill="none"
-              strokeWidth="2.5"
+              strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="stroke-neutral-800 dark:stroke-neutral-100 [filter:drop-shadow(0_0_2px_rgba(38,38,38,0.25))] dark:[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.35))]"
+              className="stroke-neutral-800 dark:stroke-neutral-100"
             />
 
             {activePoint && (
@@ -320,21 +308,12 @@ export default function RevenueLineChart({
 
             {revenuePoints.map((point, index) => (
               <g key={`revenue-point-${index}`}>
-                {activeIndex === index && (
-                  <circle
-                    cx={point.x}
-                    cy={point.y}
-                    r="11"
-                    className="animate-ping fill-none stroke-neutral-400/40 dark:stroke-neutral-200/40"
-                    strokeWidth="1.5"
-                  />
-                )}
                 <circle
                   cx={point.x}
                   cy={point.y}
-                  r={activeIndex === index ? 5 : 3.5}
-                  strokeWidth="2.5"
-                  className="fill-white stroke-neutral-800 dark:fill-neutral-950 dark:stroke-neutral-100 [filter:drop-shadow(0_0_2px_rgba(38,38,38,0.3))] dark:[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.4))]"
+                  r={activeIndex === index ? 4 : 2.5}
+                  strokeWidth="2"
+                  className="fill-white stroke-neutral-800 dark:fill-neutral-950 dark:stroke-neutral-100"
                 />
               </g>
             ))}
@@ -345,9 +324,9 @@ export default function RevenueLineChart({
                   key={`expense-point-${index}`}
                   cx={point.x}
                   cy={point.y}
-                  r={activeIndex === index ? 4 : 2.5}
-                  strokeWidth="2"
-                  className="fill-white stroke-neutral-400 dark:fill-neutral-950 dark:stroke-neutral-500 dark:[filter:drop-shadow(0_0_3px_rgba(255,255,255,0.2))]"
+                  r={activeIndex === index ? 3.5 : 2}
+                  strokeWidth="1.5"
+                  className="fill-white stroke-neutral-400 dark:fill-neutral-950 dark:stroke-neutral-500"
                 />
               ))}
 

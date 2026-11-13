@@ -140,7 +140,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
   const activeSlice = activeItem !== null ? slices[activeItem] : slices[0];
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-md border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:shadow-xl hover:shadow-gray-200/80 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:shadow-sm">
+    <div className="flex h-full flex-col justify-between rounded-md border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="mb-2 flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -183,7 +183,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
                 strokeDashoffset={item.strokeDashoffset}
                 strokeLinecap="round"
                 fill="transparent"
-                className="cursor-pointer transition-all duration-300 dark:[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.18))]"
+                className="cursor-pointer transition-all duration-300"
                 onMouseEnter={() => setActiveItem(index)}
                 onMouseLeave={() => setActiveItem(null)}
               />
@@ -221,7 +221,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
               <div className="flex min-w-0 items-center gap-2">
                 <span
                   className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.bgClass} ${
-                    isEmptyHouse ? "opacity-40" : "dark:shadow-[0_0_5px_rgba(255,255,255,0.35)]"
+                    isEmptyHouse ? "opacity-40" : ""
                   }`}
                 />
                 <span

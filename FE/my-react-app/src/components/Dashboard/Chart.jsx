@@ -109,7 +109,7 @@ export default function RevenueChart({
   );
 
   return (
-    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800 dark:shadow-[0_0_22px_-16px_rgba(255,255,255,0.12)] hover:shadow-xl hover:shadow-gray-200/80 dark:hover:shadow-[0_0_28px_-14px_rgba(255,255,255,0.16)] hover:scale-[1.02] transition-all duration-300 ease-out">
+    <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800">
       
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between mb-6">
         <div>
@@ -124,11 +124,11 @@ export default function RevenueChart({
         
         <div className="flex items-center gap-4 text-xs font-medium">
           <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-blue-600 dark:bg-blue-500 dark:shadow-[0_0_6px_rgba(59,130,246,0.45)]" />
+            <span className="h-3 w-3 rounded-full bg-blue-600 dark:bg-blue-500" />
             <span className="text-gray-600 dark:text-gray-300">Doanh thu</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-indigo-200 dark:bg-indigo-400/50 dark:shadow-[0_0_6px_rgba(129,140,248,0.35)]" />
+            <span className="h-3 w-3 rounded-full bg-indigo-200 dark:bg-indigo-400/50" />
             <span className="text-gray-600 dark:text-gray-300">Chi phí</span>
           </div>
         </div>
@@ -149,7 +149,7 @@ export default function RevenueChart({
                 
                 <div
                   style={{ height: revenueHeight }}
-                  className="w-3 sm:w-4 bg-blue-600 rounded-t-md transition-all duration-300 group-hover:bg-blue-700 dark:group-hover:bg-blue-500 relative dark:shadow-[0_0_10px_-3px_rgba(59,130,246,0.55)]"
+                  className="w-3 sm:w-4 bg-blue-600 rounded-t-md transition-all duration-300 group-hover:bg-blue-700 dark:group-hover:bg-blue-500 relative"
                 >
                   <span className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block rounded bg-neutral-900 dark:bg-neutral-800 dark:border dark:border-neutral-700 px-1.5 py-0.5 text-[10px] text-white z-10 whitespace-nowrap">
                     {item.revenue}tr
@@ -159,7 +159,7 @@ export default function RevenueChart({
                 
                 <div
                   style={{ height: expensesHeight }}
-                  className="w-3 sm:w-4 bg-indigo-200 dark:bg-indigo-400/50 rounded-t-md transition-all duration-300 group-hover:bg-indigo-300 dark:group-hover:bg-indigo-400/70 relative dark:shadow-[0_0_10px_-3px_rgba(129,140,248,0.4)]"
+                  className="w-3 sm:w-4 bg-indigo-200 dark:bg-indigo-400/50 rounded-t-md transition-all duration-300 group-hover:bg-indigo-300 dark:group-hover:bg-indigo-400/70 relative"
                 >
                   <span className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block rounded bg-neutral-900 dark:bg-neutral-800 dark:border dark:border-neutral-700 px-1.5 py-0.5 text-[10px] text-white z-10 whitespace-nowrap">
                     {item.expenses}tr
