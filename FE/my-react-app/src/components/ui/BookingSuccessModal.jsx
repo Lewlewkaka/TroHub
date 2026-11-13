@@ -34,7 +34,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-success-title"
-        className="relative w-full max-w-md rounded-md border border-emerald-100 bg-white p-6 text-center shadow-2xl dark:border-emerald-900/50 dark:bg-neutral-900 sm:p-8"
+        className="relative w-full max-w-md rounded-md border border-emerald-100 bg-white p-6 text-center shadow-2xl dark:border-[#98c379]/30 dark:bg-neutral-900 sm:p-8"
       >
         <button
           type="button"
@@ -45,7 +45,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
           <X className="h-4 w-4" />
         </button>
 
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-[#98c379]/10 dark:text-[#98c379]">
           <CheckCircle2 className="h-9 w-9" />
         </div>
 
@@ -66,11 +66,11 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
         </p>
 
         {priceDisplay && (
-          <div className="mt-4 rounded-md border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm dark:border-emerald-900/50 dark:bg-emerald-950/30">
+          <div className="mt-4 rounded-md border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm dark:border-[#98c379]/30 dark:bg-[#98c379]/10">
             <span className="text-neutral-500 dark:text-neutral-400">
               Giá thuê:{" "}
             </span>
-            <span className="font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="font-bold text-emerald-700 dark:text-[#98c379]">
               {priceDisplay}/tháng
             </span>
           </div>
@@ -79,7 +79,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 w-full cursor-pointer rounded-md bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98]"
+          className="mt-6 w-full cursor-pointer rounded-md bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98] dark:bg-[#98c379] dark:text-neutral-950 dark:hover:bg-[#98c379]/85"
         >
           Đã hiểu
         </button>

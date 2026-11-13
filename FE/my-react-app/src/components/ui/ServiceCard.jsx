@@ -66,7 +66,7 @@ export default function ServiceCard({
         <button
           type="button"
           onClick={() => onEdit && onEdit(item)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-600 cursor-pointer dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-blue-500/10 dark:hover:text-blue-400"
+          className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-600 cursor-pointer dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-[#61afef]/10 dark:hover:text-[#61afef]"
         >
           <Edit2 className="h-3.5 w-3.5" />
           Sửa
@@ -74,7 +74,7 @@ export default function ServiceCard({
         <button
           type="button"
           onClick={() => onDelete && onDelete(item.id, item.name)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 cursor-pointer dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20"
+          className="inline-flex items-center gap-1.5 rounded-md bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 cursor-pointer dark:bg-[#e06c75]/10 dark:text-[#e06c75] dark:hover:bg-[#e06c75]/20"
         >
           <Trash2 className="h-3.5 w-3.5" />
           Xóa

@@ -18,13 +18,13 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
   const getStatusColor = () => {
     switch (status) {
       case "available":
-        return "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50";
+        return "text-emerald-600 dark:text-[#98c379] bg-emerald-50 dark:bg-[#98c379]/10";
       case "occupied":
-        return "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50";
+        return "text-rose-600 dark:text-[#e06c75] bg-rose-50 dark:bg-[#e06c75]/10";
       case "maintenance":
-        return "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50";
+        return "text-amber-600 dark:text-[#e5c07b] bg-amber-50 dark:bg-[#e5c07b]/10";
       default:
-        return "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50";
+        return "text-emerald-600 dark:text-[#98c379] bg-emerald-50 dark:bg-[#98c379]/10";
     }
   };
 
@@ -32,7 +32,7 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
     <div className="grid grid-cols-2 sm:grid-cols-4 rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 sm:p-4 shadow-sm gap-3 sm:gap-0 sm:divide-x divide-gray-100 dark:divide-neutral-800">
       
       <div className="flex items-center gap-3 sm:pl-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-[#61afef]/10 dark:text-[#61afef]">
           <Maximize2 className="w-5 h-5" />
         </div>
         <div>
@@ -47,7 +47,7 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
 
       
       <div className="flex items-center gap-3 sm:pl-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-600 dark:bg-[#8296d2]/10 dark:text-[#8296d2]">
           <Users className="w-5 h-5" />
         </div>
         <div>
@@ -62,7 +62,7 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
 
       
       <div className="flex items-center gap-3 sm:pl-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600 dark:bg-[#e5c07b]/10 dark:text-[#e5c07b]">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div>

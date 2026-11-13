@@ -21,7 +21,7 @@ export default function Description({ description = mockData }) {
 
     return (
         <div className="mb-8">
-            <h3 className="text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+            <h3 className="text-xs font-bold text-orange-600 dark:text-[#d19a66] uppercase tracking-wider mb-2">
                 Thông tin phòng
             </h3>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">

@@ -26,7 +26,7 @@ export default function Tabs({ tabs = [], activeTab, onChange, className = "" })
               <span
                 className={`ml-1 px-1.5 py-0.5 text-[11px] font-bold rounded-full ${
                   isActive
-                    ? "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400"
+                    ? "bg-blue-50 text-blue-600 dark:bg-[#61afef]/10 dark:text-[#61afef]"
                     : "bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
                 }`}
               >

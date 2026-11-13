@@ -20,7 +20,7 @@ export default function ReviewBlock({
       
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-[#d19a66]">
             Đánh giá
           </p>
           <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">

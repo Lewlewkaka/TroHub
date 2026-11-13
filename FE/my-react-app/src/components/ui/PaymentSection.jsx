@@ -36,8 +36,8 @@ export default function PaymentSection({
         <span
           className={`inline-flex w-fit items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-bold ${
             isPaid
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400"
-              : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-[#98c379]/25 dark:bg-[#98c379]/10 dark:text-[#98c379]"
+              : "border-amber-200 bg-amber-50 text-amber-700 dark:border-[#e5c07b]/25 dark:bg-[#e5c07b]/10 dark:text-[#e5c07b]"
           }`}
         >
           {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
@@ -78,7 +78,7 @@ export default function PaymentSection({
                 <Wallet className="h-3.5 w-3.5" />
                 Số tiền cần thanh toán
               </span>
-              <b className="mt-1 block text-lg font-bold text-rose-600 dark:text-rose-400">
+              <b className="mt-1 block text-lg font-bold text-rose-600 dark:text-[#e06c75]">
                 {fmtMoney(amount)}
               </b>
             </div>
@@ -121,7 +121,7 @@ export default function PaymentSection({
             </div>
           </div>
 
-          <div className="flex items-start gap-2 rounded-md border border-blue-100 bg-blue-50/70 p-3 text-[11px] text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-300">
+          <div className="flex items-start gap-2 rounded-md border border-blue-100 bg-blue-50/70 p-3 text-[11px] text-blue-700 dark:border-[#61afef]/30 dark:bg-[#61afef]/10 dark:text-[#61afef]">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
               Vui lòng giữ lại biên lai chuyển khoản. Hệ thống sẽ đối soát và

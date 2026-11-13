@@ -110,9 +110,9 @@ def get_categoryChart_admin(session: Session, admin_id: UUID) -> list | None:
     total = sum(r.count for r in rows) or 1
 
     COLORS = {
-        "Gói Cơ Bản":    {"color": "#6366f1", "bgClass": "bg-indigo-500"},
-        "Gói Pro":       {"color": "#10b981", "bgClass": "bg-emerald-500"},
-        "Gói Enterprise":{"color": "#f59e0b", "bgClass": "bg-amber-500"},
+        "Gói Cơ Bản":    {"color": "#61afef", "bgClass": "bg-blue-500"},
+        "Gói Pro":       {"color": "#98c379", "bgClass": "bg-emerald-500"},
+        "Gói Enterprise":{"color": "#e5c07b", "bgClass": "bg-amber-500"},
     }
     return [
         {
@@ -307,12 +307,12 @@ def get_landlord_stats(session: Session, landlord_id: UUID) -> dict | None:
 
 
 _PALETTE = [
-    {"color": "#6366f1", "bgClass": "bg-indigo-500"},
-    {"color": "#10b981", "bgClass": "bg-emerald-500"},
-    {"color": "#f59e0b", "bgClass": "bg-amber-500"},
-    {"color": "#8b5cf6", "bgClass": "bg-violet-500"},
-    {"color": "#06b6d4", "bgClass": "bg-cyan-500"},
-    {"color": "#ef4444", "bgClass": "bg-red-500"},
+    {"color": "#61afef", "bgClass": "bg-blue-500"},
+    {"color": "#98c379", "bgClass": "bg-emerald-500"},
+    {"color": "#e5c07b", "bgClass": "bg-amber-500"},
+    {"color": "#c678dd", "bgClass": "bg-purple-500"},
+    {"color": "#56b6c2", "bgClass": "bg-teal-500"},
+    {"color": "#e06c75", "bgClass": "bg-red-500"},
 ]
 
 

@@ -3,7 +3,7 @@ import React from "react";
 export default function ProgressBar({
   value = 0,
   max = 100,
-  color = "bg-blue-600",
+  color = "bg-blue-600 dark:bg-[#61afef]",
   bgColor = "bg-gray-100",
   height = "h-2",
   showLabel = false,

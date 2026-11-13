@@ -45,7 +45,7 @@ export default function SaleRoomCard({ room, actionButton }) {
 
           
           <div className="mt-3">
-            <span className="text-lg font-bold text-rose-600 dark:text-rose-500">
+            <span className="text-lg font-bold text-rose-600 dark:text-[#e06c75]">
               {room.price?.toLocaleString("vi-VN")} đ/tháng
             </span>
           </div>
@@ -89,7 +89,7 @@ export default function SaleRoomCard({ room, actionButton }) {
             {actionButton ? (
               actionButton
             ) : (
-              <button className="p-1.5 text-gray-400 hover:text-rose-500 transition-colors">
+              <button className="p-1.5 text-gray-400 hover:text-rose-500 dark:hover:text-[#e06c75] transition-colors">
                 <Heart className="w-5 h-5" />
               </button>
             )}

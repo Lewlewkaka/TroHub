@@ -6,7 +6,7 @@ export default function BookingSupportFooter({ supportPhone }) {
       <span>Bạn cần chúng tôi hỗ trợ?</span>
       <a
         href={`tel:${supportPhone}`}
-        className="font-bold text-slate-800 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 transition"
+        className="font-bold text-slate-800 dark:text-slate-200 hover:text-teal-600 dark:hover:text-[#56b6c2] transition"
       >
         {supportPhone}
       </a>
@@ -15,7 +15,7 @@ export default function BookingSupportFooter({ supportPhone }) {
         href={`https://zalo.me/${supportPhone}`}
         target="_blank"
         rel="noreferrer"
-        className="font-bold text-teal-600 dark:text-teal-400 hover:underline"
+        className="font-bold text-teal-600 dark:text-[#56b6c2] hover:underline"
       >
         Nhắn Zalo
       </a>

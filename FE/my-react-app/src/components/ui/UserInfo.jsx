@@ -9,12 +9,12 @@ export default function UserInformation({ user, actionButton, onClick }) {
   const paymentStatus = isPaid
     ? {
         label: "Đã thanh toán",
-        style: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+        style: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-[#98c379]/10 dark:text-[#98c379] dark:border-[#98c379]/20",
         icon: CheckCircle2,
       }
     : {
         label: "Chưa thanh toán",
-        style: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20",
+        style: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-[#e06c75]/10 dark:text-[#e06c75] dark:border-[#e06c75]/20",
         icon: XCircle,
       };
 

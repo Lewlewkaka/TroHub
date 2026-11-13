@@ -15,7 +15,7 @@ export default function DepositCard({ money }) {
     <section className="mb-8">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-400">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-[#98c379]">
             Thanh toán rõ ràng
           </p>
           <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
@@ -23,13 +23,13 @@ export default function DepositCard({ money }) {
           </h2>
         </div>
 
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-[#98c379]/10 dark:text-[#98c379]">
           <ShieldCheck className="h-5 w-5" />
         </div>
       </div>
 
-      <div className="rounded-md border border-emerald-100 bg-gradient-to-r from-emerald-50 via-emerald-50/60 to-orange-50/80 p-6 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-neutral-900 dark:to-orange-950/20">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800/70 dark:text-emerald-300/80">
+      <div className="rounded-md border border-emerald-100 bg-gradient-to-r from-emerald-50 via-emerald-50/60 to-orange-50/80 p-6 dark:border-[#98c379]/30 dark:from-[#98c379]/20 dark:via-neutral-900 dark:to-[#d19a66]/20">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800/70 dark:text-[#98c379]">
           Cần chuẩn bị khi nhận phòng
         </p>
         <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">

@@ -32,7 +32,7 @@ export default function ProfileHero({
         {partnerBadge && (
           <div className="absolute top-3.5 right-4 sm:right-6 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-xs sm:text-sm font-medium text-neutral-200 border border-white/15 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#e5c07b]" />
               {partnerBadge}
             </span>
           </div>

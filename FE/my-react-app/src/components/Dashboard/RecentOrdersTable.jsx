@@ -85,7 +85,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">Hóa đơn & Đơn gần đây</h2>
-            <span className="rounded-md bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400">
+            <span className="rounded-md bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:border-[#61afef]/25 dark:bg-[#61afef]/10 dark:text-[#61afef]">
               Mới nhất
             </span>
           </div>
@@ -98,7 +98,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("all")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "all" ? "bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "all" ? "bg-white dark:bg-neutral-900 text-blue-600 dark:text-[#61afef] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Tất cả
@@ -107,7 +107,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("paid")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "paid" ? "bg-white dark:bg-neutral-900 text-emerald-600 dark:text-emerald-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "paid" ? "bg-white dark:bg-neutral-900 text-emerald-600 dark:text-[#98c379] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Đã thu
@@ -116,7 +116,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("pending")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "pending" ? "bg-white dark:bg-neutral-900 text-amber-600 dark:text-amber-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "pending" ? "bg-white dark:bg-neutral-900 text-amber-600 dark:text-[#e5c07b] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Chờ thu
@@ -125,7 +125,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("overdue")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "overdue" ? "bg-white dark:bg-neutral-900 text-red-600 dark:text-red-400 shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "overdue" ? "bg-white dark:bg-neutral-900 text-red-600 dark:text-[#e06c75] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Quá hạn

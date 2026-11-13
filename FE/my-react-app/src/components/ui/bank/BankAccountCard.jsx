@@ -60,8 +60,8 @@ export default function BankAccountCard({
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Đã chép</span>
+                <Check className="w-3.5 h-3.5 text-[#98c379]" />
+                <span className="text-[#98c379]">Đã chép</span>
               </>
             ) : (
               <>

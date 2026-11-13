@@ -11,7 +11,7 @@ export default function HouseCardOccupancy({ rate }) {
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
         <div
-          className="h-full rounded-full bg-emerald-500 transition-all"
+          className="h-full rounded-full bg-emerald-500 dark:bg-[#98c379] transition-all"
           style={{ width: `${rate}%` }}
         />
       </div>

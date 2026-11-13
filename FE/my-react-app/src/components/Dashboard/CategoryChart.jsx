@@ -2,9 +2,9 @@ import React, { useState, useMemo, useEffect } from "react";
 import { PieChart as PieIcon } from "lucide-react";
 
 const DEFAULT_ROOM_STATS = [
-  { label: "Gói Cơ Bản",     count: 0, percent: 0, color: "#6366f1", bgClass: "bg-indigo-500" },
-  { label: "Gói Pro",        count: 0, percent: 0, color: "#10b981", bgClass: "bg-emerald-500" },
-  { label: "Gói Enterprise", count: 0, percent: 0, color: "#f59e0b", bgClass: "bg-amber-500" },
+  { label: "Gói Cơ Bản",     count: 0, percent: 0, color: "#61afef" },
+  { label: "Gói Pro",        count: 0, percent: 0, color: "#98c379" },
+  { label: "Gói Enterprise", count: 0, percent: 0, color: "#e5c07b" },
 ];
 
 let chartCache = null;
@@ -138,7 +138,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
             onMouseLeave={() => setActiveItem(null)}
           >
             <div className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${item.bgClass}`} />
+              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
               <span className="text-gray-700 dark:text-gray-300">{item.label}</span>
             </div>
             <div className="flex items-center gap-2">

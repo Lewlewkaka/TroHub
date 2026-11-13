@@ -174,7 +174,7 @@ export default function RoomFilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-[#61afef] dark:hover:bg-[#61afef]/10"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Đặt lại

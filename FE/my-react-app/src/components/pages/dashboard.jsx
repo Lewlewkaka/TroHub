@@ -25,21 +25,21 @@ export default function Dashboard() {
           endpoint="/landlord/dashboard/stats"
           field="totalHouses"
           icon={Building2}
-          lineColor="bg-blue-500"
+          lineColor="bg-blue-500 dark:bg-[#61afef]"
         />
         <StatCard
           title="SỐ PHÒNG ĐANG ĐƯỢC THUÊ"
           endpoint="/landlord/dashboard/stats"
           field="rentedRooms"
           icon={DoorOpen}
-          lineColor="bg-emerald-500"
+          lineColor="bg-emerald-500 dark:bg-[#98c379]"
         />
         <StatCard
           title="TỶ LỆ LẤP ĐẦY"
           endpoint="/landlord/dashboard/stats"
           field="occupancyRate"
           icon={Percent}
-          lineColor="bg-purple-500"
+          lineColor="bg-purple-500 dark:bg-[#c678dd]"
           formatter={formatPercent}
         />
         <StatCard
@@ -47,7 +47,7 @@ export default function Dashboard() {
           endpoint="/landlord/dashboard/revenue"
           field="currentMonth"
           icon={Wallet}
-          lineColor="bg-amber-500"
+          lineColor="bg-amber-500 dark:bg-[#e5c07b]"
           formatter={formatCompact}
         />
       </div>
