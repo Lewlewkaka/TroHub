@@ -7,7 +7,7 @@ import {
   Upload,
   DollarSign,
   Calculator,
-  Printer
+  Printer,
 } from "lucide-react";
 import Modal from "../ui/Modal";
 import DocumentViewer from "../ui/document/DocumentViewer";
@@ -176,13 +176,17 @@ export default function ContractsPage() {
 
   const handleConfirmTerminate = () => {
     if (!selectedContract) return;
-
     setContracts((prev) =>
       prev.map((c) =>
         c.id === selectedContract.id
-          ? { ...c, status: "terminated", statusText: "Đã thanh lý", statusVariant: "danger" }
-          : c
-      )
+          ? {
+              ...c,
+              status: "terminated",
+              statusText: "Đã thanh lý",
+              statusVariant: "danger",
+            }
+          : c,
+      ),
     );
 
     setIsTerminateModalOpen(false);
@@ -207,11 +211,12 @@ export default function ContractsPage() {
 
   return (
     <div className="space-y-6">
-      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Quản lý Hợp đồng (Contracts)</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Quản lý Hợp đồng (Contracts)
+            </h1>
             <Badge variant="info" size="xs">
               {contracts.length} hợp đồng
             </Badge>
@@ -221,47 +226,62 @@ export default function ContractsPage() {
           </p>
         </div>
 
-        <AddButton onClick={handleOpenAddModal}>
-          Tạo hợp đồng mới
-        </AddButton>
+        <AddButton onClick={handleOpenAddModal}>Tạo hợp đồng mới</AddButton>
       </div>
 
-      
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Hợp đồng hiệu lực</span>
-              <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">{activeCount} hợp đồng</h3>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+                Hợp đồng hiệu lực
+              </span>
+              <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
+                {activeCount} hợp đồng
+              </h3>
             </div>
-            <FileCheck className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+            <FileCheck
+              className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              strokeWidth={1.6}
+            />
           </div>
         </div>
 
         <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Sắp hết hạn (&lt;30 ngày)</span>
-              <h3 className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400">{expiringCount} hợp đồng</h3>
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+                Sắp hết hạn (&lt;30 ngày)
+              </span>
+              <h3 className="mt-1 text-lg font-bold text-[#e5c07b]">
+                {expiringCount} hợp đồng
+              </h3>
             </div>
-            <Clock className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+            <Clock
+              className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              strokeWidth={1.6}
+            />
           </div>
         </div>
 
         <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng tiền cọc đang giữ</span>
-              <h3 className="mt-1 text-lg font-bold text-blue-600 dark:text-blue-400">
+              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+                Tổng tiền cọc đang giữ
+              </span>
+              <h3 className="mt-1 text-lg font-bold text-[#61afef]">
                 {totalDeposit.toLocaleString("vi-VN")} đ
               </h3>
             </div>
-            <DollarSign className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+            <DollarSign
+              className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              strokeWidth={1.6}
+            />
           </div>
         </div>
       </div>
 
-      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo mã HĐ, tên khách thuê, số phòng..."
@@ -274,7 +294,7 @@ export default function ContractsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="active">Đang hiệu lực</option>
@@ -284,7 +304,6 @@ export default function ContractsPage() {
         </div>
       </div>
 
-      
       <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
@@ -301,59 +320,58 @@ export default function ContractsPage() {
           </thead>
           <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
             {filteredContracts.map((item) => (
-              <tr key={item.id} className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition">
-                
+              <tr
+                key={item.id}
+                className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition"
+              >
                 <td className="py-3.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
                   {item.id}
                 </td>
 
-                
                 <td className="py-3.5 px-3">
                   <span className="font-semibold text-gray-800 dark:text-gray-200 block">
                     {item.tenant}
                   </span>
-                  <span className="text-[11px] text-gray-400 font-mono">{item.phone}</span>
+                  <span className="text-[11px] text-gray-400 font-mono">
+                    {item.phone}
+                  </span>
                 </td>
 
-                
                 <td className="py-3.5 px-3">
                   <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
                     {item.room}
                   </span>
-                  <span className="block text-[10px] text-gray-400 mt-0.5">{item.house}</span>
+                  <span className="block text-[10px] text-gray-400 mt-0.5">
+                    {item.house}
+                  </span>
                 </td>
 
-                
                 <td className="py-3.5 px-3 whitespace-nowrap">
                   <span className="text-gray-700 dark:text-gray-300 font-medium">
                     {item.startDate} ➔ {item.endDate}
                   </span>
                 </td>
 
-                
                 <td className="py-3.5 px-3 font-semibold text-gray-800 dark:text-gray-200">
                   {item.deposit.toLocaleString("vi-VN")} đ
                 </td>
 
-                
-                <td className="py-3.5 px-3 font-bold text-blue-600 dark:text-blue-400">
+                <td className="py-3.5 px-3 font-bold text-[#61afef]">
                   {item.monthlyRent.toLocaleString("vi-VN")} đ
                 </td>
 
-                
                 <td className="py-3.5 px-3">
                   <Badge variant={item.statusVariant} dot size="xs">
                     {item.statusText}
                   </Badge>
                 </td>
 
-                
                 <td className="py-3.5 pr-4 text-right">
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setViewingContract(item)}
-                      className="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-neutral-800 rounded-lg transition"
+                      className="p-1.5 text-gray-500 hover:text-[#98c379]/80 hover:bg-[#98c379]/20 dark:hover:bg-neutral-800 rounded-lg transition"
                       title="Xem chi tiết"
                     >
                       <Eye className="w-4 h-4" />
@@ -363,7 +381,7 @@ export default function ContractsPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenTerminate(item)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 rounded-lg transition cursor-pointer"
+                        className="px-2.5 py-1 text-[11px] font-semibold text-[#e06c75] bg-[#e06c75]/10 hover:bg-[#e06c75]/20 rounded-lg transition cursor-pointer"
                       >
                         Thanh lý
                       </button>
@@ -376,7 +394,6 @@ export default function ContractsPage() {
         </table>
       </div>
 
-      
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -394,7 +411,7 @@ export default function ContractsPage() {
             <button
               type="button"
               onClick={handleSaveContract}
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-500/20 transition cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-neutral-950 bg-[#61afef] hover:bg-[#61afef]/85 rounded-xl shadow-md shadow-[#61afef]/20 transition cursor-pointer"
             >
               Ký & Lưu Hợp đồng
             </button>
@@ -405,12 +422,14 @@ export default function ContractsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Chọn Phòng <span className="text-red-500">*</span>
+                Chọn Phòng <span className="text-[#e06c75]">*</span>
               </label>
               <select
                 value={formData.room}
-                onChange={(e) => setFormData({ ...formData, room: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setFormData({ ...formData, room: e.target.value })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               >
                 <option value="P.101">P.101 - Nhà trọ Ninh Kiều 1</option>
                 <option value="P.102">P.102 - Nhà trọ Ninh Kiều 1</option>
@@ -422,15 +441,18 @@ export default function ContractsPage() {
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Tên khách thuê đại diện <span className="text-red-500">*</span>
+                Tên khách thuê đại diện{" "}
+                <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="text"
                 required
                 placeholder="VD: Nguyễn Văn A"
                 value={formData.tenant}
-                onChange={(e) => setFormData({ ...formData, tenant: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setFormData({ ...formData, tenant: e.target.value })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
           </div>
@@ -444,21 +466,25 @@ export default function ContractsPage() {
                 type="text"
                 placeholder="VD: 0912 345 678"
                 value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setFormData({ ...formData, phone: e.target.value })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Tiền cọc giữ chỗ (VNĐ) <span className="text-red-500">*</span>
+                Tiền cọc giữ chỗ (VNĐ) <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="number"
                 required
                 value={formData.deposit}
-                onChange={(e) => setFormData({ ...formData, deposit: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setFormData({ ...formData, deposit: e.target.value })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
           </div>
@@ -471,8 +497,10 @@ export default function ContractsPage() {
               <input
                 type="date"
                 value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setFormData({ ...formData, startDate: e.target.value })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
 
@@ -483,27 +511,31 @@ export default function ContractsPage() {
               <input
                 type="date"
                 value={formData.endDate}
-                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setFormData({ ...formData, endDate: e.target.value })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
           </div>
 
-          
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Đính kèm file Hợp đồng ký tay (PDF / Ảnh)
             </label>
             <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-200 dark:border-neutral-700 rounded-2xl transition hover:scale-[1.01] hover:border-neutral-400 dark:hover:border-neutral-500 cursor-pointer">
               <Upload className="w-6 h-6 text-gray-400 mb-1" />
-              <span className="text-xs text-gray-500 font-medium">Bấm để tải file hoặc kéo thả vào đây</span>
-              <span className="text-[10px] text-gray-400 mt-0.5">Hỗ trợ JPG, PNG, PDF tối đa 10MB</span>
+              <span className="text-xs text-gray-500 font-medium">
+                Bấm để tải file hoặc kéo thả vào đây
+              </span>
+              <span className="text-[10px] text-gray-400 mt-0.5">
+                Hỗ trợ JPG, PNG, PDF tối đa 10MB
+              </span>
             </div>
           </div>
         </form>
       </Modal>
 
-      
       <Modal
         isOpen={isTerminateModalOpen}
         onClose={() => setIsTerminateModalOpen(false)}
@@ -521,7 +553,7 @@ export default function ContractsPage() {
             <button
               type="button"
               onClick={handleConfirmTerminate}
-              className="px-5 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-md shadow-red-500/20 transition cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-neutral-950 bg-[#e06c75] hover:bg-[#e06c75]/85 rounded-xl shadow-md shadow-[#e06c75]/20 transition cursor-pointer"
             >
               Xác nhận Thanh lý HĐ
             </button>
@@ -533,11 +565,15 @@ export default function ContractsPage() {
             <div className="p-3 rounded-xl bg-gray-50 dark:bg-neutral-800/60 text-xs space-y-1">
               <div className="flex justify-between">
                 <span className="text-gray-500">Khách thuê:</span>
-                <b className="text-gray-900 dark:text-white">{selectedContract.tenant}</b>
+                <b className="text-gray-900 dark:text-white">
+                  {selectedContract.tenant}
+                </b>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Tiền cọc ban đầu:</span>
-                <b className="text-blue-600 dark:text-blue-400">{selectedContract.deposit.toLocaleString("vi-VN")} đ</b>
+                <b className="text-[#61afef]">
+                  {selectedContract.deposit.toLocaleString("vi-VN")} đ
+                </b>
               </div>
             </div>
 
@@ -548,8 +584,13 @@ export default function ContractsPage() {
               <input
                 type="number"
                 value={terminationForm.utilityDebt}
-                onChange={(e) => setTerminationForm({ ...terminationForm, utilityDebt: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2 text-xs outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setTerminationForm({
+                    ...terminationForm,
+                    utilityDebt: e.target.value,
+                  })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2 text-xs outline-none focus:border-[#61afef]"
               />
             </div>
 
@@ -560,12 +601,16 @@ export default function ContractsPage() {
               <input
                 type="number"
                 value={terminationForm.damageFee}
-                onChange={(e) => setTerminationForm({ ...terminationForm, damageFee: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2 text-xs outline-none focus:border-blue-500"
+                onChange={(e) =>
+                  setTerminationForm({
+                    ...terminationForm,
+                    damageFee: e.target.value,
+                  })
+                }
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2 text-xs outline-none focus:border-[#61afef]"
               />
             </div>
 
-            
             {(() => {
               const refund =
                 selectedContract.deposit -
@@ -573,12 +618,15 @@ export default function ContractsPage() {
                 Number(terminationForm.damageFee || 0);
 
               return (
-                <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs">
-                  <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-300">
+                <div className="p-4 rounded-xl bg-[#98c379]/10 border border-[#98c379]/30 text-xs">
+                  <div className="flex items-center justify-between text-[#98c379]">
                     <span className="font-semibold flex items-center gap-1">
-                      <Calculator className="w-4 h-4" /> Số tiền thực tế hoàn trả cho khách:
+                      <Calculator className="w-4 h-4" /> Số tiền thực tế hoàn
+                      trả cho khách:
                     </span>
-                    <b className="text-base font-extrabold">{refund > 0 ? refund.toLocaleString("vi-VN") : 0} đ</b>
+                    <b className="text-base font-extrabold">
+                      {refund > 0 ? refund.toLocaleString("vi-VN") : 0} đ
+                    </b>
                   </div>
                 </div>
               );
@@ -587,7 +635,6 @@ export default function ContractsPage() {
         )}
       </Modal>
 
-      
       <DocumentViewer
         isOpen={Boolean(viewingContract)}
         onClose={() => setViewingContract(null)}
@@ -605,7 +652,7 @@ export default function ContractsPage() {
             onClick={() =>
               alert("Chức năng in hợp đồng sẽ được hoàn thiện sau.")
             }
-            className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded bg-[#61afef] px-4 py-2 text-xs font-semibold text-neutral-950 transition hover:bg-[#61afef]/85 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             In hợp đồng

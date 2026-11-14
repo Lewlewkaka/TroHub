@@ -395,7 +395,7 @@ export default function SettingsSystem() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Số tài khoản <span className="text-red-500">*</span>
+                Số tài khoản <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="text"
@@ -409,7 +409,7 @@ export default function SettingsSystem() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Tên chủ TK <span className="text-red-500">*</span>
+                Tên chủ TK <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="text"
@@ -500,7 +500,7 @@ export default function SettingsSystem() {
                       {acc.role !== "admin" && (
                         <button
                           onClick={() => handleDeleteAccount(acc.id)}
-                          className="p-1.5 text-gray-400 hover:text-red-600"
+                          className="p-1.5 text-gray-400 hover:text-[#e06c75]/80"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

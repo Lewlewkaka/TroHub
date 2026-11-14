@@ -13,7 +13,7 @@ export default function BankAccountCard({
   return (
     <div className="relative overflow-hidden rounded-md bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-800 p-5 sm:p-6 text-white shadow-md border border-neutral-800">
       <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
-      <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
+      <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-[#e5c07b]/10 blur-2xl pointer-events-none" />
 
       <div className="relative z-10 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -36,8 +36,8 @@ export default function BankAccountCard({
       </div>
 
       <div className="relative z-10 my-4 flex items-center gap-3">
-        <div className="h-7 w-9 sm:h-8 sm:w-11 rounded-md bg-gradient-to-tr from-amber-200 via-amber-300 to-amber-100 border border-amber-300/60 shadow-inner flex items-center justify-center">
-          <div className="w-full h-[1px] bg-amber-400/60" />
+        <div className="h-7 w-9 sm:h-8 sm:w-11 rounded-md bg-gradient-to-tr from-[#e5c07b]/20 via-[#e5c07b]/20 to-[#e5c07b]/20 border border-[#e5c07b]/60 shadow-inner flex items-center justify-center">
+          <div className="w-full h-[1px] bg-[#e5c07b]/60" />
         </div>
         <span className="text-[10px] tracking-widest text-neutral-400 uppercase font-semibold">
           VietQR Standard

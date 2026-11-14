@@ -12,7 +12,7 @@ export default function HouseCardActions({
       <button
         type="button"
         onClick={() => onViewRooms(house)}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:scale-105 dark:text-[#61afef]"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#61afef] transition hover:scale-105"
       >
         Xem phòng
         <ArrowRight className="h-3.5 w-3.5" />
@@ -30,7 +30,7 @@ export default function HouseCardActions({
         <button
           type="button"
           onClick={() => onDelete(house.id, house.name)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 dark:bg-[#e06c75]/10 dark:text-[#e06c75]"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#e06c75]/10 px-3 py-1.5 text-xs font-semibold text-[#e06c75] transition hover:bg-[#e06c75]/20"
         >
           <Trash2 className="h-3.5 w-3.5" />
           Xóa

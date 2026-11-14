@@ -35,7 +35,7 @@ export function StarRating({ value = 0, size = "sm", className = "" }) {
                 style={{ width: `${fillPercent}%` }}
               >
                 <Star
-                  className={`${sizeClass} fill-amber-400 text-amber-400 dark:fill-[#e5c07b] dark:text-[#e5c07b]`}
+                  className={`${sizeClass} fill-[#e5c07b] text-[#e5c07b]`}
                 />
               </span>
             )}
@@ -63,7 +63,7 @@ export default function ReviewCard({ review }) {
             className="h-10 w-10 shrink-0 rounded-full object-cover"
           />
         ) : (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-orange-100 text-sm font-bold text-emerald-700 dark:from-[#98c379]/20 dark:to-[#d19a66]/20 dark:text-[#98c379]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#98c379]/20 to-[#d19a66]/20 text-sm font-bold text-[#98c379]">
             {getInitials(name)}
           </div>
         )}

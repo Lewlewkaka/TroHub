@@ -40,11 +40,11 @@ export default function GmailReplyActionBar({
             ) : null}
             <span>Gửi</span>
           </button>
-          <span className="w-px bg-blue-400/40 my-1" />
+          <span className="w-px bg-[#61afef]/40 my-1" />
           <button
             type="button"
             title="Tùy chọn gửi khác"
-            className="px-2 py-1.5 hover:bg-blue-800/40 rounded-r-full transition"
+            className="px-2 py-1.5 hover:bg-[#61afef]/40 rounded-r-full transition"
           >
             <ChevronDown className="w-3 h-3" />
           </button>

@@ -42,9 +42,9 @@ const mapHouse = (house) => ({
 function StatCard({ icon: Icon, label, value, tone }) {
   const valueClass = {
     blue: "text-gray-900 dark:text-white",
-    emerald: "text-emerald-600 dark:text-emerald-400",
-    purple: "text-purple-600 dark:text-purple-400",
-    amber: "text-amber-600 dark:text-amber-400",
+    emerald: "text-[#98c379]",
+    purple: "text-[#c678dd]",
+    amber: "text-[#e5c07b]",
   };
 
   return (
@@ -244,7 +244,7 @@ export default function HouseManagePage() {
             onClick={() => setViewMode("grid")}
             className={`rounded-lg p-2 text-xs font-semibold transition ${
               viewMode === "grid"
-                ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-900 dark:text-blue-400"
+                ? "bg-white text-[#61afef] shadow-sm dark:bg-neutral-900"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
             title="Xem dạng lưới"
@@ -256,7 +256,7 @@ export default function HouseManagePage() {
             onClick={() => setViewMode("table")}
             className={`rounded-lg p-2 text-xs font-semibold transition ${
               viewMode === "table"
-                ? "bg-white text-blue-600 shadow-sm dark:bg-neutral-900 dark:text-blue-400"
+                ? "bg-white text-[#61afef] shadow-sm dark:bg-neutral-900"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
             title="Xem dạng bảng"
@@ -272,14 +272,14 @@ export default function HouseManagePage() {
           Đang tải danh sách dãy trọ...
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center dark:border-red-900 dark:bg-red-950/40">
-          <p className="text-sm font-semibold text-red-700 dark:text-red-300">
+        <div className="rounded-2xl border border-[#e06c75]/30 bg-[#e06c75]/10 p-8 text-center">
+          <p className="text-sm font-semibold text-[#e06c75]">
             {error}
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-3 rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+            className="mt-3 rounded-md bg-[#e06c75] px-4 py-2 text-xs font-semibold text-neutral-950 transition hover:bg-[#e06c75]/85"
           >
             Thử lại
           </button>
@@ -340,17 +340,17 @@ export default function HouseManagePage() {
                     <td className="px-3 py-3.5 font-semibold text-gray-800 dark:text-gray-200">
                       {house.roomCount} phòng
                     </td>
-                    <td className="px-3 py-3.5 font-semibold text-emerald-600 dark:text-emerald-400">
+                    <td className="px-3 py-3.5 font-semibold text-[#98c379]">
                       {house.occupiedRooms}
                     </td>
-                    <td className="px-3 py-3.5 font-semibold text-amber-600 dark:text-amber-400">
+                    <td className="px-3 py-3.5 font-semibold text-[#e5c07b]">
                       {empty}
                     </td>
                     <td className="px-3 py-3.5">
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
                           <div
-                            className="h-full rounded-full bg-emerald-500"
+                            className="h-full rounded-full bg-[#98c379]"
                             style={{ width: `${rate}%` }}
                           />
                         </div>
@@ -359,7 +359,7 @@ export default function HouseManagePage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-3.5 font-semibold text-rose-600 dark:text-rose-400">
+                    <td className="px-3 py-3.5 font-semibold text-[#e06c75]">
                       {house.maintenanceRooms || 0}
                     </td>
                     <td className="py-3.5 pr-4 text-right">
@@ -383,7 +383,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(house.id, house.name)}
-                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-neutral-800"
+                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-[#e06c75]/20 hover:text-[#e06c75]/80 dark:hover:bg-neutral-800"
                           title="Xóa"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -421,7 +421,7 @@ export default function HouseManagePage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving
                 ? "Đang lưu..."
@@ -434,13 +434,13 @@ export default function HouseManagePage() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           {formError && (
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs font-semibold text-[#e06c75]">
               {formError}
             </div>
           )}
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Tên dãy trọ <span className="text-red-500">*</span>
+              Tên dãy trọ <span className="text-[#e06c75]">*</span>
             </label>
             <input
               type="text"
@@ -450,13 +450,13 @@ export default function HouseManagePage() {
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
             />
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Địa chỉ <span className="text-red-500">*</span>
+              Địa chỉ <span className="text-[#e06c75]">*</span>
             </label>
             <input
               type="text"
@@ -466,7 +466,7 @@ export default function HouseManagePage() {
               onChange={(e) =>
                 setFormData({ ...formData, address: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
             />
           </div>
         </form>

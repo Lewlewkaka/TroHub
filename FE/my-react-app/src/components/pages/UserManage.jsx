@@ -143,7 +143,7 @@ export default function UserManage() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Danh sách người dùng
             </h1>
-            <span className="rounded-lg bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+            <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
               {mappedUsers.length} người
             </span>
           </div>
@@ -156,7 +156,7 @@ export default function UserManage() {
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#61afef]/10 text-[#61afef]">
             <Users className="w-5 h-5" />
           </div>
           <div>
@@ -170,28 +170,28 @@ export default function UserManage() {
         </div>
 
         <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#98c379]/10 text-[#98c379]">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
             <span className="text-xs text-gray-600 dark:text-gray-300 font-medium">
               Đã thanh toán
             </span>
-            <h3 className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+            <h3 className="text-lg font-bold text-[#98c379]">
               {totalPaid} người
             </h3>
           </div>
         </div>
 
         <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e06c75]/10 text-[#e06c75]">
             <AlertCircle className="w-5 h-5" />
           </div>
           <div>
             <span className="text-xs text-gray-600 dark:text-gray-300 font-medium">
               Chưa thanh toán
             </span>
-            <h3 className="text-lg font-bold text-red-600 dark:text-red-400">
+            <h3 className="text-lg font-bold text-[#e06c75]">
               {totalUnpaid} người
             </h3>
           </div>
@@ -224,7 +224,7 @@ export default function UserManage() {
               placeholder="Tìm tên, SĐT, phòng/dãy..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
+              className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20 transition"
             />
           </div>
 
@@ -243,7 +243,7 @@ export default function UserManage() {
       
       {loading ? (
         <div className="flex flex-col items-center justify-center p-12 text-center">
-          <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
+          <Loader2 className="w-8 h-8 text-[#61afef] animate-spin mb-3" />
           <p className="text-xs text-gray-400">Đang tải dữ liệu...</p>
         </div>
       ) : filteredUsers.length > 0 ? (

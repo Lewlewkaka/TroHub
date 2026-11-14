@@ -218,17 +218,17 @@ export default function TenantFindRoomPage() {
       
       {loading ? (
         <div className="flex flex-col items-center justify-center p-20">
-          <Loader2 className="mb-3 h-8 w-8 animate-spin text-blue-500" />
+          <Loader2 className="mb-3 h-8 w-8 animate-spin text-[#61afef]" />
           <p className="text-sm text-neutral-500">Đang tìm phòng trống...</p>
         </div>
       ) : error ? (
         <div className="py-12 text-center">
-          <p className="mb-2 text-sm font-medium text-rose-500">
+          <p className="mb-2 text-sm font-medium text-[#e06c75]">
             Lỗi tải dữ liệu: {error}
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="text-xs text-blue-500 underline"
+            className="text-xs text-[#61afef] underline"
           >
             Thử lại
           </button>
@@ -246,7 +246,7 @@ export default function TenantFindRoomPage() {
                       e.stopPropagation();
                       navigate(`/rooms/${room.id}`);
                     }}
-                    className="cursor-pointer rounded-lg bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-400 dark:hover:bg-blue-900/50"
+                    className="cursor-pointer rounded-lg bg-[#61afef]/10 px-3.5 py-1.5 text-xs font-semibold text-[#61afef] transition hover:bg-[#61afef]/20"
                   >
                     Xem chi tiết ➔
                   </button>

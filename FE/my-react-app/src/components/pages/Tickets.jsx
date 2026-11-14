@@ -23,20 +23,20 @@ const TABS = [
     label: "Chờ tiếp nhận",
     icon: AlertCircle,
     iconCls:
-      "bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
+      "bg-[#e5c07b]/10 text-[#e5c07b]",
   },
   {
     id: "IN_PROGRESS",
     label: "Đang xử lý",
     icon: Clock,
-    iconCls: "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
+    iconCls: "bg-[#61afef]/10 text-[#61afef]",
   },
   {
     id: "RESOLVED",
     label: "Đã giải quyết",
     icon: CheckCircle2,
     iconCls:
-      "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400",
+      "bg-[#98c379]/10 text-[#98c379]",
   },
   {
     id: "CLOSED",
@@ -57,15 +57,15 @@ const STATUS_CONFIG = {
 const ROLE_CONFIG = {
   LANDLORD: {
     label: "Chủ trọ",
-    cls: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+    cls: "bg-[#61afef]/10 text-[#61afef] dark:bg-[#61afef]/15",
   },
   TENANT: {
     label: "Người thuê",
-    cls: "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
+    cls: "bg-[#c678dd]/10 text-[#c678dd] dark:bg-[#c678dd]/15",
   },
   SUPER_ADMIN: {
     label: "Hệ thống",
-    cls: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+    cls: "bg-[#e06c75]/10 text-[#e06c75] dark:bg-[#e06c75]/15",
   },
 };
 
@@ -180,7 +180,7 @@ export default function Tickets() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#61afef]" />
       </div>
     );
   }
@@ -204,7 +204,7 @@ export default function Tickets() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Yêu cầu hỗ trợ
             </h1>
-            <span className="rounded bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+            <span className="rounded bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
               {tickets.length} yêu cầu
             </span>
           </div>
@@ -222,7 +222,7 @@ export default function Tickets() {
             placeholder="Tìm theo tiêu đề, người gửi, email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full h-9 px-3 text-xs rounded-md border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full h-9 px-3 text-xs rounded-md border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20"
           />
         </div>
 
@@ -275,7 +275,7 @@ export default function Tickets() {
               </div>
               <div className="min-w-0">
                 <p
-                  className={`text-xs font-semibold ${isActive ? "text-blue-600 dark:text-blue-400" : "text-slate-500 dark:text-neutral-400"}`}
+                  className={`text-xs font-semibold ${isActive ? "text-[#61afef]" : "text-slate-500 dark:text-neutral-400"}`}
                 >
                   {tab.label}
                 </p>
@@ -304,19 +304,19 @@ export default function Tickets() {
                   setSelectedTicket(ticket);
                   navigate(`/admin/tickets/${ticket.id}`);
                 }}
-                className="group relative cursor-pointer rounded-md border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-500/30"
+                className="group relative cursor-pointer rounded-md border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#61afef]/30 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900"
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <Badge variant={statusCfg.variant} dot size="xs">
                     {statusCfg.label}
                   </Badge>
-                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 group-hover:text-[#61afef] transition-colors">
                     <span>Xem & phản hồi</span>
                     <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </div>
 
-                <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#61afef] transition-colors">
                   {ticket.title}
                 </h3>
                 <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-neutral-400">
@@ -340,7 +340,7 @@ export default function Tickets() {
                     {new Date(ticket.createdAt).toLocaleString("vi-VN")}
                   </span>
                   {ticket.replyCount > 0 && (
-                    <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium">
+                    <span className="inline-flex items-center gap-1 text-[#61afef] font-medium">
                       <MessageSquare className="h-3 w-3" />
                       {ticket.replyCount} phản hồi
                     </span>

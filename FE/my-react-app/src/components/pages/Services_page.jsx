@@ -229,7 +229,7 @@ export default function SystemServicesPage() {
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <IconComponent
-                      className="h-6 w-6 shrink-0 text-blue-600 dark:text-blue-400"
+                      className="h-6 w-6 shrink-0 text-[#61afef]"
                       strokeWidth={1.6}
                     />
                     <div>
@@ -261,7 +261,7 @@ export default function SystemServicesPage() {
                 <div className="mb-4 flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/60">
                   <span className="text-xs text-gray-500 dark:text-gray-400">Đơn giá mặc định:</span>
                   <div className="text-right">
-                    <span className="text-base font-extrabold text-blue-600 dark:text-blue-400">
+                    <span className="text-base font-extrabold text-[#61afef]">
                       {item.price.toLocaleString("vi-VN")} đ
                     </span>
                     <span className="ml-1 text-xs text-gray-400">
@@ -283,7 +283,7 @@ export default function SystemServicesPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(item.id, item.name)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 cursor-pointer dark:bg-red-950/40 dark:text-red-400"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#e06c75]/10 px-3 py-1.5 text-xs font-semibold text-[#e06c75] transition hover:bg-[#e06c75]/20 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Xóa
@@ -312,7 +312,7 @@ export default function SystemServicesPage() {
             <button
               type="submit"
               form="service-form"
-              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 cursor-pointer"
+              className="rounded-xl bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85 cursor-pointer"
             >
               {editingService ? "Cập nhật" : "Tạo dịch vụ"}
             </button>
@@ -322,7 +322,7 @@ export default function SystemServicesPage() {
         <form id="service-form" onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Tên dịch vụ <span className="text-red-500">*</span>
+              Tên dịch vụ <span className="text-[#e06c75]">*</span>
             </label>
             <input
               type="text"
@@ -330,14 +330,14 @@ export default function SystemServicesPage() {
               placeholder="VD: Điện sinh hoạt, Nước máy, Wifi..."
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Đơn giá mặc định (VNĐ) <span className="text-red-500">*</span>
+                Đơn giá mặc định (VNĐ) <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="number"
@@ -345,7 +345,7 @@ export default function SystemServicesPage() {
                 placeholder="VD: 3500"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
               />
             </div>
 
@@ -356,7 +356,7 @@ export default function SystemServicesPage() {
               <select
                 value={formData.unit}
                 onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
               >
                 <option value="kwh">Theo đồng hồ (kWh)</option>
                 <option value="m3">Theo đồng hồ (m³)</option>
@@ -374,7 +374,7 @@ export default function SystemServicesPage() {
               id="isMetered"
               checked={formData.isMetered}
               onChange={(e) => setFormData({ ...formData, isMetered: e.target.checked })}
-              className="h-4 w-4 cursor-pointer rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 cursor-pointer rounded border-gray-300 text-[#61afef] focus:ring-[#61afef]/25"
             />
             <label
               htmlFor="isMetered"
@@ -393,7 +393,7 @@ export default function SystemServicesPage() {
               placeholder="Nhập mô tả, quy định hoặc ghi chú áp dụng..."
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
             />
           </div>
         </form>

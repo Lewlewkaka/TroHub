@@ -121,7 +121,7 @@ export default function LoginPage({ onLogin }) {
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Tạo tài khoản</h1>
               
               
-              {errorMsg && isActive && <p className="text-red-500 text-xs mt-2">{errorMsg}</p>}
+              {errorMsg && isActive && <p className="text-[#e06c75] text-xs mt-2">{errorMsg}</p>}
 
               <input type="text" placeholder="Họ và tên" value={regName} onChange={(e) => setRegName(e.target.value)} required
                 className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "
@@ -157,7 +157,7 @@ export default function LoginPage({ onLogin }) {
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Đăng nhập</h1>
               
               
-              {errorMsg && !isActive && <p className="text-red-500 text-xs mt-2">{errorMsg}</p>}
+              {errorMsg && !isActive && <p className="text-[#e06c75] text-xs mt-2">{errorMsg}</p>}
 
               <input type="email" placeholder="Email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required
                 className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "

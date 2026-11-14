@@ -27,28 +27,28 @@ export default function AdminDashboard() {
           endpoint="/admin/dashboard/stats"
           field="totalLandlords"
           icon={Building2}
-          lineColor="bg-blue-500 dark:bg-[#61afef]"
+          lineColor="bg-[#61afef]"
         />
         <StatCard
           title="TỔNG TENANT"
           endpoint="/admin/dashboard/stats"
           field="totalTenants"
           icon={Users}
-          lineColor="bg-purple-500 dark:bg-[#c678dd]"
+          lineColor="bg-[#c678dd]"
         />
         <StatCard
           title="TỔNG PHÒNG"
           endpoint="/admin/dashboard/stats"
           field="totalRooms"
           icon={DoorOpen}
-          lineColor="bg-emerald-500 dark:bg-[#98c379]"
+          lineColor="bg-[#98c379]"
         />
         <StatCard
           title="DOANH THU THÁNG"
           endpoint="/admin/dashboard/stats"
           field="monthlyRevenue"
           icon={Wallet}
-          lineColor="bg-amber-500 dark:bg-[#e5c07b]"
+          lineColor="bg-[#e5c07b]"
           formatter={formatCompact}
         />
       </div>

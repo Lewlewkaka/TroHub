@@ -368,8 +368,8 @@ export default function TenantPortal({ user, onLogout }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#98c379]/30 bg-[#98c379]/10 px-3 py-1.5 text-[11px] font-semibold text-[#98c379]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#98c379]" />
             Đang thuê
           </span>
           <button
@@ -397,7 +397,7 @@ export default function TenantPortal({ user, onLogout }) {
           value="3.067.500 đ"
           hint="Tiền phòng + điện nước"
           badge={
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#98c379]/30 bg-[#98c379]/10 px-2 py-0.5 text-[10px] font-semibold text-[#98c379]">
               <CheckCircle2 className="h-3 w-3" />
               Đã thanh toán
             </span>
@@ -471,7 +471,7 @@ export default function TenantPortal({ user, onLogout }) {
               onClick={() =>
                 alert("Chức năng in hợp đồng sẽ được hoàn thiện sau.")
               }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85"
             >
               <Printer className="h-4 w-4" />
               In hợp đồng

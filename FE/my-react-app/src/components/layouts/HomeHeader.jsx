@@ -141,7 +141,7 @@ function UserDropdown({ user, onLogout }) {
                 setIsOpen(false);
                 onLogout();
               }}
-              className="w-full flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700 transition text-left cursor-pointer"
+              className="w-full flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#e06c75] hover:bg-[#e06c75]/20 hover:text-[#e06c75]/80 transition text-left cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Đăng xuất</span>
@@ -359,7 +359,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
                     onLogout();
                     closeMobileMenu();
                   }}
-                  className="w-full text-center px-3 py-2 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition flex items-center justify-center gap-2"
+                  className="w-full text-center px-3 py-2 text-sm font-semibold text-[#e06c75] bg-[#e06c75]/10 hover:bg-[#e06c75]/20 rounded-lg transition flex items-center justify-center gap-2"
                 >
                   <LogOut className="w-4 h-4" /> Đăng xuất
                 </button>

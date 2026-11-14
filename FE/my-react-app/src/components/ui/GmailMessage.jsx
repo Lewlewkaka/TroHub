@@ -138,11 +138,11 @@ export default function GmailMessage({
             title="Gắn dấu sao"
             className={`p-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition ${
               isStarred
-                ? "text-amber-400 fill-amber-400 dark:text-[#e5c07b] dark:fill-[#e5c07b]"
+                ? "text-[#e5c07b] fill-[#e5c07b]"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700"
             }`}
           >
-            <Star className={`w-4 h-4 ${isStarred ? "fill-amber-400 dark:fill-[#e5c07b]" : ""}`} />
+            <Star className={`w-4 h-4 ${isStarred ? "fill-[#e5c07b]" : ""}`} />
           </button>
 
           <button

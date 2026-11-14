@@ -153,14 +153,14 @@ export default function PackagesPage() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#61afef]" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="text-center text-rose-500 mt-10">
+      <div className="text-center text-[#e06c75] mt-10">
         Lỗi tải dữ liệu: {error}
       </div>
     );
@@ -221,7 +221,7 @@ export default function PackagesPage() {
             <button
               type="submit"
               form="service-form"
-              className="rounded-xl bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-neutral-800 cursor-pointer"
+              className="rounded-xl bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-[#61afef]/20 transition hover:bg-neutral-800 cursor-pointer"
             >
               {editingService ? "Cập nhật" : "Tạo gói"}
             </button>
@@ -232,7 +232,7 @@ export default function PackagesPage() {
           
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
-              Tên gói <span className="text-rose-500">*</span>
+              Tên gói <span className="text-[#e06c75]">*</span>
             </label>
             <input
               type="text"
@@ -242,7 +242,7 @@ export default function PackagesPage() {
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#61afef] dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
             />
           </div>
 
@@ -250,7 +250,7 @@ export default function PackagesPage() {
             
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
-                Giá gói (VNĐ) <span className="text-rose-500">*</span>
+                Giá gói (VNĐ) <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="number"
@@ -261,7 +261,7 @@ export default function PackagesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, price: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#61afef] dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
               />
             </div>
 
@@ -275,7 +275,7 @@ export default function PackagesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, unit: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#61afef] dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
               >
                 <option value="month">1 tháng</option>
                 <option value="quarter">3 tháng</option>
@@ -289,7 +289,7 @@ export default function PackagesPage() {
             
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
-                Giới hạn dãy nhà <span className="text-rose-500">*</span>
+                Giới hạn dãy nhà <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="number"
@@ -300,14 +300,14 @@ export default function PackagesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, maxHouses: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#61afef] dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
               />
             </div>
 
             
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-neutral-300">
-                Giới hạn số phòng <span className="text-rose-500">*</span>
+                Giới hạn số phòng <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="number"
@@ -318,7 +318,7 @@ export default function PackagesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, maxRooms: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#61afef] dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
               />
             </div>
           </div>
@@ -335,7 +335,7 @@ export default function PackagesPage() {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#61afef] dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-100"
             />
           </div>
         </form>

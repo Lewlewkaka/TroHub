@@ -138,7 +138,7 @@ export default function SettingsPage() {
                 type="text"
                 value={generalInfo.systemName}
                 onChange={(e) => setGeneralInfo({ ...generalInfo, systemName: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
 
@@ -150,7 +150,7 @@ export default function SettingsPage() {
                 type="text"
                 value={generalInfo.hostName}
                 onChange={(e) => setGeneralInfo({ ...generalInfo, hostName: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function SettingsPage() {
                 type="text"
                 value={generalInfo.phone}
                 onChange={(e) => setGeneralInfo({ ...generalInfo, phone: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
 
@@ -176,7 +176,7 @@ export default function SettingsPage() {
                 type="email"
                 value={generalInfo.email}
                 onChange={(e) => setGeneralInfo({ ...generalInfo, email: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
 
@@ -188,7 +188,7 @@ export default function SettingsPage() {
                 type="time"
                 value={generalInfo.curfewTime}
                 onChange={(e) => setGeneralInfo({ ...generalInfo, curfewTime: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function SettingsPage() {
               type="text"
               value={generalInfo.address}
               onChange={(e) => setGeneralInfo({ ...generalInfo, address: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
             />
           </div>
 
@@ -213,14 +213,14 @@ export default function SettingsPage() {
               rows={4}
               value={generalInfo.rules}
               onChange={(e) => setGeneralInfo({ ...generalInfo, rules: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 leading-relaxed font-mono text-xs"
+              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef] leading-relaxed font-mono text-xs"
             />
           </div>
 
           <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-neutral-800">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#61afef] px-5 py-2.5 text-sm font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 hover:bg-[#61afef]/85 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Lưu thay đổi
@@ -240,26 +240,26 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Đơn giá Điện (VNĐ / kWh) <span className="text-red-500">*</span>
+                Đơn giá Điện (VNĐ / kWh) <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="number"
                 value={priceConfig.electricityPrice}
                 onChange={(e) => setPriceConfig({ ...priceConfig, electricityPrice: Number(e.target.value) })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-[#61afef]"
               />
               <span className="text-[11px] text-gray-400 mt-1 block">Khuyên dùng: 3.000 - 4.000 đ/kWh</span>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Đơn giá Nước (VNĐ) <span className="text-red-500">*</span>
+                Đơn giá Nước (VNĐ) <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="number"
                 value={priceConfig.waterPrice}
                 onChange={(e) => setPriceConfig({ ...priceConfig, waterPrice: Number(e.target.value) })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-[#61afef]"
               />
               <span className="text-[11px] text-gray-400 mt-1 block">Khuyên dùng: 20.000 - 30.000 đ/m³ (hoặc 50k-80k/người)</span>
             </div>
@@ -273,7 +273,7 @@ export default function SettingsPage() {
               <select
                 value={priceConfig.cutoffDate}
                 onChange={(e) => setPriceConfig({ ...priceConfig, cutoffDate: Number(e.target.value) })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               >
                 <option value="20">Ngày 20 hàng tháng</option>
                 <option value="25">Ngày 25 hàng tháng (Mặc định)</option>
@@ -289,7 +289,7 @@ export default function SettingsPage() {
               <select
                 value={priceConfig.dueDate}
                 onChange={(e) => setPriceConfig({ ...priceConfig, dueDate: Number(e.target.value) })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               >
                 <option value="3">Ngày 3 tháng sau</option>
                 <option value="5">Ngày 5 tháng sau (Mặc định)</option>
@@ -305,7 +305,7 @@ export default function SettingsPage() {
                 type="number"
                 value={priceConfig.lateFeeDaily}
                 onChange={(e) => setPriceConfig({ ...priceConfig, lateFeeDaily: Number(e.target.value) })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               />
             </div>
           </div>
@@ -313,7 +313,7 @@ export default function SettingsPage() {
           <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-neutral-800">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#61afef] px-5 py-2.5 text-sm font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 hover:bg-[#61afef]/85 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Lưu bảng đơn giá
@@ -338,7 +338,7 @@ export default function SettingsPage() {
               <select
                 value={bankInfo.bankId}
                 onChange={(e) => setBankInfo({ ...bankInfo, bankId: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
               >
                 <option value="MB">MBBank (Ngân hàng Quân Đội)</option>
                 <option value="VCB">Vietcombank</option>
@@ -352,27 +352,27 @@ export default function SettingsPage() {
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Số tài khoản nhận tiền <span className="text-red-500">*</span>
+                Số tài khoản nhận tiền <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="text"
                 required
                 value={bankInfo.accountNo}
                 onChange={(e) => setBankInfo({ ...bankInfo, accountNo: e.target.value })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-mono font-bold text-blue-600 dark:text-blue-400 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-mono font-bold text-[#61afef] outline-none focus:border-[#61afef]"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Tên chủ tài khoản (In hoa không dấu) <span className="text-red-500">*</span>
+                Tên chủ tài khoản (In hoa không dấu) <span className="text-[#e06c75]">*</span>
               </label>
               <input
                 type="text"
                 required
                 value={bankInfo.accountName}
                 onChange={(e) => setBankInfo({ ...bankInfo, accountName: e.target.value.toUpperCase() })}
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-[#61afef]"
               />
             </div>
           </div>
@@ -385,7 +385,7 @@ export default function SettingsPage() {
               type="text"
               value={bankInfo.qrTransferPrefix}
               onChange={(e) => setBankInfo({ ...bankInfo, qrTransferPrefix: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
             />
             <span className="text-[11px] text-gray-400 mt-1 block">
               Ví dụ: Nếu nhập <b>TIEN TRO</b> thì hóa đơn phòng P.101 tháng 8 sẽ có nội dung <b>TIEN TRO P.101 2026-08</b>
@@ -393,15 +393,15 @@ export default function SettingsPage() {
           </div>
 
           
-          <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-800 flex flex-col sm:flex-row items-center gap-4">
+          <div className="p-4 rounded-2xl bg-[#61afef]/10 border border-[#61afef]/30 flex flex-col sm:flex-row items-center gap-4">
             <img
               src={`https://img.vietqr.io/image/${bankInfo.bankId}-${bankInfo.accountNo}-compact2.png?amount=100000&addInfo=DEMO&accountName=${encodeURIComponent(
                 bankInfo.accountName
               )}`}
               alt="VietQR Sample Preview"
-              className="w-28 h-28 object-contain rounded-xl bg-white p-1 border border-blue-200 shadow-sm"
+              className="w-28 h-28 object-contain rounded-xl bg-white p-1 border border-[#61afef]/30 shadow-sm"
             />
-            <div className="text-xs text-blue-900 dark:text-blue-200 space-y-1">
+            <div className="text-xs text-[#61afef] space-y-1">
               <span className="font-bold text-sm block">Xem trước mã VietQR tự động</span>
               <p>Mã QR trên hóa đơn sẽ tự động liên kết với App ngân hàng của khách thuê, tự điền đúng STK và số tiền thanh toán.</p>
             </div>
@@ -410,7 +410,7 @@ export default function SettingsPage() {
           <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-neutral-800">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#61afef] px-5 py-2.5 text-sm font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 hover:bg-[#61afef]/85 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Lưu thông tin ngân hàng
@@ -466,7 +466,7 @@ export default function SettingsPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteAccount(acc.id)}
-                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-neutral-800 rounded-lg transition"
+                          className="p-1.5 text-gray-400 hover:text-[#e06c75]/80 hover:bg-[#e06c75]/20 dark:hover:bg-neutral-800 rounded-lg transition"
                           title="Xóa tài khoản"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -497,7 +497,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={handleAddAccount}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl"
+                  className="px-4 py-2 text-xs font-semibold text-neutral-950 bg-[#61afef] hover:bg-[#61afef]/85 rounded-xl"
                 >
                   Tạo tài khoản
                 </button>
@@ -513,7 +513,7 @@ export default function SettingsPage() {
                   placeholder="VD: Nguyễn Văn Bảo Vệ"
                   value={newAccForm.name}
                   onChange={(e) => setNewAccForm({ ...newAccForm, name: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-[#61afef]"
                 />
               </div>
 
@@ -525,7 +525,7 @@ export default function SettingsPage() {
                   placeholder="VD: baove@trohub.vn"
                   value={newAccForm.email}
                   onChange={(e) => setNewAccForm({ ...newAccForm, email: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-[#61afef]"
                 />
               </div>
 
@@ -534,7 +534,7 @@ export default function SettingsPage() {
                 <select
                   value={newAccForm.role}
                   onChange={(e) => setNewAccForm({ ...newAccForm, role: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-[#61afef]"
                 >
                   <option value="manager">Quản lý khu vực</option>
                   <option value="guard">Bảo vệ / Nhân viên trực</option>
@@ -547,7 +547,7 @@ export default function SettingsPage() {
                 <select
                   value={newAccForm.branch}
                   onChange={(e) => setNewAccForm({ ...newAccForm, branch: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs outline-none focus:border-[#61afef]"
                 >
                   <option value="Nhà trọ Ninh Kiều 1">Nhà trọ Ninh Kiều 1</option>
                   <option value="Nhà trọ Ninh Kiều 2">Nhà trọ Ninh Kiều 2</option>

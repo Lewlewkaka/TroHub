@@ -269,7 +269,7 @@ export default function InvoicesPage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thu thực tế</span>
-              <h3 className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              <h3 className="mt-1 text-lg font-bold text-[#98c379]">
                 {totalCollected.toLocaleString("vi-VN")} đ
               </h3>
             </div>
@@ -281,7 +281,7 @@ export default function InvoicesPage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Còn phải thu</span>
-              <h3 className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400">
+              <h3 className="mt-1 text-lg font-bold text-[#e5c07b]">
                 {totalRemaining.toLocaleString("vi-VN")} đ
               </h3>
             </div>
@@ -303,7 +303,7 @@ export default function InvoicesPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="paid">Đã thanh toán</option>
@@ -354,7 +354,7 @@ export default function InvoicesPage() {
                   {(item.elecTotal + item.waterTotal).toLocaleString("vi-VN")} đ
                 </td>
 
-                <td className="py-3.5 px-3 font-bold text-blue-600 dark:text-blue-400 text-sm">
+                <td className="py-3.5 px-3 font-bold text-[#61afef] text-sm">
                   {item.totalAmount.toLocaleString("vi-VN")} đ
                 </td>
 
@@ -380,7 +380,7 @@ export default function InvoicesPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenQr(item)}
-                      className="p-1.5 text-blue-600 hover:scale-110 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition"
+                      className="p-1.5 text-[#61afef] hover:scale-110 hover:bg-[#61afef]/20 dark:hover:bg-[#61afef]/10 rounded-lg transition"
                       title="Mã VietQR chuyển khoản"
                     >
                       <QrCode className="w-4 h-4" />
@@ -391,7 +391,7 @@ export default function InvoicesPage() {
                       <button
                         type="button"
                         onClick={() => handleMarkPaid(item.id)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 rounded-lg transition cursor-pointer"
+                        className="px-2.5 py-1 text-[11px] font-semibold text-[#98c379] bg-[#98c379]/10 hover:bg-[#98c379]/20 rounded-lg transition cursor-pointer"
                       >
                         Thu tiền
                       </button>
@@ -415,7 +415,7 @@ export default function InvoicesPage() {
             <button
               type="button"
               onClick={() => handleOpenQr(selectedInvoice)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#61afef] bg-[#61afef]/10 hover:bg-[#61afef]/20 rounded-xl transition cursor-pointer"
             >
               <QrCode className="w-4 h-4" />
               Mở VietQR
@@ -437,7 +437,7 @@ export default function InvoicesPage() {
                     handleMarkPaid(selectedInvoice.id);
                     setIsDetailModalOpen(false);
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-neutral-950 bg-[#98c379] hover:bg-[#98c379]/85 rounded-xl shadow-md transition cursor-pointer"
                 >
                   Xác nhận Đã thu tiền
                 </button>
@@ -514,9 +514,9 @@ export default function InvoicesPage() {
                 ))}
 
                 
-                <div className="flex justify-between p-3.5 bg-blue-50/60 dark:bg-blue-950/40 text-sm">
-                  <span className="font-bold text-blue-900 dark:text-blue-300">TỔNG CỘNG THANH TOÁN:</span>
-                  <b className="text-base font-extrabold text-blue-600 dark:text-blue-400">
+                <div className="flex justify-between p-3.5 bg-[#61afef]/10 text-sm">
+                  <span className="font-bold text-[#61afef]">TỔNG CỘNG THANH TOÁN:</span>
+                  <b className="text-base font-extrabold text-[#61afef]">
                     {selectedInvoice.totalAmount.toLocaleString("vi-VN")} đ
                   </b>
                 </div>
@@ -535,7 +535,7 @@ export default function InvoicesPage() {
       >
         {selectedInvoice && (
           <div className="flex flex-col items-center text-center space-y-4">
-            <div className="p-4 bg-white rounded-3xl border-2 border-blue-100 shadow-md">
+            <div className="p-4 bg-white rounded-3xl border-2 border-[#61afef]/30 shadow-md">
               
               <img
                 src={`https://img.vietqr.io/image/${bankConfig.bankId}-${bankConfig.accountNo}-compact2.png?amount=${selectedInvoice.totalAmount}&addInfo=${encodeURIComponent(
@@ -553,7 +553,7 @@ export default function InvoicesPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">Số tài khoản:</span>
-                <b className="text-blue-600 dark:text-blue-400 font-mono text-sm">{bankConfig.accountNo}</b>
+                <b className="text-[#61afef] font-mono text-sm">{bankConfig.accountNo}</b>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">Chủ tài khoản:</span>
@@ -561,11 +561,11 @@ export default function InvoicesPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">Số tiền:</span>
-                <b className="text-emerald-600 font-extrabold text-sm">{selectedInvoice.totalAmount.toLocaleString("vi-VN")} đ</b>
+                <b className="text-[#98c379] font-extrabold text-sm">{selectedInvoice.totalAmount.toLocaleString("vi-VN")} đ</b>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">Nội dung chuyển khoản:</span>
-                <b className="text-purple-600 font-mono">{`TIEN TRO ${selectedInvoice.room} ${selectedInvoice.month}`}</b>
+                <b className="text-[#c678dd] font-mono">{`TIEN TRO ${selectedInvoice.room} ${selectedInvoice.month}`}</b>
               </div>
             </div>
 

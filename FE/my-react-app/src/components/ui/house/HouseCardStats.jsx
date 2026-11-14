@@ -15,7 +15,7 @@ export default function HouseCardStats({ roomCount, occupiedRooms, empty }) {
         <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-400">
           Đang thuê
         </span>
-        <b className="text-sm text-emerald-600 dark:text-[#98c379]">
+        <b className="text-sm text-[#98c379]">
           {occupiedRooms}
         </b>
       </div>
@@ -23,7 +23,7 @@ export default function HouseCardStats({ roomCount, occupiedRooms, empty }) {
         <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-400">
           Còn trống
         </span>
-        <b className="text-sm text-amber-600 dark:text-[#e5c07b]">{empty}</b>
+        <b className="text-sm text-[#e5c07b]">{empty}</b>
       </div>
     </div>
   );

@@ -105,7 +105,7 @@ export default function NewLandlordsTable() {
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 Yêu cầu đăng ký mới
               </h2>
-              <span className="rounded bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:border-[#e5c07b]/25 dark:bg-[#e5c07b]/10 dark:text-[#e5c07b]">
+              <span className="rounded bg-[#e5c07b]/10 border border-[#e5c07b]/20 px-2 py-0.5 text-[10px] font-bold text-[#e5c07b] dark:border-[#e5c07b]/25">
                 {landlords.length} chờ duyệt
               </span>
             </div>
@@ -131,7 +131,7 @@ export default function NewLandlordsTable() {
             >
               
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-bold text-blue-600 ring-1 ring-blue-500/20 dark:bg-[#61afef]/10 dark:text-[#61afef] dark:ring-[#61afef]/25">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#61afef]/10 text-sm font-bold text-[#61afef] ring-1 ring-[#61afef]/20 dark:ring-[#61afef]/25">
                   {(landlord.name || "L").charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -156,7 +156,7 @@ export default function NewLandlordsTable() {
                 <button
                   type="button"
                   onClick={() => handleApprove(landlord.id, landlord.name)}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 dark:bg-[#98c379]/10 dark:text-[#98c379] dark:hover:bg-[#98c379]/20"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-[#98c379]/10 text-[#98c379] transition hover:bg-[#98c379]/20"
                   title="Duyệt"
                 >
                   <CheckCircle2 size={16} />
@@ -164,7 +164,7 @@ export default function NewLandlordsTable() {
                 <button
                   type="button"
                   onClick={() => handleReject(landlord.id, landlord.name)}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 dark:bg-[#e06c75]/10 dark:text-[#e06c75] dark:hover:bg-[#e06c75]/20"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded bg-[#e06c75]/10 text-[#e06c75] transition hover:bg-[#e06c75]/20"
                   title="Từ chối"
                 >
                   <XCircle size={16} />

@@ -87,7 +87,7 @@ export default function UserList() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Danh sách người thuê</h1>
-            <span className="rounded-lg bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+            <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
               {users.length} người
             </span>
           </div>
@@ -117,7 +117,7 @@ export default function UserList() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thanh toán</span>
-              <h3 className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">{totalPaid} người</h3>
+              <h3 className="mt-1 text-lg font-bold text-[#98c379]">{totalPaid} người</h3>
             </div>
             <CheckCircle2 className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
@@ -127,7 +127,7 @@ export default function UserList() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Chưa thanh toán</span>
-              <h3 className="mt-1 text-lg font-bold text-red-600 dark:text-red-400">{totalUnpaid} người</h3>
+              <h3 className="mt-1 text-lg font-bold text-[#e06c75]">{totalUnpaid} người</h3>
             </div>
             <AlertCircle className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
@@ -155,7 +155,7 @@ export default function UserList() {
                   <span
                     className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                       activeTab === tab.id
-                        ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400"
+                        ? "bg-[#e5c07b]/10 text-[#e5c07b]"
                         : "bg-slate-200 text-slate-600 dark:bg-neutral-700 dark:text-neutral-300"
                     }`}
                   >
@@ -179,7 +179,7 @@ export default function UserList() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+                className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
               >
                 <option value="all">Tất cả thanh toán</option>
                 <option value="paid">Đã thanh toán</option>
@@ -196,12 +196,12 @@ export default function UserList() {
           Đang tải danh sách người thuê...
         </div>
       ) : error ? (
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-red-200 dark:border-red-900 p-8 text-center">
-          <p className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>
+        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-[#e06c75]/30 p-8 text-center">
+          <p className="text-sm font-semibold text-[#e06c75]">{error}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-3 rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+            className="mt-3 rounded-md bg-[#e06c75] px-4 py-2 text-xs font-semibold text-neutral-950 transition hover:bg-[#e06c75]/85"
           >
             Thử lại
           </button>
@@ -216,7 +216,7 @@ export default function UserList() {
                 <button
                   type="button"
                   onClick={() => alert(`Xem chi tiết khách thuê: ${user.name} (${user.room_number || `P.${user.id + 100}`})`)}
-                  className="inline-block text-xs font-semibold text-slate-600 transition hover:scale-105 dark:text-blue-400 cursor-pointer"
+                  className="inline-block text-xs font-semibold text-slate-600 transition hover:scale-105 dark:text-[#61afef] cursor-pointer"
                 >
                   Chi tiết ➔
                 </button>

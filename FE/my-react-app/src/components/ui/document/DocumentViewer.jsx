@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export default function DocumentViewer({
@@ -35,8 +36,8 @@ export default function DocumentViewer({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900/70 backdrop-blur-sm">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex flex-col bg-neutral-900/70 backdrop-blur-sm">
       <div className="flex h-full w-full flex-col overflow-hidden bg-[#fcfbf7]">
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-3 sm:px-6 dark:border-neutral-800 dark:bg-neutral-900">
           <div className="min-w-0">
@@ -72,6 +73,7 @@ export default function DocumentViewer({
 
         <div className="flex-1 overflow-y-auto custom-scrollbar">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

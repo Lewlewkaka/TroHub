@@ -53,8 +53,8 @@ export default function ProfileInvoicesTab({ invoices }) {
                       <span
                         className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-bold ${
                           isInvPaid
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
-                            : "border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-400"
+                            ? "border-[#98c379]/30 bg-[#98c379]/10 text-[#98c379]"
+                            : "border-[#e06c75]/30 bg-[#e06c75]/10 text-[#e06c75]"
                         }`}
                       >
                         {isInvPaid ? "Đã thanh toán" : "Chưa thanh toán"}

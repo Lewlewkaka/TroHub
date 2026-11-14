@@ -70,7 +70,7 @@ export default function RoomsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-200 outline-none focus:border-blue-500 focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+            className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="EMPTY">Còn trống</option>
@@ -88,7 +88,7 @@ export default function RoomsPage() {
       )}
 
       {!loading && error && (
-        <div className="rounded-xl bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300">
+        <div className="rounded-xl bg-[#e06c75]/10 dark:bg-[#e06c75]/20 p-4 text-sm text-[#e06c75]">
           {error}
         </div>
       )}
@@ -113,7 +113,7 @@ export default function RoomsPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/rooms/${room.id}`)}
-                  className="inline-block text-xs font-semibold text-blue-600 transition hover:scale-105 dark:text-blue-400 cursor-pointer"
+                  className="inline-block text-xs font-semibold text-[#61afef] transition hover:scale-105 cursor-pointer"
                 >
                   Chi tiết ➔
                 </button>

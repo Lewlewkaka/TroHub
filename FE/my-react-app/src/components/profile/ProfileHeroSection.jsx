@@ -39,10 +39,10 @@ export default function ProfileHeroSection({
           <span
             className={`rounded px-2.5 py-1 text-xs font-bold ${
               isSuperAdmin
-                ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                ? "bg-[#e5c07b]/10 text-[#e5c07b]"
                 : isLandlord
-                  ? "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
-                  : "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                  ? "bg-[#c678dd]/10 text-[#c678dd]"
+                  : "bg-[#61afef]/10 text-[#61afef]"
             }`}
           >
             {roleLabel}
@@ -50,8 +50,8 @@ export default function ProfileHeroSection({
           <span
             className={`rounded border px-2.5 py-1 text-xs font-bold ${
               isLocked
-                ? "border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-400"
-                : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                ? "border-[#e06c75]/30 bg-[#e06c75]/10 text-[#e06c75]"
+                : "border-[#98c379]/30 bg-[#98c379]/10 text-[#98c379]"
             }`}
           >
             {isLocked ? "Tạm khóa" : "Đang hoạt động"}
@@ -60,8 +60,8 @@ export default function ProfileHeroSection({
             <span
               className={`rounded border px-2.5 py-1 text-xs font-bold ${
                 isPaid
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
-                  : "border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-400"
+                  ? "border-[#98c379]/30 bg-[#98c379]/10 text-[#98c379]"
+                  : "border-[#e06c75]/30 bg-[#e06c75]/10 text-[#e06c75]"
               }`}
             >
               {isPaid ? "Đã thanh toán phòng" : "Chưa thanh toán phòng"}
@@ -107,8 +107,8 @@ export default function ProfileHeroSection({
               <span
                 className={`text-base font-bold sm:text-lg ${
                   isPaid
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-rose-600 dark:text-rose-400"
+                    ? "text-[#98c379]"
+                    : "text-[#e06c75]"
                 }`}
               >
                 {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}

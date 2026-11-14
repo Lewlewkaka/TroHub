@@ -126,7 +126,7 @@ export default function RoomImageGallery({ images = [], roomName = "Phòng trọ
                     onClick={() => setActivePhotoIdx(idx)}
                     className={`relative h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded border-2 transition ${
                       activePhotoIdx === idx
-                        ? "scale-105 border-amber-500 dark:border-[#e5c07b]"
+                        ? "scale-105 border-[#e5c07b]"
                         : "border-transparent opacity-60 hover:opacity-100"
                     }`}
                   >

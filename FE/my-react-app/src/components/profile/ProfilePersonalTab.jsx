@@ -44,7 +44,7 @@ export default function ProfilePersonalTab({
             </div>
             <div className="flex items-center justify-between border-b border-neutral-100 py-1.5 dark:border-neutral-800">
               <span className="text-neutral-500">Tình trạng CCCD:</span>
-              <span className="font-semibold text-emerald-600">
+              <span className="font-semibold text-[#98c379]">
                 {user.cccd ? "Đã xác minh" : "Chưa xác minh"}
               </span>
             </div>

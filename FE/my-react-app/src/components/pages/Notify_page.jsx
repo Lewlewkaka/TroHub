@@ -185,7 +185,7 @@ export default function NotificationPage() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#61afef]" />
       </div>
     );
   }
@@ -200,7 +200,7 @@ export default function NotificationPage() {
               Thông báo
             </h1>
             {counts.UNREAD > 0 && (
-              <span className="rounded-lg bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 border border-blue-100 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-800">
+              <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
                 {counts.UNREAD} chưa đọc
               </span>
             )}
@@ -263,7 +263,7 @@ export default function NotificationPage() {
             placeholder="Tìm theo tiêu đề, người gửi..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-800 outline-none transition focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-slate-200"
+            className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-800 outline-none transition focus:ring-2 focus:ring-[#61afef]/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-slate-200"
           />
         </div>
       </div>
@@ -277,7 +277,7 @@ export default function NotificationPage() {
               onClick={() => handleClickCard(item)}
               className={`cursor-pointer transition-all ${
                 !item.isRead
-                  ? "ring-2 ring-blue-100 rounded-2xl dark:ring-blue-900/30"
+                  ? "ring-2 ring-[#61afef]/25 rounded-2xl dark:ring-[#61afef]/30"
                   : ""
               }`}
             >
@@ -321,7 +321,7 @@ export default function NotificationPage() {
               type="submit"
               form="add-notification-form"
               disabled={sending}
-              className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="rounded-xl bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85 disabled:opacity-50 cursor-pointer"
             >
               {sending ? "Đang gửi..." : "Đăng thông báo"}
             </button>
@@ -335,7 +335,7 @@ export default function NotificationPage() {
         >
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Phân loại thông báo <span className="text-red-500">*</span>
+              Phân loại thông báo <span className="text-[#e06c75]">*</span>
             </label>
             <select
               value={formData.scope}
@@ -349,7 +349,7 @@ export default function NotificationPage() {
                   type: selected?.type || "ANNOUNCEMENT",
                 });
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 cursor-pointer"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 cursor-pointer"
             >
               {SCOPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -361,7 +361,7 @@ export default function NotificationPage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Tiêu đề thông báo <span className="text-red-500">*</span>
+              Tiêu đề thông báo <span className="text-[#e06c75]">*</span>
             </label>
             <input
               type="text"
@@ -371,13 +371,13 @@ export default function NotificationPage() {
               onChange={(e) =>
                 setFormData({ ...formData, title: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Người nhận <span className="text-red-500">*</span>
+              Người nhận <span className="text-[#e06c75]">*</span>
             </label>
             <div className="max-h-32 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-800">
               {recipients.length === 0 ? (
@@ -394,7 +394,7 @@ export default function NotificationPage() {
                       type="checkbox"
                       checked={formData.receiverIds.includes(r.id)}
                       onChange={() => toggleReceiver(r.id)}
-                      className="rounded border-gray-300 text-blue-600"
+                      className="rounded border-gray-300 text-[#61afef]"
                     />
                     <span className="text-sm text-gray-800 dark:text-gray-200">
                       {r.name} {r.roomName ? `(${r.roomName})` : ""}
@@ -407,7 +407,7 @@ export default function NotificationPage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Nội dung thông báo <span className="text-red-500">*</span>
+              Nội dung thông báo <span className="text-[#e06c75]">*</span>
             </label>
             <textarea
               required
@@ -417,7 +417,7 @@ export default function NotificationPage() {
               onChange={(e) =>
                 setFormData({ ...formData, content: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 resize-none"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 resize-none"
             />
           </div>
         </form>

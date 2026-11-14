@@ -74,7 +74,7 @@ export default function GmailReplyFormattingToolbar() {
         title="Màu văn bản"
         className="flex items-center gap-0.5 p-1 hover:bg-neutral-200/60 dark:hover:bg-neutral-700 rounded"
       >
-        <span className="text-[11px] font-bold underline decoration-blue-600 decoration-2">
+        <span className="text-[11px] font-bold underline decoration-[#61afef] decoration-2">
           A
         </span>
         <ChevronDown className="w-2.5 h-2.5" />

@@ -28,20 +28,20 @@ const TABS = [
     label: "Chờ tiếp nhận",
     icon: AlertCircle,
     iconCls:
-      "text-amber-600 dark:text-amber-400",
+      "text-[#e5c07b]",
   },
   {
     id: "IN_PROGRESS",
     label: "Đang xử lý",
     icon: Clock,
-    iconCls: "text-blue-600 dark:text-blue-400",
+    iconCls: "text-[#61afef]",
   },
   {
     id: "RESOLVED",
     label: "Đã giải quyết",
     icon: CheckCircle2,
     iconCls:
-      "text-emerald-600 dark:text-emerald-400",
+      "text-[#98c379]",
   },
   {
     id: "CLOSED",
@@ -61,11 +61,11 @@ const STATUS_CONFIG = {
 const ROLE_CONFIG = {
   LANDLORD: {
     label: "Chủ trọ",
-    cls: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+    cls: "bg-[#61afef]/10 text-[#61afef] dark:bg-[#61afef]/15",
   },
   TENANT: {
     label: "Người thuê",
-    cls: "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
+    cls: "bg-[#c678dd]/10 text-[#c678dd] dark:bg-[#c678dd]/15",
   },
 };
 
@@ -370,7 +370,7 @@ export default function LandlordTickets() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#61afef]" />
       </div>
     );
   }
@@ -395,7 +395,7 @@ export default function LandlordTickets() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Yêu cầu hỗ trợ
             </h1>
-            <span className="rounded-lg bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+            <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
               {tickets.length} yêu cầu
             </span>
           </div>
@@ -417,7 +417,7 @@ export default function LandlordTickets() {
             placeholder="Tìm theo tiêu đề, nội dung, người gửi..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20"
           />
         </div>
 
@@ -442,7 +442,7 @@ export default function LandlordTickets() {
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                     isActive
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400"
+                      ? "bg-[#61afef]/10 text-[#61afef]"
                       : "bg-slate-200 text-slate-600 dark:bg-neutral-700 dark:text-neutral-300"
                   }`}
                 >
@@ -480,7 +480,7 @@ export default function LandlordTickets() {
                 <p
                   className={`text-xs font-semibold ${
                     isActive
-                      ? "text-blue-600 dark:text-blue-400"
+                      ? "text-[#61afef]"
                       : "text-slate-500 dark:text-neutral-400"
                   }`}
                 >
@@ -497,7 +497,7 @@ export default function LandlordTickets() {
 
       
       {isDemo && (
-        <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400">
+        <div className="flex flex-col gap-2 rounded-xl border border-[#e5c07b]/30 bg-[#e5c07b]/10 px-4 py-3 text-xs text-[#e5c07b] sm:flex-row sm:items-center sm:justify-between">
           <span className="inline-flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             Chưa kết nối được máy chủ — đang hiển thị dữ liệu mẫu để xem UI.
@@ -505,7 +505,7 @@ export default function LandlordTickets() {
           <button
             type="button"
             onClick={fetchTickets}
-            className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-700 transition hover:bg-amber-100 dark:border-amber-800 dark:bg-neutral-900 dark:text-amber-400 dark:hover:bg-neutral-800"
+            className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#e5c07b]/40 bg-white px-3 py-1.5 font-semibold text-[#e5c07b] transition hover:bg-[#e5c07b]/20 dark:border-[#e5c07b]/30 dark:bg-neutral-900 dark:hover:bg-neutral-800"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Kết nối lại
@@ -564,7 +564,7 @@ export default function LandlordTickets() {
                     {new Date(ticket.createdAt).toLocaleString("vi-VN")}
                   </span>
                   {ticket.replyCount > 0 && (
-                    <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium">
+                    <span className="inline-flex items-center gap-1 text-[#61afef] font-medium">
                       <MessageSquare className="h-3 w-3" />
                       {ticket.replyCount} phản hồi
                     </span>
@@ -614,7 +614,7 @@ export default function LandlordTickets() {
               type="button"
               onClick={handleCreateTicket}
               disabled={isCreating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#61afef] px-4 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isCreating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -629,7 +629,7 @@ export default function LandlordTickets() {
         <div className="space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Tiêu đề <span className="text-rose-500">*</span>
+              Tiêu đề <span className="text-[#e06c75]">*</span>
             </label>
             <input
               type="text"
@@ -638,7 +638,7 @@ export default function LandlordTickets() {
                 setCreateForm((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="VD: Không đăng nhập được vào hệ thống"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
             />
           </div>
 
@@ -656,12 +656,12 @@ export default function LandlordTickets() {
                 }))
               }
               placeholder="Mô tả chi tiết vấn đề bạn gặp phải..."
-              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
+              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
             />
           </div>
 
           {createError && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400">
+            <div className="flex items-start gap-2 rounded-xl border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs text-[#e06c75]">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{createError}</span>
             </div>

@@ -186,7 +186,7 @@ export default function Sidebar({
               <button
                 type="button"
                 onClick={onLogout}
-                className="p-1.5 text-slate-400 hover:text-red-800 dark:hover:text-slate-200 transition cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-[#e06c75]/80 dark:hover:text-slate-200 transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>

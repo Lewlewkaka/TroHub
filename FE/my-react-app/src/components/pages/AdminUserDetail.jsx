@@ -107,7 +107,7 @@ export default function AdminUserDetail() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-20">
-        <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
+        <Loader2 className="w-8 h-8 text-[#61afef] animate-spin mb-3" />
         <p className="text-xs text-neutral-500">Đang tải hồ sơ...</p>
       </div>
     );
@@ -116,10 +116,10 @@ export default function AdminUserDetail() {
   if (error) {
     return (
       <div className="p-10 text-center space-y-3">
-        <p className="text-sm text-rose-600 font-semibold">Lỗi: {error}</p>
+        <p className="text-sm text-[#e06c75] font-semibold">Lỗi: {error}</p>
         <button
           onClick={() => navigate("/admin/usersmanage")}
-          className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+          className="text-xs font-semibold text-[#61afef] hover:underline cursor-pointer"
         >
           ← Về danh sách người dùng
         </button>
@@ -173,7 +173,7 @@ export default function AdminUserDetail() {
       {toastMessage && (
         <div className="flex items-center justify-between p-4 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-md">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 dark:text-emerald-600" />
+            <CheckCircle2 className="w-5 h-5 text-[#98c379]" />
             <span>{toastMessage}</span>
           </div>
           <button
@@ -202,8 +202,8 @@ export default function AdminUserDetail() {
             <span
               className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
                 isLandlord
-                  ? "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
-                  : "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                  ? "bg-[#c678dd]/10 text-[#c678dd]"
+                  : "bg-[#61afef]/10 text-[#61afef]"
               }`}
             >
               {isLandlord ? "Chủ trọ (LANDLORD)" : "Khách thuê (TENANT)"}
@@ -212,8 +212,8 @@ export default function AdminUserDetail() {
             <span
               className={`rounded-lg px-2.5 py-1 text-xs font-bold border ${
                 isLocked
-                  ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-400 dark:border-rose-900"
-                  : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-900"
+                  ? "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30"
+                  : "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30"
               }`}
             >
               {user.status === "BANNED"
@@ -227,8 +227,8 @@ export default function AdminUserDetail() {
               <span
                 className={`rounded-lg px-2.5 py-1 text-xs font-bold border ${
                   isPaid
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400"
-                    : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-400"
+                    ? "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30"
+                    : "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30"
                 }`}
               >
                 {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
@@ -243,8 +243,8 @@ export default function AdminUserDetail() {
               onClick={handleToggleLock}
               className={`inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-white transition cursor-pointer shadow-xs ${
                 isLocked
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "bg-rose-600 hover:bg-rose-700"
+                  ? "bg-[#98c379] hover:bg-[#98c379]/85"
+                  : "bg-[#e06c75] hover:bg-[#e06c75]/85"
               }`}
             >
               {isLocked ? (
@@ -280,8 +280,8 @@ export default function AdminUserDetail() {
                 <span
                   className={`text-base sm:text-lg font-bold ${
                     isPaid
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-rose-600 dark:text-rose-400"
+                      ? "text-[#98c379]"
+                      : "text-[#e06c75]"
                   }`}
                 >
                   {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
@@ -304,7 +304,7 @@ export default function AdminUserDetail() {
               </span>
               <span
                 className={`text-base sm:text-lg font-bold ${
-                  isLocked ? "text-rose-600" : "text-emerald-600"
+                  isLocked ? "text-[#e06c75]" : "text-[#98c379]"
                 }`}
               >
                 {isLocked
@@ -385,7 +385,7 @@ export default function AdminUserDetail() {
                 </div>
                 <div className="flex justify-between items-center py-1.5 border-b border-neutral-100 dark:border-neutral-800">
                   <span className="text-neutral-500">Tình trạng xác minh:</span>
-                  <span className="font-semibold text-emerald-600">
+                  <span className="font-semibold text-[#98c379]">
                     {user.cccd ? "Đã xác minh CCCD" : "Chưa xác minh"}
                   </span>
                 </div>
@@ -444,7 +444,7 @@ export default function AdminUserDetail() {
                   <p
                     className={`text-xs font-semibold ${
                       contract.isActive
-                        ? "text-emerald-600"
+                        ? "text-[#98c379]"
                         : "text-neutral-500"
                     }`}
                   >
@@ -576,10 +576,10 @@ export default function AdminUserDetail() {
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold ${
                             inv.status === "PAID"
-                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                              ? "bg-[#98c379]/10 text-[#98c379]"
                               : inv.status === "PARTIAL"
-                                ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                                : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                                ? "bg-[#e5c07b]/10 text-[#e5c07b]"
+                                : "bg-[#e06c75]/10 text-[#e06c75]"
                           }`}
                         >
                           {inv.status === "PAID"

@@ -119,14 +119,14 @@ export default function TicketDetail({
         <div
           className={`fixed top-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold shadow-xl transition-all animate-in fade-in slide-in-from-top-4 ${
             toast.type === "error"
-              ? "bg-rose-600 text-white"
+              ? "bg-[#e06c75] text-neutral-950"
               : "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
           }`}
         >
           {toast.type === "error" ? (
-            <AlertCircle className="w-4 h-4 text-rose-200" />
+            <AlertCircle className="w-4 h-4 text-[#e06c75]" />
           ) : (
-            <Check className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
+            <Check className="w-4 h-4 text-[#98c379]" />
           )}
           <span>{toast.message}</span>
         </div>
@@ -157,7 +157,7 @@ export default function TicketDetail({
       
       {loadingReplies ? (
         <div className="flex items-center gap-2 pl-13 py-4 text-xs text-neutral-400">
-          <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#61afef]" />
           <span>Đang tải phản hồi...</span>
         </div>
       ) : (

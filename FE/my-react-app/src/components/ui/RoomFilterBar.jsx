@@ -27,7 +27,7 @@ function FilterSelect({ icon: Icon, value, onChange, label, children }) {
         aria-label={label}
         value={value}
         onChange={onChange}
-        className={`w-full cursor-pointer appearance-none rounded-md border border-neutral-200 bg-neutral-50/50 py-2 pr-8 text-sm text-neutral-700 outline-none transition focus:border-blue-500 focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:focus:bg-neutral-900 ${
+        className={`w-full cursor-pointer appearance-none rounded-md border border-neutral-200 bg-neutral-50/50 py-2 pr-8 text-sm text-neutral-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:focus:bg-neutral-900 ${
           Icon ? "pl-9" : "pl-3"
         }`}
       >
@@ -174,7 +174,7 @@ export default function RoomFilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-[#61afef] dark:hover:bg-[#61afef]/10"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold text-[#61afef] transition hover:bg-[#61afef]/20 dark:hover:bg-[#61afef]/10"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Đặt lại

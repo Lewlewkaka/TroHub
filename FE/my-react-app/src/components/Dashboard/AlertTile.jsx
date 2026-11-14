@@ -4,20 +4,20 @@ import { Link } from "react-router-dom";
 
 const TONES = {
   amber: {
-    chip: "bg-amber-500/10 text-amber-600 dark:bg-[#e5c07b]/15 dark:text-[#e5c07b]",
-    edge: "border-l-amber-400 dark:border-l-[#e5c07b]/70",
+    chip: "bg-[#e5c07b]/10 text-[#e5c07b] dark:bg-[#e5c07b]/15",
+    edge: "border-l-[#e5c07b]/40 dark:border-l-[#e5c07b]/70",
   },
   rose: {
-    chip: "bg-rose-500/10 text-rose-600 dark:bg-[#e06c75]/15 dark:text-[#e06c75]",
-    edge: "border-l-rose-400 dark:border-l-[#e06c75]/70",
+    chip: "bg-[#e06c75]/10 text-[#e06c75] dark:bg-[#e06c75]/15",
+    edge: "border-l-[#e06c75]/40 dark:border-l-[#e06c75]/70",
   },
   blue: {
-    chip: "bg-blue-500/10 text-blue-600 dark:bg-[#61afef]/15 dark:text-[#61afef]",
-    edge: "border-l-blue-400 dark:border-l-[#61afef]/70",
+    chip: "bg-[#61afef]/10 text-[#61afef] dark:bg-[#61afef]/15",
+    edge: "border-l-[#61afef]/40 dark:border-l-[#61afef]/70",
   },
   emerald: {
-    chip: "bg-emerald-500/10 text-emerald-600 dark:bg-[#98c379]/15 dark:text-[#98c379]",
-    edge: "border-l-emerald-400 dark:border-l-[#98c379]/70",
+    chip: "bg-[#98c379]/10 text-[#98c379] dark:bg-[#98c379]/15",
+    edge: "border-l-[#98c379]/40 dark:border-l-[#98c379]/70",
   },
 };
 

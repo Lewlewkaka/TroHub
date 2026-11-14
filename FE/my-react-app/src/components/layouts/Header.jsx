@@ -120,7 +120,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
           className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800"
         >
           <Bell className="h-[18px] w-[18px]" />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-red-500 dark:bg-white"></span>
+          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#e06c75] dark:bg-white"></span>
         </button>
 
         

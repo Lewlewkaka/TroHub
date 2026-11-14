@@ -27,12 +27,12 @@ export default function RoomDetailHeader({
 
   const getBadgeStyle = () => {
     if (room?.status === "occupied") {
-      return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-[#e06c75]/10 dark:text-[#e06c75] dark:border-[#e06c75]/30";
+      return "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30";
     }
     if (room?.status === "maintenance") {
-      return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-[#e5c07b]/10 dark:text-[#e5c07b] dark:border-[#e5c07b]/30";
+      return "bg-[#e5c07b]/10 text-[#e5c07b] border-[#e5c07b]/30";
     }
-    return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-[#98c379]/10 dark:text-[#98c379] dark:border-[#98c379]/30";
+    return "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30";
   };
 
   const getBadgeText = () => {
@@ -85,7 +85,7 @@ export default function RoomDetailHeader({
         </div>
 
         <div className="flex items-center gap-1.5 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-          <MapPin className="w-4 h-4 text-amber-600 dark:text-[#e5c07b] shrink-0" />
+          <MapPin className="w-4 h-4 text-[#e5c07b] shrink-0" />
           <span>{room?.house?.address}</span>
         </div>
 

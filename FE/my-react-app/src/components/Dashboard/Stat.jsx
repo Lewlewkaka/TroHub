@@ -82,8 +82,8 @@ export default function StatCard({
             <span
               className={
                 isIncrease
-                  ? "text-emerald-600 dark:text-[#98c379]"
-                  : "text-red-600 dark:text-[#e06c75]"
+                  ? "text-[#98c379]"
+                  : "text-[#e06c75]"
               }
             >
               {isIncrease ? "↗" : "↘"} {change}

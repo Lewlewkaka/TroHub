@@ -38,7 +38,7 @@ export default function ProfileResidenceTab({ contract }) {
             </b>
             <p
               className={`text-xs font-semibold ${
-                contract.isActive ? "text-emerald-600" : "text-neutral-500"
+                contract.isActive ? "text-[#98c379]" : "text-neutral-500"
               }`}
             >
               {contract.isActive

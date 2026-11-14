@@ -7,7 +7,7 @@ export default function PendingLandlordRow({ landlord, onApprove, onReject }) {
       
       <div className="flex min-w-0 flex-1 items-center gap-3">
         
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-base font-bold text-blue-600 ring-1 ring-blue-500/20 dark:bg-[#61afef]/10 dark:text-[#61afef] dark:ring-[#61afef]/20">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#61afef]/10 text-base font-bold text-[#61afef] ring-1 ring-[#61afef]/20">
           {(landlord.name || "L").charAt(0).toUpperCase()}
         </div>
 
@@ -36,7 +36,7 @@ export default function PendingLandlordRow({ landlord, onApprove, onReject }) {
         <button
           type="button"
           onClick={() => onApprove?.(landlord.id, landlord.name)}
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 hover:scale-105 dark:bg-[#98c379]/10 dark:text-[#98c379] dark:hover:bg-[#98c379]/20"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded bg-[#98c379]/10 text-[#98c379] transition hover:bg-[#98c379]/20 hover:scale-105"
           title="Duyệt"
         >
           <CheckCircle2 size={18} />
@@ -44,7 +44,7 @@ export default function PendingLandlordRow({ landlord, onApprove, onReject }) {
         <button
           type="button"
           onClick={() => onReject?.(landlord.id, landlord.name)}
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 hover:scale-105 dark:bg-[#e06c75]/10 dark:text-[#e06c75] dark:hover:bg-[#e06c75]/20"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded bg-[#e06c75]/10 text-[#e06c75] transition hover:bg-[#e06c75]/20 hover:scale-105"
           title="Từ chối"
         >
           <XCircle size={18} />

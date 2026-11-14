@@ -3,9 +3,9 @@ import { DoorClosed, Users, Banknote, Building2 } from "lucide-react";
 
 export default function RoomCard({ room, actionButton }) {
   const statusConfig = {
-    available: { label: "Còn trống", style: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-[#98c379]/10 dark:text-[#98c379] dark:border-[#98c379]/30" },
-    occupied: { label: "Đã thuê", style: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-[#61afef]/10 dark:text-[#61afef] dark:border-[#61afef]/30" },
-    maintenance: { label: "Bảo trì", style: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-[#e5c07b]/10 dark:text-[#e5c07b] dark:border-[#e5c07b]/30" },
+    available: { label: "Còn trống", style: "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30" },
+    occupied: { label: "Đã thuê", style: "bg-[#61afef]/10 text-[#61afef] border-[#61afef]/30" },
+    maintenance: { label: "Bảo trì", style: "bg-[#e5c07b]/10 text-[#e5c07b] border-[#e5c07b]/30" },
   }[room.status] || { label: room.status, style: "bg-gray-50 text-gray-700 border-gray-200 dark:bg-neutral-800 dark:text-gray-300 dark:border-neutral-700" };
 
   return (

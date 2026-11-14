@@ -189,7 +189,7 @@ export default function UserProfile() {
   if (loading) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center p-20">
-        <Loader2 className="mb-3 h-8 w-8 animate-spin text-blue-500" />
+        <Loader2 className="mb-3 h-8 w-8 animate-spin text-[#61afef]" />
         <p className="text-sm text-neutral-500">Đang tải hồ sơ...</p>
       </div>
     );
@@ -197,7 +197,7 @@ export default function UserProfile() {
 
   if (error) {
     return (
-      <div className="py-20 text-center text-rose-500">
+      <div className="py-20 text-center text-[#e06c75]">
         Lỗi tải dữ liệu: {error}
       </div>
     );
