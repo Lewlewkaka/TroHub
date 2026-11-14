@@ -54,6 +54,36 @@ def get_all_ticket(
             detail=f"Lỗi tải danh sách ticket: {str(e)}",
         )
 
+@router.get("/landlord/me", response_model=List[dict])
+def get_my_landlord_tickets(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Ticket_service.get_landlord_tickets_view(current_user.id, session)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi tải danh sách ticket: {str(e)}",
+        )
+
+
+@router.get("/landlord/{landlord_id}", response_model=List[dict])
+def get_landlord_tickets(
+    landlord_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("SUPER_ADMIN", "LANDLORD")),
+):
+    if current_user.role == "LANDLORD":
+        landlord_id = current_user.id
+    try:
+        return Ticket_service.get_landlord_tickets_view(landlord_id, session)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi tải danh sách ticket: {str(e)}",
+        )
+
 
 @router.get("", response_model=List[TicketResponse])
 def get_tickets(

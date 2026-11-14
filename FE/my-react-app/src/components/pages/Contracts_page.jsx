@@ -15,8 +15,7 @@ import ContractDocument from "../ui/document/ContractDocument";
 import Badge from "../ui/Badge";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
-
-const API_URL = "http://localhost:8000";
+import api from "../util/api";
 
 const getStatus = (contract) => {
   if (!contract.isActive) {
@@ -70,16 +69,8 @@ export default function ContractsPage() {
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    const token = JSON.parse(localStorage.getItem("trohub_user") || "{}")
-      ?.access_token;
-
-    fetch(`${API_URL}/contract/all`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Không tải được danh sách hợp đồng");
-        return res.json();
-      })
+    api
+      .get("/contract/all")
       .then((data) => setContracts(data.map(mapContract)))
       .catch((error) => alert(error.message));
   }, []);

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -6,21 +6,20 @@ import {
   CheckCircle2,
   XCircle,
   Inbox,
-  MessageSquare,
-  User,
-  Loader2,
   Layers,
-  Headset,
-  ChevronRight,
   Send,
-  RefreshCw,
 } from "lucide-react";
-import Badge from "../ui/Badge";
-import Modal from "../ui/Modal";
 import AddButton from "../ui/Add_button";
 import api from "../util/api";
 import { useUser } from "../../context/UserContext";
 import LandlordTicketDetail from "./LandlordTicketDetail";
+import TicketFilterBar from "../ui/ticket/TicketFilterBar";
+import TicketStatusTabs from "../ui/ticket/TicketStatusTabs";
+import TicketCard from "../ui/ticket/TicketCard";
+import TicketEmptyState from "../ui/ticket/TicketEmptyState";
+import TicketDemoBanner from "../ui/ticket/TicketDemoBanner";
+import TicketCreateModal from "../ui/ticket/TicketCreateModal";
+import TicketLoading from "../ui/ticket/TicketLoading";
 
 const TABS = [
   {
@@ -196,7 +195,7 @@ export default function LandlordTickets() {
   const fetchTickets = async () => {
     setLoading(true);
     try {
-      const data = await api.get("/api/ticket");
+      const data = await api.get("/api/ticket/landlord/me");
       setTickets(Array.isArray(data) ? data : []);
       setIsDemo(false);
     } catch (err) {
@@ -367,12 +366,19 @@ export default function LandlordTickets() {
     }
   };
 
+  const handleCloseCreate = () => {
+    if (isCreating) return;
+    setIsCreateOpen(false);
+    setCreateError("");
+  };
+
+  const handleOpenTicket = (ticket) => {
+    setSelectedTicket(ticket);
+    navigate(`/tickets/${ticket.id}`);
+  };
+
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-[#61afef]" />
-      </div>
-    );
+    return <TicketLoading />;
   }
 
   if (selectedTicket) {
@@ -388,7 +394,6 @@ export default function LandlordTickets() {
 
   return (
     <div className="space-y-6">
-      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -409,265 +414,52 @@ export default function LandlordTickets() {
         </AddButton>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        
-        <div className="relative w-full sm:w-80">
-          <input
-            type="text"
-            placeholder="Tìm theo tiêu đề, nội dung, người gửi..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full h-9 px-3 text-xs rounded-md border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20"
-          />
-        </div>
+      <TicketFilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        sourceTabs={SOURCE_TABS}
+        sourceFilter={sourceFilter}
+        onSourceChange={setSourceFilter}
+        sourceCounts={sourceCounts}
+      />
 
-        
-        <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
-          {SOURCE_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = sourceFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSourceFilter(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                  isActive
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
-                    : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {tab.label}
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                    isActive
-                      ? "bg-[#61afef]/10 text-[#61afef]"
-                      : "bg-slate-200 text-slate-600 dark:bg-neutral-700 dark:text-neutral-300"
-                  }`}
-                >
-                  {sourceCounts[tab.id]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <TicketStatusTabs
+        tabs={TABS}
+        statusFilter={statusFilter}
+        onStatusChange={setStatusFilter}
+        statusCounts={statusCounts}
+      />
 
-      
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = statusFilter === tab.id;
-          const count = statusCounts[tab.id] || 0;
-
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setStatusFilter(tab.id)}
-              className={`flex items-center gap-3 rounded-md border p-3.5 text-left transition-all cursor-pointer ${
-                isActive
-                  ? "border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 shadow-sm"
-                  : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/80"
-              }`}
-            >
-              <Icon
-                className={`h-6 w-6 shrink-0 ${tab.iconCls}`}
-                strokeWidth={1.6}
-              />
-              <div className="min-w-0">
-                <p
-                  className={`text-xs font-semibold ${
-                    isActive
-                      ? "text-[#61afef]"
-                      : "text-slate-500 dark:text-neutral-400"
-                  }`}
-                >
-                  {tab.label}
-                </p>
-                <p className="text-lg font-bold text-slate-900 dark:text-white">
-                  {count}
-                </p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      
-      {isDemo && (
-        <div className="flex flex-col gap-2 rounded-md border border-[#e5c07b]/30 bg-[#e5c07b]/10 px-4 py-3 text-xs text-[#e5c07b] sm:flex-row sm:items-center sm:justify-between">
-          <span className="inline-flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            Chưa kết nối được máy chủ — đang hiển thị dữ liệu mẫu để xem UI.
-          </span>
-          <button
-            type="button"
-            onClick={fetchTickets}
-            className="inline-flex w-fit items-center gap-1.5 rounded-md border border-[#e5c07b]/40 bg-white px-3 py-1.5 font-semibold text-[#e5c07b] transition hover:bg-[#e5c07b]/20 dark:border-[#e5c07b]/30 dark:bg-neutral-900 dark:hover:bg-neutral-800"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Kết nối lại
-          </button>
-        </div>
-      )}
+      {isDemo && <TicketDemoBanner onRetry={fetchTickets} />}
 
       {filteredTickets.length > 0 ? (
         <div className="space-y-3">
-          {filteredTickets.map((ticket) => {
-            const statusCfg =
-              STATUS_CONFIG[ticket.status] || STATUS_CONFIG.OPEN;
-            const senderRole = getSenderRole(ticket);
-            const roleCfg = ROLE_CONFIG[senderRole] || ROLE_CONFIG.TENANT;
-
-            return (
-              <div
-                key={ticket.id}
-                onClick={() => {
-                  setSelectedTicket(ticket);
-                  navigate(`/tickets/${ticket.id}`);
-                }}
-                className="group relative cursor-pointer rounded-md border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-neutral-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
-              >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <Badge variant={statusCfg.variant} dot size="xs">
-                    {statusCfg.label}
-                  </Badge>
-                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 transition-colors">
-                    <span>Xem & phản hồi</span>
-                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </div>
-
-                <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white">
-                  {ticket.title}
-                </h3>
-                <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-neutral-400">
-                  {ticket.description}
-                </p>
-
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-neutral-400">
-                  <span className="inline-flex items-center gap-1">
-                    <User className="h-3 w-3" />
-                    <span className="font-medium text-slate-700 dark:text-neutral-300">
-                      {getSenderName(ticket)}
-                    </span>
-                    <span
-                      className={`ml-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${roleCfg.cls}`}
-                    >
-                      {roleCfg.label}
-                    </span>
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {new Date(ticket.createdAt).toLocaleString("vi-VN")}
-                  </span>
-                  {ticket.replyCount > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[#61afef] font-medium">
-                      <MessageSquare className="h-3 w-3" />
-                      {ticket.replyCount} phản hồi
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {filteredTickets.map((ticket) => (
+            <TicketCard
+              key={ticket.id}
+              ticket={ticket}
+              statusConfig={STATUS_CONFIG[ticket.status] || STATUS_CONFIG.OPEN}
+              roleConfig={
+                ROLE_CONFIG[getSenderRole(ticket)] || ROLE_CONFIG.TENANT
+              }
+              senderName={getSenderName(ticket)}
+              onOpen={handleOpenTicket}
+            />
+          ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
-          <Headset className="w-12 h-12 text-gray-300 mb-3 dark:text-neutral-600" />
-          <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
-            Không có yêu cầu nào
-          </h3>
-          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-            Thử đổi tab trạng thái, bộ lọc nguồn hoặc từ khóa tìm kiếm
-          </p>
-        </div>
+        <TicketEmptyState />
       )}
 
-      
-      <Modal
+      <TicketCreateModal
         isOpen={isCreateOpen}
-        onClose={() => {
-          if (isCreating) return;
-          setIsCreateOpen(false);
-          setCreateError("");
-        }}
-        title="Gửi yêu cầu hỗ trợ"
-        description="Yêu cầu của bạn sẽ được gửi tới Ban quản trị Trọ Hub"
-        maxWidth="max-w-lg"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setIsCreateOpen(false);
-                setCreateError("");
-              }}
-              disabled={isCreating}
-              className="rounded-md px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-neutral-800"
-            >
-              Hủy
-            </button>
-            <button
-              type="button"
-              onClick={handleCreateTicket}
-              disabled={isCreating}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#61afef] px-4 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isCreating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4" />
-              )}
-              Gửi yêu cầu
-            </button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Tiêu đề <span className="text-[#e06c75]">*</span>
-            </label>
-            <input
-              type="text"
-              value={createForm.title}
-              onChange={(e) =>
-                setCreateForm((prev) => ({ ...prev, title: e.target.value }))
-              }
-              placeholder="VD: Không đăng nhập được vào hệ thống"
-              className="w-full rounded-md border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Nội dung chi tiết
-            </label>
-            <textarea
-              rows={4}
-              value={createForm.description}
-              onChange={(e) =>
-                setCreateForm((prev) => ({
-                  ...prev,
-                  description: e.target.value,
-                }))
-              }
-              placeholder="Mô tả chi tiết vấn đề bạn gặp phải..."
-              className="w-full resize-none rounded-md border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
-            />
-          </div>
-
-          {createError && (
-            <div className="flex items-start gap-2 rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs text-[#e06c75]">
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{createError}</span>
-            </div>
-          )}
-        </div>
-      </Modal>
+        onClose={handleCloseCreate}
+        form={createForm}
+        setForm={setCreateForm}
+        isCreating={isCreating}
+        error={createError}
+        onSubmit={handleCreateTicket}
+      />
     </div>
   );
 }

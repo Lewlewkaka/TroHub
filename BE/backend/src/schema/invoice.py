@@ -16,4 +16,28 @@ class InvoiceResponse(InvoiceCreate):
     status: InvoiceStatus
     paymentProof: Optional[str] = None
     createdAt: datetime
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)
+
+class InvoiceDetailItem(BaseModel):
+    id: UUID
+    name: str
+    type: str
+    quantity: Decimal
+    unitPrice: Decimal
+    total: Decimal
+
+class InvoiceListItem(BaseModel):
+    id: UUID
+    billingMonth: str
+    totalAmount: Decimal
+    amountPaid: Decimal
+    status: InvoiceStatus
+    paymentProof: Optional[str] = None
+    contractId: UUID
+    createdAt: datetime
+    updatedAt: datetime
+    roomName: str
+    houseName: str
+    tenantName: Optional[str] = None
+    tenantPhone: Optional[str] = None
+    details: List[InvoiceDetailItem] = []

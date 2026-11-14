@@ -54,10 +54,7 @@ def get_tickets(
         stmt = stmt.outerjoin(Room, Room.id == Ticket.roomId).where(
             or_(Ticket.createdBy == landlord_id, Room.landlordId == landlord_id)
         )
-
-
     stmt = stmt.order_by(Ticket.createdAt.desc())
-
     tickets = session.scalars(stmt).all()
     return [TicketResponse.model_validate(t) for t in tickets]
 
@@ -76,11 +73,7 @@ def delete_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]
     ticket_deleted = session.get(Ticket, ticket_id)
     if not ticket_deleted:
         return None
-
-
-
     deleted = TicketResponse.model_validate(ticket_deleted)
-
     session.delete(ticket_deleted)
     session.commit()
     return deleted
@@ -120,16 +113,12 @@ def user_can_access_ticket(session: Session, ticket: Ticket, user: User) -> bool
 
 
 def get_admin_tickets_view(session: Session):
-
     Assignee = aliased(User)
-
-
     reply_count_subq = (
         select(TicketReply.ticketId, func.count(TicketReply.id).label("replyCount"))
         .group_by(TicketReply.ticketId)
         .subquery()
     )
-
     stmt = (
         select(
             Ticket,
@@ -146,15 +135,71 @@ def get_admin_tickets_view(session: Session):
         .outerjoin(reply_count_subq, reply_count_subq.c.ticketId == Ticket.id)
         .order_by(Ticket.createdAt.desc())
     )
-
     results = session.execute(stmt).all()
-
-
     avatars = _avatar_map(
         session,
         {t.createdBy for t, *_ in results} | {t.assignedTo for t, *_ in results},
     )
+    return [
+        {
+            "id": str(t.id),
+            "title": t.title,
+            "description": t.description,
+            "status": t.status.value if t.status else None,
+            "roomId": str(t.roomId) if t.roomId else None,
+            "assignedTo": str(t.assignedTo) if t.assignedTo else None,
+            "createdBy": str(t.createdBy) if t.createdBy else None,
+            "createdAt": t.createdAt.isoformat() if t.createdAt else None,
+            "updatedAt": t.updatedAt.isoformat() if t.updatedAt else None,
+            "senderName": sender_name,
+            "senderRole": sender_role,
+            "senderEmail": sender_email,
+            "senderAvatar": avatars.get(t.createdBy),
+            "assigneeName": assignee_name,
+            "assigneeEmail": assignee_email,
+            "assigneeAvatar": avatars.get(t.assignedTo) if t.assignedTo else None,
+            "replyCount": reply_count,
+        }
+        for t, sender_name, sender_role, sender_email, assignee_name, assignee_email, reply_count in results
+    ]
 
+
+def get_landlord_tickets_view(landlord_id: UUID, session: Session):
+    Assignee = aliased(User)
+    reply_count_subq = (
+        select(TicketReply.ticketId, func.count(TicketReply.id).label("replyCount"))
+        .group_by(TicketReply.ticketId)
+        .subquery()
+    )
+    stmt = (
+        select(
+            Ticket,
+            User.name.label("senderName"),
+            User.role.label("senderRole"),
+            User.email.label("senderEmail"),
+            Assignee.name.label("assigneeName"),
+            Assignee.email.label("assigneeEmail"),
+            func.coalesce(reply_count_subq.c.replyCount, 0).label("replyCount"),
+        )
+        .select_from(Ticket)
+        .join(User, User.id == Ticket.createdBy)
+        .outerjoin(Assignee, Assignee.id == Ticket.assignedTo)
+        .outerjoin(reply_count_subq, reply_count_subq.c.ticketId == Ticket.id)
+        .outerjoin(Room, Room.id == Ticket.roomId)
+        .where(
+            or_(
+                Room.landlordId == landlord_id,
+                Ticket.createdBy == landlord_id,
+                Ticket.assignedTo == landlord_id,
+            )
+        )
+        .order_by(Ticket.createdAt.desc())
+    )
+    results = session.execute(stmt).all()
+    avatars = _avatar_map(
+        session,
+        {t.createdBy for t, *_ in results} | {t.assignedTo for t, *_ in results},
+    )
     return [
         {
             "id": str(t.id),

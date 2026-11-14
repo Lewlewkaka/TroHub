@@ -1,163 +1,191 @@
-import React, { useState } from "react";
-import {
-  FileSpreadsheet,
-  Filter,
-  Calendar,
-  Eye,
-  QrCode,
-  Printer,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  ArrowUpRight,
-  Download,
-  Copy,
-  CreditCard,
-  Building2
-} from "lucide-react";
-import Modal from "../ui/Modal";
+import React, { useEffect, useMemo, useState } from "react";
+import { Filter } from "lucide-react";
 import Badge from "../ui/Badge";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
+import api from "../util/api";
+import InvoiceStats from "../ui/invoice/InvoiceStats";
+import InvoiceTable from "../ui/invoice/InvoiceTable";
+import InvoiceDetailModal from "../ui/invoice/InvoiceDetailModal";
+import InvoiceQrModal from "../ui/invoice/InvoiceQrModal";
 
 const MOCK_INVOICES = [
   {
-    id: "INV-2026-081",
-    room: "P.101",
-    house: "Ninh Kiều 1",
-    tenant: "Nguyễn Văn Mười",
-    phone: "0912 345 678",
-    month: "2026-08",
-    roomRent: 2500000,
-    elecUnits: 75,
-    elecPrice: 3500,
-    elecTotal: 262500,
-    waterUnits: 7,
-    waterPrice: 25000,
-    waterTotal: 175000,
-    servicesTotal: 130000,
-    servicesDetail: [
-      { name: "Wifi cáp quang", amount: 100000 },
-      { name: "Tiền rác vệ sinh", amount: 30000 },
-    ],
+    id: "6f1c2a34-0000-4000-8000-000000000081",
+    billingMonth: "2026-08",
     totalAmount: 3067500,
-    paidAmount: 3067500,
-    status: "paid",
-    statusText: "Đã thanh toán",
-    statusVariant: "success",
-    paidDate: "2026-08-26",
+    amountPaid: 3067500,
+    status: "PAID",
+    paymentProof: null,
+    contractId: "1a2b3c4d-0000-4000-8000-000000000001",
+    createdAt: "2026-08-01T08:00:00",
+    updatedAt: "2026-08-26T09:30:00",
+    roomName: "P.101",
+    houseName: "Ninh Kiều 1",
+    tenantName: "Nguyễn Văn Mười",
+    tenantPhone: "0912 345 678",
+    details: [
+      { id: "d1-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2500000, total: 2500000 },
+      { id: "d1-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 75, unitPrice: 3500, total: 262500 },
+      { id: "d1-03", name: "Nước sinh hoạt", type: "WATER", quantity: 7, unitPrice: 25000, total: 175000 },
+      { id: "d1-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+      { id: "d1-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
+    ],
   },
   {
-    id: "INV-2026-082",
-    room: "P.102",
-    house: "Ninh Kiều 1",
-    tenant: "Nguyễn Kiều Anh",
-    phone: "0987 654 321",
-    month: "2026-08",
-    roomRent: 2500000,
-    elecUnits: 65,
-    elecPrice: 3500,
-    elecTotal: 227500,
-    waterUnits: 6,
-    waterPrice: 25000,
-    waterTotal: 150000,
-    servicesTotal: 230000,
-    servicesDetail: [
-      { name: "Wifi cáp quang", amount: 100000 },
-      { name: "Tiền rác vệ sinh", amount: 30000 },
-      { name: "Gửi xe máy (1 chiếc)", amount: 100000 },
-    ],
+    id: "6f1c2a34-0000-4000-8000-000000000082",
+    billingMonth: "2026-08",
     totalAmount: 3107500,
-    paidAmount: 0,
-    status: "pending",
-    statusText: "Chờ thanh toán",
-    statusVariant: "warning",
-    paidDate: null,
+    amountPaid: 0,
+    status: "UNPAID",
+    paymentProof: null,
+    contractId: "1a2b3c4d-0000-4000-8000-000000000002",
+    createdAt: "2026-08-01T08:05:00",
+    updatedAt: "2026-08-01T08:05:00",
+    roomName: "P.102",
+    houseName: "Ninh Kiều 1",
+    tenantName: "Nguyễn Kiều Anh",
+    tenantPhone: "0987 654 321",
+    details: [
+      { id: "d2-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2500000, total: 2500000 },
+      { id: "d2-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 65, unitPrice: 3500, total: 227500 },
+      { id: "d2-03", name: "Nước sinh hoạt", type: "WATER", quantity: 6, unitPrice: 25000, total: 150000 },
+      { id: "d2-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+      { id: "d2-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
+      { id: "d2-06", name: "Gửi xe máy (1 chiếc)", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+    ],
   },
   {
-    id: "INV-2026-083",
-    room: "P.201",
-    house: "Ninh Kiều 1",
-    tenant: "Lâm Văn Hùng",
-    phone: "0977 889 900",
-    month: "2026-08",
-    roomRent: 2800000,
-    elecUnits: 90,
-    elecPrice: 3500,
-    elecTotal: 315000,
-    waterUnits: 8,
-    waterPrice: 25000,
-    waterTotal: 200000,
-    servicesTotal: 230000,
-    servicesDetail: [
-      { name: "Wifi cáp quang", amount: 100000 },
-      { name: "Tiền rác vệ sinh", amount: 30000 },
-      { name: "Gửi xe máy (1 chiếc)", amount: 100000 },
-    ],
+    id: "6f1c2a34-0000-4000-8000-000000000083",
+    billingMonth: "2026-08",
     totalAmount: 3545000,
-    paidAmount: 3545000,
-    status: "paid",
-    statusText: "Đã thanh toán",
-    statusVariant: "success",
-    paidDate: "2026-08-25",
+    amountPaid: 3545000,
+    status: "PAID",
+    paymentProof: null,
+    contractId: "1a2b3c4d-0000-4000-8000-000000000003",
+    createdAt: "2026-08-01T08:10:00",
+    updatedAt: "2026-08-25T14:00:00",
+    roomName: "P.201",
+    houseName: "Ninh Kiều 1",
+    tenantName: "Lâm Văn Hùng",
+    tenantPhone: "0977 889 900",
+    details: [
+      { id: "d3-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2800000, total: 2800000 },
+      { id: "d3-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 90, unitPrice: 3500, total: 315000 },
+      { id: "d3-03", name: "Nước sinh hoạt", type: "WATER", quantity: 8, unitPrice: 25000, total: 200000 },
+      { id: "d3-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+      { id: "d3-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
+      { id: "d3-06", name: "Gửi xe máy (1 chiếc)", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+    ],
   },
   {
-    id: "INV-2026-084",
-    room: "P.301",
-    house: "Ninh Kiều 2",
-    tenant: "Phạm Thu Hằng",
-    phone: "0966 554 433",
-    month: "2026-08",
-    roomRent: 2900000,
-    elecUnits: 80,
-    elecPrice: 3500,
-    elecTotal: 280000,
-    waterUnits: 7,
-    waterPrice: 25000,
-    waterTotal: 175000,
-    servicesTotal: 130000,
-    servicesDetail: [
-      { name: "Wifi cáp quang", amount: 100000 },
-      { name: "Tiền rác vệ sinh", amount: 30000 },
-    ],
+    id: "6f1c2a34-0000-4000-8000-000000000084",
+    billingMonth: "2026-08",
     totalAmount: 3485000,
-    paidAmount: 0,
-    status: "overdue",
-    statusText: "Quá hạn (4 ngày)",
-    statusVariant: "danger",
-    paidDate: null,
+    amountPaid: 0,
+    status: "UNPAID",
+    paymentProof: null,
+    contractId: "1a2b3c4d-0000-4000-8000-000000000004",
+    createdAt: "2026-08-01T08:15:00",
+    updatedAt: "2026-08-01T08:15:00",
+    roomName: "P.301",
+    houseName: "Ninh Kiều 2",
+    tenantName: "Phạm Thu Hằng",
+    tenantPhone: "0966 554 433",
+    details: [
+      { id: "d4-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2900000, total: 2900000 },
+      { id: "d4-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 80, unitPrice: 3500, total: 280000 },
+      { id: "d4-03", name: "Nước sinh hoạt", type: "WATER", quantity: 7, unitPrice: 25000, total: 175000 },
+      { id: "d4-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+      { id: "d4-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
+    ],
   },
   {
-    id: "INV-2026-085",
-    room: "P.101",
-    house: "Nam Long",
-    tenant: "Võ Hoàng Yến",
-    phone: "0911 223 344",
-    month: "2026-08",
-    roomRent: 3200000,
-    elecUnits: 80,
-    elecPrice: 3500,
-    elecTotal: 280000,
-    waterUnits: 8,
-    waterPrice: 25000,
-    waterTotal: 200000,
-    servicesTotal: 230000,
-    servicesDetail: [
-      { name: "Wifi cáp quang", amount: 100000 },
-      { name: "Tiền rác vệ sinh", amount: 30000 },
-      { name: "Gửi xe máy (1 chiếc)", amount: 100000 },
-    ],
+    id: "6f1c2a34-0000-4000-8000-000000000085",
+    billingMonth: "2026-08",
     totalAmount: 3910000,
-    paidAmount: 3910000,
-    status: "paid",
-    statusText: "Đã thanh toán",
-    statusVariant: "success",
-    paidDate: "2026-08-20",
+    amountPaid: 1500000,
+    status: "PARTIAL",
+    paymentProof: null,
+    contractId: "1a2b3c4d-0000-4000-8000-000000000005",
+    createdAt: "2026-08-01T08:20:00",
+    updatedAt: "2026-08-20T10:00:00",
+    roomName: "P.101",
+    houseName: "Nam Long",
+    tenantName: "Võ Hoàng Yến",
+    tenantPhone: "0911 223 344",
+    details: [
+      { id: "d5-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 3200000, total: 3200000 },
+      { id: "d5-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 80, unitPrice: 3500, total: 280000 },
+      { id: "d5-03", name: "Nước sinh hoạt", type: "WATER", quantity: 8, unitPrice: 25000, total: 200000 },
+      { id: "d5-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+      { id: "d5-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
+      { id: "d5-06", name: "Gửi xe máy (1 chiếc)", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
+    ],
   },
 ];
 
+const STATUS_CONFIG = {
+  PAID: { key: "paid", text: "Đã thanh toán", variant: "success" },
+  PARTIAL: { key: "partial", text: "Thanh toán một phần", variant: "warning" },
+  UNPAID: { key: "unpaid", text: "Chưa thanh toán", variant: "danger" },
+};
+
+const bankConfig = {
+  bankId: "MB",
+  bankName: "MBBank (Quân Đội)",
+  accountNo: "090123456789",
+  accountName: "NGUYEN VAN QUAN LY",
+};
+
+const toDisplayId = (inv) =>
+  `INV-${inv.billingMonth.replace("-", "")}-${inv.id.slice(-4).toUpperCase()}`;
+
+const mapInvoice = (inv) => {
+  const findDetail = (type) => inv.details.find((d) => d.type === type) || {};
+  const services = inv.details.filter((d) => d.type === "SERVICE");
+  const rent = findDetail("RENT");
+  const elec = findDetail("ELECTRICITY");
+  const water = findDetail("WATER");
+  const status = STATUS_CONFIG[inv.status] || STATUS_CONFIG.UNPAID;
+
+  return {
+    id: toDisplayId(inv),
+    room: inv.roomName,
+    house: inv.houseName,
+    tenant: inv.tenantName || "Chưa có khách thuê",
+    phone: inv.tenantPhone || "—",
+    month: inv.billingMonth,
+    roomRent: Number(rent.total || 0),
+    elecUnits: Number(elec.quantity || 0),
+    elecPrice: Number(elec.unitPrice || 0),
+    elecTotal: Number(elec.total || 0),
+    waterUnits: Number(water.quantity || 0),
+    waterPrice: Number(water.unitPrice || 0),
+    waterTotal: Number(water.total || 0),
+    servicesTotal: services.reduce((sum, d) => sum + Number(d.total), 0),
+    servicesDetail: services.map((d) => ({
+      name: d.name,
+      amount: Number(d.total),
+    })),
+    totalAmount: Number(inv.totalAmount),
+    paidAmount: Number(inv.amountPaid),
+    hasDetails: inv.details.length > 0,
+    status: status.key,
+    statusText: status.text,
+    statusVariant: status.variant,
+    paidDate: inv.status === "PAID" ? inv.updatedAt.slice(0, 10) : null,
+  };
+};
+
+const buildVietQrUrl = (invoice) => {
+  const addInfo = `TIEN TRO ${invoice.room} ${invoice.month}`;
+
+  return `https://img.vietqr.io/image/${bankConfig.bankId}-${bankConfig.accountNo}-compact2.png?amount=${invoice.totalAmount}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(bankConfig.accountName)}`;
+};
+
 export default function InvoicesPage() {
-  const [invoices, setInvoices] = useState(MOCK_INVOICES);
+  const [rawInvoices, setRawInvoices] = useState(MOCK_INVOICES);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedMonth, setSelectedMonth] = useState("2026-08");
@@ -166,12 +194,27 @@ export default function InvoicesPage() {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
-  const bankConfig = {
-    bankId: "MB",
-    bankName: "MBBank (Quân Đội)",
-    accountNo: "090123456789",
-    accountName: "NGUYEN VAN QUAN LY",
-  };
+  const invoices = useMemo(() => rawInvoices.map(mapInvoice), [rawInvoices]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    api
+      .get("/invoice/all")
+      .then((data) => {
+        if (cancelled || !Array.isArray(data) || data.length === 0) return;
+        setRawInvoices(data);
+        const newestWithDetails = data.find((inv) => inv.details?.length);
+        setSelectedMonth(
+          (newestWithDetails || data[0]).billingMonth,
+        );
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleOpenDetail = (inv) => {
     setSelectedInvoice(inv);
@@ -184,28 +227,31 @@ export default function InvoicesPage() {
   };
 
   const handleMarkPaid = (id) => {
-    setInvoices((prev) =>
+    setRawInvoices((prev) =>
       prev.map((item) =>
-        item.id === id
+        toDisplayId(item) === id
           ? {
               ...item,
-              status: "paid",
-              statusText: "Đã thanh toán",
-              statusVariant: "success",
-              paidAmount: item.totalAmount,
-              paidDate: new Date().toISOString().slice(0, 10),
+              status: "PAID",
+              amountPaid: item.totalAmount,
+              updatedAt: new Date().toISOString(),
             }
-          : item
-      )
+          : item,
+      ),
     );
-    if (selectedInvoice && selectedInvoice.id === id) {
-      setSelectedInvoice((prev) => ({
-        ...prev,
-        status: "paid",
-        statusText: "Đã thanh toán",
-        statusVariant: "success",
-      }));
-    }
+
+    setSelectedInvoice((prev) =>
+      prev && prev.id === id
+        ? {
+            ...prev,
+            status: "paid",
+            statusText: STATUS_CONFIG.PAID.text,
+            statusVariant: STATUS_CONFIG.PAID.variant,
+            paidAmount: prev.totalAmount,
+            paidDate: new Date().toISOString().slice(0, 10),
+          }
+        : prev,
+    );
   };
 
   const filteredInvoices = invoices.filter((inv) => {
@@ -215,26 +261,36 @@ export default function InvoicesPage() {
       inv.room.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === "all" || inv.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesMonth = inv.month === selectedMonth;
+
+    return matchesSearch && matchesStatus && matchesMonth;
   });
 
-  const totalExpected = invoices.reduce((acc, curr) => acc + curr.totalAmount, 0);
-  const totalCollected = invoices.reduce((acc, curr) => acc + curr.paidAmount, 0);
+  const totalExpected = filteredInvoices.reduce(
+    (acc, curr) => acc + curr.totalAmount,
+    0,
+  );
+  const totalCollected = filteredInvoices.reduce(
+    (acc, curr) => acc + curr.paidAmount,
+    0,
+  );
   const totalRemaining = totalExpected - totalCollected;
 
   return (
     <div className="space-y-6">
-      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Quản lý Hóa đơn & Thu tiền</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Quản lý Hóa đơn & Thu tiền
+            </h1>
             <Badge variant="info" size="xs">
               Tháng {selectedMonth}
             </Badge>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Theo dõi tình hình thu tiền phòng, điện nước và tự động tạo mã VietQR thanh toán
+            Theo dõi tình hình thu tiền phòng, điện nước và tự động tạo mã VietQR
+            thanh toán
           </p>
         </div>
 
@@ -251,46 +307,12 @@ export default function InvoicesPage() {
         </div>
       </div>
 
-      
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng thu dự kiến</span>
-              <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-                {totalExpected.toLocaleString("vi-VN")} đ
-              </h3>
-            </div>
-            <CreditCard className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
-          </div>
-        </div>
+      <InvoiceStats
+        totalExpected={totalExpected}
+        totalCollected={totalCollected}
+        totalRemaining={totalRemaining}
+      />
 
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thu thực tế</span>
-              <h3 className="mt-1 text-lg font-bold text-[#98c379]">
-                {totalCollected.toLocaleString("vi-VN")} đ
-              </h3>
-            </div>
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
-          </div>
-        </div>
-
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Còn phải thu</span>
-              <h3 className="mt-1 text-lg font-bold text-[#e5c07b]">
-                {totalRemaining.toLocaleString("vi-VN")} đ
-              </h3>
-            </div>
-            <Clock className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
-          </div>
-        </div>
-      </div>
-
-      
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo mã HĐ, tên khách thuê, số phòng..."
@@ -307,274 +329,34 @@ export default function InvoicesPage() {
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="paid">Đã thanh toán</option>
-            <option value="pending">Chờ thanh toán</option>
-            <option value="overdue">Quá hạn</option>
+            <option value="partial">Thanh toán một phần</option>
+            <option value="unpaid">Chưa thanh toán</option>
           </select>
         </div>
       </div>
 
-      
-      <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
-          <thead>
-            <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
-              <th className="py-3.5 px-4">Mã Hóa đơn</th>
-              <th className="py-3.5 px-3">Phòng</th>
-              <th className="py-3.5 px-3">Khách thuê</th>
-              <th className="py-3.5 px-3">Tiền phòng</th>
-              <th className="py-3.5 px-3">Điện & Nước</th>
-              <th className="py-3.5 px-3">Tổng tiền</th>
-              <th className="py-3.5 px-3">Trạng thái</th>
-              <th className="py-3.5 pr-4 text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-            {filteredInvoices.map((item) => (
-              <tr key={item.id} className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition">
-                <td className="py-3.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
-                  {item.id}
-                </td>
+      <InvoiceTable
+        invoices={filteredInvoices}
+        onOpenDetail={handleOpenDetail}
+        onOpenQr={handleOpenQr}
+        onMarkPaid={handleMarkPaid}
+      />
 
-                <td className="py-3.5 px-3">
-                  <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
-                    {item.room}
-                  </span>
-                  <span className="block text-[10px] text-gray-400 mt-0.5">{item.house}</span>
-                </td>
-
-                <td className="py-3.5 px-3 font-medium text-gray-800 dark:text-gray-200">
-                  {item.tenant}
-                </td>
-
-                <td className="py-3.5 px-3 text-gray-700 dark:text-gray-300">
-                  {item.roomRent.toLocaleString("vi-VN")} đ
-                </td>
-
-                <td className="py-3.5 px-3 text-gray-700 dark:text-gray-300">
-                  {(item.elecTotal + item.waterTotal).toLocaleString("vi-VN")} đ
-                </td>
-
-                <td className="py-3.5 px-3 font-bold text-[#61afef] text-sm">
-                  {item.totalAmount.toLocaleString("vi-VN")} đ
-                </td>
-
-                <td className="py-3.5 px-3">
-                  <Badge variant={item.statusVariant} dot size="xs">
-                    {item.statusText}
-                  </Badge>
-                </td>
-
-                <td className="py-3.5 pr-4 text-right">
-                  <div className="flex items-center justify-end gap-1.5">
-                    
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDetail(item)}
-                      className="p-1.5 text-gray-500 hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-md transition"
-                      title="Xem bảng kê chi tiết"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-
-                    
-                    <button
-                      type="button"
-                      onClick={() => handleOpenQr(item)}
-                      className="p-1.5 text-[#61afef] hover:scale-110 hover:bg-[#61afef]/20 dark:hover:bg-[#61afef]/10 rounded-md transition"
-                      title="Mã VietQR chuyển khoản"
-                    >
-                      <QrCode className="w-4 h-4" />
-                    </button>
-
-                    
-                    {item.status !== "paid" && (
-                      <button
-                        type="button"
-                        onClick={() => handleMarkPaid(item.id)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-[#98c379] bg-[#98c379]/10 hover:bg-[#98c379]/20 rounded-md transition cursor-pointer"
-                      >
-                        Thu tiền
-                      </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      
-      <Modal
+      <InvoiceDetailModal
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
-        title={`Chi tiết Hóa đơn: ${selectedInvoice?.id}`}
-        maxWidth="max-w-xl"
-        footer={
-          <div className="flex items-center justify-between w-full">
-            <button
-              type="button"
-              onClick={() => handleOpenQr(selectedInvoice)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#61afef] bg-[#61afef]/10 hover:bg-[#61afef]/20 rounded-md transition cursor-pointer"
-            >
-              <QrCode className="w-4 h-4" />
-              Mở VietQR
-            </button>
+        invoice={selectedInvoice}
+        onOpenQr={handleOpenQr}
+        onMarkPaid={handleMarkPaid}
+      />
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 rounded-md transition cursor-pointer"
-              >
-                <Printer className="w-4 h-4" />
-                In hóa đơn
-              </button>
-              {selectedInvoice?.status !== "paid" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleMarkPaid(selectedInvoice.id);
-                    setIsDetailModalOpen(false);
-                  }}
-                  className="px-4 py-2 text-xs font-semibold text-neutral-950 bg-[#98c379] hover:bg-[#98c379]/85 rounded-md shadow-md transition cursor-pointer"
-                >
-                  Xác nhận Đã thu tiền
-                </button>
-              )}
-            </div>
-          </div>
-        }
-      >
-        {selectedInvoice && (
-          <div className="space-y-4">
-            
-            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-md bg-gray-50 dark:bg-neutral-800/60 text-xs">
-              <div>
-                <span className="text-gray-400 block">Phòng:</span>
-                <b className="text-gray-900 dark:text-white text-sm">{selectedInvoice.room} ({selectedInvoice.house})</b>
-              </div>
-              <div>
-                <span className="text-gray-400 block">Khách thuê:</span>
-                <b className="text-gray-900 dark:text-white text-sm">{selectedInvoice.tenant}</b>
-              </div>
-              <div>
-                <span className="text-gray-400 block">Kỳ hóa đơn:</span>
-                <b className="text-gray-900 dark:text-white">Tháng {selectedInvoice.month}</b>
-              </div>
-              <div>
-                <span className="text-gray-400 block">Trạng thái:</span>
-                <Badge variant={selectedInvoice.statusVariant} dot size="xs">
-                  {selectedInvoice.statusText}
-                </Badge>
-              </div>
-            </div>
-
-            
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider block">
-                Bảng kê các khoản mục:
-              </span>
-
-              <div className="border border-gray-100 dark:border-neutral-800 rounded-md divide-y divide-neutral-100 dark:divide-neutral-800 text-xs">
-                
-                <div className="flex justify-between p-2.5">
-                  <span className="text-gray-700 dark:text-gray-300">1. Tiền thuê phòng</span>
-                  <b className="text-gray-900 dark:text-white">{selectedInvoice.roomRent.toLocaleString("vi-VN")} đ</b>
-                </div>
-
-                
-                <div className="flex justify-between p-2.5">
-                  <div>
-                    <span className="text-gray-700 dark:text-gray-300 block">2. Tiền điện tiêu thụ</span>
-                    <span className="text-[10px] text-gray-400">
-                      {selectedInvoice.elecUnits} kWh × {selectedInvoice.elecPrice.toLocaleString("vi-VN")} đ
-                    </span>
-                  </div>
-                  <b className="text-gray-900 dark:text-white">{selectedInvoice.elecTotal.toLocaleString("vi-VN")} đ</b>
-                </div>
-
-                
-                <div className="flex justify-between p-2.5">
-                  <div>
-                    <span className="text-gray-700 dark:text-gray-300 block">3. Tiền nước tiêu thụ</span>
-                    <span className="text-[10px] text-gray-400">
-                      {selectedInvoice.waterUnits} m³ × {selectedInvoice.waterPrice.toLocaleString("vi-VN")} đ
-                    </span>
-                  </div>
-                  <b className="text-gray-900 dark:text-white">{selectedInvoice.waterTotal.toLocaleString("vi-VN")} đ</b>
-                </div>
-
-                
-                {selectedInvoice.servicesDetail?.map((svc, idx) => (
-                  <div key={idx} className="flex justify-between p-2.5 bg-gray-50/40 dark:bg-neutral-800/30">
-                    <span className="text-gray-600 dark:text-gray-400">{4 + idx}. {svc.name}</span>
-                    <b className="text-gray-800 dark:text-gray-200">{svc.amount.toLocaleString("vi-VN")} đ</b>
-                  </div>
-                ))}
-
-                
-                <div className="flex justify-between p-3.5 bg-[#61afef]/10 text-sm">
-                  <span className="font-bold text-[#61afef]">TỔNG CỘNG THANH TOÁN:</span>
-                  <b className="text-base font-extrabold text-[#61afef]">
-                    {selectedInvoice.totalAmount.toLocaleString("vi-VN")} đ
-                  </b>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      
-      <Modal
+      <InvoiceQrModal
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
-        title="Mã QR Chuyển khoản VietQR"
-        maxWidth="max-w-md"
-      >
-        {selectedInvoice && (
-          <div className="flex flex-col items-center text-center space-y-4">
-            <div className="p-4 bg-white rounded-md border-2 border-[#61afef]/30 shadow-md">
-              
-              <img
-                src={`https://img.vietqr.io/image/${bankConfig.bankId}-${bankConfig.accountNo}-compact2.png?amount=${selectedInvoice.totalAmount}&addInfo=${encodeURIComponent(
-                  `TIEN TRO ${selectedInvoice.room} ${selectedInvoice.month}`
-                )}&accountName=${encodeURIComponent(bankConfig.accountName)}`}
-                alt="VietQR Payment Code"
-                className="w-56 h-56 object-contain rounded-md"
-              />
-            </div>
-
-            <div className="space-y-1 text-xs text-gray-600 dark:text-gray-300 w-full bg-gray-50 dark:bg-neutral-800/60 p-3.5 rounded-md text-left">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Ngân hàng:</span>
-                <b className="text-gray-900 dark:text-white">{bankConfig.bankName}</b>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Số tài khoản:</span>
-                <b className="text-[#61afef] font-mono text-sm">{bankConfig.accountNo}</b>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Chủ tài khoản:</span>
-                <b className="text-gray-900 dark:text-white">{bankConfig.accountName}</b>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Số tiền:</span>
-                <b className="text-[#98c379] font-extrabold text-sm">{selectedInvoice.totalAmount.toLocaleString("vi-VN")} đ</b>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Nội dung chuyển khoản:</span>
-                <b className="text-[#c678dd] font-mono">{`TIEN TRO ${selectedInvoice.room} ${selectedInvoice.month}`}</b>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-gray-400 leading-relaxed">
-              Khách thuê mở App ngân hàng quét mã QR trên để hệ thống tự động điền đúng Số tài khoản, Số tiền và Nội dung.
-            </p>
-          </div>
-        )}
-      </Modal>
+        invoice={selectedInvoice}
+        bankConfig={bankConfig}
+        qrUrl={selectedInvoice ? buildVietQrUrl(selectedInvoice) : ""}
+      />
     </div>
   );
 }

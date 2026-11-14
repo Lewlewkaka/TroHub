@@ -6,14 +6,14 @@ import {
   Bike,
   Sparkles,
   Shirt,
-  Edit2,
   Zap,
   Droplets,
 } from "lucide-react";
-import Modal from "../ui/Modal";
 import Badge from "../ui/Badge";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
+import ServiceCard from "../ui/service/ServiceCard";
+import ServiceFormModal from "../ui/service/ServiceFormModal";
 
 const UNIT_MAP = {
   room: "phòng / tháng",
@@ -184,7 +184,6 @@ export default function SystemServicesPage() {
 
   return (
     <div className="space-y-6">
-      
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -203,7 +202,6 @@ export default function SystemServicesPage() {
         <AddButton type="dịch vụ hệ thống" onClick={() => handleOpenModal()} />
       </div>
 
-      
       <div className="flex items-center justify-between rounded-md border border-gray-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <SearchBar
           placeholder="Tìm theo tên dịch vụ hoặc mô tả..."
@@ -212,192 +210,27 @@ export default function SystemServicesPage() {
         />
       </div>
 
-      
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {filteredServices.map((item) => {
-          const IconComponent = item.icon || Wrench;
-          return (
-            <div
-              key={item.id}
-              className={`flex flex-col justify-between rounded-md border p-6 shadow-sm transition-all duration-300 hover:shadow-xl dark:hover: ${
-                item.isActive
-                  ? "border-gray-100 bg-white dark:border-neutral-800 dark:bg-neutral-900"
-                  : "border-gray-200 bg-gray-50/40 opacity-60 dark:border-neutral-800 dark:bg-neutral-900/40"
-              }`}
-            >
-              <div>
-                <div className="mb-3 flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <IconComponent
-                      className="h-6 w-6 shrink-0 text-[#61afef]"
-                      strokeWidth={1.6}
-                    />
-                    <div>
-                      <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                        {item.name}
-                      </h3>
-                      
-                      <span className="text-[11px] text-gray-400">
-                        {item.isMetered ? "Chốt chỉ số hàng tháng" : "Thu cố định hàng tháng"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleToggleStatus(item.id)}
-                    className="cursor-pointer"
-                  >
-                    <Badge variant={item.isActive ? "success" : "neutral"} dot size="xs">
-                      {item.isActive ? "Đang áp dụng" : "Tạm ẩn"}
-                    </Badge>
-                  </button>
-                </div>
-
-                <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                  {item.description}
-                </p>
-
-                <div className="mb-4 flex items-center justify-between rounded-md border border-gray-100 bg-gray-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/60">
-                  <span className="text-xs text-gray-500 dark:text-gray-400">Đơn giá mặc định:</span>
-                  <div className="text-right">
-                    <span className="text-base font-extrabold text-[#61afef]">
-                      {item.price.toLocaleString("vi-VN")} đ
-                    </span>
-                    <span className="ml-1 text-xs text-gray-400">
-                      / {UNIT_MAP[item.unit] || "tháng"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-3 dark:border-neutral-800">
-                <button
-                  type="button"
-                  onClick={() => handleOpenModal(item)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:scale-105 hover:bg-gray-200 cursor-pointer dark:bg-neutral-800 dark:text-gray-300 dark:hover:bg-neutral-700"
-                >
-                  <Edit2 className="h-3.5 w-3.5" />
-                  Sửa
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item.id, item.name)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#e06c75]/10 px-3 py-1.5 text-xs font-semibold text-[#e06c75] transition hover:bg-[#e06c75]/20 cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Xóa
-                </button>
-              </div>
-            </div>
-          );
-        })}
+        {filteredServices.map((item) => (
+          <ServiceCard
+            key={item.id}
+            service={item}
+            unitLabel={UNIT_MAP[item.unit] || "tháng"}
+            onToggleStatus={handleToggleStatus}
+            onEdit={handleOpenModal}
+            onDelete={handleDelete}
+          />
+        ))}
       </div>
 
-      
-      <Modal
+      <ServiceFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingService ? "Chỉnh sửa Dịch vụ Hệ thống" : "Thêm Dịch vụ Hệ thống"}
-        maxWidth="max-w-lg"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="rounded-md px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 cursor-pointer dark:text-gray-400 dark:hover:bg-neutral-800"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              form="service-form"
-              className="rounded-md bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85 cursor-pointer"
-            >
-              {editingService ? "Cập nhật" : "Tạo dịch vụ"}
-            </button>
-          </>
-        }
-      >
-        <form id="service-form" onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Tên dịch vụ <span className="text-[#e06c75]">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="VD: Điện sinh hoạt, Nước máy, Wifi..."
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Đơn giá mặc định (VNĐ) <span className="text-[#e06c75]">*</span>
-              </label>
-              <input
-                type="number"
-                required
-                placeholder="VD: 3500"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Đơn vị tính
-              </label>
-              <select
-                value={formData.unit}
-                onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
-              >
-                <option value="kwh">Theo đồng hồ (kWh)</option>
-                <option value="m3">Theo đồng hồ (m³)</option>
-                <option value="room">Theo phòng (phòng / tháng)</option>
-                <option value="person">Theo đầu người (người / tháng)</option>
-                <option value="quantity">Theo số lượng sử dụng</option>
-              </select>
-            </div>
-          </div>
-
-          
-          <div className="flex items-center gap-2 rounded-md border border-gray-100 bg-gray-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/60">
-            <input
-              type="checkbox"
-              id="isMetered"
-              checked={formData.isMetered}
-              onChange={(e) => setFormData({ ...formData, isMetered: e.target.checked })}
-              className="h-4 w-4 cursor-pointer rounded border-gray-300 text-[#61afef] focus:ring-[#61afef]/25"
-            />
-            <label
-              htmlFor="isMetered"
-              className="cursor-pointer text-xs font-medium text-gray-700 dark:text-gray-300"
-            >
-              Dịch vụ này cần <strong>chốt chỉ số đồng hồ</strong> hàng tháng (Điện, Nước...)
-            </label>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Mô tả dịch vụ
-            </label>
-            <textarea
-              rows={2}
-              placeholder="Nhập mô tả, quy định hoặc ghi chú áp dụng..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
-            />
-          </div>
-        </form>
-      </Modal>
+        isEditing={Boolean(editingService)}
+        formData={formData}
+        setFormData={setFormData}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }
