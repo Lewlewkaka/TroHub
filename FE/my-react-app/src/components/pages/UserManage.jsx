@@ -143,7 +143,7 @@ export default function UserManage() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Danh sách người dùng
             </h1>
-            <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
+            <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
               {mappedUsers.length} người
             </span>
           </div>
@@ -155,8 +155,8 @@ export default function UserManage() {
 
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#61afef]/10 text-[#61afef]">
+        <div className="flex items-center gap-3.5 p-4 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#61afef]/10 text-[#61afef]">
             <Users className="w-5 h-5" />
           </div>
           <div>
@@ -169,8 +169,8 @@ export default function UserManage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#98c379]/10 text-[#98c379]">
+        <div className="flex items-center gap-3.5 p-4 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#98c379]/10 text-[#98c379]">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
@@ -183,8 +183,8 @@ export default function UserManage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e06c75]/10 text-[#e06c75]">
+        <div className="flex items-center gap-3.5 p-4 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#e06c75]/10 text-[#e06c75]">
             <AlertCircle className="w-5 h-5" />
           </div>
           <div>
@@ -200,13 +200,13 @@ export default function UserManage() {
 
       
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
+        <div className="inline-flex items-center gap-1 rounded-md bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setRole(tab.id)}
-              className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 cursor-pointer ${
                 role === tab.id
                   ? "bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
                   : "text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200"
@@ -224,14 +224,14 @@ export default function UserManage() {
               placeholder="Tìm tên, SĐT, phòng/dãy..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20 transition"
+              className="w-full h-9 px-3 text-xs rounded-md border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20 transition"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 text-slate-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
+            className="h-9 px-3 text-xs font-semibold rounded-md border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 text-slate-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="paid">Đã thanh toán</option>
@@ -273,7 +273,7 @@ export default function UserManage() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
+        <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
           <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
             Không có dữ liệu

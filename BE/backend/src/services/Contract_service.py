@@ -1,86 +1,84 @@
 from typing import List, Optional
 from uuid import UUID
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.schema.contract import ContractCreate, ContractResponse
 from src.models.Contract import Contract
+from src.models.Room import Room
+from src.models.House import House
 from src.models.Contract_tenant import ContractTenant
-
-
-def get_contract(session: Session, contract_id: UUID) -> Optional[ContractResponse]:
-    contract = session.get(Contract, contract_id)
-    if contract is None:
-        return None
-    return ContractResponse.model_validate(contract)
+from src.models.User import User
+from src.schema.contract import ContractResponse
 
 
 def get_contracts(
     session: Session,
+    landlord_id: UUID,
     room_id: Optional[UUID] = None,
     is_active: Optional[bool] = None,
-) -> List[ContractResponse]:
-    stmt = select(Contract)
+) -> List[dict]:
+    conditions = [
+        House.landlord_id == landlord_id,
+    ]
     if room_id is not None:
-        stmt = stmt.where(Contract.roomId == room_id)
+        conditions.append(Contract.roomId == room_id)
     if is_active is not None:
-        stmt = stmt.where(Contract.isActive == is_active)
-    contracts = session.scalars(stmt).all()
-    return [ContractResponse.model_validate(c) for c in contracts]
+        conditions.append(Contract.isActive == is_active)
+
+    stmt = (
+        select(
+            Contract,
+            Room.name.label("room_name"),
+            Room.price.label("room_price"),
+            House.name.label("house_name"),
+        )
+        .select_from(Contract)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(*conditions)
+        .order_by(Contract.createdAt.desc())
+    )
+    rows = session.execute(stmt).all()
+    contract_ids = [row.Contract.id for row in rows]
+    tenants_map = _get_tenants_map(session, contract_ids)
+    return [
+        {
+            "id": str(row.Contract.id),
+            "roomId": str(row.Contract.roomId),
+            "roomName": row.room_name,
+            "houseName": row.house_name,
+            "startDate": row.Contract.startDate.isoformat() if row.Contract.startDate else None,
+            "endDate": row.Contract.endDate.isoformat() if row.Contract.endDate else None,
+            "deposit": float(row.Contract.deposit),
+            "roomPrice": float(row.room_price) if row.room_price is not None else None,
+            "isActive": row.Contract.isActive,
+            "createdAt": row.Contract.createdAt.isoformat() if row.Contract.createdAt else None,
+            "tenants": tenants_map.get(row.Contract.id, []),  
+        }
+        for row in rows
+    ]
 
 
-def add_contract(session: Session, contract_create: ContractCreate) -> ContractResponse:
-    try:
-        contract_data = contract_create.model_dump()
-        tenant_ids = contract_data.pop("tenantIds", [])
-        contract = Contract(**contract_data)
-        session.add(contract)
-        session.flush() 
-
-        for index, tenant_id in enumerate(tenant_ids):
-            link = ContractTenant(
-                contractId=contract.id,
-                tenantId=tenant_id,
-                isMainTenant=(index == 0),
-            )
-            session.add(link)
-        session.commit()
-        session.refresh(contract)
-        return ContractResponse.model_validate(contract)
-    except Exception as e:
-        session.rollback()
-        raise e
-
-
-def delete_contract(session: Session, contract_id: UUID) -> Optional[ContractResponse]:
-    contract_deleted = session.get(Contract, contract_id)
-    if contract_deleted is None:
-        return None
-    deleted_response = ContractResponse.model_validate(contract_deleted)
-
-    session.delete(contract_deleted)
-    session.commit()
-    return deleted_response
-
-
-def update_contract(
-    session: Session,
-    contract_id: UUID,
-    new_contract: ContractCreate,
-) -> Optional[ContractResponse]:
-    contract_updated = session.get(Contract, contract_id)
-    if contract_updated is None:
-        return None
-
-    try:
-        contract_data = new_contract.model_dump()
-        contract_data.pop("tenantIds", None) 
-        for key, value in contract_data.items():
-            setattr(contract_updated, key, value)
-        session.commit()
-        session.refresh(contract_updated)
-        return ContractResponse.model_validate(contract_updated)
-    except Exception as e:
-        session.rollback()
-        raise e
+def _get_tenants_map(session: Session, contract_ids: list[UUID]) -> dict:
+    if not contract_ids:
+        return {}
+    rows = session.execute(
+        select(
+            ContractTenant.contractId,
+            User.id,
+            User.name,
+            User.phone,
+            ContractTenant.isMainTenant,
+        )
+        .join(User, User.id == ContractTenant.tenantId)
+        .where(ContractTenant.contractId.in_(contract_ids))
+    ).all()
+    result: dict = {}
+    for r in rows:
+        result.setdefault(r.contractId, []).append({
+            "tenantId": str(r.id),
+            "name": r.name,
+            "phone": r.phone,
+            "isMainTenant": r.isMainTenant,
+        })
+    return result

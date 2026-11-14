@@ -223,7 +223,7 @@ export default function SettingsSystem() {
       {activeTab === "general" && (
         <form
           onSubmit={handleSaveGeneral}
-          className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6"
+          className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6"
         >
           <div className="border-b border-gray-100 dark:border-neutral-800 pb-4">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -246,7 +246,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setGeneralInfo({ ...generalInfo, systemName: e.target.value })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
@@ -263,7 +263,7 @@ export default function SettingsSystem() {
                     companyName: e.target.value,
                   })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
@@ -279,7 +279,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setGeneralInfo({ ...generalInfo, hotline: e.target.value })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
@@ -292,7 +292,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setGeneralInfo({ ...generalInfo, email: e.target.value })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
@@ -305,7 +305,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setGeneralInfo({ ...generalInfo, website: e.target.value })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
@@ -320,7 +320,7 @@ export default function SettingsSystem() {
               onChange={(e) =>
                 setGeneralInfo({ ...generalInfo, address: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+              className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
             />
           </div>
 
@@ -334,14 +334,14 @@ export default function SettingsSystem() {
               onChange={(e) =>
                 setGeneralInfo({ ...generalInfo, fanpage: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+              className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-neutral-800">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-neutral-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-md bg-neutral-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Lưu thay đổi
@@ -354,7 +354,7 @@ export default function SettingsSystem() {
       {activeTab === "banking" && (
         <form
           onSubmit={handleSaveBank}
-          className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6"
+          className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6"
         >
           <div className="border-b border-gray-100 dark:border-neutral-800 pb-4">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -376,7 +376,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setBankInfo({ ...bankInfo, bankName: e.target.value })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm"
               >
                 {[
                   "Vietcombank",
@@ -404,7 +404,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setBankInfo({ ...bankInfo, accountNumber: e.target.value })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-mono font-bold"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-mono font-bold"
               />
             </div>
             <div>
@@ -421,17 +421,17 @@ export default function SettingsSystem() {
                     accountName: e.target.value.toUpperCase(),
                   })
                 }
-                className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold"
+                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold"
               />
             </div>
           </div>
 
           {bankInfo.accountNumber && bankInfo.accountName && (
-            <div className="p-4 rounded-2xl bg-neutral-100/70 dark:bg-neutral-900/40 border border-neutral-300 dark:border-neutral-800 flex flex-col sm:flex-row items-center gap-4">
+            <div className="p-4 rounded-md bg-neutral-100/70 dark:bg-neutral-900/40 border border-neutral-300 dark:border-neutral-800 flex flex-col sm:flex-row items-center gap-4">
               <img
                 src={`https://img.vietqr.io/image/${bankInfo.bankName}-${bankInfo.accountNumber}-compact2.png?amount=299000&accountName=${encodeURIComponent(bankInfo.accountName)}`}
                 alt="VietQR Preview"
-                className="w-28 h-28 object-contain rounded-xl bg-white p-1 border border-neutral-300"
+                className="w-28 h-28 object-contain rounded-md bg-white p-1 border border-neutral-300"
               />
               <div className="text-xs text-neutral-900 dark:text-neutral-100 space-y-1">
                 <span className="font-bold text-sm block">
@@ -445,7 +445,7 @@ export default function SettingsSystem() {
           <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-neutral-800">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-neutral-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-md bg-neutral-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Lưu thông tin nhận tiền
@@ -456,7 +456,7 @@ export default function SettingsSystem() {
 
       
       {activeTab === "accounts" && (
-        <div className="rounded-3xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-neutral-800 pb-4">
             <div>
               <h3 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -471,7 +471,7 @@ export default function SettingsSystem() {
             </AddButton>
           </div>
 
-          <div className="rounded-2xl border border-gray-100 dark:border-neutral-800 overflow-x-auto">
+          <div className="rounded-md border border-gray-100 dark:border-neutral-800 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-gray-100 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-800/50">
@@ -482,7 +482,7 @@ export default function SettingsSystem() {
                   <th className="py-3 pr-4 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50 dark:divide-neutral-800">
+              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
                 {accounts.map((acc) => (
                   <tr key={acc.id}>
                     <td className="py-3.5 px-4 font-bold">{acc.name}</td>
@@ -527,7 +527,7 @@ export default function SettingsSystem() {
                 </button>
                 <button
                   onClick={handleAddAccount}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 rounded-xl"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 rounded-md"
                 >
                   Tạo
                 </button>
@@ -543,7 +543,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setNewAccForm({ ...newAccForm, name: e.target.value })
                 }
-                className="w-full rounded-xl border px-3 py-2 text-xs"
+                className="w-full rounded-md border px-3 py-2 text-xs"
               />
               <input
                 type="email"
@@ -553,7 +553,7 @@ export default function SettingsSystem() {
                 onChange={(e) =>
                   setNewAccForm({ ...newAccForm, email: e.target.value })
                 }
-                className="w-full rounded-xl border px-3 py-2 text-xs"
+                className="w-full rounded-md border px-3 py-2 text-xs"
               />
             </form>
           </Modal>

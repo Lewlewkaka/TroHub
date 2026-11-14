@@ -12,9 +12,6 @@ export default function BankAccountCard({
 }) {
   return (
     <div className="relative overflow-hidden rounded-md bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-800 p-5 sm:p-6 text-white shadow-md border border-neutral-800">
-      <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
-      <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-[#e5c07b]/10 blur-2xl pointer-events-none" />
-
       <div className="relative z-10 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xs sm:text-sm font-bold tracking-wide text-neutral-200">

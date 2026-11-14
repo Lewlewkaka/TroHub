@@ -45,7 +45,7 @@ export default function RoomPriceCard({
         <button
           type="button"
           onClick={onBook}
-          className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#e5c07b] px-4 py-3 text-sm font-bold text-neutral-950 shadow-md shadow-[#e5c07b]/20 transition hover:bg-[#e5c07b]/85 active:scale-[0.98]"
+          className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#e5c07b] px-4 py-3 text-sm font-bold text-neutral-950 shadow-md transition hover:bg-[#e5c07b]/85 active:scale-[0.98]"
         >
           <CalendarCheck className="h-4 w-4" />
           Đặt phòng

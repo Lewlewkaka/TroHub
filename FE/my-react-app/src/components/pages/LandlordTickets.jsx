@@ -395,7 +395,7 @@ export default function LandlordTickets() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Yêu cầu hỗ trợ
             </h1>
-            <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
+            <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
               {tickets.length} yêu cầu
             </span>
           </div>
@@ -417,12 +417,12 @@ export default function LandlordTickets() {
             placeholder="Tìm theo tiêu đề, nội dung, người gửi..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20"
+            className="w-full h-9 px-3 text-xs rounded-md border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#61afef]/20"
           />
         </div>
 
         
-        <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
+        <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
           {SOURCE_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = sourceFilter === tab.id;
@@ -431,7 +431,7 @@ export default function LandlordTickets() {
                 key={tab.id}
                 type="button"
                 onClick={() => setSourceFilter(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                   isActive
                     ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
                     : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
@@ -466,7 +466,7 @@ export default function LandlordTickets() {
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+              className={`flex items-center gap-3 rounded-md border p-3.5 text-left transition-all cursor-pointer ${
                 isActive
                   ? "border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 shadow-sm"
                   : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/80"
@@ -497,7 +497,7 @@ export default function LandlordTickets() {
 
       
       {isDemo && (
-        <div className="flex flex-col gap-2 rounded-xl border border-[#e5c07b]/30 bg-[#e5c07b]/10 px-4 py-3 text-xs text-[#e5c07b] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-md border border-[#e5c07b]/30 bg-[#e5c07b]/10 px-4 py-3 text-xs text-[#e5c07b] sm:flex-row sm:items-center sm:justify-between">
           <span className="inline-flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             Chưa kết nối được máy chủ — đang hiển thị dữ liệu mẫu để xem UI.
@@ -505,7 +505,7 @@ export default function LandlordTickets() {
           <button
             type="button"
             onClick={fetchTickets}
-            className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#e5c07b]/40 bg-white px-3 py-1.5 font-semibold text-[#e5c07b] transition hover:bg-[#e5c07b]/20 dark:border-[#e5c07b]/30 dark:bg-neutral-900 dark:hover:bg-neutral-800"
+            className="inline-flex w-fit items-center gap-1.5 rounded-md border border-[#e5c07b]/40 bg-white px-3 py-1.5 font-semibold text-[#e5c07b] transition hover:bg-[#e5c07b]/20 dark:border-[#e5c07b]/30 dark:bg-neutral-900 dark:hover:bg-neutral-800"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Kết nối lại
@@ -528,7 +528,7 @@ export default function LandlordTickets() {
                   setSelectedTicket(ticket);
                   navigate(`/tickets/${ticket.id}`);
                 }}
-                className="group relative cursor-pointer rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-neutral-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
+                className="group relative cursor-pointer rounded-md border border-slate-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-neutral-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <Badge variant={statusCfg.variant} dot size="xs">
@@ -575,7 +575,7 @@ export default function LandlordTickets() {
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
+        <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
           <Headset className="w-12 h-12 text-gray-300 mb-3 dark:text-neutral-600" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
             Không có yêu cầu nào
@@ -606,7 +606,7 @@ export default function LandlordTickets() {
                 setCreateError("");
               }}
               disabled={isCreating}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-neutral-800"
+              className="rounded-md px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-neutral-800"
             >
               Hủy
             </button>
@@ -614,7 +614,7 @@ export default function LandlordTickets() {
               type="button"
               onClick={handleCreateTicket}
               disabled={isCreating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#61afef] px-4 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#61afef] px-4 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isCreating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -638,7 +638,7 @@ export default function LandlordTickets() {
                 setCreateForm((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="VD: Không đăng nhập được vào hệ thống"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
+              className="w-full rounded-md border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
             />
           </div>
 
@@ -656,12 +656,12 @@ export default function LandlordTickets() {
                 }))
               }
               placeholder="Mô tả chi tiết vấn đề bạn gặp phải..."
-              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
+              className="w-full resize-none rounded-md border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
             />
           </div>
 
           {createError && (
-            <div className="flex items-start gap-2 rounded-xl border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs text-[#e06c75]">
+            <div className="flex items-start gap-2 rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs text-[#e06c75]">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{createError}</span>
             </div>

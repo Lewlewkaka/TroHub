@@ -239,11 +239,11 @@ export default function LandlordTicketDetail({
     : user?.email || "landlord@trohub.vn";
 
   return (
-    <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
+    <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
       
       {toast && (
         <div
-          className={`fixed top-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold shadow-xl transition-all animate-in fade-in slide-in-from-top-4 ${
+          className={`fixed top-5 right-5 z-50 flex items-center gap-2 rounded-md px-4 py-3 text-xs font-semibold shadow-xl transition-all animate-in fade-in slide-in-from-top-4 ${
             toast.type === "error"
               ? "bg-[#e06c75] text-neutral-950"
               : "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"

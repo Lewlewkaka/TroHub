@@ -37,7 +37,7 @@ function PlanCard({ plan }) {
   const Icon = plan.icon;
 
   return (
-    <article className="flex h-full min-h-[360px] flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
+    <article className="flex h-full min-h-[360px] flex-col rounded-md border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
       
       <div className="flex items-center gap-3.5">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
@@ -54,7 +54,7 @@ function PlanCard({ plan }) {
       </p>
 
       
-      <div className="mt-6 rounded-xl border border-slate-100 bg-slate-50/70 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-800/40">
+      <div className="mt-6 rounded-md border border-slate-100 bg-slate-50/70 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-800/40">
         <p className="text-xs text-slate-500 dark:text-neutral-400">Đơn giá:</p>
         <p className="mt-1.5 whitespace-nowrap text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           {formatPrice(plan.price)} đ
@@ -78,13 +78,13 @@ function PlanCard({ plan }) {
       <div className="mt-auto flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5 dark:border-neutral-800">
         <a
           href="mailto:support@trohub.vn"
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
         >
           Tư vấn
         </a>
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-95 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-95 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
         >
           Đăng ký
           <ArrowRight className="h-3.5 w-3.5" />

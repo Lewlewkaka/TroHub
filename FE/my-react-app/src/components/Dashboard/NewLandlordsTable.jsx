@@ -131,7 +131,7 @@ export default function NewLandlordsTable() {
             >
               
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#61afef]/10 text-sm font-bold text-[#61afef] ring-1 ring-[#61afef]/20 dark:ring-[#61afef]/25">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#61afef]/10 text-sm font-bold text-[#61afef] ring-1 ring-neutral-200/70 dark:ring-neutral-700/70">
                   {(landlord.name || "L").charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1">

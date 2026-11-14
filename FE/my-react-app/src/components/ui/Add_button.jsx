@@ -12,7 +12,7 @@ export default function AddButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-neutral-900/20 hover:bg-neutral-800 transition active:scale-95 cursor-pointer dark:bg-neutral-400 dark:text-neutral-900 dark:hover:bg-white dark:shadow-neutral-100/10 ${className}`}
+      className={`inline-flex items-center gap-2 rounded bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md  hover:bg-neutral-800 transition active:scale-95 cursor-pointer dark:bg-neutral-800 dark:text-neutral-100 dark:border dark:border-neutral-700 dark:shadow-none dark:hover:bg-neutral-700 ${className}`}
       {...props}
     >
       <Plus className="w-4 h-4" />

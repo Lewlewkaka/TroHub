@@ -79,7 +79,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 w-full cursor-pointer rounded-md bg-[#98c379] px-4 py-3 text-sm font-bold text-neutral-950 shadow-md shadow-[#98c379]/20 transition hover:bg-[#98c379]/85 active:scale-[0.98]"
+          className="mt-6 w-full cursor-pointer rounded-md bg-[#98c379] px-4 py-3 text-sm font-bold text-neutral-950 shadow-md transition hover:bg-[#98c379]/85 active:scale-[0.98]"
         >
           Đã hiểu
         </button>

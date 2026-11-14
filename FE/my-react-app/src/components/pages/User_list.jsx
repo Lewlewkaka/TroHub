@@ -87,7 +87,7 @@ export default function UserList() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Danh sách người thuê</h1>
-            <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
+            <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
               {users.length} người
             </span>
           </div>
@@ -103,7 +103,7 @@ export default function UserList() {
 
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng người thuê</span>
@@ -113,7 +113,7 @@ export default function UserList() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thanh toán</span>
@@ -123,7 +123,7 @@ export default function UserList() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Chưa thanh toán</span>
@@ -135,16 +135,16 @@ export default function UserList() {
       </div>
 
       
-      <div className="flex flex-col gap-3 rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
+      <div className="flex flex-col gap-3 rounded-md bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           
-          <div className="inline-flex w-fit items-center gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
+          <div className="inline-flex w-fit items-center gap-1 rounded-md bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 cursor-pointer ${
                   activeTab === tab.id
                     ? "bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
                     : "text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200"
@@ -179,7 +179,7 @@ export default function UserList() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+                className="rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
               >
                 <option value="all">Tất cả thanh toán</option>
                 <option value="paid">Đã thanh toán</option>
@@ -192,11 +192,11 @@ export default function UserList() {
 
       
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 py-16 text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex items-center justify-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 py-16 text-sm text-gray-500 dark:text-gray-400">
           Đang tải danh sách người thuê...
         </div>
       ) : error ? (
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-[#e06c75]/30 p-8 text-center">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-[#e06c75]/30 p-8 text-center">
           <p className="text-sm font-semibold text-[#e06c75]">{error}</p>
           <button
             type="button"
@@ -225,7 +225,7 @@ export default function UserList() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
+        <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
           <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">Không tìm thấy người thuê nào</h3>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái</p>

@@ -29,7 +29,7 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 sm:p-4 shadow-sm gap-3 sm:gap-0 sm:divide-x divide-gray-100 dark:divide-neutral-800">
+    <div className="grid grid-cols-2 sm:grid-cols-4 rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 sm:p-4 shadow-sm gap-3 sm:gap-0 sm:divide-x divide-neutral-100 dark:divide-neutral-800">
       
       <div className="flex items-center gap-3 sm:pl-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#61afef]/10 text-[#61afef]">

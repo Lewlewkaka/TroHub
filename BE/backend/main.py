@@ -15,7 +15,8 @@ from src.router import (
     Notify_router,
     Package_router,
     Ticket_router,
-    House_router
+    House_router,
+    Contract_router,
 )
 
 load_dotenv()
@@ -49,6 +50,7 @@ app.include_router(Room_router.router)
 app.include_router(Package_router.router)  
 app.include_router(Ticket_router.router)
 app.include_router(House_router.router)
+app.include_router(Contract_router.router)
 
 
 @app.get("/")

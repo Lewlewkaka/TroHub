@@ -147,7 +147,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
               <th className="pb-3 pl-3 text-right">Chi tiết</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50 dark:divide-neutral-800">
+          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {filteredOrders.length > 0 ? (
               filteredOrders.map((order) => (
                 <tr key={order.id} className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition-colors group">

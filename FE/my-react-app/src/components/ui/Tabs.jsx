@@ -16,7 +16,7 @@ export default function Tabs({ tabs = [], activeTab, onChange, className = "" })
             onClick={() => onChange(tab.id)}
             className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 whitespace-nowrap cursor-pointer ${
               isActive
-                ? "bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-200 shadow-sm shadow-gray-200/50 dark:shadow-neutral-950/50"
+                ? "bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-200 shadow-sm  "
                 : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-white/50 dark:hover:bg-neutral-800/50"
             }`}
           >

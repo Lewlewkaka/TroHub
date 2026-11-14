@@ -26,7 +26,7 @@ export default function UserInformation({ user, actionButton, onClick }) {
   return (
     <div
       onClick={onClick}
-      className="flex flex-col justify-between rounded-md border border-slate-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm hover:shadow-xl dark:hover:shadow-black/40 cursor-pointer hover:shadow-slate-200/80 hover:-translate-y-1 transition-all duration-300 ease-out"
+      className="flex flex-col justify-between rounded-md border border-slate-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm hover:shadow-xl dark:hover:shadow-black/40 cursor-pointer hover: hover:-translate-y-1 transition-all duration-300 ease-out"
     >
       <div>
         

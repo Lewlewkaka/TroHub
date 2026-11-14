@@ -48,7 +48,7 @@ function StatCard({ icon: Icon, label, value, tone }) {
   };
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="rounded-md border border-gray-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-start justify-between gap-3">
         <div>
           <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
@@ -231,18 +231,18 @@ export default function HouseManagePage() {
         />
       </div>
 
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex flex-col justify-between gap-3 rounded-md border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center dark:border-neutral-800 dark:bg-neutral-900">
         <SearchBar
           placeholder="Tìm theo tên dãy trọ hoặc địa chỉ..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
 
-        <div className="flex items-center gap-1 rounded-xl border border-gray-200/50 bg-gray-100 p-1 dark:border-neutral-700 dark:bg-neutral-800">
+        <div className="flex items-center gap-1 rounded-md border border-gray-200/50 bg-gray-100 p-1 dark:border-neutral-700 dark:bg-neutral-800">
           <button
             type="button"
             onClick={() => setViewMode("grid")}
-            className={`rounded-lg p-2 text-xs font-semibold transition ${
+            className={`rounded-md p-2 text-xs font-semibold transition ${
               viewMode === "grid"
                 ? "bg-white text-[#61afef] shadow-sm dark:bg-neutral-900"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
@@ -254,7 +254,7 @@ export default function HouseManagePage() {
           <button
             type="button"
             onClick={() => setViewMode("table")}
-            className={`rounded-lg p-2 text-xs font-semibold transition ${
+            className={`rounded-md p-2 text-xs font-semibold transition ${
               viewMode === "table"
                 ? "bg-white text-[#61afef] shadow-sm dark:bg-neutral-900"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
@@ -267,12 +267,12 @@ export default function HouseManagePage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-gray-100 bg-white py-16 text-sm text-gray-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+        <div className="flex items-center justify-center rounded-md border border-gray-100 bg-white py-16 text-sm text-gray-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Đang tải danh sách dãy trọ...
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-[#e06c75]/30 bg-[#e06c75]/10 p-8 text-center">
+        <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 p-8 text-center">
           <p className="text-sm font-semibold text-[#e06c75]">
             {error}
           </p>
@@ -285,7 +285,7 @@ export default function HouseManagePage() {
           </button>
         </div>
       ) : filteredHouses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
+        <div className="rounded-md border border-dashed border-gray-200 bg-white p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
           <Building2 className="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" />
           <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
             Không tìm thấy dãy trọ
@@ -307,7 +307,7 @@ export default function HouseManagePage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="overflow-x-auto rounded-md border border-gray-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
           <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
             <thead>
               <tr className="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:border-neutral-800 dark:text-gray-500">
@@ -320,7 +320,7 @@ export default function HouseManagePage() {
                 <th className="py-3.5 pr-4 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
+            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
               {filteredHouses.map((house) => {
                 const { empty, rate } = getHouseStats(house);
                 return (
@@ -367,7 +367,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => navigate("/rooms")}
-                          className="rounded-lg p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
+                          className="rounded-md p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
                           title="Xem phòng"
                         >
                           <ArrowRight className="h-4 w-4" />
@@ -375,7 +375,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(house)}
-                          className="rounded-lg p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
+                          className="rounded-md p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
                           title="Sửa"
                         >
                           <Edit2 className="h-4 w-4" />
@@ -383,7 +383,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(house.id, house.name)}
-                          className="rounded-lg p-1.5 text-gray-500 transition hover:bg-[#e06c75]/20 hover:text-[#e06c75]/80 dark:hover:bg-neutral-800"
+                          className="rounded-md p-1.5 text-gray-500 transition hover:bg-[#e06c75]/20 hover:text-[#e06c75]/80 dark:hover:bg-neutral-800"
                           title="Xóa"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -413,7 +413,7 @@ export default function HouseManagePage() {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-neutral-800"
+              className="rounded-md px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-neutral-800"
             >
               Hủy
             </button>
@@ -421,7 +421,7 @@ export default function HouseManagePage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-xl bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving
                 ? "Đang lưu..."
@@ -450,7 +450,7 @@ export default function HouseManagePage() {
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
+              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
             />
           </div>
 
@@ -466,7 +466,7 @@ export default function HouseManagePage() {
               onChange={(e) =>
                 setFormData({ ...formData, address: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
+              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 dark:focus:bg-neutral-900"
             />
           </div>
         </form>

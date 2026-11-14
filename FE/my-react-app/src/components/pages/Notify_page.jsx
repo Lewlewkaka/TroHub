@@ -200,7 +200,7 @@ export default function NotificationPage() {
               Thông báo
             </h1>
             {counts.UNREAD > 0 && (
-              <span className="rounded-lg bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
+              <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
                 {counts.UNREAD} chưa đọc
               </span>
             )}
@@ -219,7 +219,7 @@ export default function NotificationPage() {
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-2.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-md bg-gray-100 px-4 py-2.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 cursor-pointer"
             >
               <CheckCheck className="h-4 w-4" />
               Đánh dấu tất cả đã đọc
@@ -230,13 +230,13 @@ export default function NotificationPage() {
 
       
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/60 bg-slate-100/80 p-1 dark:border-neutral-800 dark:bg-neutral-800/60">
+        <div className="inline-flex items-center gap-1 rounded-md border border-slate-200/60 bg-slate-100/80 p-1 dark:border-neutral-800 dark:bg-neutral-800/60">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 cursor-pointer ${
                 activeTab === tab.id
                   ? "bg-white text-slate-900 shadow-sm ring-1 ring-black/5 dark:bg-neutral-900 dark:text-white dark:ring-white/10"
                   : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
@@ -263,7 +263,7 @@ export default function NotificationPage() {
             placeholder="Tìm theo tiêu đề, người gửi..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-800 outline-none transition focus:ring-2 focus:ring-[#61afef]/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-slate-200"
+            className="h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-800 outline-none transition focus:ring-2 focus:ring-[#61afef]/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-slate-200"
           />
         </div>
       </div>
@@ -277,7 +277,7 @@ export default function NotificationPage() {
               onClick={() => handleClickCard(item)}
               className={`cursor-pointer transition-all ${
                 !item.isRead
-                  ? "ring-2 ring-[#61afef]/25 rounded-2xl dark:ring-[#61afef]/30"
+                  ? "ring-2 ring-[#61afef]/25 rounded-md dark:ring-[#61afef]/30"
                   : ""
               }`}
             >
@@ -286,7 +286,7 @@ export default function NotificationPage() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-gray-100 bg-white p-12 text-center dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="flex flex-col items-center justify-center rounded-md border border-gray-100 bg-white p-12 text-center dark:border-neutral-800 dark:bg-neutral-900">
           <Bell className="mb-3 h-12 w-12 text-gray-300 dark:text-gray-600" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
             Không có thông báo nào
@@ -312,7 +312,7 @@ export default function NotificationPage() {
                 setIsAddModalOpen(false);
                 setFormData(INITIAL_FORM);
               }}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 cursor-pointer dark:text-gray-400 dark:hover:bg-gray-800"
+              className="rounded-md px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 cursor-pointer dark:text-gray-400 dark:hover:bg-gray-800"
             >
               Hủy
             </button>
@@ -321,7 +321,7 @@ export default function NotificationPage() {
               type="submit"
               form="add-notification-form"
               disabled={sending}
-              className="rounded-xl bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md shadow-[#61afef]/20 transition hover:bg-[#61afef]/85 disabled:opacity-50 cursor-pointer"
+              className="rounded-md bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85 disabled:opacity-50 cursor-pointer"
             >
               {sending ? "Đang gửi..." : "Đăng thông báo"}
             </button>
@@ -349,7 +349,7 @@ export default function NotificationPage() {
                   type: selected?.type || "ANNOUNCEMENT",
                 });
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 cursor-pointer"
+              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 cursor-pointer"
             >
               {SCOPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -371,7 +371,7 @@ export default function NotificationPage() {
               onChange={(e) =>
                 setFormData({ ...formData, title: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
@@ -379,7 +379,7 @@ export default function NotificationPage() {
             <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
               Người nhận <span className="text-[#e06c75]">*</span>
             </label>
-            <div className="max-h-32 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-800">
+            <div className="max-h-32 overflow-y-auto rounded-md border border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-800">
               {recipients.length === 0 ? (
                 <p className="text-xs text-gray-500">
                   Không có người nhận nào.
@@ -417,7 +417,7 @@ export default function NotificationPage() {
               onChange={(e) =>
                 setFormData({ ...formData, content: e.target.value })
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 resize-none"
+              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 resize-none"
             />
           </div>
         </form>
@@ -434,7 +434,7 @@ export default function NotificationPage() {
           <button
             type="button"
             onClick={() => setSelectedNotif(null)}
-            className="rounded-xl bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 cursor-pointer"
+            className="rounded-md bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 cursor-pointer"
           >
             Đóng
           </button>
@@ -442,7 +442,7 @@ export default function NotificationPage() {
       >
         {selectedNotif && (
           <div className="space-y-4">
-            <div className="rounded-xl bg-slate-50 p-4 dark:bg-neutral-800/50">
+            <div className="rounded-md bg-slate-50 p-4 dark:bg-neutral-800/50">
               <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">
                 Người gửi
               </p>

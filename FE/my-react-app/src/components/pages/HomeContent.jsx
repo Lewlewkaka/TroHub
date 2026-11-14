@@ -254,14 +254,6 @@ export default function HomeContent({ user }) {
         aria-labelledby="hero-heading"
         className="relative overflow-hidden pt-10 pb-14 lg:pt-16 lg:pb-20 bg-neutral-50"
       >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 pointer-events-none opacity-40"
-        >
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-neutral-200/60 rounded-full blur-3xl"></div>
-          <div className="absolute top-96 right-10 w-[300px] h-[300px] bg-neutral-200/40 rounded-full blur-2xl"></div>
-        </div>
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-5">
             <h1
@@ -290,7 +282,7 @@ export default function HomeContent({ user }) {
               <Link
                 to="/pricing"
                 title="Xem bảng giá các gói dịch vụ Trọ Hub"
-                className="px-5 py-2.5 rounded-md bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm shadow-md shadow-neutral-900/15 transition active:scale-95 flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-md bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center gap-1.5"
               >
                 <span>Bảng giá</span>
                 <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />

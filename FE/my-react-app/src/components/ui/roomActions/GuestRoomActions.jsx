@@ -18,7 +18,7 @@ export default function GuestRoomActions({ supportPhone, onScrollToBooking }) {
       <button
         type="button"
         onClick={onScrollToBooking}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold text-neutral-950 bg-[#e5c07b] hover:bg-[#e5c07b]/85 active:scale-[0.98] shadow-md shadow-[#e5c07b]/20 transition cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold text-neutral-950 bg-[#e5c07b] hover:bg-[#e5c07b]/85 active:scale-[0.98] shadow-md transition cursor-pointer"
       >
         <Calendar className="w-4 h-4" />
         <span>Đặt lịch xem</span>

@@ -58,7 +58,7 @@ export default function RoomsPage() {
         <AddButton type="phòng" />
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-neutral-100 dark:border-neutral-800 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-neutral-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo số phòng hoặc tên nhà..."
           value={searchTerm}
@@ -70,7 +70,7 @@ export default function RoomsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+            className="rounded-md border border-neutral-200 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="EMPTY">Còn trống</option>
@@ -88,13 +88,13 @@ export default function RoomsPage() {
       )}
 
       {!loading && error && (
-        <div className="rounded-xl bg-[#e06c75]/10 dark:bg-[#e06c75]/20 p-4 text-sm text-[#e06c75]">
+        <div className="rounded-md bg-[#e06c75]/10 dark:bg-[#e06c75]/20 p-4 text-sm text-[#e06c75]">
           {error}
         </div>
       )}
 
       {!loading && !error && filteredRooms.length === 0 && (
-        <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/50 p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="rounded-md bg-neutral-50 dark:bg-neutral-800/50 p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
           Không có phòng nào{statusFilter !== "all" ? " ở trạng thái này" : ""}.
         </div>
       )}

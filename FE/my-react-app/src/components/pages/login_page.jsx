@@ -112,7 +112,7 @@ export default function LoginPage({ onLogin }) {
           )}
         </button>
 
-        <div className={`relative min-h-[480px] w-[768px] max-w-full overflow-hidden rounded-[30px] bg-white dark:bg-neutral-900 shadow-[0_5px_15px_rgba(0,0,0,0.35)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.8)] border border-transparent dark:border-neutral-800`}>
+        <div className={`relative min-h-[480px] w-[768px] max-w-full overflow-hidden rounded-md bg-white dark:bg-neutral-900 shadow-[0_5px_15px_rgba(0,0,0,0.35)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.8)] border border-transparent dark:border-neutral-800`}>
           
           <div className={`absolute top-0 h-full w-1/2 left-0 transition-all duration-600 ease-in-out ${
             isActive ? 'translate-x-full opacity-100 z-50 animate-[move_0.6s]' : 'opacity-0 z-10'}`}>
@@ -124,26 +124,26 @@ export default function LoginPage({ onLogin }) {
               {errorMsg && isActive && <p className="text-[#e06c75] text-xs mt-2">{errorMsg}</p>}
 
               <input type="text" placeholder="Họ và tên" value={regName} onChange={(e) => setRegName(e.target.value)} required
-                className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "
+                className="my-2 w-full rounded-md bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700"
               />
               <input type="email" placeholder="Email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} required
-                className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "
+                className="my-2 w-full rounded-md bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700"
               />
               <input type="password" placeholder="Mật khẩu" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} required
-                className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "
+                className="my-2 w-full rounded-md bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700"
               />
               
               
               <select 
                 value={regRole} 
                 onChange={(e) => setRegRole(e.target.value)}
-                className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 cursor-pointer"
+                className="my-2 w-full rounded-md bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 cursor-pointer"
               >
                 <option value="TENANT">Người thuê trọ</option>
                 <option value="LANDLORD">Chủ trọ</option>
               </select>
 
-              <button type="submit" className="mt-2.5 cursor-pointer rounded-lg border border-transparent bg-gradient-to-r from-zinc-800 to-zinc-900 px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95 shadow-md shadow-slate-500/20 hover:scale-110 dark:from-neutral-800 dark:to-neutral-900">
+              <button type="submit" className="mt-2.5 cursor-pointer rounded-md border border-transparent bg-gradient-to-r from-zinc-800 to-zinc-900 px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95 shadow-md hover:scale-110 dark:from-neutral-800 dark:to-neutral-900">
                 Đăng Ký
               </button>
             </form>
@@ -160,13 +160,13 @@ export default function LoginPage({ onLogin }) {
               {errorMsg && !isActive && <p className="text-[#e06c75] text-xs mt-2">{errorMsg}</p>}
 
               <input type="email" placeholder="Email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required
-                className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "
+                className="my-2 w-full rounded-md bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700"
               />
               <input type="password" placeholder="Mật khẩu" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required
-                className="my-2 w-full rounded-lg bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700 "
+                className="my-2 w-full rounded-md bg-[#eee] dark:bg-neutral-800 text-gray-800 dark:text-gray-100 px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-zinc-700"
               />
               <a href="#" className="my-2 text-xs text-[#333] dark:text-neutral-400 no-underline hover:underline">Bạn quên mật khẩu?</a>
-              <button type="submit" className="mt-2 cursor-pointer rounded-lg border border-transparent bg-gradient-to-r from-zinc-800 to-zinc-900 px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95 shadow-md shadow-slate-500/20 hover:scale-110 dark:from-neutral-800 dark:to-neutral-900">
+              <button type="submit" className="mt-2 cursor-pointer rounded-md border border-transparent bg-gradient-to-r from-zinc-800 to-zinc-900 px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95 shadow-md hover:scale-110 dark:from-neutral-800 dark:to-neutral-900">
                 Đăng Nhập
               </button>
             </form>
@@ -181,7 +181,7 @@ export default function LoginPage({ onLogin }) {
                         isActive ? 'translate-x-0' : '-translate-x-[200%]'}`}>
                     <h1 className="text-2xl font-bold">Chào Mừng Quay Lại!</h1>
                     <p className="my-5 text-sm leading-5 tracking-[0.3px]">Nếu đã sở hữu tài khoản, hãy đăng nhập để sử dụng đầy đủ các tính năng</p>
-                    <button type="button" onClick={() => {setIsActive(false); setErrorMsg("");}} className="mt-2.5 cursor-pointer rounded-lg border border-white bg-transparent px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95">
+                    <button type="button" onClick={() => {setIsActive(false); setErrorMsg("");}} className="mt-2.5 cursor-pointer rounded-md border border-white bg-transparent px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95">
                         Đăng nhập
                     </button>
                 </div>
@@ -190,7 +190,7 @@ export default function LoginPage({ onLogin }) {
                             isActive ? 'translate-x-[200%]' : 'translate-x-0'}`}>
                     <h1 className="text-2xl font-bold">Xin Chào, Bạn Mới!</h1>
                     <p className="my-5 text-sm leading-5 tracking-[0.3px]">Nếu bạn chưa có tài khoản, hãy đăng ký để sử dụng các tính năng của TrọHub</p>
-                    <button type="button" onClick={() => {setIsActive(true); setErrorMsg("");}} className="mt-2.5 cursor-pointer rounded-lg border border-white bg-transparent px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95">
+                    <button type="button" onClick={() => {setIsActive(true); setErrorMsg("");}} className="mt-2.5 cursor-pointer rounded-md border border-white bg-transparent px-11 py-2.5 text-xs font-semibold uppercase tracking-[0.5px] text-white transition active:scale-95">
                         Đăng ký
                     </button>
                 </div>

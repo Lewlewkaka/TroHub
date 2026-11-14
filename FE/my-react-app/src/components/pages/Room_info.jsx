@@ -180,7 +180,7 @@ export default function Room_Info({ user }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 xl:col-span-8 space-y-6">
           
-          <div className="rounded-2xl border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 sm:p-6 shadow-sm">
+          <div className="rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 sm:p-6 shadow-sm">
             <RoomDescription
               description={{
                 intro: room.description,
@@ -190,7 +190,7 @@ export default function Room_Info({ user }) {
           </div>
 
           
-          <div className="rounded-2xl border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 sm:p-6 shadow-sm">
+          <div className="rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 sm:p-6 shadow-sm">
             <RoomAmenities
               amenities={room.amenities}
               moveInCost={room.moveInCostValue}

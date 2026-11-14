@@ -246,7 +246,7 @@ export default function TenantFindRoomPage() {
                       e.stopPropagation();
                       navigate(`/rooms/${room.id}`);
                     }}
-                    className="cursor-pointer rounded-lg bg-[#61afef]/10 px-3.5 py-1.5 text-xs font-semibold text-[#61afef] transition hover:bg-[#61afef]/20"
+                    className="cursor-pointer rounded-md bg-[#61afef]/10 px-3.5 py-1.5 text-xs font-semibold text-[#61afef] transition hover:bg-[#61afef]/20"
                   >
                     Xem chi tiết ➔
                   </button>

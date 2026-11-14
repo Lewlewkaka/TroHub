@@ -9,7 +9,7 @@ export default function RoomCard({ room, actionButton }) {
   }[room.status] || { label: room.status, style: "bg-gray-50 text-gray-700 border-gray-200 dark:bg-neutral-800 dark:text-gray-300 dark:border-neutral-700" };
 
   return (
-    <div className="flex flex-col justify-between rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm hover:shadow-xl dark:hover:shadow-neutral-950/60 cursor-pointer hover:shadow-gray-200/80 hover:-translate-y-1 transition-all duration-300 ease-out">
+    <div className="flex flex-col justify-between rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm hover:shadow-xl dark:hover: cursor-pointer hover: hover:-translate-y-1 transition-all duration-300 ease-out">
       <div>
         
         <div className="flex items-center justify-between border-b border-gray-50 dark:border-neutral-800 pb-3 mb-3">

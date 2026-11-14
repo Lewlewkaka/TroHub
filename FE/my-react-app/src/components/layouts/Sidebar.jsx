@@ -86,7 +86,7 @@ export default function Sidebar({
             className="flex items-center gap-2.5 group cursor-pointer"
             title="Về Trang chủ"
           >
-            <div className="w-8 h-8 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center shadow-xs group-hover:scale-105 transition duration-200 overflow-hidden p-0.5">
+            <div className="w-8 h-8 rounded-md bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center shadow-xs group-hover:scale-105 transition duration-200 overflow-hidden p-0.5">
               <img
                 src="/LastLogo.png"
                 alt="Trọ Hub Logo"
@@ -130,7 +130,7 @@ export default function Sidebar({
                 key={item.path}
                 to={item.path}
                 onClick={() => setIsMobileOpen && setIsMobileOpen(false)}
-                className={`flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-colors duration-150 group ${linkStyle}`}
+                className={`flex items-center justify-between px-3 py-2 rounded-md text-[13px] transition-colors duration-150 group ${linkStyle}`}
                 title={!isExpanded && !isMobileOpen ? item.label : undefined}
               >
                 <div className="flex items-center gap-3">
@@ -149,7 +149,7 @@ export default function Sidebar({
 
         
         <div className="p-2.5 border-t border-slate-100 dark:border-neutral-800">
-          <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition">
+          <div className="flex items-center justify-between p-2 rounded-md hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition">
             <Link
               to={
                 user?.role === "SUPER_ADMIN"

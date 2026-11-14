@@ -10,7 +10,7 @@ export default function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
   const { empty, rate } = getHouseStats(house);
 
   return (
-    <div className="group flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl dark:border-neutral-800 dark:bg-neutral-900 dark:hover:shadow-neutral-950/60">
+    <div className="group flex flex-col justify-between rounded-md border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl dark:border-neutral-800 dark:bg-neutral-900 dark:hover:">
       <div>
         <HouseCardHeader
           name={house.name}

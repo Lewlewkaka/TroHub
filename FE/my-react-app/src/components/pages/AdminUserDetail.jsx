@@ -162,7 +162,7 @@ export default function AdminUserDetail() {
         <button
           type="button"
           onClick={() => navigate("/admin/usersmanage")}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition shadow-xs cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Về danh sách người dùng</span>
@@ -171,7 +171,7 @@ export default function AdminUserDetail() {
 
       
       {toastMessage && (
-        <div className="flex items-center justify-between p-4 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-md">
+        <div className="flex items-center justify-between p-4 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-md">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
             <CheckCircle2 className="w-5 h-5 text-[#98c379]" />
             <span>{toastMessage}</span>
@@ -200,7 +200,7 @@ export default function AdminUserDetail() {
         roleBadge={
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+              className={`rounded-md px-2.5 py-1 text-xs font-bold ${
                 isLandlord
                   ? "bg-[#c678dd]/10 text-[#c678dd]"
                   : "bg-[#61afef]/10 text-[#61afef]"
@@ -210,7 +210,7 @@ export default function AdminUserDetail() {
             </span>
 
             <span
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold border ${
+              className={`rounded-md px-2.5 py-1 text-xs font-bold border ${
                 isLocked
                   ? "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30"
                   : "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30"
@@ -225,7 +225,7 @@ export default function AdminUserDetail() {
 
             {!isLandlord && (
               <span
-                className={`rounded-lg px-2.5 py-1 text-xs font-bold border ${
+                className={`rounded-md px-2.5 py-1 text-xs font-bold border ${
                   isPaid
                     ? "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30"
                     : "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30"
@@ -241,7 +241,7 @@ export default function AdminUserDetail() {
             <button
               type="button"
               onClick={handleToggleLock}
-              className={`inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-white transition cursor-pointer shadow-xs ${
+              className={`inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white transition cursor-pointer shadow-xs ${
                 isLocked
                   ? "bg-[#98c379] hover:bg-[#98c379]/85"
                   : "bg-[#e06c75] hover:bg-[#e06c75]/85"
@@ -263,7 +263,7 @@ export default function AdminUserDetail() {
         }
         metrics={
           <>
-            <div className="p-3.5 sm:p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
+            <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
               <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
                 {isLandlord ? "Cơ sở trọ quản lý" : "Phòng đang ở"}
               </span>
@@ -273,7 +273,7 @@ export default function AdminUserDetail() {
             </div>
 
             {!isLandlord && (
-              <div className="p-3.5 sm:p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
+              <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
                 <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
                   Tình trạng hóa đơn
                 </span>
@@ -289,7 +289,7 @@ export default function AdminUserDetail() {
               </div>
             )}
 
-            <div className="p-3.5 sm:p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
+            <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
               <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
                 Ngày tham gia
               </span>
@@ -298,7 +298,7 @@ export default function AdminUserDetail() {
               </span>
             </div>
 
-            <div className="p-3.5 sm:p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
+            <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
               <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
                 Trạng thái tài khoản
               </span>
@@ -319,7 +319,7 @@ export default function AdminUserDetail() {
       />
 
       
-      <div className="flex items-center gap-2 p-2 bg-neutral-100/90 dark:bg-neutral-900 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 overflow-x-auto scrollbar-hide">
+      <div className="flex items-center gap-2 p-2 bg-neutral-100/90 dark:bg-neutral-900 rounded-md border border-neutral-200/80 dark:border-neutral-800 overflow-x-auto scrollbar-hide">
         {[
           { id: "info", icon: User, label: "Hồ sơ & Định danh" },
           {
@@ -336,7 +336,7 @@ export default function AdminUserDetail() {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-md transition cursor-pointer whitespace-nowrap ${
                 active
                   ? "bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-xs"
                   : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-white/60 dark:hover:bg-neutral-800/50"
@@ -366,7 +366,7 @@ export default function AdminUserDetail() {
           </div>
 
           <div className="lg:col-span-1 xl:col-span-4 space-y-4">
-            <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4 shadow-xs">
+            <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4 shadow-xs">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Thông tin hệ thống
               </h4>
@@ -403,7 +403,7 @@ export default function AdminUserDetail() {
 
       
       {activeTab === "residence" && (
-        <div className="w-full p-6 sm:p-7 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-6 shadow-xs">
+        <div className="w-full p-6 sm:p-7 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-6 shadow-xs">
           <div className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
             <h3 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
               {isLandlord
@@ -422,7 +422,7 @@ export default function AdminUserDetail() {
           {!isLandlord ? (
             contract ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 text-xs sm:text-sm">
-                <div className="p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
                   <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
                     Phòng ở
                   </span>
@@ -434,7 +434,7 @@ export default function AdminUserDetail() {
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
                   <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
                     Thời hạn thuê
                   </span>
@@ -454,7 +454,7 @@ export default function AdminUserDetail() {
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
                   <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
                     Giá thuê & Tiền cọc
                   </span>
@@ -466,7 +466,7 @@ export default function AdminUserDetail() {
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
+                <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
                   <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
                     Chủ trọ quản lý
                   </span>
@@ -478,7 +478,7 @@ export default function AdminUserDetail() {
                   </p>
                 </div>
 
-                <div className="sm:col-span-2 lg:col-span-2 p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800">
+                <div className="sm:col-span-2 lg:col-span-2 p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800">
                   <span className="text-[11px] font-semibold text-neutral-500 uppercase block mb-1">
                     Địa chỉ nhà trọ
                   </span>
@@ -497,7 +497,7 @@ export default function AdminUserDetail() {
               {houses.map((h) => (
                 <div
                   key={h.id}
-                  className="p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2 hover:bg-neutral-100/60 dark:hover:bg-neutral-800 transition"
+                  className="p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2 hover:bg-neutral-100/60 dark:hover:bg-neutral-800 transition"
                 >
                   <b className="text-sm sm:text-base font-bold text-neutral-900 dark:text-white block">
                     {h.name}
@@ -526,7 +526,7 @@ export default function AdminUserDetail() {
 
       
       {activeTab === "invoices" && (
-        <div className="w-full p-6 sm:p-7 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4 shadow-xs">
+        <div className="w-full p-6 sm:p-7 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4 shadow-xs">
           <div className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
             <h3 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
               Lịch sử hóa đơn ({invoices.length})

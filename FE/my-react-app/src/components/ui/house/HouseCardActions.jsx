@@ -22,7 +22,7 @@ export default function HouseCardActions({
         <button
           type="button"
           onClick={() => onEdit(house)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:scale-105 hover:bg-gray-200 dark:bg-neutral-800 dark:text-gray-300 dark:hover:bg-neutral-700"
+          className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:scale-105 hover:bg-gray-200 dark:bg-neutral-800 dark:text-gray-300 dark:hover:bg-neutral-700"
         >
           <Edit2 className="h-3.5 w-3.5" />
           Sửa
@@ -30,7 +30,7 @@ export default function HouseCardActions({
         <button
           type="button"
           onClick={() => onDelete(house.id, house.name)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#e06c75]/10 px-3 py-1.5 text-xs font-semibold text-[#e06c75] transition hover:bg-[#e06c75]/20"
+          className="inline-flex items-center gap-1.5 rounded-md bg-[#e06c75]/10 px-3 py-1.5 text-xs font-semibold text-[#e06c75] transition hover:bg-[#e06c75]/20"
         >
           <Trash2 className="h-3.5 w-3.5" />
           Xóa

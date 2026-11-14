@@ -7,7 +7,7 @@ export default function PendingLandlordRow({ landlord, onApprove, onReject }) {
       
       <div className="flex min-w-0 flex-1 items-center gap-3">
         
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#61afef]/10 text-base font-bold text-[#61afef] ring-1 ring-[#61afef]/20">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#61afef]/10 text-base font-bold text-[#61afef] ring-1 ring-neutral-200/70 dark:ring-neutral-700/70">
           {(landlord.name || "L").charAt(0).toUpperCase()}
         </div>
 

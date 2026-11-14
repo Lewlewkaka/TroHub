@@ -45,7 +45,7 @@ export default function BookingFormWidget({
   };
 
   return (
-    <div className="rounded-md border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-lg shadow-slate-200/50 dark:shadow-none space-y-5">
+    <div className="rounded-md border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-lg dark:shadow-none space-y-5">
       <div>
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
           Bạn muốn ghé xem {roomName}?

@@ -106,7 +106,7 @@ function UserDropdown({ user, onLogout }) {
 
       
       {isOpen && (
-        <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white border border-neutral-100 shadow-xl shadow-neutral-900/10 py-1 z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 mt-1.5 w-56 rounded-md bg-white border border-neutral-100 shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-150">
           
           <div className="px-3.5 py-2.5 border-b border-neutral-100">
             <p className="text-xs sm:text-sm font-semibold text-neutral-900 truncate">
@@ -214,7 +214,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
         <div className="flex items-center justify-between h-14">
           
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center shadow-xs group-hover:scale-105 transition duration-200 overflow-hidden">
+            <div className="w-8 h-8 rounded-md bg-neutral-100 flex items-center justify-center shadow-xs group-hover:scale-105 transition duration-200 overflow-hidden">
               <img
                 src="/LastLogo.png"
                 alt="Logo"
@@ -239,7 +239,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
                   <Link
                     key={item.path}
                     to={item.path}
-                    className="ml-1 px-3 py-1.5 text-xs sm:text-sm font-semibold text-neutral-600 hover:bg-neutral-100 active:scale-95 rounded-lg shadow-xs transition flex items-center gap-1.5"
+                    className="ml-1 px-3 py-1.5 text-xs sm:text-sm font-semibold text-neutral-600 hover:bg-neutral-100 active:scale-95 rounded-md shadow-xs transition flex items-center gap-1.5"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     {item.label}
@@ -248,7 +248,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
               }
               return renderNavItem(
                 item,
-                "px-2.5 py-1.5 text-xs sm:text-sm font-medium text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 rounded-lg transition",
+                "px-2.5 py-1.5 text-xs sm:text-sm font-medium text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 rounded-md transition",
               );
             })}
           </nav>
@@ -261,14 +261,14 @@ export default function HomeHeader({ onLogout = () => {} }) {
               <>
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 text-xs sm:text-sm font-semibold text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 rounded-lg transition flex items-center gap-1.5"
+                  className="px-3 py-1.5 text-xs sm:text-sm font-semibold text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 rounded-md transition flex items-center gap-1.5"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Đăng nhập</span>
                 </Link>
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 text-xs sm:text-sm font-semibold text-white bg-neutral-900 hover:bg-neutral-800 active:scale-95 shadow-xs rounded-lg transition flex items-center gap-1.5"
+                  className="px-3 py-1.5 text-xs sm:text-sm font-semibold text-white bg-neutral-900 hover:bg-neutral-800 active:scale-95 shadow-xs rounded-md transition flex items-center gap-1.5"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>Đăng ký miễn phí</span>
@@ -282,7 +282,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
             <button
               type="button"
               onClick={toggleMobileMenu}
-              className="p-1.5 rounded-lg text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus:outline-none"
+              className="p-1.5 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus:outline-none"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? (
@@ -300,7 +300,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
         <div className="md:hidden fixed top-14 left-0 w-full border-t border-neutral-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg animate-fadeIn">
           
           {user && (
-            <div className="p-2.5 mb-2 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center gap-2.5">
+            <div className="p-2.5 mb-2 rounded-md bg-neutral-50 border border-neutral-200 flex items-center gap-2.5">
               <img
                 src={
                   user?.avatar ||
@@ -329,7 +329,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
                   key={item.path}
                   to={item.path}
                   onClick={closeMobileMenu}
-                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-white bg-neutral-900 items-center gap-2"
+                  className="block px-3 py-2 rounded-md text-sm font-semibold text-white bg-neutral-900 items-center gap-2"
                 >
                   <LayoutDashboard className="w-4 h-4 inline-block mr-2" />
                   {item.label}
@@ -338,7 +338,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
             }
             return renderNavItem(
               item,
-              "block px-3 py-2 rounded-lg text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950",
+              "block px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950",
             );
           })}
 
@@ -348,7 +348,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
                 <Link
                   to="/profile"
                   onClick={closeMobileMenu}
-                  className="w-full px-3 py-2 text-sm font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-lg transition flex items-center gap-2"
+                  className="w-full px-3 py-2 text-sm font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-md transition flex items-center gap-2"
                 >
                   <User className="w-4 h-4 text-neutral-500" />
                   <span>Thông tin cá nhân</span>
@@ -359,7 +359,7 @@ export default function HomeHeader({ onLogout = () => {} }) {
                     onLogout();
                     closeMobileMenu();
                   }}
-                  className="w-full text-center px-3 py-2 text-sm font-semibold text-[#e06c75] bg-[#e06c75]/10 hover:bg-[#e06c75]/20 rounded-lg transition flex items-center justify-center gap-2"
+                  className="w-full text-center px-3 py-2 text-sm font-semibold text-[#e06c75] bg-[#e06c75]/10 hover:bg-[#e06c75]/20 rounded-md transition flex items-center justify-center gap-2"
                 >
                   <LogOut className="w-4 h-4" /> Đăng xuất
                 </button>
@@ -369,14 +369,14 @@ export default function HomeHeader({ onLogout = () => {} }) {
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="w-full text-center px-3 py-2 text-sm font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-lg transition flex items-center justify-center gap-2"
+                  className="w-full text-center px-3 py-2 text-sm font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-md transition flex items-center justify-center gap-2"
                 >
                   <LogIn className="w-4 h-4" /> Đăng nhập
                 </Link>
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="w-full text-center px-3 py-2 text-sm font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg transition shadow-sm flex items-center justify-center gap-2"
+                  className="w-full text-center px-3 py-2 text-sm font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-md transition shadow-sm flex items-center justify-center gap-2"
                 >
                   <UserPlus className="w-4 h-4" /> Đăng ký tài khoản
                 </Link>

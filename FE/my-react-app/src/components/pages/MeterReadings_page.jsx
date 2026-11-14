@@ -135,7 +135,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           <button
             type="button"
             onClick={handleSaveAll}
-            className="inline-flex items-center gap-2 rounded-xl bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700 transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-md bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700 transition cursor-pointer"
           >
             <Save className="w-4 h-4" />
             Lưu chỉ số
@@ -143,7 +143,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           <button
             type="button"
             onClick={handleCreateInvoices}
-            className="inline-flex items-center gap-2 rounded-xl bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700 transition cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 rounded-md bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700 transition cursor-pointer active:scale-95"
           >
             <FileCheck2 className="w-4 h-4" />
             Tạo hóa đơn hàng loạt
@@ -162,21 +162,21 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           onChange={setMeterType}
         />
 
-        <div className="flex items-center gap-2 bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-2 rounded-2xl shadow-sm self-start sm:self-auto">
+        <div className="flex items-center gap-2 bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-2 rounded-md shadow-sm self-start sm:self-auto">
           <Calendar className="w-4 h-4 text-gray-400 ml-2" />
           <span className="text-xs font-semibold text-gray-500">Kỳ thu:</span>
           <input
             type="month"
             value={billingMonth}
             onChange={(e) => setBillingMonth(e.target.value)}
-            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-2.5 py-1 text-xs text-gray-700 dark:text-gray-200 font-semibold outline-none focus:border-[#61afef]"
+            className="rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-2.5 py-1 text-xs text-gray-700 dark:text-gray-200 font-semibold outline-none focus:border-[#61afef]"
           />
         </div>
       </div>
 
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tiến độ ghi số</span>
@@ -195,7 +195,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
@@ -209,7 +209,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
@@ -225,7 +225,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
       </div>
 
       
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-2xl bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo số phòng hoặc tên khách thuê..."
           value={searchTerm}
@@ -237,7 +237,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           <select
             value={selectedHouse}
             onChange={(e) => setSelectedHouse(e.target.value)}
-            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+            className="rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
           >
             <option value="all">Tất cả nhà trọ</option>
             <option value="Ninh Kiều 1">Ninh Kiều 1</option>
@@ -249,7 +249,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
+            className="rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="recorded">Đã ghi</option>
@@ -259,7 +259,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
       </div>
 
       
-      <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
+      <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
             <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
@@ -273,7 +273,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
               <th className="py-3.5 pr-4 text-right">Trạng thái</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
+          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {filteredRecords.map((item) => {
               const oldVal = isElec ? item.oldElec : item.oldWater;
               const newVal = isElec ? item.newElec : item.newWater;
@@ -319,7 +319,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
                         placeholder="Nhập số mới..."
                         value={newVal}
                         onChange={(e) => handleInputChange(item.id, e.target.value)}
-                        className={`w-full rounded-xl px-3 py-1.5 text-xs font-bold outline-none transition ${
+                        className={`w-full rounded-md px-3 py-1.5 text-xs font-bold outline-none transition ${
                           isInvalid
                             ? "border-2 border-[#e06c75] bg-[#e06c75]/10 text-[#e06c75]"
                             : isRecorded
@@ -388,7 +388,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
             <button
               type="button"
               onClick={() => setIsInvoiceModalOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-md transition cursor-pointer"
             >
               Hủy
             </button>
@@ -398,7 +398,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
                 alert(`Đã tạo thành công hóa đơn cho ${invoiceCount} phòng!`);
                 setIsInvoiceModalOpen(false);
               }}
-              className="px-5 py-2 text-xs font-semibold text-neutral-950 bg-[#61afef] hover:bg-[#61afef]/85 rounded-xl shadow-md shadow-[#61afef]/20 transition cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-neutral-950 bg-[#61afef] hover:bg-[#61afef]/85 rounded-md shadow-md transition cursor-pointer"
             >
               Xác nhận tạo ngay
             </button>
@@ -412,7 +412,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
             tất ghi số.
           </p>
 
-          <div className="p-3.5 rounded-xl bg-[#61afef]/10 border border-[#61afef]/30 text-xs text-[#61afef] space-y-1">
+          <div className="p-3.5 rounded-md bg-[#61afef]/10 border border-[#61afef]/30 text-xs text-[#61afef] space-y-1">
             <div className="flex justify-between">
               <span>Số phòng đủ điều kiện tạo:</span>
               <b className="text-sm">{invoiceCount} phòng</b>
