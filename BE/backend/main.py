@@ -18,6 +18,7 @@ from src.router import (
     House_router,
     Contract_router,
     Invoice_router,
+    Service_router,
 )
 
 load_dotenv()
@@ -53,6 +54,7 @@ app.include_router(Ticket_router.router)
 app.include_router(House_router.router)
 app.include_router(Contract_router.router)
 app.include_router(Invoice_router.router)
+app.include_router(Service_router.router)
 
 
 @app.get("/")
