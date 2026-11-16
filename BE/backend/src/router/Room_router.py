@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from src.config.database import get_session
 from src.models.User import User
 from src.router.auth_router import get_current_user
 from src.services import Room_service
-from src.schema.room import RoomDetailResponse
+from src.schema.room import RoomCreate, RoomDetailResponse, RoomResponse
 
 router = APIRouter(prefix="/api/rooms", tags=["Rooms"])
 
@@ -24,6 +24,24 @@ def landlord_get_rooms(
     if rooms is None:
         raise HTTPException(status_code=403, detail="Không có quyền truy cập danh sách phòng")
     return rooms
+
+@router.get("/room_quota")
+def get_room_quota(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    return Room_service.get_room_quota(session, current_user.id)
+
+@router.post("", response_model=RoomResponse, status_code=status.HTTP_201_CREATED)
+def create_room(
+    payload: RoomCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        return Room_service.add_room(session, payload, current_user.id)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
 @router.get("/{id}", response_model=RoomDetailResponse)
 def get_room_detail(

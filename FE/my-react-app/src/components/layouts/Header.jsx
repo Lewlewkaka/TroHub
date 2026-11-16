@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Menu, ChevronLeft, ChevronRight, Bell, Sun, Moon, CalendarDays } from "lucide-react";
 import { useUser } from "../../context/UserContext";
+import api from "../util/api";
 
 export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
   const { user } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const roleLabel =
     user?.role === "SUPER_ADMIN"
@@ -41,6 +43,16 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
   }, [isDarkMode]);
 
   const [now, setNow] = useState(() => new Date());
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    api
+      .get("/notifications/unread-count")
+      .then((res) => setUnreadCount(res?.count || 0))
+      .catch((err) => console.error("Lỗi tải số thông báo:", err));
+  }, [user?.id, location.pathname]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -120,7 +132,11 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
           className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800"
         >
           <Bell className="h-[18px] w-[18px]" />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#e06c75] dark:bg-white"></span>
+          {unreadCount > 0 && (
+            <span className="absolute right-1 top-0.5 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[#e06c75] px-1 text-[9px] font-bold leading-none text-white">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
         </button>
 
         

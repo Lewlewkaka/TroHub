@@ -243,7 +243,7 @@ export default function AdminUserDetail() {
               onClick={handleToggleLock}
               className={`inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white transition cursor-pointer shadow-xs ${
                 isLocked
-                  ? "bg-[#98c379] hover:bg-[#98c379]/85"
+                  ? "bg-neutral-900 text-white hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
                   : "bg-[#e06c75] hover:bg-[#e06c75]/85"
               }`}
             >

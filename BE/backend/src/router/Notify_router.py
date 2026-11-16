@@ -8,6 +8,7 @@ from src.config.database import get_session
 from src.router.auth_router import get_current_user, require_role
 from src.models.User import User
 from src.services import Notify_service as Notification_service
+from src.services import Reminder_service
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
@@ -26,6 +27,8 @@ def list_notifications(
     current_user: User = Depends(get_current_user),
 ):
     try:
+        if current_user.role == "LANDLORD":
+            Reminder_service.check_subscription_reminder(session, current_user.id)
 
         return Notification_service.get_notifications(session, current_user.id, limit)
     except Exception as e:
@@ -38,6 +41,9 @@ def unread_count(
     current_user: User = Depends(get_current_user),
 ):
     try:
+        if current_user.role == "LANDLORD":
+            Reminder_service.check_subscription_reminder(session, current_user.id)
+
         return {"count": Notification_service.get_unread_count(session, current_user.id)}
     except Exception as e:
         raise HTTPException(500, f"Lỗi: {str(e)}")

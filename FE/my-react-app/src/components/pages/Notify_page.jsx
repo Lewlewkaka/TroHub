@@ -321,7 +321,7 @@ export default function NotificationPage() {
               type="submit"
               form="add-notification-form"
               disabled={sending}
-              className="rounded-md bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85 disabled:opacity-50 cursor-pointer"
+              className="rounded-md bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-neutral-800 disabled:opacity-50 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
             >
               {sending ? "Đang gửi..." : "Đăng thông báo"}
             </button>

@@ -421,7 +421,7 @@ export default function HouseManagePage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-md bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
             >
               {saving
                 ? "Đang lưu..."

@@ -105,7 +105,7 @@ export default function BookingFormFields({
       <button
         type="submit"
         disabled={formLoading}
-        className="w-full py-3.5 px-4 rounded-md font-bold text-neutral-950 bg-[#8296d2] hover:bg-[#8296d2]/85 active:scale-[0.99] shadow-md transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 text-sm uppercase tracking-wider"
+        className="w-full py-3.5 px-4 rounded-md font-bold text-white bg-neutral-900 hover:bg-neutral-800 active:scale-[0.99] shadow-md transition disabled:opacity-50 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer flex items-center justify-center gap-2 text-sm uppercase tracking-wider"
       >
         {formLoading ? (
           <span className="inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

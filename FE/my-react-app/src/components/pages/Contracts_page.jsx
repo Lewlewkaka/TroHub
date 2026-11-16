@@ -397,7 +397,7 @@ export default function ContractsPage() {
             <button
               type="button"
               onClick={handleSaveContract}
-              className="px-5 py-2 text-xs font-semibold text-neutral-950 bg-[#61afef] hover:bg-[#61afef]/85 rounded-md shadow-md transition cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-md transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
             >
               Ký & Lưu Hợp đồng
             </button>
@@ -638,7 +638,7 @@ export default function ContractsPage() {
             onClick={() =>
               alert("Chức năng in hợp đồng sẽ được hoàn thiện sau.")
             }
-            className="inline-flex items-center gap-1.5 rounded bg-[#61afef] px-4 py-2 text-xs font-semibold text-neutral-950 transition hover:bg-[#61afef]/85 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             In hợp đồng

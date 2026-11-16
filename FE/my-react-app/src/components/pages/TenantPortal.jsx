@@ -471,7 +471,7 @@ export default function TenantPortal({ user, onLogout }) {
               onClick={() =>
                 alert("Chức năng in hợp đồng sẽ được hoàn thiện sau.")
               }
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#61afef] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#61afef]/85"
+              className="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
             >
               <Printer className="h-4 w-4" />
               In hợp đồng

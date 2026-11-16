@@ -10,7 +10,7 @@ export default function AdminRoomActions({ room, supportPhone }) {
       <button
         type="button"
         onClick={() => alert("Tin đăng phòng đã được phê duyệt hợp lệ!")}
-        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold text-neutral-950 bg-[#98c379] hover:bg-[#98c379]/85 active:scale-[0.98] transition cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold text-white bg-neutral-900 hover:bg-neutral-800 active:scale-[0.98] transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
       >
         <ShieldCheck className="w-4 h-4" />
         <span>Duyệt tin</span>

@@ -43,7 +43,7 @@ export default function InvoiceDetailModal({
                     onMarkPaid(invoice.id);
                     onClose();
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-neutral-950 bg-[#98c379] hover:bg-[#98c379]/85 rounded-md shadow-md transition cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-md transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
                 >
                   Xác nhận Đã thu tiền
                 </button>

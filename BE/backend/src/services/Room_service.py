@@ -12,6 +12,8 @@ from src.models.RoomImage import RoomImage
 from src.models.Amenity import Amenity
 from src.models.RoomAmenity import RoomAmenity
 from src.models.RoomCategory import RoomCategory
+from src.models.Package import Package
+from src.models.Subcription import Subscription
 
 def _get_role(session: Session, user_id: UUID | None) -> str | None:
     if not user_id:
@@ -57,11 +59,67 @@ def get_rooms(session, house_id=None, landlord_id=None):
 
 
 def add_room(session: Session, room_create: RoomCreate, landlord_id: UUID) -> RoomResponse:
+    house = session.scalar(
+        select(House).where(
+            House.id == room_create.houseId,
+            House.landlord_id == landlord_id,
+        )
+    )
+    if house is None:
+        raise ValueError("Không tìm thấy dãy trọ")
+
+    quota = get_room_quota(session, landlord_id)
+    if not quota["canAdd"]:
+        if quota["maxRooms"] == 0:
+            raise ValueError("Bạn chưa có gói dịch vụ còn hiệu lực")
+        raise ValueError(
+            f'{quota["packageName"]} chỉ cho phép {quota["maxRooms"]} phòng. '
+            f'Bạn đã dùng {quota["usedRooms"]} phòng.'
+        )
+
+    room_name = room_create.name.strip()
+    if not room_name:
+        raise ValueError("Tên phòng không được để trống")
+
     room = Room(**room_create.model_dump(), landlordId=landlord_id)
+    room.name = room_name
     session.add(room)
     session.commit()
     session.refresh(room)
     return RoomResponse.model_validate(room)
+
+
+def get_room_quota(session: Session, landlord_id: UUID) -> dict:
+    subscription = session.scalar(
+        select(Subscription)
+        .where(
+            Subscription.landlordId == landlord_id,
+            Subscription.status == "ACTIVE",
+        )
+        .order_by(Subscription.endDate.desc())
+    )
+
+    used_rooms = session.scalar(
+        select(func.count(Room.id)).where(Room.landlordId == landlord_id)
+    )
+
+    if subscription is None:
+        return {
+            "packageName": None,
+            "maxRooms": 0,
+            "usedRooms": used_rooms,
+            "canAdd": False,
+        }
+
+    package = session.get(Package, subscription.packageId)
+    max_rooms = package.maxRooms if package else 0
+
+    return {
+        "packageName": package.name if package else None,
+        "maxRooms": max_rooms,
+        "usedRooms": used_rooms,
+        "canAdd": used_rooms < max_rooms,
+    }
 
 
 def delete_room(session: Session, room_id: UUID) -> Optional[RoomResponse]:

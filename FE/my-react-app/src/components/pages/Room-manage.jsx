@@ -4,24 +4,52 @@ import { Filter, Loader2 } from "lucide-react";
 import RoomCard from "../ui/Room-card";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
+import Badge from "../ui/Badge";
+import Modal from "../ui/Modal";
 import api from "../util/api";
+
+const EMPTY_ROOM = {
+  name: "",
+  houseId: "",
+  price: "",
+  deposit: "",
+  area: "",
+  capacity: "",
+};
 
 export default function RoomsPage() {
   const navigate = useNavigate();
   const [rooms, setRooms] = useState([]);
+  const [houses, setHouses] = useState([]);
+  const [quota, setQuota] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState(EMPTY_ROOM);
+  const [formError, setFormError] = useState(null);
+  const [saving, setSaving] = useState(false);
+
   useEffect(() => {
-    const fetchRooms = async () => {
+    const fetchData = async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await api.get("/api/rooms/landlord_get_room");
-        const data = Array.isArray(res) ? res : res?.data || res?.rooms || [];
-        setRooms(data);
+        const [roomsRes, housesRes, quotaRes] = await Promise.all([
+          api.get("/api/rooms/landlord_get_room"),
+          api.get("/house/all"),
+          api.get("/api/rooms/room_quota"),
+        ]);
+
+        const roomList = Array.isArray(roomsRes)
+          ? roomsRes
+          : roomsRes?.data || roomsRes?.rooms || [];
+
+        setRooms(roomList);
+        setHouses(Array.isArray(housesRes) ? housesRes : housesRes?.data || []);
+        setQuota(quotaRes);
       } catch (err) {
         console.error("Lỗi tải danh sách phòng:", err);
         setError(err?.message || "Không tải được danh sách phòng");
@@ -29,8 +57,73 @@ export default function RoomsPage() {
         setLoading(false);
       }
     };
-    fetchRooms();
+
+    fetchData();
   }, []);
+
+  const openAddModal = () => {
+    setFormData({ ...EMPTY_ROOM, houseId: houses[0]?.id || "" });
+    setFormError(null);
+    setIsModalOpen(true);
+
+    api
+      .get("/api/rooms/room_quota")
+      .then((data) => setQuota(data))
+      .catch(() => {});
+  };
+
+  const handleCreateRoom = async (e) => {
+    e.preventDefault();
+
+    if (!formData.houseId) {
+      setFormError("Vui lòng chọn dãy trọ!");
+      return;
+    }
+    if (!formData.name.trim()) {
+      setFormError("Vui lòng nhập tên phòng!");
+      return;
+    }
+    if (!formData.price || Number(formData.price) < 0) {
+      setFormError("Vui lòng nhập giá thuê hợp lệ!");
+      return;
+    }
+    if (!formData.deposit || Number(formData.deposit) < 0) {
+      setFormError("Vui lòng nhập tiền cọc hợp lệ!");
+      return;
+    }
+
+    const body = {
+      name: formData.name.trim(),
+      houseId: formData.houseId,
+      price: Number(formData.price),
+      deposit: Number(formData.deposit),
+      area: formData.area ? Number(formData.area) : null,
+      capacity: formData.capacity ? Number(formData.capacity) : null,
+    };
+
+    setSaving(true);
+    setFormError(null);
+    try {
+      const created = await api.post("/api/rooms", body);
+      const house = houses.find((item) => item.id === created.houseId);
+
+      setRooms((prev) => [{ ...created, houseName: house?.name }, ...prev]);
+      setQuota((prev) =>
+        prev
+          ? {
+              ...prev,
+              usedRooms: prev.usedRooms + 1,
+              canAdd: prev.usedRooms + 1 < prev.maxRooms,
+            }
+          : prev,
+      );
+      setIsModalOpen(false);
+    } catch (err) {
+      setFormError(err?.message || "Không thêm được phòng");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const filteredRooms = rooms.filter((room) => {
     const name = (room.name ?? room.room_number ?? "").toLowerCase();
@@ -48,14 +141,29 @@ export default function RoomsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
-            Quản lý phòng
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
+              Quản lý phòng
+            </h1>
+            <Badge
+              variant={!quota ? "neutral" : quota.canAdd ? "info" : "danger"}
+              size="xs"
+            >
+              {quota
+                ? `${quota.usedRooms}/${quota.maxRooms} phòng`
+                : "Đang tải gói"}
+            </Badge>
+          </div>
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Danh sách tất cả các phòng thuộc hệ thống nhà trọ
+            {quota?.packageName ? ` · ${quota.packageName}` : ""}
           </p>
         </div>
-        <AddButton type="phòng" />
+        <AddButton
+          type="phòng"
+          onClick={openAddModal}
+          disabled={quota !== null && !quota.canAdd}
+        />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-neutral-100 dark:border-neutral-800 shadow-sm">
@@ -122,6 +230,169 @@ export default function RoomsPage() {
           ))}
         </div>
       )}
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Thêm phòng mới"
+        description="Chọn dãy trọ và nhập thông tin phòng"
+        maxWidth="max-w-xl"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="rounded-md px-4 py-2 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              form="room-form"
+              disabled={saving || (quota !== null && !quota.canAdd)}
+              className="rounded-md bg-neutral-900 px-5 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
+            >
+              {saving ? "Đang lưu..." : "Tạo phòng"}
+            </button>
+          </>
+        }
+      >
+        <form id="room-form" onSubmit={handleCreateRoom} className="space-y-4">
+          {quota && (
+            <div
+              className={`rounded-md border px-3.5 py-3 text-xs ${
+                quota.canAdd
+                  ? "border-[#61afef]/30 bg-[#61afef]/10 text-[#61afef]"
+                  : "border-[#e06c75]/30 bg-[#e06c75]/10 text-[#e06c75]"
+              }`}
+            >
+              <p className="font-semibold">
+                {quota.packageName || "Chưa có gói dịch vụ"}
+              </p>
+              <p className="mt-0.5">
+                Đã dùng {quota.usedRooms}/{quota.maxRooms} phòng
+              </p>
+              {!quota.canAdd && (
+                <p className="mt-1">
+                  Bạn đã đạt giới hạn phòng của gói. Nâng cấp gói để thêm phòng.
+                </p>
+              )}
+            </div>
+          )}
+
+          {formError && (
+            <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs font-semibold text-[#e06c75]">
+              {formError}
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              Dãy trọ <span className="text-[#e06c75]">*</span>
+            </label>
+            <select
+              required
+              value={formData.houseId}
+              onChange={(e) =>
+                setFormData({ ...formData, houseId: e.target.value })
+              }
+              className="w-full cursor-pointer rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+            >
+              <option value="">Chọn dãy trọ</option>
+              {houses.map((house) => (
+                <option key={house.id} value={house.id}>
+                  {house.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Tên phòng <span className="text-[#e06c75]">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="VD: P.101"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Sức chứa (người)
+              </label>
+              <input
+                type="number"
+                min="1"
+                placeholder="VD: 2"
+                value={formData.capacity}
+                onChange={(e) =>
+                  setFormData({ ...formData, capacity: e.target.value })
+                }
+                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Giá thuê (VNĐ) <span className="text-[#e06c75]">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min="0"
+                placeholder="VD: 3000000"
+                value={formData.price}
+                onChange={(e) =>
+                  setFormData({ ...formData, price: e.target.value })
+                }
+                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Tiền cọc (VNĐ) <span className="text-[#e06c75]">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min="0"
+                placeholder="VD: 3000000"
+                value={formData.deposit}
+                onChange={(e) =>
+                  setFormData({ ...formData, deposit: e.target.value })
+                }
+                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Diện tích (m²)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.1"
+                placeholder="VD: 25"
+                value={formData.area}
+                onChange={(e) =>
+                  setFormData({ ...formData, area: e.target.value })
+                }
+                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+              />
+            </div>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

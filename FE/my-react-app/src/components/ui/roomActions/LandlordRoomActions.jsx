@@ -16,7 +16,7 @@ export default function LandlordRoomActions({
       <button
         type="button"
         onClick={() => alert(`Chỉnh sửa thông tin phòng ${room?.name || ""}`)}
-        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold text-neutral-950 bg-[#61afef] hover:bg-[#61afef]/85 active:scale-[0.98] shadow-sm transition cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold text-white bg-neutral-900 hover:bg-neutral-800 active:scale-[0.98] shadow-sm transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
       >
         <Edit3 className="w-4 h-4" />
         <span>Sửa phòng</span>
