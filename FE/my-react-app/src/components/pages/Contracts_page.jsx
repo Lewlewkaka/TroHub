@@ -17,6 +17,13 @@ import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
 import api from "../util/api";
 
+const todayLocal = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+};
+
 const getStatus = (contract) => {
   if (!contract.isActive) {
     return {
@@ -30,7 +37,15 @@ const getStatus = (contract) => {
     (new Date(contract.endDate).getTime() - Date.now()) / 86400000,
   );
 
-  if (days >= 0 && days <= 30) {
+  if (days < 0) {
+    return {
+      status: "expired",
+      statusText: "Đã hết hạn",
+      statusVariant: "danger",
+    };
+  }
+
+  if (days <= 30) {
     return {
       status: "expiring",
       statusText: `Sắp hết hạn (${days} ngày)`,
@@ -105,7 +120,7 @@ export default function ContractsPage() {
       house: "Ninh Kiều 1",
       tenant: "",
       phone: "",
-      startDate: new Date().toISOString().slice(0, 10),
+      startDate: todayLocal(),
       endDate: "2027-08-31",
       deposit: "2500000",
       monthlyRent: "2500000",
@@ -275,6 +290,7 @@ export default function ContractsPage() {
             <option value="all">Tất cả trạng thái</option>
             <option value="active">Đang hiệu lực</option>
             <option value="expiring">Sắp hết hạn</option>
+            <option value="expired">Đã hết hạn</option>
             <option value="terminated">Đã thanh lý</option>
           </select>
         </div>

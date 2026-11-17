@@ -39,6 +39,13 @@ async function request(endpoint, options = {}) {
     const data = await response.json();
 
     if (!response.ok) {
+      if (response.status === 401) {
+        localStorage.removeItem("trohub_user");
+        if (window.location.pathname !== "/login") {
+          window.location.assign("/login");
+        }
+      }
+
       const detail = data?.detail;
       let errorMessage;
       if (Array.isArray(detail)) {

@@ -150,15 +150,26 @@ def get_recipients(session: Session, sender: User) -> dict:
 
 
 def send_notifications(session: Session, sender: User, receiver_ids: list[UUID], title: str, content: str, type: str = "ANNOUNCEMENT",) -> dict:
-    if not receiver_ids:
+    unique_ids = list(dict.fromkeys(receiver_ids))
+    if not unique_ids:
         raise ValueError("Danh sách người nhận trống")
 
     receivers = session.scalars(
-        select(User).where(User.id.in_(receiver_ids))
+        select(User).where(User.id.in_(unique_ids))
     ).all()
 
-    if len(receivers) != len(receiver_ids):
+    if len(receivers) != len(unique_ids):
         raise ValueError("Có người nhận không tồn tại")
+
+    allowed_ids = None
+    if sender.role == "SUPER_ADMIN":
+        allowed_ids = None
+    elif sender.role == "LANDLORD":
+        allowed_ids = {
+            recipient["id"] for recipient in get_recipients(session, sender)["recipients"]
+        }
+    else:
+        raise PermissionError("Bạn không có quyền gửi thông báo")
 
     for r in receivers:
         if sender.role == "SUPER_ADMIN":
@@ -167,10 +178,10 @@ def send_notifications(session: Session, sender: User, receiver_ids: list[UUID],
         elif sender.role == "LANDLORD":
             if r.role != "TENANT":
                 raise PermissionError("Landlord chỉ gửi tenant")
-        else:
-            raise PermissionError("Bạn không có quyền gửi thông báo")
+            if str(r.id) not in allowed_ids:
+                raise PermissionError("Chỉ được gửi cho tenant thuộc nhà của bạn")
 
-    for rid in receiver_ids:
+    for rid in unique_ids:
         session.add(Notification(
             title=title.strip(),
             content=content.strip(),
@@ -183,6 +194,6 @@ def send_notifications(session: Session, sender: User, receiver_ids: list[UUID],
 
     return {
         "success": True,
-        "message": f"Đã gửi cho {len(receiver_ids)} người",
-        "count": len(receiver_ids),
+        "message": f"Đã gửi cho {len(unique_ids)} người",
+        "count": len(unique_ids),
     }

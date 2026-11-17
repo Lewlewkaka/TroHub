@@ -5,11 +5,6 @@ import UserInformation from "../ui/UserInfo";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
 
-const TABS = [
-  { id: "all", label: "Tất cả" },
-  { id: "pending", label: "Đang chờ duyệt" },
-];
-
 const mapUser = (item) => ({
   id: item.id,
   name: item.name,
@@ -31,7 +26,6 @@ export default function UserList() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [activeTab, setActiveTab] = useState("all");
 
   useEffect(() => {
     const fetchTenants = async () => {
@@ -59,9 +53,6 @@ export default function UserList() {
   }, []);
 
   const filteredUsers = users.filter((user) => {
-    const matchesTab =
-      activeTab === "all" || user.status === "pending";
-
     const matchesSearch =
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (user.phone && user.phone.includes(searchTerm)) ||
@@ -73,12 +64,11 @@ export default function UserList() {
       (statusFilter === "paid" && isPaid) ||
       (statusFilter === "unpaid" && !isPaid);
 
-    return matchesTab && matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus;
   });
 
   const totalPaid = users.filter((u) => u.thanh_toan === "yes" || u.thanh_toan === true).length;
   const totalUnpaid = users.length - totalPaid;
-  const totalPending = users.filter((u) => u.status === "pending").length;
 
   return (
     <div className="space-y-6">
@@ -137,35 +127,6 @@ export default function UserList() {
       
       <div className="flex flex-col gap-3 rounded-md bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          
-          <div className="inline-flex w-fit items-center gap-1 rounded-md bg-slate-100/80 p-1 dark:bg-neutral-800/60 border border-slate-200/60 dark:border-neutral-800">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 cursor-pointer ${
-                  activeTab === tab.id
-                    ? "bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
-                    : "text-slate-600 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200"
-                }`}
-              >
-                {tab.label}
-                {tab.id === "pending" && totalPending > 0 && (
-                  <span
-                    className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                      activeTab === tab.id
-                        ? "bg-[#e5c07b]/10 text-[#e5c07b]"
-                        : "bg-slate-200 text-slate-600 dark:bg-neutral-700 dark:text-neutral-300"
-                    }`}
-                  >
-                    {totalPending}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <SearchBar
               className="relative w-full sm:w-72"

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional
 from uuid import UUID
 from sqlalchemy import select, func
@@ -95,6 +96,7 @@ def get_room_quota(session: Session, landlord_id: UUID) -> dict:
         .where(
             Subscription.landlordId == landlord_id,
             Subscription.status == "ACTIVE",
+            Subscription.endDate >= datetime.utcnow(),
         )
         .order_by(Subscription.endDate.desc())
     )

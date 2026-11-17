@@ -176,7 +176,7 @@ def update_ticket(
     else:
         allowed = set()
         if is_creator:
-            allowed.update({"title", "description", "roomId", "status"})
+            allowed.update({"title", "description"})
         if is_landlord:
             allowed.update({"description", "status", "assignedTo"})
         if not (is_creator or is_landlord):

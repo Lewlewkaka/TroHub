@@ -184,11 +184,20 @@ const buildVietQrUrl = (invoice) => {
   return `https://img.vietqr.io/image/${bankConfig.bankId}-${bankConfig.accountNo}-compact2.png?amount=${invoice.totalAmount}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(bankConfig.accountName)}`;
 };
 
+const todayLocal = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+};
+
 export default function InvoicesPage() {
   const [rawInvoices, setRawInvoices] = useState(MOCK_INVOICES);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [selectedMonth, setSelectedMonth] = useState("2026-08");
+  const [selectedMonth, setSelectedMonth] = useState(
+    todayLocal().slice(0, 7),
+  );
 
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -248,11 +257,13 @@ export default function InvoicesPage() {
             statusText: STATUS_CONFIG.PAID.text,
             statusVariant: STATUS_CONFIG.PAID.variant,
             paidAmount: prev.totalAmount,
-            paidDate: new Date().toISOString().slice(0, 10),
+            paidDate: todayLocal(),
           }
         : prev,
     );
   };
+
+  const monthInvoices = invoices.filter((inv) => inv.month === selectedMonth);
 
   const filteredInvoices = invoices.filter((inv) => {
     const matchesSearch =
@@ -266,11 +277,11 @@ export default function InvoicesPage() {
     return matchesSearch && matchesStatus && matchesMonth;
   });
 
-  const totalExpected = filteredInvoices.reduce(
+  const totalExpected = monthInvoices.reduce(
     (acc, curr) => acc + curr.totalAmount,
     0,
   );
-  const totalCollected = filteredInvoices.reduce(
+  const totalCollected = monthInvoices.reduce(
     (acc, curr) => acc + curr.paidAmount,
     0,
   );
