@@ -89,7 +89,7 @@ export default function NewLandlordsTable() {
 
   if (loading) {
     return (
-      <div className="p-6 text-center text-xs text-gray-400">
+      <div className="p-6 text-center text-xs text-gray-600 dark:text-gray-400">
         Đang tải danh sách chờ duyệt...
       </div>
     );
@@ -109,7 +109,7 @@ export default function NewLandlordsTable() {
                 {landlords.length} chờ duyệt
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+            <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-500">
               Chủ trọ chờ xác minh hồ sơ
             </p>
           </div>
@@ -138,7 +138,7 @@ export default function NewLandlordsTable() {
                   <h4 className="truncate text-sm font-bold text-gray-900 dark:text-white">
                     {landlord.name}
                   </h4>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-gray-600 dark:text-gray-400">
                     <span className="inline-flex items-center gap-1">
                       <Mail className="h-3 w-3" />
                       <span className="max-w-[140px] truncate">{landlord.email}</span>
@@ -174,7 +174,7 @@ export default function NewLandlordsTable() {
           ))}
 
           {landlords.length === 0 && (
-            <div className="py-8 text-center text-xs text-gray-400 dark:text-gray-500">
+            <div className="py-8 text-center text-xs text-gray-600 dark:text-gray-500">
               Không có landlord nào chờ duyệt
             </div>
           )}
@@ -182,7 +182,7 @@ export default function NewLandlordsTable() {
       </div>
 
       
-      <div className="mt-4 flex items-center justify-between border-t border-gray-50 pt-3 text-xs text-gray-500 dark:border-neutral-800 dark:text-gray-400">
+      <div className="mt-4 flex items-center justify-between border-t border-gray-50 pt-3 text-xs text-gray-600 dark:border-neutral-800 dark:text-gray-400">
         <span>
           Hiển thị <b>{landlords.length}</b> yêu cầu
         </span>

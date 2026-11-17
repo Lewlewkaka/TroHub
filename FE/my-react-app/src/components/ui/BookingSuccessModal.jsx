@@ -40,7 +40,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
           type="button"
           onClick={onClose}
           aria-label="Đóng"
-          className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-neutral-600 dark:text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
         >
           <X className="h-4 w-4" />
         </button>
@@ -56,7 +56,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
           Bạn đã đặt phòng thành công!
         </h2>
 
-        <p className="mt-2 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+        <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
           Yêu cầu đặt{" "}
           <span className="font-semibold text-neutral-800 dark:text-neutral-200">
             {roomName || "phòng này"}
@@ -67,7 +67,7 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
 
         {priceDisplay && (
           <div className="mt-4 rounded-md border border-[#98c379]/30 bg-[#98c379]/10 px-4 py-3 text-sm">
-            <span className="text-neutral-500 dark:text-neutral-400">
+            <span className="text-neutral-600 dark:text-neutral-400">
               Giá thuê:{" "}
             </span>
             <span className="font-bold text-[#98c379]">

@@ -190,7 +190,7 @@ export default function SettingsSystem() {
 
   if (loading) {
     return (
-      <div className="flex justify-center p-12 text-sm text-gray-400">
+      <div className="flex justify-center p-12 text-sm text-gray-600 dark:text-gray-400">
         Đang tải cấu hình...
       </div>
     );
@@ -203,7 +203,7 @@ export default function SettingsSystem() {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
           Cài đặt Hệ thống
         </h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
           Cấu hình thông tin nền tảng, tài khoản nhận thanh toán và phân quyền
           quản trị
         </p>
@@ -229,7 +229,7 @@ export default function SettingsSystem() {
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
               Thông tin nền tảng TroHub
             </h3>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-600 dark:text-gray-400">
               Các thông tin này hiển thị cho landlord và tenant khi truy cập hệ
               thống
             </p>
@@ -360,7 +360,7 @@ export default function SettingsSystem() {
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
               Tài khoản nhận tiền mua gói (VietQR)
             </h3>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-600 dark:text-gray-400">
               Landlord chuyển vào STK này khi mua gói. Hệ thống sinh VietQR tự
               động.
             </p>
@@ -462,7 +462,7 @@ export default function SettingsSystem() {
               <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                 Phân quyền quản trị
               </h3>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-600 dark:text-gray-400">
                 Quản lý tài khoản admin và nhân viên
               </p>
             </div>
@@ -500,7 +500,7 @@ export default function SettingsSystem() {
                       {acc.role !== "admin" && (
                         <button
                           onClick={() => handleDeleteAccount(acc.id)}
-                          className="p-1.5 text-gray-400 hover:text-[#e06c75]/80"
+                          className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#e06c75]/80"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

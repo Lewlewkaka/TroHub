@@ -16,7 +16,7 @@ export default function PendingLandlordRow({ landlord, onApprove, onReject }) {
           <h3 className="truncate text-sm font-bold text-gray-900 dark:text-white">
             {landlord.name}
           </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 dark:text-gray-400">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-600 dark:text-gray-400">
             <span className="inline-flex items-center gap-1">
               <Mail className="h-3 w-3" />
               <span className="max-w-[180px] truncate">{landlord.email}</span>

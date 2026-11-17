@@ -18,7 +18,7 @@ export default function MeterPageHeader({
             Tháng {billingMonth}
           </Badge>
         </div>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
           Chốt chỉ số định kỳ hàng tháng, hỗ trợ nhập nhanh và tự động tính tiền
         </p>
       </div>

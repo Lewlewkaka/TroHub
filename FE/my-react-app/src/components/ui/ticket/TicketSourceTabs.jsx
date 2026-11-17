@@ -17,7 +17,7 @@ export default function TicketSourceTabs({
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
               isActive
                 ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
-                : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+                : "text-slate-600 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
             <Icon className="w-3.5 h-3.5" />

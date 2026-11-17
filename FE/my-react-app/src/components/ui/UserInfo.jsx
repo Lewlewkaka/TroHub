@@ -41,7 +41,7 @@ export default function UserInformation({ user, actionButton, onClick }) {
               <span className="font-bold text-slate-900 dark:text-white text-base block leading-tight">
                 {user.name}
               </span>
-              <span className="text-xs text-slate-500 dark:text-neutral-400">
+              <span className="text-xs text-slate-600 dark:text-neutral-400">
                 {roleLabel}
               </span>
             </div>
@@ -58,22 +58,22 @@ export default function UserInformation({ user, actionButton, onClick }) {
         
         <div className="space-y-2 text-xs text-slate-600 dark:text-neutral-400">
           <div className="flex items-center gap-2">
-            <DoorClosed className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-500" />
+            <DoorClosed className="w-3.5 h-3.5 text-slate-600 dark:text-neutral-500" />
             <span>
               Phòng/Cơ sở: <b className="text-slate-800 dark:text-neutral-200">{user.room_number || "Chưa cập nhật"}</b>
-              {user.loaiphong && <span className="ml-1.5 text-slate-400 dark:text-neutral-500 font-normal">({user.loaiphong})</span>}
+              {user.loaiphong && <span className="ml-1.5 text-slate-600 dark:text-neutral-500 font-normal">({user.loaiphong})</span>}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <Phone className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-500" />
+            <Phone className="w-3.5 h-3.5 text-slate-600 dark:text-neutral-500" />
             <span className="font-mono text-slate-700 dark:text-neutral-300">
               {user.phone || "Chưa cập nhật"}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-500" />
+            <Calendar className="w-3.5 h-3.5 text-slate-600 dark:text-neutral-500" />
             <span>Ngày tham gia: <b className="text-slate-700 dark:text-neutral-300">{user.date_in}</b></span>
           </div>
         </div>

@@ -10,7 +10,7 @@ export default function ProfilePropertiesTab({ houses }) {
           <h3 className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
             Danh sách chi nhánh dãy trọ ({houses.length})
           </h3>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-neutral-600 dark:text-neutral-500">
             Toàn bộ các cơ sở nhà trọ đang quản lý trên hệ thống
           </p>
         </div>
@@ -24,7 +24,7 @@ export default function ProfilePropertiesTab({ houses }) {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {houses.length === 0 ? (
-          <div className="col-span-full rounded-md border border-neutral-200/80 bg-white p-8 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+          <div className="col-span-full rounded-md border border-neutral-200/80 bg-white p-8 text-center text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
             Chưa có dãy trọ nào.
           </div>
         ) : (
@@ -38,14 +38,14 @@ export default function ProfilePropertiesTab({ houses }) {
                   <h4 className="line-clamp-1 text-sm font-bold text-neutral-950 sm:text-base dark:text-white">
                     {prop.name}
                   </h4>
-                  <p className="mt-1 flex items-start gap-1 text-xs text-neutral-500 line-clamp-2 dark:text-neutral-400">
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400" />{" "}
+                  <p className="mt-1 flex items-start gap-1 text-xs text-neutral-600 line-clamp-2 dark:text-neutral-400">
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-600 dark:text-neutral-400" />{" "}
                     {prop.address}
                   </p>
                 </div>
                 <div className="space-y-2 border-t border-neutral-100 pt-2 dark:border-neutral-800">
                   <div className="flex justify-between text-xs">
-                    <span className="text-neutral-500">Số lượng phòng:</span>
+                    <span className="text-neutral-600 dark:text-neutral-500">Số lượng phòng:</span>
                     <span className="font-bold text-neutral-900 dark:text-white">
                       {prop.roomCount || 0} phòng
                     </span>

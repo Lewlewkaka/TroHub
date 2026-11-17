@@ -96,7 +96,7 @@ export default function RevenueChart({
         <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
           Doanh thu & Chi phí
         </h2>
-        <p className="text-center py-10 text-gray-400 dark:text-gray-500 text-sm">
+        <p className="text-center py-10 text-gray-600 dark:text-gray-500 text-sm">
           Chưa có dữ liệu doanh thu
         </p>
       </div>
@@ -116,7 +116,7 @@ export default function RevenueChart({
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
             Doanh thu & Chi phí
           </h2>
-          <p className="text-xs text-gray-400 dark:text-gray-500">
+          <p className="text-xs text-gray-600 dark:text-gray-500">
             Tổng quan tình hình thu chi các tháng
           </p>
         </div>
@@ -168,7 +168,7 @@ export default function RevenueChart({
               </div>
 
               
-              <span className="mt-3 text-xs text-gray-400 dark:text-gray-500 group-hover:text-gray-900 dark:group-hover:text-gray-200 font-medium">
+              <span className="mt-3 text-xs text-gray-600 dark:text-gray-500 group-hover:text-gray-900 dark:group-hover:text-gray-200 font-medium">
                 {item.month}
               </span>
             </div>

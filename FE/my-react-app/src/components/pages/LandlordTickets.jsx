@@ -26,27 +26,25 @@ const TABS = [
     id: "OPEN",
     label: "Chờ tiếp nhận",
     icon: AlertCircle,
-    iconCls:
-      "text-[#e5c07b]",
+    iconCls: "text-[#9a6700] dark:text-[#e5c07b]",
   },
   {
     id: "IN_PROGRESS",
     label: "Đang xử lý",
     icon: Clock,
-    iconCls: "text-[#61afef]",
+    iconCls: "text-[#2b6cb0] dark:text-[#61afef]",
   },
   {
     id: "RESOLVED",
     label: "Đã giải quyết",
     icon: CheckCircle2,
-    iconCls:
-      "text-[#98c379]",
+    iconCls: "text-[#2f7d32] dark:text-[#98c379]",
   },
   {
     id: "CLOSED",
     label: "Đã đóng",
     icon: XCircle,
-    iconCls: "text-neutral-500 dark:text-neutral-400",
+    iconCls: "text-slate-500 dark:text-neutral-400",
   },
 ];
 
@@ -400,11 +398,11 @@ export default function LandlordTickets() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Yêu cầu hỗ trợ
             </h1>
-            <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
+            <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2b6cb0] border border-[#61afef]/30 dark:text-[#61afef]">
               {tickets.length} yêu cầu
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Tiếp nhận và xử lý sự cố, phản hồi từ người thuê trong dãy trọ của bạn
           </p>
         </div>

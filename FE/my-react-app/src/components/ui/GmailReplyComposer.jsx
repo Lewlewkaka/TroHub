@@ -61,7 +61,7 @@ export default function GmailReplyComposer({
               ...
             </button>
             {showTrimmed && (
-              <div className="mt-2 pl-3 border-l-2 border-neutral-300 text-xs text-neutral-500 italic">
+              <div className="mt-2 pl-3 border-l-2 border-neutral-300 text-xs text-neutral-600 dark:text-neutral-500 italic">
                 Trích dẫn nội dung yêu cầu gốc từ người gửi...
               </div>
             )}

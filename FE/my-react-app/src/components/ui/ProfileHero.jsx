@@ -85,17 +85,17 @@ export default function ProfileHero({
               )}
 
               
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 pt-1">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 pt-1">
                 {email && (
                   <span className="flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-400" />
+                    <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-600 dark:text-neutral-400" />
                     {email}
                   </span>
                 )}
                 {email && phone && <span>•</span>}
                 {phone && (
                   <span className="flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-400" />
+                    <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-600 dark:text-neutral-400" />
                     {phone}
                   </span>
                 )}
@@ -103,7 +103,7 @@ export default function ProfileHero({
                   <>
                     <span>•</span>
                     <span className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-400 shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-600 dark:text-neutral-400 shrink-0" />
                       <span className="line-clamp-1 max-w-[200px] sm:max-w-md">{address}</span>
                     </span>
                   </>

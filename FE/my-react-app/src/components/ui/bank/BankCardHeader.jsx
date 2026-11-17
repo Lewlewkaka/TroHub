@@ -12,7 +12,7 @@ export default function BankCardHeader({ onOpenQr }) {
           <h3 className="text-base font-bold text-neutral-950 dark:text-white">
             Thông tin thanh toán ngân hàng
           </h3>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs text-neutral-600 dark:text-neutral-400">
             Tài khoản nhận tiền phòng & thanh toán hóa đơn
           </p>
         </div>

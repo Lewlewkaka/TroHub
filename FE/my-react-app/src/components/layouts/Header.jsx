@@ -86,7 +86,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
           onClick={() => {
             if (setIsMobileOpen) setIsMobileOpen((prev) => !prev);
           }}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800 lg:hidden"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800 lg:hidden"
         >
           <Menu className="h-[18px] w-[18px]" />
         </button>
@@ -108,7 +108,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
         <div className="hidden items-center gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-3 h-8 text-xs font-medium text-slate-600 sm:flex dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-slate-300">
           <CalendarDays
             aria-hidden="true"
-            className="h-4 w-4 shrink-0 text-slate-400 dark:text-neutral-400"
+            className="h-4 w-4 shrink-0 text-slate-600 dark:text-neutral-400"
           />
           <time
             dateTime={now.toISOString()}
@@ -116,7 +116,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
             aria-label={`Hôm nay là ${dateText}, ${timeText}`}
           >
             <span className="capitalize">{dateText}</span>
-            <span aria-hidden="true" className="mx-1.5 text-slate-300 dark:text-neutral-600">
+            <span aria-hidden="true" className="mx-1.5 text-slate-600 dark:text-neutral-600">
               •
             </span>
             {timeText}
@@ -129,7 +129,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
         <button
           type="button"
           onClick={() => navigate(route)}
-          className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800"
+          className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800"
         >
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
@@ -143,7 +143,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
         <button
           type="button"
           onClick={toggleDarkMode}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-neutral-800"
         >
           {isDarkMode ? (
             <Sun className="h-[18px] w-[18px]" />
@@ -178,7 +178,7 @@ export default function Header({ isExpanded, setIsExpanded, setIsMobileOpen }) {
             <span className="max-w-[120px] truncate text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {user?.name || "Người dùng"}
             </span>
-            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400">
               {roleLabel}
             </span>
           </div>

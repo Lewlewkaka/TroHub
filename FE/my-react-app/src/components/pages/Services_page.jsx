@@ -167,7 +167,7 @@ export default function ServicesPage() {
               {services.length} dịch vụ
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
             Mỗi dãy trọ có bảng giá riêng. Đơn giá được chốt tại thời điểm tạo
             hóa đơn.
           </p>
@@ -194,7 +194,7 @@ export default function ServicesPage() {
         />
 
         <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-gray-400" />
+          <Building2 className="h-4 w-4 text-gray-600 dark:text-gray-400" />
           <select
             value={selectedHouse}
             onChange={(e) => setSelectedHouse(e.target.value)}
@@ -211,11 +211,11 @@ export default function ServicesPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-md border border-gray-100 bg-white p-10 text-center text-sm text-gray-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+        <div className="rounded-md border border-gray-100 bg-white p-10 text-center text-sm text-gray-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
           Đang tải danh sách dịch vụ...
         </div>
       ) : filteredServices.length === 0 ? (
-        <div className="rounded-md border border-gray-100 bg-white p-10 text-center text-sm text-gray-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+        <div className="rounded-md border border-gray-100 bg-white p-10 text-center text-sm text-gray-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
           Chưa có dịch vụ nào. Nhấn "Thêm dịch vụ mới" để tạo bảng giá cho dãy
           trọ.
         </div>

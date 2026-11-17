@@ -179,7 +179,7 @@ export default function PackagesPage() {
               {services.length} gói
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-slate-600 dark:text-neutral-400">
             Các gói SaaS mà chủ trọ có thể đăng ký để sử dụng phần mềm quản lý
             nhà trọ
           </p>

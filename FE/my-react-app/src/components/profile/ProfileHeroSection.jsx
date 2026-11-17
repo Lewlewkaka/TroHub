@@ -82,7 +82,7 @@ export default function ProfileHeroSection({
       metrics={
         <>
           <div className="rounded-md border border-neutral-100 bg-neutral-50 p-3.5 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-800/60">
-            <span className="block text-[11px] font-medium text-neutral-500 sm:text-xs dark:text-neutral-400">
+            <span className="block text-[11px] font-medium text-neutral-600 sm:text-xs dark:text-neutral-400">
               {isLandlord ? "Cơ sở quản lý" : "Phòng đang ở"}
             </span>
             <span className="block truncate text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
@@ -92,7 +92,7 @@ export default function ProfileHeroSection({
 
           {isLandlord ? (
             <div className="rounded-md border border-neutral-100 bg-neutral-50 p-3.5 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-800/60">
-              <span className="block text-[11px] font-medium text-neutral-500 sm:text-xs dark:text-neutral-400">
+              <span className="block text-[11px] font-medium text-neutral-600 sm:text-xs dark:text-neutral-400">
                 Tổng số phòng
               </span>
               <span className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
@@ -101,7 +101,7 @@ export default function ProfileHeroSection({
             </div>
           ) : (
             <div className="rounded-md border border-neutral-100 bg-neutral-50 p-3.5 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-800/60">
-              <span className="block text-[11px] font-medium text-neutral-500 sm:text-xs dark:text-neutral-400">
+              <span className="block text-[11px] font-medium text-neutral-600 sm:text-xs dark:text-neutral-400">
                 Tiền phòng tháng này
               </span>
               <span
@@ -117,7 +117,7 @@ export default function ProfileHeroSection({
           )}
 
           <div className="rounded-md border border-neutral-100 bg-neutral-50 p-3.5 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-800/60">
-            <span className="block text-[11px] font-medium text-neutral-500 sm:text-xs dark:text-neutral-400">
+            <span className="block text-[11px] font-medium text-neutral-600 sm:text-xs dark:text-neutral-400">
               {isLandlord ? "Thời hạn gói SaaS" : "Hợp đồng thuê"}
             </span>
             <span className="text-base font-bold text-neutral-900 sm:text-lg dark:text-neutral-100">
@@ -130,7 +130,7 @@ export default function ProfileHeroSection({
           </div>
 
           <div className="rounded-md border border-neutral-100 bg-neutral-50 p-3.5 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-800/60">
-            <span className="block text-[11px] font-medium text-neutral-500 sm:text-xs dark:text-neutral-400">
+            <span className="block text-[11px] font-medium text-neutral-600 sm:text-xs dark:text-neutral-400">
               Vai trò
             </span>
             <span className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">

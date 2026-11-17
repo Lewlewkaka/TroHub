@@ -22,7 +22,7 @@ export default function AnnouncementCard({ item }) {
       </div>
       
       {footer && (
-        <div className="mt-4 flex justify-between border-t border-neutral-100 pt-3 text-xs text-neutral-300 dark:border-neutral-800 dark:text-neutral-300">
+        <div className="mt-4 flex justify-between border-t border-neutral-100 pt-3 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">
           <span>{footer.senderName || "Hệ thống"}</span>
           <span>{footer.createdAt}</span>
         </div>

@@ -31,25 +31,25 @@ export default function ProfilePersonalTab({
           </h3>
           <div className="space-y-3 text-xs sm:text-sm">
             <div className="flex items-center justify-between border-b border-neutral-100 py-1.5 dark:border-neutral-800">
-              <span className="text-neutral-500">Mã người dùng:</span>
+              <span className="text-neutral-600 dark:text-neutral-500">Mã người dùng:</span>
               <span className="font-mono font-bold text-neutral-800 dark:text-neutral-200">
                 UID-{user.id?.slice(0, 8) || "—"}
               </span>
             </div>
             <div className="flex items-center justify-between border-b border-neutral-100 py-1.5 dark:border-neutral-800">
-              <span className="text-neutral-500">Loại tài khoản:</span>
+              <span className="text-neutral-600 dark:text-neutral-500">Loại tài khoản:</span>
               <b className="text-neutral-800 dark:text-neutral-200">
                 {user.role || "TENANT"}
               </b>
             </div>
             <div className="flex items-center justify-between border-b border-neutral-100 py-1.5 dark:border-neutral-800">
-              <span className="text-neutral-500">Tình trạng CCCD:</span>
+              <span className="text-neutral-600 dark:text-neutral-500">Tình trạng CCCD:</span>
               <span className="font-semibold text-[#98c379]">
                 {user.cccd ? "Đã xác minh" : "Chưa xác minh"}
               </span>
             </div>
             <div className="flex items-center justify-between py-1.5">
-              <span className="text-neutral-500">Ngày tham gia:</span>
+              <span className="text-neutral-600 dark:text-neutral-500">Ngày tham gia:</span>
               <span className="font-medium text-neutral-800 dark:text-neutral-200">
                 {fmtDate(user.createdAt)}
               </span>
@@ -69,7 +69,7 @@ export default function ProfilePersonalTab({
             <h3 className="text-base font-bold text-neutral-950 dark:text-white">
               Thông tin thanh toán ngân hàng
             </h3>
-            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
               Chưa cập nhật thông tin ngân hàng.
             </p>
           </div>

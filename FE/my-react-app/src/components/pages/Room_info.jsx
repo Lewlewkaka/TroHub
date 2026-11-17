@@ -121,7 +121,7 @@ export default function Room_Info({ user }) {
     return (
       <div className="flex flex-col items-center justify-center p-20">
         <Loader2 className="w-8 h-8 text-[#61afef] animate-spin mb-3" />
-        <p className="text-sm text-neutral-500">Đang tải thông tin phòng...</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-500">Đang tải thông tin phòng...</p>
       </div>
     );
   }
@@ -132,7 +132,7 @@ export default function Room_Info({ user }) {
         <h2 className="text-xl text-[#e06c75] mb-2 font-bold">
           Không tìm thấy phòng!
         </h2>
-        <p className="text-neutral-500 mb-4">{error}</p>
+        <p className="text-neutral-600 dark:text-neutral-500 mb-4">{error}</p>
         <button
           onClick={() => navigate("/rooms")}
           className="text-[#61afef] underline cursor-pointer"

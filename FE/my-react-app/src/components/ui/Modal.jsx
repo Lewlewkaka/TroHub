@@ -76,7 +76,7 @@ export default function Modal({
                 </h3>
               )}
               {description && (
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
                   {description}
                 </p>
               )}
@@ -85,7 +85,7 @@ export default function Modal({
               <button
                 type="button"
                 onClick={() => onCloseRef.current?.()}
-                className="flex h-9 w-9 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition cursor-pointer"
                 aria-label="Đóng"
               >
                 <X className="w-5 h-5" />

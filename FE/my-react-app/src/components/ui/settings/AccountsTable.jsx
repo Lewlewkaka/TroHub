@@ -14,7 +14,7 @@ export default function AccountsTable({
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">
             Quản lý Phân quyền & Nhân sự
           </h3>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-600 dark:text-gray-400">
             Thêm tài khoản quản lý chi nhánh hoặc nhân viên bảo vệ trông coi nhà
             trọ
           </p>
@@ -25,7 +25,7 @@ export default function AccountsTable({
       <div className="rounded-md border border-gray-100 dark:border-neutral-800 overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-800/50 text-gray-400 font-semibold uppercase text-[11px]">
+            <tr className="border-b border-gray-100 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-800/50 text-gray-600 dark:text-gray-400 font-semibold uppercase text-[11px]">
               <th className="py-3 px-4">Họ tên</th>
               <th className="py-3 px-3">Email đăng nhập</th>
               <th className="py-3 px-3">Vai trò</th>
@@ -61,7 +61,7 @@ export default function AccountsTable({
                     <button
                       type="button"
                       onClick={() => onDeleteAccount(acc.id)}
-                      className="p-1.5 text-gray-400 hover:text-[#e06c75]/80 hover:bg-[#e06c75]/20 dark:hover:bg-neutral-800 rounded-md transition"
+                      className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#e06c75]/80 hover:bg-[#e06c75]/20 dark:hover:bg-neutral-800 rounded-md transition"
                       title="Xóa tài khoản"
                     >
                       <Trash2 className="w-4 h-4" />

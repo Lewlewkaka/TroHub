@@ -288,7 +288,7 @@ export default function InvoicesPage() {
               Tháng {selectedMonth}
             </Badge>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Theo dõi tình hình thu tiền phòng, điện nước và tự động tạo mã VietQR
             thanh toán
           </p>
@@ -321,7 +321,7 @@ export default function InvoicesPage() {
         />
 
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}

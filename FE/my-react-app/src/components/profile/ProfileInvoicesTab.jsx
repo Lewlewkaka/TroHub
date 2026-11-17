@@ -8,20 +8,20 @@ export default function ProfileInvoicesTab({ invoices }) {
         <h3 className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
           Lịch sử hóa đơn phòng ({invoices.length})
         </h3>
-        <p className="text-xs text-neutral-500 sm:text-sm dark:text-neutral-400">
+        <p className="text-xs text-neutral-600 sm:text-sm dark:text-neutral-400">
           Theo dõi tiền phòng và tình trạng đóng tiền qua các tháng
         </p>
       </div>
 
       {invoices.length === 0 ? (
-        <div className="p-8 text-center text-xs text-neutral-500 sm:text-sm">
+        <div className="p-8 text-center text-xs text-neutral-600 dark:text-neutral-500 sm:text-sm">
           Chưa có hóa đơn nào được tạo cho phòng của bạn.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 text-[11px] uppercase tracking-wider text-neutral-500 dark:border-neutral-700">
+              <tr className="border-b border-neutral-200 text-[11px] uppercase tracking-wider text-neutral-600 dark:text-neutral-500 dark:border-neutral-700">
                 <th className="px-4 py-3">Mã hóa đơn</th>
                 <th className="px-4 py-3">Kỳ hóa đơn</th>
                 <th className="px-4 py-3">Tổng tiền</th>

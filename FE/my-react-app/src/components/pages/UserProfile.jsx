@@ -190,7 +190,7 @@ export default function UserProfile() {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center p-20">
         <Loader2 className="mb-3 h-8 w-8 animate-spin text-[#61afef]" />
-        <p className="text-sm text-neutral-500">Đang tải hồ sơ...</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-500">Đang tải hồ sơ...</p>
       </div>
     );
   }

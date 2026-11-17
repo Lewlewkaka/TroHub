@@ -16,27 +16,27 @@ export default function TicketStatusTabs({
             key={tab.id}
             type="button"
             onClick={() => onStatusChange(tab.id)}
-            className={`flex items-center gap-3 rounded-md border p-3.5 text-left transition-all cursor-pointer ${
+            className={`flex items-center gap-2.5 rounded-md border p-3 text-left transition-all cursor-pointer ${
               isActive
                 ? "border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 shadow-sm"
                 : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/80"
             }`}
           >
             <Icon
-              className={`h-6 w-6 shrink-0 ${tab.iconCls}`}
+              className={`h-5 w-5 shrink-0 ${tab.iconCls}`}
               strokeWidth={1.6}
             />
             <div className="min-w-0">
               <p
                 className={`text-xs font-semibold ${
                   isActive
-                    ? "text-[#61afef]"
-                    : "text-slate-500 dark:text-neutral-400"
+                    ? "text-[#2b6cb0] dark:text-[#61afef]"
+                    : "text-slate-600 dark:text-neutral-400"
                 }`}
               >
                 {tab.label}
               </p>
-              <p className="text-lg font-bold text-slate-900 dark:text-white">
+              <p className="text-base font-bold text-slate-900 dark:text-white">
                 {count}
               </p>
             </div>

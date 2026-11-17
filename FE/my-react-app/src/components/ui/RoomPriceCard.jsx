@@ -10,21 +10,21 @@ export default function RoomPriceCard({
 }) {
   return (
     <div className="w-full lg:w-80 shrink-0 rounded-md border border-[#e5c07b]/80 dark:border-[#e5c07b]/30 bg-gradient-to-br from-[#e5c07b]/40 via-white to-[#d19a66]/30 dark:from-neutral-900 dark:via-neutral-900 dark:to-[#e5c07b]/20 p-5 shadow-sm">
-      <div className="text-[11px] font-bold text-gray-500 dark:text-neutral-400 tracking-wider uppercase">
+      <div className="text-[11px] font-bold text-gray-600 dark:text-neutral-400 tracking-wider uppercase">
         Giá thuê mỗi tháng
       </div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span className="text-3xl font-black text-[#e06c75] tracking-tight">
           {priceDisplay}
         </span>
-        <span className="text-sm font-semibold text-gray-500 dark:text-neutral-400">
+        <span className="text-sm font-semibold text-gray-600 dark:text-neutral-400">
           /{priceUnit}
         </span>
       </div>
 
       <div className="mt-4 pt-3.5 border-t border-[#e5c07b]/30 dark:border-neutral-800 grid grid-cols-2 gap-3 text-xs">
         <div>
-          <span className="text-gray-500 dark:text-neutral-400 block text-[11px]">
+          <span className="text-gray-600 dark:text-neutral-400 block text-[11px]">
             Tiền đặt cọc
           </span>
           <b className="text-gray-800 dark:text-gray-200 font-semibold">
@@ -32,7 +32,7 @@ export default function RoomPriceCard({
           </b>
         </div>
         <div>
-          <span className="text-gray-500 dark:text-neutral-400 block text-[11px]">
+          <span className="text-gray-600 dark:text-neutral-400 block text-[11px]">
             Dự kiến dọn vào
           </span>
           <b className="text-gray-800 dark:text-gray-200 font-semibold">

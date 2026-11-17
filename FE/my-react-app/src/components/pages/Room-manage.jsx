@@ -154,7 +154,7 @@ export default function RoomsPage() {
                 : "Đang tải gói"}
             </Badge>
           </div>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
             Danh sách tất cả các phòng thuộc hệ thống nhà trọ
             {quota?.packageName ? ` · ${quota.packageName}` : ""}
           </p>
@@ -174,7 +174,7 @@ export default function RoomsPage() {
         />
 
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
+          <Filter className="w-4 h-4 text-neutral-600 dark:text-neutral-500" />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -189,7 +189,7 @@ export default function RoomsPage() {
       </div>
 
       {loading && (
-        <div className="flex items-center justify-center py-12 text-neutral-500">
+        <div className="flex items-center justify-center py-12 text-neutral-600 dark:text-neutral-500">
           <Loader2 className="w-5 h-5 animate-spin mr-2" />
           Đang tải...
         </div>
@@ -202,7 +202,7 @@ export default function RoomsPage() {
       )}
 
       {!loading && !error && filteredRooms.length === 0 && (
-        <div className="rounded-md bg-neutral-50 dark:bg-neutral-800/50 p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="rounded-md bg-neutral-50 dark:bg-neutral-800/50 p-8 text-center text-sm text-neutral-600 dark:text-neutral-400">
           Không có phòng nào{statusFilter !== "all" ? " ở trạng thái này" : ""}.
         </div>
       )}

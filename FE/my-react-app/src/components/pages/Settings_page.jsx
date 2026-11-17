@@ -100,7 +100,7 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Cài đặt Hệ thống (Settings)</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Cấu hình thông tin cơ sở, đơn giá điện nước, tài khoản VietQR và phân quyền quản lý
           </p>
         </div>

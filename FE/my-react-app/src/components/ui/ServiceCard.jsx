@@ -27,10 +27,11 @@ export default function ServiceCard({
       <div>
         
         <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-1 ring-neutral-500/20">
-              <IconComponent className="h-5 w-5" />
-            </div>
+          <div className="flex items-center gap-2.5">
+            <IconComponent
+              className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-400"
+              strokeWidth={1.6}
+            />
             <div>
               
               <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">
@@ -41,20 +42,20 @@ export default function ServiceCard({
         </div>
 
         
-        <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-neutral-400">
+        <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-neutral-400">
           {item.description}
         </p>
 
         
         <div className="mb-4 flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/80 p-3 dark:border-neutral-800 dark:bg-neutral-800/40">
-          <span className="text-xs text-slate-500 dark:text-neutral-400">
+          <span className="text-xs text-slate-600 dark:text-neutral-400">
             Đơn giá:
           </span>
           <div className="text-right">
             <span className="text-base font-extrabold text-neutral-900 dark:text-neutral-300">
               {item.price.toLocaleString("vi-VN")} đ
             </span>
-            <span className="ml-1 text-xs text-slate-400 dark:text-neutral-500">
+            <span className="ml-1 text-xs text-slate-600 dark:text-neutral-500">
               / {UNIT_MAP[item.unit] || "tháng"}
             </span>
           </div>

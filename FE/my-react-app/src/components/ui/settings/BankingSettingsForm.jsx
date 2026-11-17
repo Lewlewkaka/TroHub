@@ -15,7 +15,7 @@ export default function BankingSettingsForm({
         <h3 className="text-lg font-bold text-gray-900 dark:text-white">
           Tài khoản Ngân hàng nhận thanh toán (VietQR)
         </h3>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-600 dark:text-gray-400">
           Hệ thống sẽ dùng số tài khoản này để tạo mã QR động trên từng hóa đơn
           thu tiền
         </p>
@@ -90,7 +90,7 @@ export default function BankingSettingsForm({
           }
           className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
         />
-        <span className="text-[11px] text-gray-400 mt-1 block">
+        <span className="text-[11px] text-gray-600 dark:text-gray-400 mt-1 block">
           Ví dụ: Nếu nhập <b>TIEN TRO</b> thì hóa đơn phòng P.101 tháng 8 sẽ có
           nội dung <b>TIEN TRO P.101 2026-08</b>
         </span>

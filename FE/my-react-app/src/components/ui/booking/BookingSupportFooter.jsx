@@ -2,7 +2,7 @@ import React from "react";
 
 export default function BookingSupportFooter({ supportPhone }) {
   return (
-    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-3">
+    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-600 dark:text-slate-400 flex items-center justify-center gap-3">
       <span>Bạn cần chúng tôi hỗ trợ?</span>
       <a
         href={`tel:${supportPhone}`}

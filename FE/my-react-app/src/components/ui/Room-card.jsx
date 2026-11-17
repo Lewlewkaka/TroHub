@@ -15,7 +15,7 @@ export default function RoomCard({ room, actionButton }) {
         <div className="flex items-center justify-between border-b border-gray-50 dark:border-neutral-800 pb-3 mb-3">
           <div className="flex items-center gap-2.5">
             <DoorClosed
-              className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              className="h-6 w-6 shrink-0 text-neutral-600 dark:text-neutral-300"
               strokeWidth={1.6}
             />
             <span className="font-bold text-gray-900 dark:text-white text-base">{room.room_number}</span>
@@ -28,17 +28,17 @@ export default function RoomCard({ room, actionButton }) {
         
         <div className="space-y-2 text-xs text-gray-600 dark:text-gray-400">
           <div className="flex items-center gap-2">
-            <Building2 className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+            <Building2 className="w-3.5 h-3.5 text-gray-600 dark:text-gray-500" />
             <span className="truncate">{room.house_name}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Banknote className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+            <Banknote className="w-3.5 h-3.5 text-gray-600 dark:text-gray-500" />
             <span className="font-semibold text-gray-800 dark:text-gray-200">
               {room.price?.toLocaleString("vi-VN")} đ/tháng
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Users className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+            <Users className="w-3.5 h-3.5 text-gray-600 dark:text-gray-500" />
             <span>Sức chứa: <b className="text-gray-800 dark:text-gray-200">{room.current_renters || 0}/{room.max_renters}</b> người</span>
           </div>
         </div>

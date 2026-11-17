@@ -21,7 +21,7 @@ export default function ProfileSubscriptionTab() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center rounded-md border border-neutral-200 bg-white p-6 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex items-center justify-center rounded-md border border-neutral-200 bg-white p-6 text-sm text-neutral-600 dark:text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         Đang tải gói dịch vụ...
       </div>
@@ -34,7 +34,7 @@ export default function ProfileSubscriptionTab() {
         <h3 className="text-lg font-bold text-neutral-950 dark:text-white">
           Chưa có gói dịch vụ
         </h3>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-500">
           Bạn cần đăng ký gói dịch vụ để thêm phòng và sử dụng đầy đủ tính năng.
         </p>
         <Link
@@ -68,7 +68,7 @@ export default function ProfileSubscriptionTab() {
             <h3 className="text-lg font-bold text-neutral-950 dark:text-white">
               {data.packageName}
             </h3>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-500">
               {expired
                 ? "Gói dịch vụ đã hết hạn. Gia hạn để tiếp tục sử dụng."
                 : "Gói cước đang hoạt động trên hệ thống TrọHub."}
@@ -81,18 +81,18 @@ export default function ProfileSubscriptionTab() {
 
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-md border border-neutral-100 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-800/50">
-            <CalendarDays className="h-4 w-4 text-neutral-400" />
+            <CalendarDays className="h-4 w-4 text-neutral-600 dark:text-neutral-400" />
             <div>
-              <p className="text-[11px] font-medium text-neutral-500">Bắt đầu</p>
+              <p className="text-[11px] font-medium text-neutral-600 dark:text-neutral-500">Bắt đầu</p>
               <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 {formatDate(data.startDate)}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3 rounded-md border border-neutral-100 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-800/50">
-            <CalendarDays className="h-4 w-4 text-neutral-400" />
+            <CalendarDays className="h-4 w-4 text-neutral-600 dark:text-neutral-400" />
             <div>
-              <p className="text-[11px] font-medium text-neutral-500">Hết hạn</p>
+              <p className="text-[11px] font-medium text-neutral-600 dark:text-neutral-500">Hết hạn</p>
               <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 {formatDate(data.endDate)}
               </p>
@@ -104,7 +104,7 @@ export default function ProfileSubscriptionTab() {
           <div>
             <div className="mb-1.5 flex items-center justify-between text-xs">
               <span className="flex items-center gap-1.5 font-medium text-neutral-600 dark:text-neutral-300">
-                <DoorClosed className="h-3.5 w-3.5 text-neutral-400" />
+                <DoorClosed className="h-3.5 w-3.5 text-neutral-600 dark:text-neutral-400" />
                 Phòng đã dùng
               </span>
               <span className="font-semibold text-neutral-900 dark:text-neutral-100">
@@ -119,8 +119,8 @@ export default function ProfileSubscriptionTab() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-neutral-500">
-            <Building2 className="h-3.5 w-3.5 text-neutral-400" />
+          <div className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-500">
+            <Building2 className="h-3.5 w-3.5 text-neutral-600 dark:text-neutral-400" />
             Tối đa {data.maxHouses} dãy trọ
           </div>
         </div>

@@ -73,14 +73,14 @@ export default function ReviewCard({ review }) {
             <h4 className="truncate text-sm font-bold text-neutral-950 dark:text-white">
               {name}
             </h4>
-            <span className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+            <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-500">
               {fmtDate(review.createdAt)}
             </span>
           </div>
 
           <div className="mt-1 flex items-center gap-1.5">
             <StarRating value={rating} size="sm" />
-            <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+            <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
               {rating}/5
             </span>
           </div>
@@ -92,7 +92,7 @@ export default function ReviewCard({ review }) {
           {review.comment}
         </p>
       ) : (
-        <p className="text-sm italic text-neutral-400 dark:text-neutral-500">
+        <p className="text-sm italic text-neutral-600 dark:text-neutral-500">
           Người thuê không để lại nội dung.
         </p>
       )}

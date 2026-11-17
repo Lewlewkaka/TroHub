@@ -191,7 +191,7 @@ export default function RevenueLineChart({
         <h2 className="mb-2 text-lg font-bold text-gray-900 dark:text-white">
           Doanh thu theo tháng
         </h2>
-        <p className="py-10 text-center text-sm text-gray-400 dark:text-gray-500">
+        <p className="py-10 text-center text-sm text-gray-600 dark:text-gray-500">
           Chưa có dữ liệu doanh thu
         </p>
       </div>
@@ -206,7 +206,7 @@ export default function RevenueLineChart({
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
               Doanh thu theo tháng
             </h2>
-            <p className="text-xs text-gray-400 dark:text-gray-500">
+            <p className="text-xs text-gray-600 dark:text-gray-500">
               Đơn vị: triệu đồng
             </p>
           </div>
@@ -370,7 +370,7 @@ export default function RevenueLineChart({
                 Doanh thu: {formatMoney(data[activeIndex].revenue)}
               </div>
               {hasExpenses && (
-                <div className="mt-1 flex items-center gap-2 text-neutral-500 dark:text-neutral-400">
+                <div className="mt-1 flex items-center gap-2 text-neutral-600 dark:text-neutral-400">
                   <span className="h-2 w-2 rounded-full bg-neutral-400 dark:bg-neutral-500" />
                   Chi phí: {formatMoney(data[activeIndex].expenses)}
                 </div>

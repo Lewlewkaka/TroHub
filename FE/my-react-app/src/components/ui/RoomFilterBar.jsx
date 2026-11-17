@@ -21,7 +21,7 @@ function FilterSelect({ icon: Icon, value, onChange, label, children }) {
   return (
     <div className="relative min-w-[150px] flex-1">
       {Icon && (
-        <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+        <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-600 dark:text-neutral-500" />
       )}
       <select
         aria-label={label}
@@ -34,7 +34,7 @@ function FilterSelect({ icon: Icon, value, onChange, label, children }) {
         {children}
       </select>
       <svg
-        className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400"
+        className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-600 dark:text-neutral-400"
         viewBox="0 0 20 20"
         fill="currentColor"
         aria-hidden="true"
@@ -155,8 +155,8 @@ export default function RoomFilterBar({
 
       
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
-        <p className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
-          <Filter className="h-4 w-4 text-neutral-400" />
+        <p className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <Filter className="h-4 w-4 text-neutral-600 dark:text-neutral-400" />
           {loading ? (
             "Đang tìm phòng..."
           ) : (

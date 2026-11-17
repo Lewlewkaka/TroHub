@@ -21,8 +21,8 @@ export default function MeterToolbar({
       />
 
       <div className="flex items-center gap-2 bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-2 rounded-md shadow-sm self-start sm:self-auto">
-        <Calendar className="w-4 h-4 text-gray-400 ml-2" />
-        <span className="text-xs font-semibold text-gray-500">Kỳ thu:</span>
+        <Calendar className="w-4 h-4 text-gray-600 dark:text-gray-400 ml-2" />
+        <span className="text-xs font-semibold text-gray-600 dark:text-gray-500">Kỳ thu:</span>
         <input
           type="month"
           value={billingMonth}

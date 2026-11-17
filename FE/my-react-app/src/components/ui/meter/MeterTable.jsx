@@ -6,7 +6,7 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
     <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
       <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
         <thead>
-          <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+          <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-600 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
             <th className="py-3.5 px-4">Mã phòng</th>
             <th className="py-3.5 px-3">Người thuê</th>
             <th className="py-3.5 px-3">Chỉ số cũ ({unitLabel})</th>
@@ -33,7 +33,7 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
                 <span className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-neutral-800 px-2 py-1 rounded-md">
                   {item.room}
                 </span>
-                <span className="block text-[10px] text-gray-400 mt-0.5">
+                <span className="block text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">
                   {item.house || "Ninh Kiều"}
                 </span>
               </td>
@@ -73,7 +73,7 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
               <td className="py-3 px-3">
                 <span
                   className={`font-bold ${
-                    item.isRecorded ? "text-[#61afef]" : "text-gray-400"
+                    item.isRecorded ? "text-[#61afef]" : "text-gray-600 dark:text-gray-400"
                   }`}
                 >
                   {item.isRecorded
@@ -82,7 +82,7 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
                 </span>
               </td>
 
-              <td className="py-3 px-3 text-gray-500 dark:text-gray-400">
+              <td className="py-3 px-3 text-gray-600 dark:text-gray-400">
                 {item.price.toLocaleString("vi-VN")} đ
               </td>
 

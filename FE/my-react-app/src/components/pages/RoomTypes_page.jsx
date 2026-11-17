@@ -42,24 +42,24 @@ const mapHouse = (house) => ({
 function StatCard({ icon: Icon, label, value, tone }) {
   const valueClass = {
     blue: "text-gray-900 dark:text-white",
-    emerald: "text-[#98c379]",
-    purple: "text-[#c678dd]",
-    amber: "text-[#e5c07b]",
+    emerald: "text-[#2f7d32] dark:text-[#98c379]",
+    purple: "text-[#8e44ad] dark:text-[#c678dd]",
+    amber: "text-[#9a6700] dark:text-[#e5c07b]",
   };
 
   return (
-    <div className="rounded-md border border-gray-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="rounded-md border border-gray-100 bg-white p-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
+          <span className="text-xs font-medium text-gray-600 dark:text-gray-500">
             {label}
           </span>
-          <h3 className={`mt-1 text-lg font-bold ${valueClass[tone]}`}>
+          <h3 className={`mt-1 text-base font-bold ${valueClass[tone]}`}>
             {value}
           </h3>
         </div>
         <Icon
-          className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+          className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300"
           strokeWidth={1.6}
         />
       </div>
@@ -196,7 +196,7 @@ export default function HouseManagePage() {
               {houses.length} dãy
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
             Quản lý các dãy trọ trực thuộc và theo dõi tình trạng phòng
           </p>
         </div>
@@ -244,8 +244,8 @@ export default function HouseManagePage() {
             onClick={() => setViewMode("grid")}
             className={`rounded-md p-2 text-xs font-semibold transition ${
               viewMode === "grid"
-                ? "bg-white text-[#61afef] shadow-sm dark:bg-neutral-900"
-                : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                ? "bg-white text-[#2b6cb0] shadow-sm dark:bg-neutral-900 dark:text-[#61afef]"
+                : "text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
             title="Xem dạng lưới"
           >
@@ -256,8 +256,8 @@ export default function HouseManagePage() {
             onClick={() => setViewMode("table")}
             className={`rounded-md p-2 text-xs font-semibold transition ${
               viewMode === "table"
-                ? "bg-white text-[#61afef] shadow-sm dark:bg-neutral-900"
-                : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                ? "bg-white text-[#2b6cb0] shadow-sm dark:bg-neutral-900 dark:text-[#61afef]"
+                : "text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
             title="Xem dạng bảng"
           >
@@ -267,7 +267,7 @@ export default function HouseManagePage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-md border border-gray-100 bg-white py-16 text-sm text-gray-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+        <div className="flex items-center justify-center rounded-md border border-gray-100 bg-white py-16 text-sm text-gray-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Đang tải danh sách dãy trọ...
         </div>
@@ -286,11 +286,11 @@ export default function HouseManagePage() {
         </div>
       ) : filteredHouses.length === 0 ? (
         <div className="rounded-md border border-dashed border-gray-200 bg-white p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
-          <Building2 className="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" />
+          <Building2 className="mx-auto h-8 w-8 text-gray-600 dark:text-gray-600" />
           <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
             Không tìm thấy dãy trọ
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
             Thử từ khóa khác hoặc thêm dãy trọ mới.
           </p>
         </div>
@@ -310,7 +310,7 @@ export default function HouseManagePage() {
         <div className="overflow-x-auto rounded-md border border-gray-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
           <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
             <thead>
-              <tr className="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:border-neutral-800 dark:text-gray-500">
+              <tr className="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-600 dark:border-neutral-800 dark:text-gray-500">
                 <th className="px-4 py-3.5">Dãy trọ</th>
                 <th className="px-3 py-3.5">Tổng phòng</th>
                 <th className="px-3 py-3.5">Đang thuê</th>
@@ -332,7 +332,7 @@ export default function HouseManagePage() {
                       <p className="font-bold text-gray-900 dark:text-white">
                         {house.name}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-600 dark:text-gray-400">
                         <MapPin className="h-3 w-3 shrink-0" />
                         {house.address}
                       </p>
@@ -367,7 +367,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => navigate("/rooms")}
-                          className="rounded-md p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
+                          className="rounded-md p-1.5 text-gray-600 dark:text-gray-400 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
                           title="Xem phòng"
                         >
                           <ArrowRight className="h-4 w-4" />
@@ -375,7 +375,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(house)}
-                          className="rounded-md p-1.5 text-gray-500 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
+                          className="rounded-md p-1.5 text-gray-600 dark:text-gray-400 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
                           title="Sửa"
                         >
                           <Edit2 className="h-4 w-4" />
@@ -383,7 +383,7 @@ export default function HouseManagePage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(house.id, house.name)}
-                          className="rounded-md p-1.5 text-gray-500 transition hover:bg-[#e06c75]/20 hover:text-[#e06c75]/80 dark:hover:bg-neutral-800"
+                          className="rounded-md p-1.5 text-gray-600 dark:text-gray-400 transition hover:bg-[#e06c75]/20 hover:text-[#e06c75]/80 dark:hover:bg-neutral-800"
                           title="Xóa"
                         >
                           <Trash2 className="h-4 w-4" />

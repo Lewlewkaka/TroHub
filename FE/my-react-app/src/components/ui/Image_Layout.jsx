@@ -34,7 +34,7 @@ export default function ImageGrid({
       className={`relative overflow-hidden rounded-md bg-neutral-100 p-1.5 dark:bg-neutral-800 ${className}`}
     >
       {count === 0 ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-md bg-gradient-to-br from-neutral-100 to-neutral-200 text-neutral-400 dark:from-neutral-800 dark:to-neutral-900 dark:text-neutral-500">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-md bg-gradient-to-br from-neutral-100 to-neutral-200 text-neutral-600 dark:from-neutral-800 dark:to-neutral-900 dark:text-neutral-500">
           <ImageOff className="h-7 w-7" />
           <span className="text-[11px] font-medium">Chưa có ảnh</span>
         </div>

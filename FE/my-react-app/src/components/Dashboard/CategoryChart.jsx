@@ -79,7 +79,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
     return (
       <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800">
         <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Phân bố gói</h2>
-        <p className="text-center py-10 text-gray-400 text-sm">Chưa có dữ liệu</p>
+        <p className="text-center py-10 text-gray-600 dark:text-gray-400 text-sm">Chưa có dữ liệu</p>
       </div>
     );
   }
@@ -89,9 +89,9 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
       <div className="flex items-center justify-between mb-2">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Phân bố gói dịch vụ</h2>
-          <p className="text-xs text-gray-400 dark:text-gray-500">Tổng {totalRooms} landlord đang dùng</p>
+          <p className="text-xs text-gray-600 dark:text-gray-500">Tổng {totalRooms} landlord đang dùng</p>
         </div>
-        <PieIcon className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+        <PieIcon className="h-6 w-6 shrink-0 text-neutral-600 dark:text-neutral-300" strokeWidth={1.6} />
       </div>
 
       <div className="relative flex items-center justify-center my-3">
@@ -121,7 +121,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
           <span className="text-2xl font-extrabold text-gray-900 dark:text-white">
             {activeItem !== null ? `${data[activeItem]?.percent ?? 0}%` : `${data[0]?.percent ?? 0}%`}
           </span>
-          <span className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+          <span className="text-[11px] font-medium text-gray-600 dark:text-gray-500">
             {activeItem !== null ? data[activeItem]?.label : data[0]?.label ?? "Chưa có"}
           </span>
         </div>
@@ -143,7 +143,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
             </div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-gray-900 dark:text-white">{item.count}</span>
-              <span className="text-gray-400 dark:text-gray-500">({item.percent}%)</span>
+              <span className="text-gray-600 dark:text-gray-500">({item.percent}%)</span>
             </div>
           </div>
         ))}

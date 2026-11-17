@@ -11,7 +11,7 @@ export default function InvoiceTable({
     <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
       <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
         <thead>
-          <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+          <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-600 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
             <th className="py-3.5 px-4">Mã Hóa đơn</th>
             <th className="py-3.5 px-3">Phòng</th>
             <th className="py-3.5 px-3">Khách thuê</th>
@@ -36,7 +36,7 @@ export default function InvoiceTable({
                 <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
                   {item.room}
                 </span>
-                <span className="block text-[10px] text-gray-400 mt-0.5">
+                <span className="block text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">
                   {item.house}
                 </span>
               </td>
@@ -72,7 +72,7 @@ export default function InvoiceTable({
                   <button
                     type="button"
                     onClick={() => onOpenDetail(item)}
-                    className="p-1.5 text-gray-500 hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-md transition"
+                    className="p-1.5 text-gray-600 dark:text-gray-400 hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-md transition"
                     title="Xem bảng kê chi tiết"
                   >
                     <Eye className="w-4 h-4" />

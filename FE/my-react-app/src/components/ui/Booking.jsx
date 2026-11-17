@@ -50,7 +50,7 @@ export default function BookingFormWidget({
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
           Bạn muốn ghé xem {roomName}?
         </h2>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
           Bạn để lại số điện thoại đang dùng trên Zalo. Sau một bước xác thực
           ngắn, TrọHub sẽ kiểm tra lại phòng và liên hệ để cùng bạn chọn giờ xem
           phù hợp.

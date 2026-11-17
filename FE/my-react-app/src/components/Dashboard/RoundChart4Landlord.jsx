@@ -130,7 +130,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
         <h2 className="mb-2 text-lg font-bold text-gray-900 dark:text-white">
           Hiệu quả theo nhà trọ
         </h2>
-        <p className="flex-1 py-10 text-center text-sm text-gray-400">
+        <p className="flex-1 py-10 text-center text-sm text-gray-600 dark:text-gray-400">
           {message || "Chưa có dữ liệu"}
         </p>
       </div>
@@ -146,7 +146,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
             Hiệu quả theo nhà trọ
           </h2>
-          <p className="text-xs text-gray-400 dark:text-gray-500">
+          <p className="text-xs text-gray-600 dark:text-gray-500">
             {formatMonth(billingMonth)
               ? `Doanh thu tháng ${formatMonth(billingMonth)}`
               : "Doanh thu theo từng dãy trọ"}
@@ -154,7 +154,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
           </p>
         </div>
         <PieIcon
-          className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+          className="h-6 w-6 shrink-0 text-neutral-600 dark:text-neutral-300"
           strokeWidth={1.6}
         />
       </div>
@@ -195,7 +195,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
           <span className="text-2xl font-extrabold text-gray-900 dark:text-white">
             {activeSlice?.percent ?? 0}%
           </span>
-          <span className="mt-0.5 line-clamp-2 text-[11px] font-medium text-gray-400 dark:text-gray-500">
+          <span className="mt-0.5 line-clamp-2 text-[11px] font-medium text-gray-600 dark:text-gray-500">
             {activeSlice?.label ?? "Chưa có"}
           </span>
           <span className="mt-1 text-[11px] font-semibold text-gray-700 dark:text-gray-300">
@@ -228,7 +228,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
                 <span
                   className={`truncate ${
                     isEmptyHouse
-                      ? "text-gray-400 dark:text-gray-500"
+                      ? "text-gray-600 dark:text-gray-500"
                       : "text-gray-700 dark:text-gray-300"
                   }`}
                 >
@@ -237,7 +237,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {isEmptyHouse ? (
-                  <span className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                  <span className="text-[11px] font-medium text-gray-600 dark:text-gray-500">
                     Chưa có phòng
                   </span>
                 ) : (
@@ -245,7 +245,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
                     <span className="font-bold text-gray-900 dark:text-white">
                       {formatMoneyShort(item.value)}đ
                     </span>
-                    <span className="text-gray-400 dark:text-gray-500">
+                    <span className="text-gray-600 dark:text-gray-500">
                       ({item.percent}%)
                     </span>
                   </>
@@ -257,7 +257,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
       </div>
 
       {totalRevenue > 0 && (
-        <p className="mt-3 border-t border-gray-50 pt-2 text-right text-[11px] font-medium text-gray-400 dark:border-neutral-800 dark:text-gray-500">
+        <p className="mt-3 border-t border-gray-50 pt-2 text-right text-[11px] font-medium text-gray-600 dark:border-neutral-800 dark:text-gray-500">
           Tổng doanh thu:{" "}
           <span className="font-bold text-gray-700 dark:text-gray-300">
             {formatMoneyShort(totalRevenue)}đ

@@ -26,7 +26,7 @@ export default function ProfileTabs({
               className={`relative flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap px-3 py-3 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
                 isActive
                   ? "text-neutral-950 dark:text-white"
-                  : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200"
+                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200"
               }`}
             >
               <Icon aria-hidden="true" className="h-4 w-4" />

@@ -64,9 +64,9 @@ export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Hoạt động gần đây</h2>
-          <p className="text-xs text-gray-400 dark:text-gray-400">Nhật ký cập nhật hệ thống</p>
+          <p className="text-xs text-gray-600 dark:text-gray-400">Nhật ký cập nhật hệ thống</p>
         </div>
-        <Clock className="h-6 w-6 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+        <Clock className="h-6 w-6 text-neutral-600 dark:text-neutral-300" strokeWidth={1.6} />
       </div>
 
       
@@ -87,9 +87,9 @@ export default function ActivityFeed({ activities = MOCK_ACTIVITIES }) {
                   <span className="text-sm font-semibold text-gray-900 dark:text-gray-200 truncate">
                     {item.title}
                   </span>
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500 shrink-0">{item.time}</span>
+                  <span className="text-[10px] text-gray-600 dark:text-gray-500 shrink-0">{item.time}</span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed line-clamp-2">
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 leading-relaxed line-clamp-2">
                   {item.description}
                 </p>
               </div>

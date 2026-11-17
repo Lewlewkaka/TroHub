@@ -121,7 +121,7 @@ export default function ServiceFormModal({
           </div>
         </div>
 
-        <p className="rounded-md border border-gray-100 bg-gray-50 px-3.5 py-2.5 text-xs leading-relaxed text-gray-500 dark:border-neutral-800 dark:bg-neutral-800/60 dark:text-gray-400">
+        <p className="rounded-md border border-gray-100 bg-gray-50 px-3.5 py-2.5 text-xs leading-relaxed text-gray-600 dark:border-neutral-800 dark:bg-neutral-800/60 dark:text-gray-400">
           {isMeterUnit(formData.unit)
             ? "Dịch vụ này sẽ được chốt chỉ số đồng hồ hàng tháng trước khi lập hóa đơn."
             : "Dịch vụ này thu cố định theo số lượng nhập khi lập hóa đơn."}

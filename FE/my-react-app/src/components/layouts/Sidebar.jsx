@@ -7,15 +7,13 @@ import {
   Users,
   FileSignature,
   FileSpreadsheet,
-  CreditCard,
   Zap,
   Wrench,
-  UserCog,
   X,
   LogOut,
   Package,
-  ClipboardList,
   Headset,
+  Bell,
   Settings,
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
@@ -29,16 +27,17 @@ const LANDLORD_ITEMS = [
   { path: "/invoices", label: "Hóa đơn", icon: FileSpreadsheet },
   { path: "/electricity", label: "Chỉ số điện nước", icon: Zap },
   { path: "/tickets", label: "Yêu cầu và hỗ trợ", icon: Headset },
+  { path: "/notification", label: "Thông báo", icon: Bell },
   { path: "/services", label: "Dịch vụ", icon: Wrench },
-  { path: "/setting", label: "Cài đặt", icon: UserCog },
+  { path: "/setting", label: "Cài đặt", icon: Settings },
 ];
 
 const ADMIN_MENU = [
   { path: "/admin/dashboard", label: "Tổng quan", icon: LayoutDashboard },
   { path: "/admin/usersmanage", label: "Quản lý người dùng", icon: Users },
   { path: "/admin/packages", label: "Quản lý gói cước", icon: Package },
-  { path: "/admin/listings", label: "Quản lý tin đăng", icon: ClipboardList },
   { path: "/admin/tickets", label: "Yêu cầu và hỗ trợ", icon: Headset },
+  { path: "/admin/listings", label: "Thông báo", icon: Bell },
   { path: "/admin/setting", label: "Cấu hình hệ thống", icon: Settings },
 ];
 
@@ -98,7 +97,7 @@ export default function Sidebar({
                 <span className="text-[17px] font-bold tracking-tight text-neutral-950 dark:text-white flex items-center gap-0.5 leading-none">
                   Trọ Hub
                 </span>
-                <span className="text-[9px] uppercase font-semibold tracking-wider text-neutral-400 dark:text-neutral-400 leading-none mt-1">
+                <span className="text-[9px] uppercase font-semibold tracking-wider text-neutral-600 dark:text-neutral-400 leading-none mt-1">
                   Hệ thống quản lý
                 </span>
               </div>
@@ -106,7 +105,7 @@ export default function Sidebar({
           </Link>
           <button
             onClick={() => setIsMobileOpen && setIsMobileOpen(false)}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800 lg:hidden"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 dark:hover:bg-neutral-800 lg:hidden"
           >
             <X className="w-4 h-4" />
           </button>
@@ -123,7 +122,7 @@ export default function Sidebar({
 
             const linkStyle = isActive
               ? "bg-slate-100/80 dark:bg-neutral-800/80 text-slate-900 dark:text-white font-semibold"
-              : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800/50 hover:text-slate-800 dark:hover:text-slate-200";
+              : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800/50 hover:text-slate-900 dark:hover:text-slate-200";
 
             return (
               <Link
@@ -136,7 +135,7 @@ export default function Sidebar({
                 <div className="flex items-center gap-3">
                   
                   <IconComponent
-                    className={`w-[18px] h-[18px] shrink-0 ${isActive ? "text-slate-900 dark:text-white" : "text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300"}`}
+                    className={`w-[18px] h-[18px] shrink-0 ${isActive ? "text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300"}`}
                   />
                   {(isExpanded || isMobileOpen) && (
                     <span className="truncate">{item.label}</span>
@@ -175,7 +174,7 @@ export default function Sidebar({
                   <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 truncate">
                     {user?.name || "Người Dùng"}
                   </span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">
                     {roleLabel}
                   </span>
                 </div>
@@ -186,7 +185,7 @@ export default function Sidebar({
               <button
                 type="button"
                 onClick={onLogout}
-                className="p-1.5 text-slate-400 hover:text-[#e06c75]/80 dark:hover:text-slate-200 transition cursor-pointer"
+                className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-[#e06c75]/80 dark:hover:text-slate-200 transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>

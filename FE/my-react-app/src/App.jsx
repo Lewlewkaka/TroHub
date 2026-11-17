@@ -34,10 +34,10 @@ import Tickets from "./components/pages/Tickets";
 import SettingsSystem from "./components/pages/SettingSaaS";
 import AdminDashboard from "./components/pages/AdminDashboard";
 import NotificationPage from "./components/pages/Notify_page";
+import LandlordNotificationPage from "./components/pages/Notify_page_landlord";
 
 import TenantFindRoomPage from "./components/pages/Tenant_FindRoom_page";
 import TenantPortal from "./components/pages/TenantPortal";
-
 
 function MainLayout({ user, onLogout }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -67,12 +67,10 @@ function MainLayout({ user, onLogout }) {
 
         <main className="flex-1 p-6 lg:p-8">
           <Routes>
-            
             <Route path="profile" element={<UserProfile />} />
             <Route path="dashboard/profile" element={<UserProfile />} />
             <Route path="admin/profile" element={<UserProfile />} />
 
-            
             {isAdmin && (
               <>
                 <Route path="admin/dashboard" element={<AdminDashboard />} />
@@ -89,7 +87,6 @@ function MainLayout({ user, onLogout }) {
               </>
             )}
 
-            
             {!isAdmin && (
               <>
                 <Route path="dashboard" element={<Dashboard />} />
@@ -104,13 +101,13 @@ function MainLayout({ user, onLogout }) {
                   element={<MeterReadingsPage initialType="electricity" />}
                 />
                 <Route path="services" element={<ServicesPage />} />
+                <Route path="notification" element={<LandlordNotificationPage />} />
                 <Route path="tickets" element={<LandlordTickets />} />
                 <Route path="tickets/:id" element={<LandlordTickets />} />
                 <Route path="setting" element={<SettingsPage />} />
               </>
             )}
 
-            
             <Route
               path="*"
               element={
@@ -168,9 +165,6 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        
-        
-        
         <Route
           path="/login"
           element={
@@ -182,10 +176,6 @@ export default function App() {
           }
         />
 
-        
-        
-        
-        
         <Route element={<HomeLayout onLogout={handleLogout} />}>
           <Route path="/" element={<HomePage user={currentUser} />} />
           <Route path="/home" element={<HomePage user={currentUser} />} />
@@ -230,9 +220,6 @@ export default function App() {
           />
         </Route>
 
-        
-        
-        
         <Route
           path="/*"
           element={

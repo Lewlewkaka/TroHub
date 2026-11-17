@@ -282,7 +282,7 @@ export default function LandlordTicketDetail({
 
       
       {loadingReplies ? (
-        <div className="flex items-center gap-2 pl-13 py-4 text-xs text-neutral-400">
+        <div className="flex items-center gap-2 pl-13 py-4 text-xs text-neutral-600 dark:text-neutral-400">
           <Loader2 className="w-4 h-4 animate-spin text-[#61afef]" />
           <span>Đang tải phản hồi...</span>
         </div>

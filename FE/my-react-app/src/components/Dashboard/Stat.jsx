@@ -24,7 +24,7 @@ export default function StatCard({
   change = "",
   isIncrease = true,
   icon,
-  iconColor = "text-neutral-400 dark:text-neutral-300",
+  iconColor = "text-neutral-600 dark:text-neutral-300",
   lineColor = "bg-neutral-500",
   formatter,
 }) {
@@ -56,7 +56,7 @@ export default function StatCard({
   return (
     <div className="relative overflow-hidden rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-200 dark:border-neutral-800 flex flex-col justify-between cursor-pointer">
       <div className="flex items-start justify-between gap-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+        <span className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-500">
           {title}
         </span>
         {icon &&
@@ -88,7 +88,7 @@ export default function StatCard({
             >
               {isIncrease ? "↗" : "↘"} {change}
             </span>
-            <span className="ml-1.5 font-normal text-gray-400 dark:text-gray-500">
+            <span className="ml-1.5 font-normal text-gray-600 dark:text-gray-500">
               vs last month
             </span>
           </div>

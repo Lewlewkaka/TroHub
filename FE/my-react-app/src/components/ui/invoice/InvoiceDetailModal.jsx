@@ -57,25 +57,25 @@ export default function InvoiceDetailModal({
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 p-3.5 rounded-md bg-gray-50 dark:bg-neutral-800/60 text-xs">
             <div>
-              <span className="text-gray-400 block">Phòng:</span>
+              <span className="text-gray-600 dark:text-gray-400 block">Phòng:</span>
               <b className="text-gray-900 dark:text-white text-sm">
                 {invoice.room} ({invoice.house})
               </b>
             </div>
             <div>
-              <span className="text-gray-400 block">Khách thuê:</span>
+              <span className="text-gray-600 dark:text-gray-400 block">Khách thuê:</span>
               <b className="text-gray-900 dark:text-white text-sm">
                 {invoice.tenant}
               </b>
             </div>
             <div>
-              <span className="text-gray-400 block">Kỳ hóa đơn:</span>
+              <span className="text-gray-600 dark:text-gray-400 block">Kỳ hóa đơn:</span>
               <b className="text-gray-900 dark:text-white">
                 Tháng {invoice.month}
               </b>
             </div>
             <div>
-              <span className="text-gray-400 block">Trạng thái:</span>
+              <span className="text-gray-600 dark:text-gray-400 block">Trạng thái:</span>
               <Badge variant={invoice.statusVariant} dot size="xs">
                 {invoice.statusText}
               </Badge>
@@ -103,7 +103,7 @@ export default function InvoiceDetailModal({
                   <span className="text-gray-700 dark:text-gray-300 block">
                     2. Tiền điện tiêu thụ
                   </span>
-                  <span className="text-[10px] text-gray-400">
+                  <span className="text-[10px] text-gray-600 dark:text-gray-400">
                     {invoice.elecUnits} kWh ×{" "}
                     {invoice.elecPrice.toLocaleString("vi-VN")} đ
                   </span>
@@ -118,7 +118,7 @@ export default function InvoiceDetailModal({
                   <span className="text-gray-700 dark:text-gray-300 block">
                     3. Tiền nước tiêu thụ
                   </span>
-                  <span className="text-[10px] text-gray-400">
+                  <span className="text-[10px] text-gray-600 dark:text-gray-400">
                     {invoice.waterUnits} m³ ×{" "}
                     {invoice.waterPrice.toLocaleString("vi-VN")} đ
                   </span>
@@ -152,7 +152,7 @@ export default function InvoiceDetailModal({
               </div>
             </div>
             ) : (
-              <p className="rounded-md border border-dashed border-gray-200 dark:border-neutral-700 p-3 text-xs text-gray-500 dark:text-gray-400">
+              <p className="rounded-md border border-dashed border-gray-200 dark:border-neutral-700 p-3 text-xs text-gray-600 dark:text-gray-400">
                 Hóa đơn này chưa có bảng kê chi tiết, dữ liệu chỉ có tổng tiền.
               </p>
             )}

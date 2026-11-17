@@ -16,7 +16,7 @@ export default function IdentityReadOnlyView({
         badgeText={badgeText}
         wrapperClassName="flex items-center justify-between pb-4 mb-5 border-b border-neutral-100 dark:border-neutral-800"
         headingClassName="text-base font-bold text-neutral-950 dark:text-white"
-        subtitleClassName="text-xs text-neutral-500 dark:text-neutral-400"
+        subtitleClassName="text-xs text-neutral-600 dark:text-neutral-400"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
@@ -51,7 +51,7 @@ export default function IdentityReadOnlyView({
       </div>
 
       <div className="mt-4 p-3.5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-1">
-        <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 block uppercase tracking-wider">
+        <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 block uppercase tracking-wider">
           Địa chỉ thường trú / Hộ khẩu
         </span>
         <p className="text-xs sm:text-sm text-neutral-900 dark:text-white font-medium">
@@ -62,7 +62,7 @@ export default function IdentityReadOnlyView({
 
       {data.bio && (
         <div className="mt-4 p-3.5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-1">
-          <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 block uppercase tracking-wider">
+          <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 block uppercase tracking-wider">
             Ghi chú / Giới thiệu
           </span>
           <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">

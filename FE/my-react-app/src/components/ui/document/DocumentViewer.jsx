@@ -41,7 +41,7 @@ export default function DocumentViewer({
       <div className="flex h-full w-full flex-col overflow-hidden bg-[#fcfbf7]">
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-3 sm:px-6 dark:border-neutral-800 dark:bg-neutral-900">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-sans uppercase tracking-wider text-neutral-400">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-sans uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
               {code && <span className="font-mono">{code}</span>}
               {code && status && <span>·</span>}
               {status && <span>{status}</span>}
@@ -52,7 +52,7 @@ export default function DocumentViewer({
               </h2>
             )}
             {subtitle && (
-              <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="truncate text-xs text-neutral-600 dark:text-neutral-400">
                 {subtitle}
               </p>
             )}
@@ -63,7 +63,7 @@ export default function DocumentViewer({
             <button
               type="button"
               onClick={() => onCloseRef.current?.()}
-              className="flex h-9 w-9 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded text-neutral-600 dark:text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 cursor-pointer"
               aria-label="Đóng"
             >
               <X className="h-5 w-5" />

@@ -27,7 +27,7 @@ export default function PaymentSection({
           <h3 className="text-base font-bold text-neutral-950 sm:text-lg dark:text-white">
             {isLandlord ? "Thanh toán gói cước SaaS" : "Thanh toán tiền phòng"}
           </h3>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs text-neutral-600 dark:text-neutral-400">
             {isLandlord
               ? "Gia hạn gói dịch vụ TrọHub Pro bằng cách quét mã QR bên dưới."
               : "Quét mã QR để thanh toán tiền phòng và các khoản phí phát sinh."}
@@ -55,7 +55,7 @@ export default function PaymentSection({
                 className="h-full w-full object-contain"
               />
             ) : (
-              <div className="flex flex-col items-center gap-2 text-neutral-400 dark:text-neutral-500">
+              <div className="flex flex-col items-center gap-2 text-neutral-600 dark:text-neutral-500">
                 <QrCode className="h-14 w-14" />
                 <span className="text-[11px] font-semibold">
                   Mã QR thanh toán
@@ -63,7 +63,7 @@ export default function PaymentSection({
               </div>
             )}
           </div>
-          <p className="mt-3 text-center text-[11px] text-neutral-500 dark:text-neutral-400">
+          <p className="mt-3 text-center text-[11px] text-neutral-600 dark:text-neutral-400">
             {qrUrl
               ? "Mở app ngân hàng và quét mã để thanh toán"
               : "Mã QR sẽ được cập nhật khi có thông tin thanh toán"}
@@ -74,7 +74,7 @@ export default function PaymentSection({
         <div className="space-y-4 lg:col-span-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-500">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-600 dark:text-neutral-500">
                 <Wallet className="h-3.5 w-3.5" />
                 Số tiền cần thanh toán
               </span>
@@ -84,7 +84,7 @@ export default function PaymentSection({
             </div>
 
             <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-500">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-600 dark:text-neutral-500">
                 <Clock3 className="h-3.5 w-3.5" />
                 {isLandlord ? "Chu kỳ gói cước" : "Kỳ thanh toán"}
               </span>
@@ -95,25 +95,25 @@ export default function PaymentSection({
           </div>
 
           <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-500">
+            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-600 dark:text-neutral-500">
               <Landmark className="h-3.5 w-3.5" />
               Thông tin nhận thanh toán
             </span>
             <div className="mt-2 space-y-1.5 text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-neutral-500">Ngân hàng</span>
+                <span className="text-neutral-600 dark:text-neutral-500">Ngân hàng</span>
                 <b className="text-right text-neutral-800 dark:text-neutral-200">
                   {bankName}
                 </b>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-neutral-500">Số tài khoản</span>
+                <span className="text-neutral-600 dark:text-neutral-500">Số tài khoản</span>
                 <b className="text-right font-mono text-neutral-800 dark:text-neutral-200">
                   {bankAccount}
                 </b>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-neutral-500">Chủ tài khoản</span>
+                <span className="text-neutral-600 dark:text-neutral-500">Chủ tài khoản</span>
                 <b className="text-right text-neutral-800 dark:text-neutral-200">
                   {bankOwner}
                 </b>

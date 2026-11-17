@@ -50,7 +50,7 @@ export default function SearchBar({
   return (
     <div className={className}>
       
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-gray-600" />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600 dark:text-gray-600" />
 
       
       <input
@@ -62,7 +62,7 @@ export default function SearchBar({
         disabled={disabled}
         className={`w-full rounded-md border border-slate-200 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-900/80 py-2 pl-10 ${
           searchValue ? "pr-9" : "pr-4"
-        } text-sm text-gray-500 dark:text-slate-100 placeholder-gray-400 dark:placeholder-neutral-800 outline-none transition focus:border-neutral-800 focus:bg-white dark:focus:bg-neutral-900 focus:ring-1 focus:ring-slate-400/20 disabled:cursor-not-allowed disabled:opacity-60 ${inputClassName}`}
+        } text-sm text-gray-600 dark:text-slate-100 placeholder-gray-400 dark:placeholder-neutral-800 outline-none transition focus:border-neutral-800 focus:bg-white dark:focus:bg-neutral-900 focus:ring-1 focus:ring-slate-400/20 disabled:cursor-not-allowed disabled:opacity-60 ${inputClassName}`}
         {...props}
       />
 
@@ -71,7 +71,7 @@ export default function SearchBar({
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200 transition cursor-pointer"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full text-gray-600 dark:text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200 transition cursor-pointer"
           title="Xóa tìm kiếm"
           aria-label="Xóa tìm kiếm"
         >

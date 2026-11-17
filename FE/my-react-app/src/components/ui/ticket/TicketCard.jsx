@@ -17,7 +17,7 @@ export default function TicketCard({
         <Badge variant={statusConfig.variant} dot size="xs">
           {statusConfig.label}
         </Badge>
-        <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 transition-colors">
+        <div className="flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400 transition-colors">
           <span>Xem & phản hồi</span>
           <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </div>
@@ -26,11 +26,11 @@ export default function TicketCard({
       <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white">
         {ticket.title}
       </h3>
-      <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-neutral-400">
+      <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-neutral-400">
         {ticket.description}
       </p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-neutral-400">
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-neutral-400">
         <span className="inline-flex items-center gap-1">
           <User className="h-3 w-3" />
           <span className="font-medium text-slate-700 dark:text-neutral-300">

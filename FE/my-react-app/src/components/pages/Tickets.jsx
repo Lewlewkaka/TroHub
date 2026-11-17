@@ -22,28 +22,25 @@ const TABS = [
     id: "OPEN",
     label: "Chờ tiếp nhận",
     icon: AlertCircle,
-    iconCls:
-      "bg-[#e5c07b]/10 text-[#e5c07b]",
+    iconCls: "text-[#9a6700] dark:text-[#e5c07b]",
   },
   {
     id: "IN_PROGRESS",
     label: "Đang xử lý",
     icon: Clock,
-    iconCls: "bg-[#61afef]/10 text-[#61afef]",
+    iconCls: "text-[#2b6cb0] dark:text-[#61afef]",
   },
   {
     id: "RESOLVED",
     label: "Đã giải quyết",
     icon: CheckCircle2,
-    iconCls:
-      "bg-[#98c379]/10 text-[#98c379]",
+    iconCls: "text-[#2f7d32] dark:text-[#98c379]",
   },
   {
     id: "CLOSED",
     label: "Đã đóng",
     icon: XCircle,
-    iconCls:
-      "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400",
+    iconCls: "text-slate-500 dark:text-neutral-400",
   },
 ];
 
@@ -204,11 +201,11 @@ export default function Tickets() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Yêu cầu hỗ trợ
             </h1>
-            <span className="rounded bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
+            <span className="rounded bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2b6cb0] border border-[#61afef]/30 dark:text-[#61afef]">
               {tickets.length} yêu cầu
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Tiếp nhận và xử lý yêu cầu từ chủ trọ và người thuê
           </p>
         </div>
@@ -233,7 +230,7 @@ export default function Tickets() {
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded transition-all ${
               sourceFilter === "ALL"
                 ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
-                : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+                : "text-slate-600 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
             <Layers className="w-3.5 h-3.5" /> Tất cả
@@ -243,7 +240,7 @@ export default function Tickets() {
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded transition-all ${
               sourceFilter === "SYSTEM"
                 ? "bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white"
-                : "text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+                : "text-slate-600 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" /> Hệ thống
@@ -262,24 +259,23 @@ export default function Tickets() {
             <button
               key={tab.id}
               onClick={() => setStatusFilter(tab.id)}
-              className={`flex items-center gap-3 rounded-md border p-3.5 text-left transition-all cursor-pointer ${
+              className={`flex items-center gap-2.5 rounded-md border p-3 text-left transition-all cursor-pointer ${
                 isActive
                   ? "border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 shadow-sm"
                   : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/80"
               }`}
             >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tab.iconCls}`}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
+              <Icon
+                className={`h-5 w-5 shrink-0 ${tab.iconCls}`}
+                strokeWidth={1.6}
+              />
               <div className="min-w-0">
                 <p
-                  className={`text-xs font-semibold ${isActive ? "text-[#61afef]" : "text-slate-500 dark:text-neutral-400"}`}
+                  className={`text-xs font-semibold ${isActive ? "text-[#2b6cb0] dark:text-[#61afef]" : "text-slate-600 dark:text-neutral-400"}`}
                 >
                   {tab.label}
                 </p>
-                <p className="text-lg font-bold text-slate-900 dark:text-white">
+                <p className="text-base font-bold text-slate-900 dark:text-white">
                   {count}
                 </p>
               </div>
@@ -310,7 +306,7 @@ export default function Tickets() {
                   <Badge variant={statusCfg.variant} dot size="xs">
                     {statusCfg.label}
                   </Badge>
-                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 group-hover:text-[#61afef] transition-colors">
+                  <div className="flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400 group-hover:text-[#61afef] transition-colors">
                     <span>Xem & phản hồi</span>
                     <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </div>
@@ -319,11 +315,11 @@ export default function Tickets() {
                 <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#61afef] transition-colors">
                   {ticket.title}
                 </h3>
-                <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-neutral-400">
+                <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-neutral-400">
                   {ticket.description}
                 </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-neutral-400">
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-neutral-400">
                   <span className="inline-flex items-center gap-1">
                     <User className="h-3 w-3" />
                     <span className="font-medium text-slate-700 dark:text-neutral-300">
@@ -352,7 +348,7 @@ export default function Tickets() {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
-          <Users className="w-12 h-12 text-gray-300 mb-3" />
+          <Users className="w-12 h-12 text-gray-600 dark:text-gray-300 mb-3" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
             Không có yêu cầu nào
           </h3>

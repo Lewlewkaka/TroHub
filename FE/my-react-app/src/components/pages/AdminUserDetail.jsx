@@ -108,7 +108,7 @@ export default function AdminUserDetail() {
     return (
       <div className="flex flex-col items-center justify-center p-20">
         <Loader2 className="w-8 h-8 text-[#61afef] animate-spin mb-3" />
-        <p className="text-xs text-neutral-500">Đang tải hồ sơ...</p>
+        <p className="text-xs text-neutral-600 dark:text-neutral-500">Đang tải hồ sơ...</p>
       </div>
     );
   }
@@ -130,7 +130,7 @@ export default function AdminUserDetail() {
   if (!detail) {
     return (
       <div className="p-10 text-center">
-        <p className="text-sm text-neutral-500">Không tìm thấy người dùng</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-500">Không tìm thấy người dùng</p>
       </div>
     );
   }
@@ -139,7 +139,7 @@ export default function AdminUserDetail() {
     <div className="w-full space-y-6">
       
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
           <Link
             to="/admin/dashboard"
             className="hover:text-neutral-900 dark:hover:text-white transition"
@@ -178,7 +178,7 @@ export default function AdminUserDetail() {
           </div>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-xs font-semibold text-neutral-400 hover:underline cursor-pointer"
+            className="text-xs font-semibold text-neutral-300 hover:text-white dark:text-neutral-600 dark:hover:text-neutral-900 hover:underline cursor-pointer"
           >
             Đóng
           </button>
@@ -264,7 +264,7 @@ export default function AdminUserDetail() {
         metrics={
           <>
             <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
-              <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
+              <span className="text-[11px] sm:text-xs font-medium text-neutral-600 dark:text-neutral-400 block">
                 {isLandlord ? "Cơ sở trọ quản lý" : "Phòng đang ở"}
               </span>
               <span className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white truncate block">
@@ -274,7 +274,7 @@ export default function AdminUserDetail() {
 
             {!isLandlord && (
               <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
-                <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
+                <span className="text-[11px] sm:text-xs font-medium text-neutral-600 dark:text-neutral-400 block">
                   Tình trạng hóa đơn
                 </span>
                 <span
@@ -290,7 +290,7 @@ export default function AdminUserDetail() {
             )}
 
             <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
-              <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
+              <span className="text-[11px] sm:text-xs font-medium text-neutral-600 dark:text-neutral-400 block">
                 Ngày tham gia
               </span>
               <span className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
@@ -299,7 +299,7 @@ export default function AdminUserDetail() {
             </div>
 
             <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
-              <span className="text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
+              <span className="text-[11px] sm:text-xs font-medium text-neutral-600 dark:text-neutral-400 block">
                 Trạng thái tài khoản
               </span>
               <span
@@ -367,30 +367,30 @@ export default function AdminUserDetail() {
 
           <div className="lg:col-span-1 xl:col-span-4 space-y-4">
             <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4 shadow-xs">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                 Thông tin hệ thống
               </h4>
               <div className="space-y-3 text-xs sm:text-sm">
                 <div className="flex justify-between items-center py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                  <span className="text-neutral-500">Mã người dùng:</span>
+                  <span className="text-neutral-600 dark:text-neutral-500">Mã người dùng:</span>
                   <span className="font-mono font-bold text-neutral-800 dark:text-neutral-200">
                     UID-{user.id?.slice(0, 8)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                  <span className="text-neutral-500">Loại tài khoản:</span>
+                  <span className="text-neutral-600 dark:text-neutral-500">Loại tài khoản:</span>
                   <b className="text-neutral-800 dark:text-neutral-200">
                     {user.role}
                   </b>
                 </div>
                 <div className="flex justify-between items-center py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                  <span className="text-neutral-500">Tình trạng xác minh:</span>
+                  <span className="text-neutral-600 dark:text-neutral-500">Tình trạng xác minh:</span>
                   <span className="font-semibold text-[#98c379]">
                     {user.cccd ? "Đã xác minh CCCD" : "Chưa xác minh"}
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-1.5">
-                  <span className="text-neutral-500">Ngày tạo tài khoản:</span>
+                  <span className="text-neutral-600 dark:text-neutral-500">Ngày tạo tài khoản:</span>
                   <span className="font-medium text-neutral-800 dark:text-neutral-200">
                     {fmtDate(user.createdAt)}
                   </span>
@@ -410,7 +410,7 @@ export default function AdminUserDetail() {
                 ? "Cơ sở dãy trọ quản lý"
                 : "Hợp đồng & Phòng đang thuê"}
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
               {isLandlord
                 ? `${houses.length} dãy trọ đang vận hành`
                 : contract
@@ -423,19 +423,19 @@ export default function AdminUserDetail() {
             contract ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 text-xs sm:text-sm">
                 <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block">
                     Phòng ở
                   </span>
                   <b className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white block">
                     {contract.room.name}
                   </b>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-neutral-600 dark:text-neutral-500">
                     Loại: {contract.room.categoryName || "—"}
                   </p>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block">
                     Thời hạn thuê
                   </span>
                   <b className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white block">
@@ -445,7 +445,7 @@ export default function AdminUserDetail() {
                     className={`text-xs font-semibold ${
                       contract.isActive
                         ? "text-[#98c379]"
-                        : "text-neutral-500"
+                        : "text-neutral-600 dark:text-neutral-500"
                     }`}
                   >
                     {contract.isActive
@@ -455,31 +455,31 @@ export default function AdminUserDetail() {
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block">
                     Giá thuê & Tiền cọc
                   </span>
                   <b className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white block">
                     {fmtMoney(contract.room.price)} / tháng
                   </b>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-neutral-600 dark:text-neutral-500">
                     Tiền đặt cọc: {fmtMoney(contract.deposit)}
                   </p>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 space-y-2">
-                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block">
                     Chủ trọ quản lý
                   </span>
                   <b className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white block">
                     {contract.house.landlord.name}
                   </b>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-neutral-600 dark:text-neutral-500">
                     Hotline: {contract.house.landlord.phone}
                   </p>
                 </div>
 
                 <div className="sm:col-span-2 lg:col-span-2 p-4 sm:p-5 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800">
-                  <span className="text-[11px] font-semibold text-neutral-500 uppercase block mb-1">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block mb-1">
                     Địa chỉ nhà trọ
                   </span>
                   <p className="text-sm sm:text-base text-neutral-800 dark:text-neutral-200">
@@ -488,7 +488,7 @@ export default function AdminUserDetail() {
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center text-xs sm:text-sm text-neutral-500">
+              <div className="p-8 text-center text-xs sm:text-sm text-neutral-600 dark:text-neutral-500">
                 Người dùng này chưa có hợp đồng đang hoạt động.
               </div>
             )
@@ -502,11 +502,11 @@ export default function AdminUserDetail() {
                   <b className="text-sm sm:text-base font-bold text-neutral-900 dark:text-white block">
                     {h.name}
                   </b>
-                  <p className="text-xs text-neutral-500 line-clamp-2">
+                  <p className="text-xs text-neutral-600 dark:text-neutral-500 line-clamp-2">
                     {h.address}
                   </p>
                   <div className="flex items-center justify-between pt-3 border-t border-neutral-100 dark:border-neutral-800">
-                    <span className="text-[11px] text-neutral-500">
+                    <span className="text-[11px] text-neutral-600 dark:text-neutral-500">
                       Số phòng
                     </span>
                     <span className="text-sm sm:text-base font-bold text-neutral-950 dark:text-white">
@@ -517,7 +517,7 @@ export default function AdminUserDetail() {
               ))}
             </div>
           ) : (
-            <div className="p-8 text-center text-xs sm:text-sm text-neutral-500">
+            <div className="p-8 text-center text-xs sm:text-sm text-neutral-600 dark:text-neutral-500">
               Chủ trọ chưa có dãy trọ nào.
             </div>
           )}
@@ -531,13 +531,13 @@ export default function AdminUserDetail() {
             <h3 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
               Lịch sử hóa đơn ({invoices.length})
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
               Theo dõi tình trạng thanh toán các kỳ hóa đơn
             </p>
           </div>
 
           {invoices.length === 0 ? (
-            <div className="p-8 text-center text-xs sm:text-sm text-neutral-500">
+            <div className="p-8 text-center text-xs sm:text-sm text-neutral-600 dark:text-neutral-500">
               {isLandlord
                 ? "Chủ trọ không có hóa đơn thuê."
                 : "Chưa có hóa đơn nào."}
@@ -546,7 +546,7 @@ export default function AdminUserDetail() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-neutral-200 dark:border-neutral-700 text-neutral-500 text-[11px] uppercase tracking-wider">
+                  <tr className="border-b border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-500 text-[11px] uppercase tracking-wider">
                     <th className="py-3 px-4">Mã hóa đơn</th>
                     <th className="py-3 px-4">Kỳ hóa đơn</th>
                     <th className="py-3 px-4">Tổng tiền</th>

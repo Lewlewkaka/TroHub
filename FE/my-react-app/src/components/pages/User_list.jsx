@@ -91,7 +91,7 @@ export default function UserList() {
               {users.length} người
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Quản lý thông tin cá nhân, phòng ở và tình trạng thanh toán của khách thuê
           </p>
         </div>
@@ -103,33 +103,33 @@ export default function UserList() {
 
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Tổng người thuê</span>
-              <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">{users.length}</h3>
+              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">Tổng người thuê</span>
+              <h3 className="mt-1 text-base font-bold text-gray-900 dark:text-white">{users.length}</h3>
             </div>
-            <Users className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+            <Users className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
         </div>
 
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Đã thanh toán</span>
-              <h3 className="mt-1 text-lg font-bold text-[#98c379]">{totalPaid} người</h3>
+              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">Đã thanh toán</span>
+              <h3 className="mt-1 text-base font-bold text-[#2f7d32] dark:text-[#98c379]">{totalPaid} người</h3>
             </div>
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
         </div>
 
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Chưa thanh toán</span>
-              <h3 className="mt-1 text-lg font-bold text-[#e06c75]">{totalUnpaid} người</h3>
+              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">Chưa thanh toán</span>
+              <h3 className="mt-1 text-base font-bold text-[#c0392b] dark:text-[#e06c75]">{totalUnpaid} người</h3>
             </div>
-            <AlertCircle className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300" strokeWidth={1.6} />
+            <AlertCircle className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300" strokeWidth={1.6} />
           </div>
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function UserList() {
                 className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 cursor-pointer ${
                   activeTab === tab.id
                     ? "bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
-                    : "text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200"
+                    : "text-slate-600 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200"
                 }`}
               >
                 {tab.label}
@@ -175,7 +175,7 @@ export default function UserList() {
             />
 
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+              <Filter className="w-4 h-4 text-gray-600 dark:text-gray-500" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -192,7 +192,7 @@ export default function UserList() {
 
       
       {loading ? (
-        <div className="flex items-center justify-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 py-16 text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex items-center justify-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 py-16 text-sm text-gray-600 dark:text-gray-400">
           Đang tải danh sách người thuê...
         </div>
       ) : error ? (
@@ -226,9 +226,9 @@ export default function UserList() {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800">
-          <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
+          <Users className="w-12 h-12 text-gray-600 dark:text-gray-600 mb-3" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">Không tìm thấy người thuê nào</h3>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái</p>
+          <p className="text-xs text-gray-600 dark:text-gray-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái</p>
         </div>
       )}
     </div>

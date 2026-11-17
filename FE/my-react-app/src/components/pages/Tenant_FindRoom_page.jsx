@@ -197,7 +197,7 @@ export default function TenantFindRoomPage() {
           <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
             Tìm phòng trọ
           </h1>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
             Tìm kiếm phòng trọ phù hợp cho nhu cầu của bạn
           </p>
         </div>
@@ -219,7 +219,7 @@ export default function TenantFindRoomPage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center p-20">
           <Loader2 className="mb-3 h-8 w-8 animate-spin text-[#61afef]" />
-          <p className="text-sm text-neutral-500">Đang tìm phòng trống...</p>
+          <p className="text-sm text-neutral-600 dark:text-neutral-500">Đang tìm phòng trống...</p>
         </div>
       ) : error ? (
         <div className="py-12 text-center">
@@ -256,7 +256,7 @@ export default function TenantFindRoomPage() {
           ))}
         </div>
       ) : (
-        <div className="py-12 text-center text-neutral-500 dark:text-neutral-400">
+        <div className="py-12 text-center text-neutral-600 dark:text-neutral-400">
           Không tìm thấy phòng trọ phù hợp.
         </div>
       )}

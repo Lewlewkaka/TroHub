@@ -20,7 +20,7 @@ export default function GmailReplyRecipientBar({ recipientEmail }) {
       <button
         type="button"
         title="Mở rộng cửa sổ"
-        className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+        className="p-1 text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
       >
         <ExternalLink className="w-3.5 h-3.5" />
       </button>

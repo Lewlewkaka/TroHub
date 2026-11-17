@@ -36,7 +36,7 @@ const ACTIONS = [
     desc: "Cài đặt hệ thống",
     icon: Settings,
     link: "/admin/setting",
-    color: "text-slate-500 dark:text-neutral-400",
+    color: "text-slate-600 dark:text-neutral-400",
   },
 ];
 
@@ -47,7 +47,7 @@ export default function AdminQuickActions() {
     <div className="rounded-md border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="mb-4">
         <h2 className="text-lg font-bold text-gray-900 dark:text-white">Thao tác quản trị</h2>
-        <p className="text-xs text-gray-400 dark:text-gray-500">Lối tắt xử lý nghiệp vụ Admin</p>
+        <p className="text-xs text-gray-600 dark:text-gray-500">Lối tắt xử lý nghiệp vụ Admin</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
@@ -68,7 +68,7 @@ export default function AdminQuickActions() {
               <span className="text-xs font-bold text-gray-800 dark:text-gray-200 group-hover:text-neutral-600 dark:group-hover:text-neutral-100 transition">
                 {action.title}
               </span>
-              <span className="text-[10px] text-gray-400 dark:text-gray-300 mt-0.5 line-clamp-1">
+              <span className="text-[10px] text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-1">
                 {action.desc}
               </span>
             </button>

@@ -30,7 +30,7 @@ export default function ServiceCard({ service, onEdit, onDelete }) {
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
                 {service.name}
               </h3>
-              <span className="text-[11px] text-gray-400">
+              <span className="text-[11px] text-gray-600 dark:text-gray-400">
                 {service.isMetered
                   ? "Chốt chỉ số hàng tháng"
                   : "Thu cố định hàng tháng"}
@@ -43,7 +43,7 @@ export default function ServiceCard({ service, onEdit, onDelete }) {
           </Badge>
         </div>
 
-        <div className="mb-4 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+        <div className="mb-4 flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
           <Building2 className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">
             {service.houseName || "Chưa xác định dãy trọ"}
@@ -51,14 +51,14 @@ export default function ServiceCard({ service, onEdit, onDelete }) {
         </div>
 
         <div className="mb-4 flex items-center justify-between rounded-md border border-gray-100 bg-gray-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/60">
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-gray-600 dark:text-gray-400">
             Đơn giá:
           </span>
           <div className="text-right">
             <span className="text-base font-extrabold text-[#61afef]">
               {Number(service.price).toLocaleString("vi-VN")} đ
             </span>
-            <span className="ml-1 text-xs text-gray-400">
+            <span className="ml-1 text-xs text-gray-600 dark:text-gray-400">
               / {UNIT_LABEL[service.unit] || service.unit}
             </span>
           </div>

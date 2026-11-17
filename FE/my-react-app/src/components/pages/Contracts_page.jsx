@@ -197,7 +197,7 @@ export default function ContractsPage() {
               {contracts.length} hợp đồng
             </Badge>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Theo dõi thời hạn thuê phòng, quản lý tiền cọc và thanh lý trả phòng
           </p>
         </div>
@@ -206,52 +206,52 @@ export default function ContractsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">
                 Hợp đồng hiệu lực
               </span>
-              <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
+              <h3 className="mt-1 text-base font-bold text-gray-900 dark:text-white">
                 {activeCount} hợp đồng
               </h3>
             </div>
             <FileCheck
-              className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300"
               strokeWidth={1.6}
             />
           </div>
         </div>
 
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">
                 Sắp hết hạn (&lt;30 ngày)
               </span>
-              <h3 className="mt-1 text-lg font-bold text-[#e5c07b]">
+              <h3 className="mt-1 text-base font-bold text-[#9a6700] dark:text-[#e5c07b]">
                 {expiringCount} hợp đồng
               </h3>
             </div>
             <Clock
-              className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300"
               strokeWidth={1.6}
             />
           </div>
         </div>
 
-        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-4">
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm p-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">
                 Tổng tiền cọc đang giữ
               </span>
-              <h3 className="mt-1 text-lg font-bold text-[#61afef]">
+              <h3 className="mt-1 text-base font-bold text-[#2b6cb0] dark:text-[#61afef]">
                 {totalDeposit.toLocaleString("vi-VN")} đ
               </h3>
             </div>
             <DollarSign
-              className="h-6 w-6 shrink-0 text-neutral-400 dark:text-neutral-300"
+              className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300"
               strokeWidth={1.6}
             />
           </div>
@@ -266,7 +266,7 @@ export default function ContractsPage() {
         />
 
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -283,7 +283,7 @@ export default function ContractsPage() {
       <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+            <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-600 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
               <th className="py-3.5 px-4">Mã HĐ</th>
               <th className="py-3.5 px-3">Khách thuê</th>
               <th className="py-3.5 px-3">Phòng & Tòa</th>
@@ -308,7 +308,7 @@ export default function ContractsPage() {
                   <span className="font-semibold text-gray-800 dark:text-gray-200 block">
                     {item.tenant}
                   </span>
-                  <span className="text-[11px] text-gray-400 font-mono">
+                  <span className="text-[11px] text-gray-600 dark:text-gray-400 font-mono">
                     {item.phone}
                   </span>
                 </td>
@@ -317,7 +317,7 @@ export default function ContractsPage() {
                   <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
                     {item.room}
                   </span>
-                  <span className="block text-[10px] text-gray-400 mt-0.5">
+                  <span className="block text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">
                     {item.house}
                   </span>
                 </td>
@@ -347,7 +347,7 @@ export default function ContractsPage() {
                     <button
                       type="button"
                       onClick={() => setViewingContract(item)}
-                      className="p-1.5 text-gray-500 hover:text-[#98c379]/80 hover:bg-[#98c379]/20 dark:hover:bg-neutral-800 rounded-md transition"
+                      className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#98c379]/80 hover:bg-[#98c379]/20 dark:hover:bg-neutral-800 rounded-md transition"
                       title="Xem chi tiết"
                     >
                       <Eye className="w-4 h-4" />
@@ -370,7 +370,7 @@ export default function ContractsPage() {
               <tr>
                 <td
                   colSpan={8}
-                  className="py-8 text-center text-gray-400 dark:text-gray-500"
+                  className="py-8 text-center text-gray-600 dark:text-gray-500"
                 >
                   Chưa có hợp đồng nào
                 </td>
@@ -510,11 +510,11 @@ export default function ContractsPage() {
               Đính kèm file Hợp đồng ký tay (PDF / Ảnh)
             </label>
             <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-200 dark:border-neutral-700 rounded-md transition hover:scale-[1.01] hover:border-neutral-400 dark:hover:border-neutral-500 cursor-pointer">
-              <Upload className="w-6 h-6 text-gray-400 mb-1" />
-              <span className="text-xs text-gray-500 font-medium">
+              <Upload className="w-6 h-6 text-gray-600 dark:text-gray-400 mb-1" />
+              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">
                 Bấm để tải file hoặc kéo thả vào đây
               </span>
-              <span className="text-[10px] text-gray-400 mt-0.5">
+              <span className="text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">
                 Hỗ trợ JPG, PNG, PDF tối đa 10MB
               </span>
             </div>
@@ -550,13 +550,13 @@ export default function ContractsPage() {
           <div className="space-y-4">
             <div className="p-3 rounded-md bg-gray-50 dark:bg-neutral-800/60 text-xs space-y-1">
               <div className="flex justify-between">
-                <span className="text-gray-500">Khách thuê:</span>
+                <span className="text-gray-600 dark:text-gray-500">Khách thuê:</span>
                 <b className="text-gray-900 dark:text-white">
                   {selectedContract.tenant}
                 </b>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Tiền cọc ban đầu:</span>
+                <span className="text-gray-600 dark:text-gray-500">Tiền cọc ban đầu:</span>
                 <b className="text-[#61afef]">
                   {selectedContract.deposit.toLocaleString("vi-VN")} đ
                 </b>

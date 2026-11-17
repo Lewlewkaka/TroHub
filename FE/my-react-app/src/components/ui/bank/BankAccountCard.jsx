@@ -19,12 +19,12 @@ export default function BankAccountCard({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-neutral-400">
+        <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400">
           <Wifi className="w-4 h-4 rotate-90" />
           <button
             type="button"
             onClick={onOpenQr}
-            className="p-1 rounded hover:bg-white/10 text-neutral-300 transition cursor-pointer"
+            className="p-1 rounded hover:bg-white/10 text-neutral-600 dark:text-neutral-300 transition cursor-pointer"
             title="Mở mã QR"
           >
             <QrCode className="w-4 h-4" />
@@ -36,13 +36,13 @@ export default function BankAccountCard({
         <div className="h-7 w-9 sm:h-8 sm:w-11 rounded-md bg-gradient-to-tr from-[#e5c07b]/20 via-[#e5c07b]/20 to-[#e5c07b]/20 border border-[#e5c07b]/60 shadow-inner flex items-center justify-center">
           <div className="w-full h-[1px] bg-[#e5c07b]/60" />
         </div>
-        <span className="text-[10px] tracking-widest text-neutral-400 uppercase font-semibold">
+        <span className="text-[10px] tracking-widest text-neutral-600 dark:text-neutral-400 uppercase font-semibold">
           VietQR Standard
         </span>
       </div>
 
       <div className="relative z-10 space-y-1">
-        <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-medium">
+        <span className="text-[10px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400 block font-medium">
           Số tài khoản
         </span>
         <div className="flex items-center justify-between gap-3">
@@ -72,7 +72,7 @@ export default function BankAccountCard({
 
       <div className="relative z-10 mt-5 pt-3.5 border-t border-white/10 flex items-end justify-between gap-4 text-xs">
         <div>
-          <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-medium">
+          <span className="text-[10px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400 block font-medium">
             Chủ tài khoản
           </span>
           <span className="font-bold text-white tracking-wider text-sm uppercase drop-shadow-xs">
@@ -82,7 +82,7 @@ export default function BankAccountCard({
 
         {taxCode && (
           <div className="text-right">
-            <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-medium">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400 block font-medium">
               Mã số thuế
             </span>
             <span className="font-mono font-semibold text-neutral-200">

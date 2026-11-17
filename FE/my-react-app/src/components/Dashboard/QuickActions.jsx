@@ -53,7 +53,7 @@ export default function QuickActions() {
         <h2 className="text-lg font-bold text-gray-900 dark:text-white">
           Thao tác nhanh
         </h2>
-        <p className="text-xs text-gray-400 dark:text-gray-500">
+        <p className="text-xs text-gray-600 dark:text-gray-500">
           Các lối tắt thường dùng trong quản lý
         </p>
       </div>
@@ -78,7 +78,7 @@ export default function QuickActions() {
               <span className="text-xs font-bold text-gray-800 dark:text-gray-200 group-hover:text-neutral-600 dark:group-hover:text-neutral-100 transition">
                 {action.title}
               </span>
-              <span className="text-[10px] text-gray-400 dark:text-gray-300 mt-0.5 line-clamp-1">
+              <span className="text-[10px] text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-1">
                 {action.desc}
               </span>
             </Link>

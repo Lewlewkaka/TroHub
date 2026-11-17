@@ -14,7 +14,7 @@ export default function GeneralSettingsForm({
         <h3 className="text-lg font-bold text-gray-900 dark:text-white">
           Thông tin cơ sở & Nội quy
         </h3>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-600 dark:text-gray-400">
           Các thông tin này sẽ hiển thị trên tiêu đề hóa đơn và hợp đồng
         </p>
       </div>

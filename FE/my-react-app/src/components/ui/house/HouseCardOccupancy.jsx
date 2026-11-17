@@ -4,7 +4,7 @@ export default function HouseCardOccupancy({ rate }) {
   return (
     <div className="mb-4">
       <div className="mb-1.5 flex items-center justify-between text-[11px]">
-        <span className="font-medium text-gray-500 dark:text-gray-400">
+        <span className="font-medium text-gray-600 dark:text-gray-400">
           Tỷ lệ lấp đầy
         </span>
         <b className="text-gray-800 dark:text-gray-200">{rate}%</b>

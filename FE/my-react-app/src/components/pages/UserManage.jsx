@@ -143,11 +143,11 @@ export default function UserManage() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Danh sách người dùng
             </h1>
-            <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#61afef] border border-[#61afef]/30">
+            <span className="rounded-md bg-[#61afef]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2b6cb0] border border-[#61afef]/30 dark:text-[#61afef]">
               {mappedUsers.length} người
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Quản lý thông tin cá nhân, phòng ở và tình trạng thanh toán
           </p>
         </div>
@@ -155,43 +155,37 @@ export default function UserManage() {
 
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center gap-3.5 p-4 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#61afef]/10 text-[#61afef]">
-            <Users className="w-5 h-5" />
-          </div>
+        <div className="flex items-center gap-2.5 p-3 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
+          <Users className="h-5 w-5 shrink-0 text-[#2b6cb0] dark:text-[#61afef]" strokeWidth={1.6} />
           <div>
             <span className="text-xs text-gray-600 dark:text-gray-300 font-medium">
               Tổng
             </span>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+            <h3 className="text-base font-bold text-gray-900 dark:text-white">
               {mappedUsers.length}
             </h3>
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 p-4 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#98c379]/10 text-[#98c379]">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
+        <div className="flex items-center gap-2.5 p-3 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2f7d32] dark:text-[#98c379]" strokeWidth={1.6} />
           <div>
             <span className="text-xs text-gray-600 dark:text-gray-300 font-medium">
               Đã thanh toán
             </span>
-            <h3 className="text-lg font-bold text-[#98c379]">
+            <h3 className="text-base font-bold text-[#2f7d32] dark:text-[#98c379]">
               {totalPaid} người
             </h3>
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 p-4 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#e06c75]/10 text-[#e06c75]">
-            <AlertCircle className="w-5 h-5" />
-          </div>
+        <div className="flex items-center gap-2.5 p-3 rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm">
+          <AlertCircle className="h-5 w-5 shrink-0 text-[#c0392b] dark:text-[#e06c75]" strokeWidth={1.6} />
           <div>
             <span className="text-xs text-gray-600 dark:text-gray-300 font-medium">
               Chưa thanh toán
             </span>
-            <h3 className="text-lg font-bold text-[#e06c75]">
+            <h3 className="text-base font-bold text-[#c0392b] dark:text-[#e06c75]">
               {totalUnpaid} người
             </h3>
           </div>
@@ -209,7 +203,7 @@ export default function UserManage() {
               className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 cursor-pointer ${
                 role === tab.id
                   ? "bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
-                  : "text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200"
+                  : "text-slate-600 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200"
               }`}
             >
               {tab.label}
@@ -244,7 +238,7 @@ export default function UserManage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center p-12 text-center">
           <Loader2 className="w-8 h-8 text-[#61afef] animate-spin mb-3" />
-          <p className="text-xs text-gray-400">Đang tải dữ liệu...</p>
+          <p className="text-xs text-gray-600 dark:text-gray-400">Đang tải dữ liệu...</p>
         </div>
       ) : filteredUsers.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -274,11 +268,11 @@ export default function UserManage() {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center p-12 text-center rounded-md bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
-          <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
+          <Users className="w-12 h-12 text-gray-600 dark:text-gray-600 mb-3" />
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
             Không có dữ liệu
           </h3>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+          <p className="text-xs text-gray-600 dark:text-gray-500 mt-1">
             Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái
           </p>
         </div>

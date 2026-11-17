@@ -44,7 +44,7 @@ export default function RoomDetailHeader({
   return (
     <div className="space-y-4">
       
-      <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 pt-1">
+      <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 pt-1">
         <button
           type="button"
           onClick={() => navigate(backPath)}
@@ -84,7 +84,7 @@ export default function RoomDetailHeader({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center gap-1.5 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
           <MapPin className="w-4 h-4 text-[#e5c07b] shrink-0" />
           <span>{room?.house?.address}</span>
         </div>

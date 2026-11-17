@@ -74,7 +74,7 @@ export default function BookingFormFields({
         />
         <label
           htmlFor="policy-agree"
-          className="text-[11px] text-slate-500 dark:text-slate-400 leading-normal cursor-pointer select-none"
+          className="text-[11px] text-slate-600 dark:text-slate-400 leading-normal cursor-pointer select-none"
         >
           Tôi đồng ý để TrọHub xử lý thông tin và liên hệ về nhu cầu tìm phòng
           này theo{" "}
@@ -94,8 +94,8 @@ export default function BookingFormFields({
           <CheckCircle2 className="w-5 h-5 text-[#98c379]" />
           <span>Thành công!</span>
         </div>
-        <div className="flex flex-col items-end text-[10px] text-slate-400 dark:text-slate-500">
-          <span className="font-bold tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="flex flex-col items-end text-[10px] text-slate-600 dark:text-slate-500">
+          <span className="font-bold tracking-wider text-slate-600 dark:text-slate-400">
             CLOUDFLARE
           </span>
           <span>Quyền riêng tư · Giúp đỡ</span>

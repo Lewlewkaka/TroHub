@@ -89,7 +89,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
               Mới nhất
             </span>
           </div>
-          <p className="text-xs text-gray-400 dark:text-gray-500">Danh sách các khoản thu và thanh toán phát sinh</p>
+          <p className="text-xs text-gray-600 dark:text-gray-500">Danh sách các khoản thu và thanh toán phát sinh</p>
         </div>
 
         
@@ -98,7 +98,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("all")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "all" ? "bg-white dark:bg-neutral-900 text-[#61afef] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "all" ? "bg-white dark:bg-neutral-900 text-[#61afef] shadow-sm font-semibold" : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Tất cả
@@ -107,7 +107,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("paid")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "paid" ? "bg-white dark:bg-neutral-900 text-[#98c379] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "paid" ? "bg-white dark:bg-neutral-900 text-[#98c379] shadow-sm font-semibold" : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Đã thu
@@ -116,7 +116,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("pending")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "pending" ? "bg-white dark:bg-neutral-900 text-[#e5c07b] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "pending" ? "bg-white dark:bg-neutral-900 text-[#e5c07b] shadow-sm font-semibold" : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Chờ thu
@@ -125,7 +125,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
             type="button"
             onClick={() => setFilter("overdue")}
             className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${
-              filter === "overdue" ? "bg-white dark:bg-neutral-900 text-[#e06c75] shadow-sm font-semibold" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              filter === "overdue" ? "bg-white dark:bg-neutral-900 text-[#e06c75] shadow-sm font-semibold" : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
             Quá hạn
@@ -137,7 +137,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+            <tr className="border-b border-gray-100 dark:border-neutral-800 text-gray-600 dark:text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
               <th className="pb-3 pr-4">Mã HĐ / Người thuê</th>
               <th className="pb-3 px-3">Phòng</th>
               <th className="pb-3 px-3">Khoản thu</th>
@@ -163,7 +163,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
                         <span className="font-semibold text-gray-900 dark:text-gray-100 block group-hover:text-neutral-600 dark:group-hover:text-neutral-200 transition">
                           {order.tenant}
                         </span>
-                        <span className="text-[11px] text-gray-400 dark:text-gray-500 font-mono">{order.id}</span>
+                        <span className="text-[11px] text-gray-600 dark:text-gray-500 font-mono">{order.id}</span>
                       </div>
                     </div>
                   </td>
@@ -173,7 +173,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
                     <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
                       {order.room}
                     </span>
-                    <span className="block text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 truncate max-w-[100px]">
+                    <span className="block text-[11px] text-gray-600 dark:text-gray-500 mt-0.5 truncate max-w-[100px]">
                       {order.house}
                     </span>
                   </td>
@@ -189,7 +189,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
                   </td>
 
                   
-                  <td className="py-3.5 px-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                  <td className="py-3.5 px-3 text-gray-600 dark:text-gray-400 whitespace-nowrap">
                     {order.date}
                   </td>
 
@@ -215,7 +215,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-gray-400 dark:text-gray-500">
+                <td colSpan={7} className="py-8 text-center text-gray-600 dark:text-gray-500">
                   Không tìm thấy hóa đơn nào phù hợp bộ lọc.
                 </td>
               </tr>
@@ -225,7 +225,7 @@ export default function RecentOrdersTable({ orders = MOCK_ORDERS }) {
       </div>
 
       
-      <div className="mt-4 pt-3 border-t border-gray-50 dark:border-neutral-800 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+      <div className="mt-4 pt-3 border-t border-gray-50 dark:border-neutral-800 flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
         <span>Hiển thị <b>{filteredOrders.length}</b> hóa đơn</span>
         <button
           type="button"

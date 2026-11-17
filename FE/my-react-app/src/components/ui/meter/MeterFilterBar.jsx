@@ -18,7 +18,7 @@ export default function MeterFilterBar({
       />
 
       <div className="flex items-center gap-2">
-        <Building2 className="w-4 h-4 text-gray-400" />
+        <Building2 className="w-4 h-4 text-gray-600 dark:text-gray-400" />
         <select
           value={selectedHouse}
           onChange={(e) => onHouseChange(e.target.value)}
@@ -30,7 +30,7 @@ export default function MeterFilterBar({
           <option value="Nam Long">Nam Long</option>
         </select>
 
-        <Filter className="w-4 h-4 text-gray-400 ml-2" />
+        <Filter className="w-4 h-4 text-gray-600 dark:text-gray-400 ml-2" />
         <select
           value={statusFilter}
           onChange={(e) => onStatusChange(e.target.value)}

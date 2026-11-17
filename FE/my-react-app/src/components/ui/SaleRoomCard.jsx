@@ -32,7 +32,7 @@ export default function SaleRoomCard({ room, actionButton }) {
           </h3>
 
           
-          <div className="flex items-center gap-3 mt-2.5 text-xs text-gray-500 dark:text-neutral-400 font-medium">
+          <div className="flex items-center gap-3 mt-2.5 text-xs text-gray-600 dark:text-neutral-400 font-medium">
             <span className="flex items-center gap-1">
               <Maximize2 className="w-3.5 h-3.5" /> {room.area || 20} m²
             </span>
@@ -51,7 +51,7 @@ export default function SaleRoomCard({ room, actionButton }) {
           </div>
 
           
-          <div className="flex items-start gap-1 mt-2 text-xs text-gray-500 dark:text-neutral-400">
+          <div className="flex items-start gap-1 mt-2 text-xs text-gray-600 dark:text-neutral-400">
             <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0" />
             <span className="line-clamp-1">
               {room.address || room.house_name}
@@ -73,13 +73,13 @@ export default function SaleRoomCard({ room, actionButton }) {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <User className="w-4 h-4 text-gray-500" />
+                <User className="w-4 h-4 text-gray-600 dark:text-gray-500" />
               )}
             </div>
             <span className="font-semibold text-gray-800 dark:text-gray-200 truncate max-w-[150px]">
               {room.landlordName || "Chủ trọ"}
             </span>
-            <span className="text-gray-400 hidden sm:inline">
+            <span className="text-gray-600 dark:text-gray-400 hidden sm:inline">
               • {room.postedTime || "Hôm nay"}
             </span>
           </div>
@@ -89,7 +89,7 @@ export default function SaleRoomCard({ room, actionButton }) {
             {actionButton ? (
               actionButton
             ) : (
-              <button className="p-1.5 text-gray-400 hover:text-[#e06c75]/80 transition-colors">
+              <button className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#e06c75]/80 transition-colors">
                 <Heart className="w-5 h-5" />
               </button>
             )}

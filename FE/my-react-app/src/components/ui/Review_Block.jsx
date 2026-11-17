@@ -26,7 +26,7 @@ export default function ReviewBlock({
           <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
             {title}
           </h2>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
             {count > 0
               ? `Có ${count} đánh giá từ người đã thuê phòng`
               : "Chưa có đánh giá nào cho phòng này"}
@@ -40,7 +40,7 @@ export default function ReviewBlock({
             </span>
             <div className="flex flex-col gap-0.5">
               <StarRating value={average} size="md" />
-              <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+              <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
                 {count} đánh giá
               </span>
             </div>
@@ -51,13 +51,13 @@ export default function ReviewBlock({
       
       {count === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50/60 px-6 py-12 text-center dark:border-neutral-700 dark:bg-neutral-800/30">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-neutral-400 shadow-xs dark:bg-neutral-900 dark:text-neutral-500">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-neutral-600 shadow-xs dark:bg-neutral-900 dark:text-neutral-500">
             <MessageSquareQuote className="h-6 w-6" />
           </div>
           <h3 className="mt-3 text-sm font-bold text-neutral-800 dark:text-neutral-200">
             Chưa có đánh giá
           </h3>
-          <p className="mt-1 max-w-xs text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 max-w-xs text-xs text-neutral-600 dark:text-neutral-400">
             Những người đã thuê phòng sẽ để lại đánh giá tại đây sau khi kết
             thúc hợp đồng.
           </p>
@@ -72,7 +72,7 @@ export default function ReviewBlock({
 
       
       {count > 0 && (
-        <p className="mt-4 flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500">
+        <p className="mt-4 flex items-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-500">
           <Star className="h-3 w-3" />
           Đánh giá được thu thập từ những người đã thuê phòng trên Trọ Hub.
         </p>

@@ -18,25 +18,23 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
   const getStatusColor = () => {
     switch (status) {
       case "available":
-        return "text-[#98c379] bg-[#98c379]/10";
+        return "text-[#2f7d32] dark:text-[#98c379]";
       case "occupied":
-        return "text-[#e06c75] bg-[#e06c75]/10";
+        return "text-[#c0392b] dark:text-[#e06c75]";
       case "maintenance":
-        return "text-[#e5c07b] bg-[#e5c07b]/10";
+        return "text-[#9a6700] dark:text-[#e5c07b]";
       default:
-        return "text-[#98c379] bg-[#98c379]/10";
+        return "text-[#2f7d32] dark:text-[#98c379]";
     }
   };
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 rounded-md border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 sm:p-4 shadow-sm gap-3 sm:gap-0 sm:divide-x divide-neutral-100 dark:divide-neutral-800">
       
-      <div className="flex items-center gap-3 sm:pl-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#61afef]/10 text-[#61afef]">
-          <Maximize2 className="w-5 h-5" />
-        </div>
+      <div className="flex items-center gap-2.5 sm:pl-3">
+        <Maximize2 className="h-5 w-5 shrink-0 text-[#2b6cb0] dark:text-[#61afef]" strokeWidth={1.6} />
         <div>
-          <span className="text-[11px] text-gray-400 dark:text-neutral-500 font-medium block">
+          <span className="text-[11px] text-gray-600 dark:text-neutral-500 font-medium block">
             Diện tích
           </span>
           <b className="text-sm font-bold text-gray-900 dark:text-white">
@@ -46,12 +44,10 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
       </div>
 
       
-      <div className="flex items-center gap-3 sm:pl-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#8296d2]/10 text-[#8296d2]">
-          <Users className="w-5 h-5" />
-        </div>
+      <div className="flex items-center gap-2.5 sm:pl-5">
+        <Users className="h-5 w-5 shrink-0 text-[#5364a8] dark:text-[#8296d2]" strokeWidth={1.6} />
         <div>
-          <span className="text-[11px] text-gray-400 dark:text-neutral-500 font-medium block">
+          <span className="text-[11px] text-gray-600 dark:text-neutral-500 font-medium block">
             Sức chứa
           </span>
           <b className="text-sm font-bold text-gray-900 dark:text-white">
@@ -61,12 +57,10 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
       </div>
 
       
-      <div className="flex items-center gap-3 sm:pl-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e5c07b]/10 text-[#e5c07b]">
-          <ShieldCheck className="w-5 h-5" />
-        </div>
+      <div className="flex items-center gap-2.5 sm:pl-5">
+        <ShieldCheck className="h-5 w-5 shrink-0 text-[#9a6700] dark:text-[#e5c07b]" strokeWidth={1.6} />
         <div>
-          <span className="text-[11px] text-gray-400 dark:text-neutral-500 font-medium block">
+          <span className="text-[11px] text-gray-600 dark:text-neutral-500 font-medium block">
             Tiền cọc
           </span>
           <b className="text-sm font-bold text-gray-900 dark:text-white">
@@ -76,12 +70,10 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
       </div>
 
       
-      <div className="flex items-center gap-3 sm:pl-5">
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${getStatusColor()}`}>
-          <DoorOpen className="w-5 h-5" />
-        </div>
+      <div className="flex items-center gap-2.5 sm:pl-5">
+        <DoorOpen className={`h-5 w-5 shrink-0 ${getStatusColor()}`} strokeWidth={1.6} />
         <div>
-          <span className="text-[11px] text-gray-400 dark:text-neutral-500 font-medium block">
+          <span className="text-[11px] text-gray-600 dark:text-neutral-500 font-medium block">
             Tình trạng
           </span>
           <b className="text-sm font-bold text-gray-900 dark:text-white">

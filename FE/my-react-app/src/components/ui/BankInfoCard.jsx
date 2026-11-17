@@ -38,7 +38,7 @@ export default function BankInfoCard({
           onOpenQr={() => setShowQrModal(true)}
         />
 
-        <div className="mt-4 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 px-1">
+        <div className="mt-4 flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400 px-1">
           <span>Tự động xuất mã QR trên hợp đồng & hóa đơn</span>
           <span className="inline-flex items-center gap-1 font-semibold text-[#98c379]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#98c379]" /> Sẵn sàng

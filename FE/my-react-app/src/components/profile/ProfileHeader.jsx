@@ -12,7 +12,7 @@ export default function ProfileHeader({
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400">
           {isDashboard ? (
             <Link
               to={dashboardLink}
@@ -36,7 +36,7 @@ export default function ProfileHeader({
         <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-neutral-950 sm:text-3xl dark:text-white">
           Hồ sơ cá nhân Trọ Hub
         </h1>
-        <p className="text-xs text-neutral-500 sm:text-sm dark:text-neutral-400">
+        <p className="text-xs text-neutral-600 sm:text-sm dark:text-neutral-400">
           Quản lý thông tin định danh, chi nhánh vận hành và gói dịch vụ
         </p>
       </div>

@@ -14,7 +14,7 @@ export default function PricingSettingsForm({
         <h3 className="text-lg font-bold text-gray-900 dark:text-white">
           Cấu hình Đơn giá Điện Nước & Chu kỳ thu
         </h3>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-600 dark:text-gray-400">
           Đơn giá này sẽ được tự động điền khi tạo phòng mới hoặc chốt số hằng
           tháng
         </p>
@@ -36,7 +36,7 @@ export default function PricingSettingsForm({
             }
             className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-[#61afef]"
           />
-          <span className="text-[11px] text-gray-400 mt-1 block">
+          <span className="text-[11px] text-gray-600 dark:text-gray-400 mt-1 block">
             Khuyên dùng: 3.000 - 4.000 đ/kWh
           </span>
         </div>
@@ -56,7 +56,7 @@ export default function PricingSettingsForm({
             }
             className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-[#61afef]"
           />
-          <span className="text-[11px] text-gray-400 mt-1 block">
+          <span className="text-[11px] text-gray-600 dark:text-gray-400 mt-1 block">
             Khuyên dùng: 20.000 - 30.000 đ/m³ (hoặc 50k-80k/người)
           </span>
         </div>

@@ -58,7 +58,7 @@ function StatCard({ icon: Icon, label, value, hint, badge }) {
   return (
     <div className="rounded-md border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+        <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-500">
           <Icon className="h-3.5 w-3.5" />
           {label}
         </span>
@@ -68,7 +68,7 @@ function StatCard({ icon: Icon, label, value, hint, badge }) {
         {value}
       </p>
       {hint && (
-        <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+        <p className="mt-0.5 truncate text-xs text-neutral-600 dark:text-neutral-400">
           {hint}
         </p>
       )}
@@ -90,7 +90,7 @@ function ActionCard({ icon: Icon, title, description, cta, onClick }) {
       <span className="mt-4 text-sm font-semibold text-neutral-950 dark:text-white">
         {title}
       </span>
-      <span className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+      <span className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
         {description}
       </span>
 
@@ -129,7 +129,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
   return (
     <div className="rounded-md border border-neutral-200 bg-[#fcfbf7] p-6 font-serif text-[13px] leading-relaxed text-neutral-800 shadow-sm sm:p-10">
       
-      <div className="mb-4 flex items-center justify-between font-sans text-[10px] uppercase tracking-wider text-neutral-400">
+      <div className="mb-4 flex items-center justify-between font-sans text-[10px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
         <span>Mã hợp đồng: {contract.id}</span>
         <span>{contract.status}</span>
       </div>
@@ -356,13 +356,13 @@ export default function TenantPortal({ user, onLogout }) {
       
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400 dark:text-neutral-500">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600 dark:text-neutral-500">
             Thông tin cơ bản
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl dark:text-white">
             Xin chào, {tenantName}
           </h1>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
             Quản lý hợp đồng thuê và gửi yêu cầu hỗ trợ tới chủ trọ.
           </p>
         </div>
@@ -417,7 +417,7 @@ export default function TenantPortal({ user, onLogout }) {
           <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">
             Thao tác nhanh
           </h2>
-          <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
+          <span className="text-[11px] text-neutral-600 dark:text-neutral-500">
             2 chức năng khả dụng
           </span>
         </div>
@@ -442,8 +442,8 @@ export default function TenantPortal({ user, onLogout }) {
 
       
       <div className="mt-8 flex items-start gap-3 rounded-md border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
-        <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600 dark:text-neutral-500" />
+        <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
           Thông tin hợp đồng chỉ hiển thị với bạn và chủ trọ. Mọi yêu cầu sự cố
           sẽ được gửi trực tiếp tới chủ trọ để xử lý.
         </p>
@@ -558,7 +558,7 @@ export default function TenantPortal({ user, onLogout }) {
             />
           </div>
 
-          <div className="flex items-start gap-2 rounded-md bg-neutral-50 p-3 text-[11px] leading-relaxed text-neutral-500 dark:bg-neutral-800/50 dark:text-neutral-400">
+          <div className="flex items-start gap-2 rounded-md bg-neutral-50 p-3 text-[11px] leading-relaxed text-neutral-600 dark:bg-neutral-800/50 dark:text-neutral-400">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             Sự cố nghiêm trọng ảnh hưởng an toàn, vui lòng gọi trực tiếp chủ trọ
             để được xử lý ngay.

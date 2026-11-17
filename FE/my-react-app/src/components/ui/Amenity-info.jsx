@@ -28,7 +28,7 @@ export default function RoomAmenities({ amenities, moveInCost, reviews }) {
                   key={item.id || item.name}
                   className="flex items-center gap-3"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 cursor-pointer">
+                  <div className="flex h-8 w-8 items-center justify-center rounded bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 cursor-pointer">
                     <IconComponent className="h-4 w-4" />
                   </div>
                   <span className="text-sm font-medium text-slate-700 dark:text-slate-300">

@@ -4,19 +4,19 @@ import { Link } from "react-router-dom";
 
 const TONES = {
   amber: {
-    chip: "bg-[#e5c07b]/10 text-[#e5c07b] dark:bg-[#e5c07b]/15",
+    icon: "text-[#9a6700] dark:text-[#e5c07b]",
     edge: "border-l-[#e5c07b]/40 dark:border-l-[#e5c07b]/70",
   },
   rose: {
-    chip: "bg-[#e06c75]/10 text-[#e06c75] dark:bg-[#e06c75]/15",
+    icon: "text-[#c0392b] dark:text-[#e06c75]",
     edge: "border-l-[#e06c75]/40 dark:border-l-[#e06c75]/70",
   },
   blue: {
-    chip: "bg-[#61afef]/10 text-[#61afef] dark:bg-[#61afef]/15",
+    icon: "text-[#2b6cb0] dark:text-[#61afef]",
     edge: "border-l-[#61afef]/40 dark:border-l-[#61afef]/70",
   },
   emerald: {
-    chip: "bg-[#98c379]/10 text-[#98c379] dark:bg-[#98c379]/15",
+    icon: "text-[#2f7d32] dark:text-[#98c379]",
     edge: "border-l-[#98c379]/40 dark:border-l-[#98c379]/70",
   },
 };
@@ -24,24 +24,23 @@ const TONES = {
 export default function AlertTile({ to, icon: Icon, title, desc, tone }) {
   const styles = TONES[tone] || TONES.blue;
 
-  const className = `flex items-center gap-3 rounded-md border border-l-2 border-gray-200 bg-white p-4 transition-colors hover:bg-gray-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/60 ${styles.edge}`;
+  const className = `flex items-center gap-2.5 rounded-md border border-l-2 border-gray-200 bg-white p-3.5 transition-colors hover:bg-gray-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/60 ${styles.edge}`;
 
   const content = (
     <>
-      <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded ${styles.chip}`}
-      >
-        <Icon className="h-5 w-5" strokeWidth={1.8} />
-      </span>
+      <Icon
+        className={`h-5 w-5 shrink-0 ${styles.icon}`}
+        strokeWidth={1.8}
+      />
       <div className="min-w-0 flex-1">
         <h4 className="truncate text-sm font-bold text-gray-900 dark:text-neutral-100">
           {title}
         </h4>
-        <p className="mt-0.5 truncate text-xs font-medium text-gray-500 dark:text-neutral-400">
+        <p className="mt-0.5 truncate text-xs font-medium text-gray-600 dark:text-neutral-400">
           {desc}
         </p>
       </div>
-      <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 dark:text-neutral-500" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-gray-600 dark:text-neutral-500" />
     </>
   );
 

@@ -23,9 +23,7 @@ export default function DepositCard({ money }) {
           </h2>
         </div>
 
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#98c379]/10 text-[#98c379]">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
+        <ShieldCheck className="h-6 w-6 shrink-0 text-[#2f7d32] dark:text-[#98c379]" strokeWidth={1.6} />
       </div>
 
       <div className="rounded-md border border-[#98c379]/30 bg-gradient-to-r from-[#98c379]/10 via-[#98c379]/10 to-[#d19a66]/10 p-6 dark:via-neutral-900 dark:to-[#d19a66]/20">
@@ -35,7 +33,7 @@ export default function DepositCard({ money }) {
         <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           {formatMoney(money)}
         </p>
-        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
           Gồm tháng đầu và tiền cọc; chưa cộng chi phí theo mức sử dụng.
         </p>
       </div>

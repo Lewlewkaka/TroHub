@@ -83,7 +83,7 @@ export default function GmailMessage({
               <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 {senderName}
               </span>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400 font-normal">
+              <span className="text-xs text-neutral-600 dark:text-neutral-400 font-normal">
                 &lt;{senderEmail}&gt;
               </span>
             </div>
@@ -93,7 +93,7 @@ export default function GmailMessage({
               <button
                 type="button"
                 onClick={() => setShowDetails(!showDetails)}
-                className="inline-flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 transition"
+                className="inline-flex items-center gap-1 text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 transition"
               >
                 <span>đến {recipientEmail ? recipientEmail.split("@")[0] : recipientName}</span>
                 <ChevronDown className="w-3 h-3" />
@@ -103,19 +103,19 @@ export default function GmailMessage({
               {showDetails && (
                 <div className="absolute left-0 top-full mt-1 z-20 w-72 rounded-md border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-800 text-xs space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-neutral-400">Từ:</span>
+                    <span className="text-neutral-600 dark:text-neutral-400">Từ:</span>
                     <span className="font-medium text-neutral-800 dark:text-neutral-200">
                       {senderName} &lt;{senderEmail}&gt;
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-neutral-400">Đến:</span>
+                    <span className="text-neutral-600 dark:text-neutral-400">Đến:</span>
                     <span className="font-medium text-neutral-800 dark:text-neutral-200">
                       {recipientName} &lt;{recipientEmail}&gt;
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-neutral-400">Thời gian:</span>
+                    <span className="text-neutral-600 dark:text-neutral-400">Thời gian:</span>
                     <span className="text-neutral-700 dark:text-neutral-300">
                       {formatGmailTime(createdAt)}
                     </span>
@@ -128,7 +128,7 @@ export default function GmailMessage({
 
         
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="hidden sm:inline text-xs text-neutral-500 dark:text-neutral-400 mr-1">
+          <span className="hidden sm:inline text-xs text-neutral-600 dark:text-neutral-400 mr-1">
             {formatGmailTime(createdAt)}
           </span>
 
@@ -139,7 +139,7 @@ export default function GmailMessage({
             className={`p-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition ${
               isStarred
                 ? "text-[#e5c07b] fill-[#e5c07b]"
-                : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700"
+                : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-700"
             }`}
           >
             <Star className={`w-4 h-4 ${isStarred ? "fill-[#e5c07b]" : ""}`} />
@@ -148,7 +148,7 @@ export default function GmailMessage({
           <button
             type="button"
             title="Thêm phản ứng biểu tượng cảm xúc"
-            className="p-1.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+            className="p-1.5 text-neutral-600 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
           >
             <Smile className="w-4 h-4" />
           </button>
@@ -157,7 +157,7 @@ export default function GmailMessage({
             type="button"
             onClick={onReply}
             title="Trả lời"
-            className="p-1.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+            className="p-1.5 text-neutral-600 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
           >
             <CornerUpLeft className="w-4 h-4" />
           </button>
@@ -165,7 +165,7 @@ export default function GmailMessage({
           <button
             type="button"
             title="Khác"
-            className="p-1.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+            className="p-1.5 text-neutral-600 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
           >
             <MoreVertical className="w-4 h-4" />
           </button>
