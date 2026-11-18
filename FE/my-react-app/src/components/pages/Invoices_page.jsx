@@ -7,6 +7,7 @@ import api from "../util/api";
 import InvoiceStats from "../ui/invoice/InvoiceStats";
 import InvoiceTable from "../ui/invoice/InvoiceTable";
 import InvoiceDetailModal from "../ui/invoice/InvoiceDetailModal";
+import InvoiceCreateAllModal from "../ui/invoice/InvoiceCreateAllModal";
 import InvoiceQrModal from "../ui/invoice/InvoiceQrModal";
 
 const MOCK_INVOICES = [
@@ -166,6 +167,8 @@ const mapInvoice = (inv) => {
     servicesTotal: services.reduce((sum, d) => sum + Number(d.total), 0),
     servicesDetail: services.map((d) => ({
       name: d.name,
+      quantity: Number(d.quantity),
+      unitPrice: Number(d.unitPrice),
       amount: Number(d.total),
     })),
     totalAmount: Number(inv.totalAmount),
@@ -202,6 +205,7 @@ export default function InvoicesPage() {
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [isBatchOpen, setIsBatchOpen] = useState(false);
 
   const invoices = useMemo(() => rawInvoices.map(mapInvoice), [rawInvoices]);
 
@@ -213,10 +217,6 @@ export default function InvoicesPage() {
       .then((data) => {
         if (cancelled || !Array.isArray(data) || data.length === 0) return;
         setRawInvoices(data);
-        const newestWithDetails = data.find((inv) => inv.details?.length);
-        setSelectedMonth(
-          (newestWithDetails || data[0]).billingMonth,
-        );
       })
       .catch(() => {});
 
@@ -224,6 +224,17 @@ export default function InvoicesPage() {
       cancelled = true;
     };
   }, []);
+
+  const refreshInvoices = async (month) => {
+    try {
+      const data = await api.get("/invoice/all");
+      if (!Array.isArray(data)) return;
+      setRawInvoices(data);
+      if (month) setSelectedMonth(month);
+    } catch {
+      /* giữ nguyên dữ liệu hiện tại */
+    }
+  };
 
   const handleOpenDetail = (inv) => {
     setSelectedInvoice(inv);
@@ -312,8 +323,8 @@ export default function InvoicesPage() {
             onChange={(e) => setSelectedMonth(e.target.value)}
             className="rounded-md border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 outline-none shadow-sm"
           />
-          <AddButton onClick={() => alert("Mở form tạo hóa đơn thủ công")}>
-            Lập hóa đơn mới
+          <AddButton onClick={() => setIsBatchOpen(true)}>
+            Lập hóa đơn
           </AddButton>
         </div>
       </div>
@@ -351,6 +362,13 @@ export default function InvoicesPage() {
         onOpenDetail={handleOpenDetail}
         onOpenQr={handleOpenQr}
         onMarkPaid={handleMarkPaid}
+      />
+
+      <InvoiceCreateAllModal
+        isOpen={isBatchOpen}
+        onClose={() => setIsBatchOpen(false)}
+        month={selectedMonth}
+        onCreated={refreshInvoices}
       />
 
       <InvoiceDetailModal

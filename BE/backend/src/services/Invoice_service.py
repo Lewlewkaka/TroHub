@@ -1,6 +1,9 @@
+from datetime import datetime
+from decimal import Decimal
 from typing import List, Optional
-from sqlalchemy import select, func, text, or_, case
+from sqlalchemy import select, func, text, or_, case, and_
 from uuid import UUID
+from sqlalchemy.exc import IntegrityError
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -10,10 +13,13 @@ from src.models.Invoice import Invoice
 from src.models.Invoice_detail import InvoiceDetail
 from src.models.Contract import Contract
 from src.models.Contract_tenant import ContractTenant
+from src.models.Meter_reading import MeterReading
+from src.models.Notification import Notification
 from src.models.Room import Room
 from src.models.House import House
-from src.models.User import User
 from src.models.Service import Service
+from src.models.Service_registration import ServiceRegistration
+from src.models.User import User
 from src.models.Enum import InvoiceStatus
 
 
@@ -194,3 +200,332 @@ def _get_tenant_map(session: Session, contract_ids: list[UUID]) -> dict:
     for row in rows:
         result.setdefault(row.contractId, {"name": row.name, "phone": row.phone})
     return result
+
+
+def _resolve_contract(session: Session, landlord_id: UUID, contract_id: UUID):
+    row = session.execute(
+        select(Contract, Room, House)
+        .select_from(Contract)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(Contract.id == contract_id)
+    ).first()
+    if row is None:
+        raise ValueError("Hợp đồng không tồn tại")
+    contract, room, house = row
+    if house.landlord_id != landlord_id:
+        raise PermissionError("Bạn không có quyền lập hoá đơn cho hợp đồng này")
+    if not contract.isActive:
+        raise ValueError("Hợp đồng đã kết thúc, không thể lập hoá đơn")
+    return contract, room, house
+
+
+def _collect_invoice_lines(session: Session, contract: Contract, room: Room, house: House, billing_month: str) -> list:
+    room_price = Decimal(room.price)
+    lines = [{
+        "name": f"Tiền phòng {room.name}",
+        "type": "ROOM",
+        "quantity": Decimal("1"),
+        "unitPrice": room_price,
+        "total": room_price,
+        "serviceId": None,
+    }]
+
+    readings = session.execute(
+        select(MeterReading, Service)
+        .join(Service, Service.id == MeterReading.serviceId)
+        .where(MeterReading.roomId == room.id, MeterReading.billingMonth == billing_month)
+        .order_by(Service.name)
+    ).all()
+
+    metered_service_ids = set()
+    for reading, service in readings:
+        metered_service_ids.add(service.id)
+        if reading.newValue is None:
+            raise ValueError(f"Chưa chốt chỉ số {service.name} tháng {billing_month}")
+        quantity = Decimal(reading.newValue - reading.oldValue)
+        if quantity < 0:
+            raise ValueError(f"Chỉ số {service.name} tháng {billing_month} không hợp lệ")
+        unit_price = Decimal(service.price)
+        lines.append({
+            "name": service.name,
+            "type": "SERVICE",
+            "quantity": quantity,
+            "unitPrice": unit_price,
+            "total": (quantity * unit_price).quantize(Decimal("0.01")),
+            "serviceId": service.id,
+        })
+
+    default_services = session.scalars(
+        select(Service)
+        .where(
+            Service.houseId == house.id,
+            Service.isDefault.is_(True),
+            Service.isMetered.is_(False),
+        )
+        .order_by(Service.name)
+    ).all()
+    for service in default_services:
+        if service.id in metered_service_ids:
+            continue
+        unit_price = Decimal(service.price)
+        lines.append({
+            "name": service.name,
+            "type": "SERVICE",
+            "quantity": Decimal("1"),
+            "unitPrice": unit_price,
+            "total": unit_price,
+            "serviceId": service.id,
+        })
+
+    registrations = session.execute(
+        select(ServiceRegistration, Service)
+        .join(Service, Service.id == ServiceRegistration.serviceId)
+        .where(
+            ServiceRegistration.contractId == contract.id,
+            ServiceRegistration.billingMonth == billing_month,
+            ServiceRegistration.status == "ACTIVE",
+        )
+        .order_by(Service.name)
+    ).all()
+    for registration, service in registrations:
+        if service.id in metered_service_ids:
+            continue
+        quantity = Decimal(registration.quantity)
+        unit_price = Decimal(service.price)
+        lines.append({
+            "name": service.name,
+            "type": "SERVICE",
+            "quantity": quantity,
+            "unitPrice": unit_price,
+            "total": (quantity * unit_price).quantize(Decimal("0.01")),
+            "serviceId": service.id,
+        })
+
+    return lines
+
+
+def _build_invoice_data(session: Session, landlord_id: UUID, contract_id: UUID, billing_month: str) -> tuple[dict, list]:
+    if len(billing_month) != 7 or billing_month[4] != "-":
+        raise ValueError("Tháng hoá đơn phải có dạng YYYY-MM")
+    try:
+        month = int(billing_month[5:])
+    except ValueError:
+        raise ValueError("Tháng hoá đơn phải có dạng YYYY-MM")
+    if month < 1 or month > 12:
+        raise ValueError("Tháng hoá đơn phải có dạng YYYY-MM")
+
+    contract, room, house = _resolve_contract(session, landlord_id, contract_id)
+    existing = session.scalar(
+        select(Invoice.id)
+        .where(Invoice.contractId == contract.id, Invoice.billingMonth == billing_month)
+        .limit(1)
+    )
+    if existing is not None:
+        raise ValueError(f"Hoá đơn tháng {billing_month} của phòng {room.name} đã tồn tại")
+
+    lines = _collect_invoice_lines(session, contract, room, house, billing_month)
+    total_amount = sum((line["total"] for line in lines), Decimal("0"))
+
+    info = {
+        "contractId": str(contract.id),
+        "billingMonth": billing_month,
+        "roomId": str(room.id),
+        "roomName": room.name,
+        "houseId": str(house.id),
+        "houseName": house.name,
+        "totalAmount": float(total_amount),
+        "details": [
+            {
+                "name": line["name"],
+                "type": line["type"],
+                "quantity": float(line["quantity"]),
+                "unitPrice": float(line["unitPrice"]),
+                "total": float(line["total"]),
+            }
+            for line in lines
+        ],
+    }
+    return info, lines
+
+
+def preview_invoice(session: Session, landlord_id: UUID, contract_id: UUID, billing_month: str) -> dict:
+    info, _ = _build_invoice_data(session, landlord_id, contract_id, billing_month)
+    return info
+
+
+def create_invoice_for_contract(session: Session, landlord_id: UUID, contract_id: UUID, billing_month: str) -> dict:
+    data, lines = _build_invoice_data(session, landlord_id, contract_id, billing_month)
+
+    try:
+        invoice = Invoice(
+            billingMonth=billing_month,
+            totalAmount=Decimal(str(data["totalAmount"])),
+            amountPaid=Decimal("0"),
+            status=InvoiceStatus.UNPAID,
+            contractId=contract_id,
+        )
+        session.add(invoice)
+        session.flush()
+
+        for line in lines:
+            session.add(InvoiceDetail(
+                name=line["name"],
+                quantity=Decimal(line["quantity"]),
+                unitPrice=Decimal(line["unitPrice"]),
+                total=Decimal(line["total"]),
+                type=line["type"],
+                invoiceId=invoice.id,
+                serviceId=line["serviceId"],
+            ))
+        session.commit()
+        session.refresh(invoice)
+    except IntegrityError:
+        session.rollback()
+        raise ValueError("Hoá đơn tháng này đã tồn tại")
+    except Exception:
+        session.rollback()
+        raise
+
+    return {
+        "id": str(invoice.id),
+        "billingMonth": invoice.billingMonth,
+        "totalAmount": float(invoice.totalAmount),
+        "amountPaid": float(invoice.amountPaid),
+        "status": invoice.status,
+        "contractId": str(invoice.contractId),
+        "createdAt": invoice.createdAt.isoformat() if invoice.createdAt else None,
+        "roomName": data["roomName"],
+        "houseName": data["houseName"],
+        "details": data["details"],
+    }
+
+
+def get_invoice_candidates(session: Session, landlord_id: UUID, billing_month: str) -> list:
+    rows = session.execute(
+        select(
+            Contract,
+            Room,
+            House,
+            Invoice.id.label("invoice_id"),
+            Invoice.totalAmount.label("invoice_total"),
+            Invoice.status.label("invoice_status"),
+        )
+        .select_from(Contract)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .outerjoin(
+            Invoice,
+            and_(
+                Invoice.contractId == Contract.id,
+                Invoice.billingMonth == billing_month,
+            ),
+        )
+        .where(House.landlord_id == landlord_id, Contract.isActive.is_(True))
+        .order_by(House.name, Room.name)
+    ).all()
+
+    contract_ids = [row.Contract.id for row in rows]
+    tenant_map = _get_tenant_map(session, contract_ids)
+
+    result = []
+    for row in rows:
+        tenant = tenant_map.get(row.Contract.id) or {}
+        result.append({
+            "contractId": str(row.Contract.id),
+            "roomId": str(row.Room.id),
+            "roomName": row.Room.name,
+            "roomPrice": float(row.Room.price),
+            "houseName": row.House.name,
+            "tenantName": tenant.get("name"),
+            "tenantPhone": tenant.get("phone"),
+            "hasInvoice": row.invoice_id is not None,
+            "invoiceId": str(row.invoice_id) if row.invoice_id else None,
+            "invoiceTotal": float(row.invoice_total) if row.invoice_total is not None else None,
+            "invoiceStatus": row.invoice_status,
+        })
+    return result
+
+
+def _notify_tenants(session: Session, landlord: User, invoice_data: dict) -> int:
+    tenants = session.scalars(
+        select(User)
+        .join(ContractTenant, ContractTenant.tenantId == User.id)
+        .where(ContractTenant.contractId == UUID(invoice_data["contractId"]))
+    ).all()
+
+    month_label = f"{invoice_data['billingMonth'][5:7]}/{invoice_data['billingMonth'][:4]}"
+    amount = f"{invoice_data['totalAmount']:,.0f}".replace(",", ".")
+
+    for tenant in tenants:
+        session.add(Notification(
+            title=f"Hoá đơn tháng {month_label}",
+            content=(
+                f"Phòng {invoice_data['roomName']} - {invoice_data['houseName']}: "
+                f"hoá đơn tháng {month_label} tổng {amount} đ. "
+                f"Vui lòng kiểm tra và thanh toán đúng hạn."
+            ),
+            type="BILLING",
+            senderId=landlord.id,
+            receiverId=tenant.id,
+            isRead=False,
+        ))
+    return len(tenants)
+
+
+def create_invoices_for_month(session: Session, landlord: User, billing_month: str) -> dict:
+    candidates = get_invoice_candidates(session, landlord.id, billing_month)
+
+    created = []
+    skipped = 0
+    failed = []
+    notified = 0
+
+    for item in candidates:
+        if item["hasInvoice"]:
+            skipped += 1
+            continue
+        try:
+            invoice_data = create_invoice_for_contract(
+                session, landlord.id, UUID(item["contractId"]), billing_month
+            )
+        except PermissionError as error:
+            failed.append({"roomName": item["roomName"], "error": str(error)})
+            continue
+        except ValueError as error:
+            failed.append({"roomName": item["roomName"], "error": str(error)})
+            continue
+
+        try:
+            notified += _notify_tenants(session, landlord, invoice_data)
+            session.commit()
+        except Exception:
+            session.rollback()
+
+        created.append(invoice_data)
+
+    month_label = f"{billing_month[5:7]}/{billing_month[:4]}"
+    session.add(Notification(
+        title=f"Đã tạo hoá đơn tháng {month_label}",
+        content=(
+            f"Đã tạo {len(created)} hoá đơn, bỏ qua {skipped} phòng đã có hoá đơn"
+            + (f", {len(failed)} phòng lỗi" if failed else "")
+            + f". Đã gửi {notified} thông báo tới khách thuê."
+        ),
+        type="BILLING",
+        senderId=None,
+        receiverId=landlord.id,
+        isRead=False,
+    ))
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+
+    return {
+        "billingMonth": billing_month,
+        "createdCount": len(created),
+        "skippedCount": skipped,
+        "notifiedCount": notified,
+        "failed": failed,
+    }

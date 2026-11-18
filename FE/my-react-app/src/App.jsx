@@ -38,6 +38,7 @@ import LandlordNotificationPage from "./components/pages/Notify_page_landlord";
 
 import TenantFindRoomPage from "./components/pages/Tenant_FindRoom_page";
 import TenantPortal from "./components/pages/TenantPortal";
+import TenantServicesPage from "./components/pages/TenantServices_page";
 
 function MainLayout({ user, onLogout }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -201,6 +202,16 @@ export default function App() {
             element={
               currentUser ? (
                 <TenantPortal user={currentUser} onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/report/services"
+            element={
+              currentUser ? (
+                <TenantServicesPage />
               ) : (
                 <Navigate to="/login" replace />
               )

@@ -11,4 +11,5 @@ class Service(Base):
     unit: Mapped[str] = mapped_column(Text)
     price: Mapped[float] = mapped_column(Numeric(15, 2))
     isMetered: Mapped[bool] = mapped_column(Boolean, default=False)
+    isDefault: Mapped[bool] = mapped_column(Boolean, default=True)
     houseId: Mapped[UUID] = mapped_column(ForeignKey("House.id", ondelete="CASCADE"))

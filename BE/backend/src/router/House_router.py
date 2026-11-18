@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from uuid import UUID
 
 from src.config.database import get_session
-from src.router.auth_router import get_current_user, require_role
+from src.router.auth_router import require_role
 from src.models.User import User
 from src.schema.house import HouseCreate, HouseResponse
 from src.services import House_service
@@ -26,7 +26,7 @@ def _ensure_owner(session: Session, house_id: UUID, current_user: User) -> None:
 @router.get("/all", response_model=list[dict])
 def get_all_house(
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
 ):
     return House_service.get_houses(session, current_user.id)
 

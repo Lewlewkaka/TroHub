@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from src.config.database import get_session
-from src.router.auth_router import get_current_user, require_role
+from src.router.auth_router import require_role
 from src.services import Package_service
 from src.schema.package import PackageCreate, PackageResponse, PackageUpdate
 

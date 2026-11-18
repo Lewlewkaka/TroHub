@@ -133,9 +133,14 @@ export default function InvoiceDetailModal({
                   key={idx}
                   className="flex justify-between p-2.5 bg-gray-50/40 dark:bg-neutral-800/30"
                 >
-                  <span className="text-gray-600 dark:text-gray-400">
-                    {4 + idx}. {svc.name}
-                  </span>
+                  <div>
+                    <span className="text-gray-600 dark:text-gray-400 block">
+                      {4 + idx}. {svc.name}
+                    </span>
+                    <span className="text-[10px] text-gray-600 dark:text-gray-400">
+                      {svc.quantity} × {svc.unitPrice.toLocaleString("vi-VN")} đ
+                    </span>
+                  </div>
                   <b className="text-gray-800 dark:text-gray-200">
                     {svc.amount.toLocaleString("vi-VN")} đ
                   </b>

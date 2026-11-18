@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from src.config.database import get_session
 from src.models.User import User
-from src.router.auth_router import get_current_user
+from src.router.auth_router import require_role
 from src.services import Room_service
 from src.schema.room import RoomCreate, RoomDetailResponse, RoomResponse
 
@@ -18,7 +18,7 @@ def get_room_listings(
 @router.get("/landlord_get_room")
 def landlord_get_rooms(
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("LANDLORD")),
 ):
     rooms = Room_service.get_room_for_landlord(session, current_user.id)
     if rooms is None:
@@ -28,7 +28,7 @@ def landlord_get_rooms(
 @router.get("/room_quota")
 def get_room_quota(
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("LANDLORD")),
 ):
     return Room_service.get_room_quota(session, current_user.id)
 
@@ -36,7 +36,7 @@ def get_room_quota(
 def create_room(
     payload: RoomCreate,
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("LANDLORD")),
 ):
     try:
         return Room_service.add_room(session, payload, current_user.id)

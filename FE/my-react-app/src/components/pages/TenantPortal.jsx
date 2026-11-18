@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   FileText,
   AlertTriangle,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   Wrench,
   Printer,
+  ClipboardList,
 } from "lucide-react";
 import Modal from "../ui/Modal";
 
@@ -331,6 +333,7 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
 }
 
 export default function TenantPortal({ user, onLogout }) {
+  const navigate = useNavigate();
   const [isContractOpen, setIsContractOpen] = useState(false);
   const [isIssueOpen, setIsIssueOpen] = useState(false);
 
@@ -418,17 +421,24 @@ export default function TenantPortal({ user, onLogout }) {
             Thao tác nhanh
           </h2>
           <span className="text-[11px] text-neutral-600 dark:text-neutral-500">
-            2 chức năng khả dụng
+            3 chức năng khả dụng
           </span>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
           <ActionCard
             icon={FileText}
             title="Hợp đồng thuê phòng"
             description="Xem thông tin phòng, các bên liên quan, tài chính, thời hạn và nội quy nhà trọ."
             cta="Xem hợp đồng"
             onClick={() => setIsContractOpen(true)}
+          />
+          <ActionCard
+            icon={ClipboardList}
+            title="Đăng ký dịch vụ"
+            description="Chọn dịch vụ thêm như gửi xe, dọn phòng, bảo trì cho từng tháng trước khi lập hoá đơn."
+            cta="Quản lý dịch vụ"
+            onClick={() => navigate("/report/services")}
           />
           <ActionCard
             icon={Wrench}

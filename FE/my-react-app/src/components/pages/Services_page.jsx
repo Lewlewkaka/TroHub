@@ -11,6 +11,7 @@ const DEFAULT_FORM_DATA = {
   name: "",
   price: "",
   unit: "kWh",
+  isDefault: true,
   houseId: "",
 };
 
@@ -81,6 +82,7 @@ export default function ServicesPage() {
             name: service.name,
             price: String(service.price),
             unit: service.unit,
+            isDefault: service.isDefault !== false,
             houseId: service.houseId,
           }
         : {
@@ -115,6 +117,7 @@ export default function ServicesPage() {
       price,
       unit: formData.unit,
       isMetered: formData.unit === "kWh" || formData.unit === "m3",
+      isDefault: formData.isDefault,
       houseId: formData.houseId,
     };
 

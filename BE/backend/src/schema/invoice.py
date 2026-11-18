@@ -10,6 +10,15 @@ class InvoiceCreate(BaseModel):
     totalAmount: Decimal
     contractId: UUID
 
+
+class InvoiceGenerateRequest(BaseModel):
+    contractId: UUID
+    billingMonth: str
+
+
+class InvoiceGenerateAllRequest(BaseModel):
+    billingMonth: str
+
 class InvoiceResponse(InvoiceCreate):
     id: UUID
     amountPaid: Decimal

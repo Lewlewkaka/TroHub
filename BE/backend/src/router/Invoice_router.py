@@ -1,13 +1,14 @@
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from src.config.database import get_session
 from src.models.Enum import InvoiceStatus
 from src.models.User import User
-from src.router.auth_router import get_current_user
+from src.router.auth_router import require_role
+from src.schema.invoice import InvoiceGenerateRequest, InvoiceGenerateAllRequest
 from src.services import Invoice_service
 
 router = APIRouter(prefix="/invoice", tags=["Invoice"])
@@ -19,7 +20,7 @@ def list_invoices(
     status: Optional[InvoiceStatus] = Query(None),
     house_id: Optional[UUID] = Query(None),
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
 ):
     return Invoice_service.get_invoice_list(
         session=session,
@@ -28,3 +29,47 @@ def list_invoices(
         status=status,
         house_id=house_id,
     )
+
+
+@router.get("/preview")
+def preview_invoice(
+    contract_id: UUID = Query(...),
+    billing_month: str = Query(...),
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
+):
+    try:
+        return Invoice_service.preview_invoice(
+            session, current_user.id, contract_id, billing_month
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+@router.post("/generate-all")
+def generate_all_invoices(
+    payload: InvoiceGenerateAllRequest,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
+):
+    return Invoice_service.create_invoices_for_month(
+        session, current_user, payload.billingMonth
+    )
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_invoice(
+    payload: InvoiceGenerateRequest,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
+):
+    try:
+        return Invoice_service.create_invoice_for_contract(
+            session, current_user.id, payload.contractId, payload.billingMonth
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))

@@ -1,0 +1,331 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import Optional
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
+from src.models.House import House
+from src.models.Invoice import Invoice
+from src.models.Notification import Notification
+from src.models.Room import Room
+from src.models.Service import Service
+from src.models.Service_registration import ServiceRegistration
+from src.models.User import User
+from src.schema.service_registration import ServiceRegistrationCreate
+
+MONTHS_AHEAD = 12
+
+
+def _month_index(billing_month: str) -> int:
+    year, month = billing_month.split("-")
+    return int(year) * 12 + int(month)
+
+
+def _allowed_months() -> list[str]:
+    now = datetime.now()
+    result = []
+    year, month = now.year, now.month
+    for _ in range(MONTHS_AHEAD):
+        result.append(f"{year:04d}-{month:02d}")
+        month += 1
+        if month > 12:
+            month = 1
+            year += 1
+    return result
+
+
+def _ensure_contract_of_tenant(session: Session, contract_id: UUID, tenant_id: UUID) -> Contract:
+    contract = session.get(Contract, contract_id)
+    if contract is None:
+        raise ValueError("Hợp đồng không tồn tại")
+    linked = session.get(ContractTenant, (contract_id, tenant_id))
+    if linked is None:
+        raise PermissionError("Bạn không thuộc hợp đồng này")
+    if not contract.isActive:
+        raise ValueError("Hợp đồng đã kết thúc, không thể đăng ký dịch vụ")
+    return contract
+
+
+def _ensure_invoice_not_created(session: Session, contract_id: UUID, billing_month: str) -> None:
+    exists = session.scalar(
+        select(Invoice.id)
+        .where(Invoice.contractId == contract_id, Invoice.billingMonth == billing_month)
+        .limit(1)
+    )
+    if exists is not None:
+        raise ValueError("Hoá đơn tháng này đã được lập, không thể đăng ký thêm dịch vụ")
+
+
+def _serialize(session: Session, registration: ServiceRegistration, service: Service, room: Room, house: House) -> dict:
+    return {
+        "id": str(registration.id),
+        "contractId": str(registration.contractId),
+        "serviceId": str(registration.serviceId),
+        "billingMonth": registration.billingMonth,
+        "quantity": float(registration.quantity),
+        "status": registration.status,
+        "requestedBy": str(registration.requestedBy) if registration.requestedBy else None,
+        "createdAt": registration.createdAt.isoformat() if registration.createdAt else None,
+        "updatedAt": registration.updatedAt.isoformat() if registration.updatedAt else None,
+        "serviceName": service.name,
+        "serviceUnit": service.unit,
+        "servicePrice": float(service.price),
+        "isMetered": bool(service.isMetered),
+        "roomId": str(room.id),
+        "roomName": room.name,
+        "houseId": str(house.id),
+        "houseName": house.name,
+        "estimatedTotal": float(Decimal(registration.quantity) * Decimal(service.price)),
+    }
+
+
+def _base_query():
+    return (
+        select(ServiceRegistration, Service, Room, House)
+        .select_from(ServiceRegistration)
+        .join(Service, Service.id == ServiceRegistration.serviceId)
+        .join(Contract, Contract.id == ServiceRegistration.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+    )
+
+
+def get_registrations_for_tenant(session: Session, tenant_id: UUID, billing_month: Optional[str] = None) -> list[dict]:
+    conditions = [ContractTenant.tenantId == tenant_id]
+    if billing_month is not None:
+        conditions.append(ServiceRegistration.billingMonth == billing_month)
+
+    rows = session.execute(
+        _base_query()
+        .join(ContractTenant, ContractTenant.contractId == ServiceRegistration.contractId)
+        .where(*conditions)
+        .order_by(ServiceRegistration.billingMonth.desc(), ServiceRegistration.createdAt.desc())
+    ).all()
+
+    return [_serialize(session, reg, service, room, house) for reg, service, room, house in rows]
+
+
+def get_registrations_for_landlord(
+    session: Session,
+    landlord_id: UUID,
+    billing_month: Optional[str] = None,
+    status: Optional[str] = None,
+) -> list[dict]:
+    conditions = [House.landlord_id == landlord_id]
+    if billing_month is not None:
+        conditions.append(ServiceRegistration.billingMonth == billing_month)
+    if status is not None:
+        conditions.append(ServiceRegistration.status == status)
+
+    rows = session.execute(
+        _base_query().where(*conditions).order_by(
+            ServiceRegistration.billingMonth.desc(),
+            House.name,
+            Room.name,
+            Service.name,
+        )
+    ).all()
+
+    result = []
+    for reg, service, room, house in rows:
+        item = _serialize(session, reg, service, room, house)
+        tenant = session.execute(
+            select(User.name, User.phone)
+            .join(ContractTenant, ContractTenant.tenantId == User.id)
+            .where(ContractTenant.contractId == reg.contractId)
+            .order_by(ContractTenant.isMainTenant.desc())
+            .limit(1)
+        ).first()
+        item["tenantName"] = tenant.name if tenant else None
+        item["tenantPhone"] = tenant.phone if tenant else None
+        result.append(item)
+    return result
+
+
+def get_tenant_overview(session: Session, tenant_id: UUID) -> dict:
+    contracts = session.execute(
+        select(Contract, Room, House)
+        .join(ContractTenant, ContractTenant.contractId == Contract.id)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .order_by(Contract.createdAt.desc())
+    ).all()
+
+    months = _allowed_months()
+    result = []
+    for contract, room, house in contracts:
+        services = session.scalars(
+            select(Service)
+            .where(Service.houseId == house.id)
+            .order_by(Service.isDefault.desc(), Service.name)
+        ).all()
+
+        registrations = session.execute(
+            _base_query()
+            .where(
+                ServiceRegistration.contractId == contract.id,
+                ServiceRegistration.billingMonth.in_(months),
+            )
+            .order_by(Service.name)
+        ).all()
+
+        invoiced_months = session.scalars(
+            select(Invoice.billingMonth).where(
+                Invoice.contractId == contract.id,
+                Invoice.billingMonth.in_(months),
+            )
+        ).all()
+
+        landlord = session.get(User, house.landlord_id)
+        result.append({
+            "id": str(contract.id),
+            "roomId": str(room.id),
+            "roomName": room.name,
+            "roomPrice": float(room.price),
+            "houseName": house.name,
+            "houseAddress": house.address,
+            "landlordName": landlord.name if landlord else None,
+            "landlordPhone": landlord.phone if landlord else None,
+            "startDate": contract.startDate.isoformat() if contract.startDate else None,
+            "endDate": contract.endDate.isoformat() if contract.endDate else None,
+            "services": [
+                {
+                    "id": str(service.id),
+                    "name": service.name,
+                    "unit": service.unit,
+                    "price": float(service.price),
+                    "isDefault": bool(service.isDefault),
+                    "isMetered": bool(service.isMetered),
+                    "isRegisterable": not service.isDefault and not service.isMetered,
+                }
+                for service in services
+            ],
+            "registrations": [
+                _serialize(session, reg, service, reg_room, reg_house)
+                for reg, service, reg_room, reg_house in registrations
+            ],
+            "invoicedMonths": list(invoiced_months),
+        })
+
+    return {
+        "months": months,
+        "currentMonth": months[0],
+        "contracts": result,
+    }
+
+
+def create_registration(session: Session, tenant: User, payload: ServiceRegistrationCreate) -> dict:
+    if payload.billingMonth not in _allowed_months():
+        raise ValueError("Chỉ được đăng ký từ tháng hiện tại đến 12 tháng tiếp theo")
+
+    contract = _ensure_contract_of_tenant(session, payload.contractId, tenant.id)
+    _ensure_invoice_not_created(session, contract.id, payload.billingMonth)
+
+    room = session.get(Room, contract.roomId)
+    if room is None:
+        raise ValueError("Phòng của hợp đồng không tồn tại")
+    house = session.get(House, room.houseId)
+    if house is None:
+        raise ValueError("Nhà của hợp đồng không tồn tại")
+
+    service = session.get(Service, payload.serviceId)
+    if service is None:
+        raise ValueError("Dịch vụ không tồn tại")
+    if service.houseId != house.id:
+        raise ValueError("Dịch vụ không thuộc nhà bạn đang thuê")
+    if service.isDefault:
+        raise ValueError("Dịch vụ mặc định đã được tính tự động, không cần đăng ký")
+    if service.isMetered:
+        raise ValueError("Dịch vụ tính theo chỉ số không cần đăng ký, sẽ tính theo đồng hồ")
+
+    existing = session.scalar(
+        select(ServiceRegistration).where(
+            ServiceRegistration.contractId == contract.id,
+            ServiceRegistration.serviceId == service.id,
+            ServiceRegistration.billingMonth == payload.billingMonth,
+        )
+    )
+
+    if existing is not None and existing.status == "ACTIVE":
+        raise ValueError("Bạn đã đăng ký dịch vụ này cho tháng này")
+
+    if existing is not None:
+        existing.status = "ACTIVE"
+        existing.quantity = payload.quantity
+        existing.requestedBy = tenant.id
+        existing.updatedAt = datetime.now()
+        registration = existing
+    else:
+        registration = ServiceRegistration(
+            contractId=contract.id,
+            serviceId=service.id,
+            billingMonth=payload.billingMonth,
+            quantity=payload.quantity,
+            status="ACTIVE",
+            requestedBy=tenant.id,
+        )
+        session.add(registration)
+
+    try:
+        session.flush()
+        session.add(Notification(
+            title="Tenant đăng ký dịch vụ",
+            content=(
+                f"{tenant.name} đăng ký {service.name} cho phòng {room.name} "
+                f"tháng {payload.billingMonth} (số lượng {payload.quantity})."
+            ),
+            type="BILLING",
+            senderId=tenant.id,
+            receiverId=house.landlord_id,
+            isRead=False,
+        ))
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+
+    session.refresh(registration)
+    return _serialize(session, registration, service, room, house)
+
+
+def cancel_registration(session: Session, user: User, registration_id: UUID) -> dict:
+    registration = session.get(ServiceRegistration, registration_id)
+    if registration is None:
+        raise ValueError("Không tìm thấy đăng ký dịch vụ")
+    if registration.status == "CANCELLED":
+        raise ValueError("Đăng ký này đã được huỷ")
+
+    contract = session.get(Contract, registration.contractId)
+    if contract is None:
+        raise ValueError("Hợp đồng không tồn tại")
+
+    room = session.get(Room, contract.roomId)
+    house = session.get(House, room.houseId) if room else None
+    if house is None:
+        raise ValueError("Nhà của hợp đồng không tồn tại")
+
+    if user.role == "TENANT":
+        linked = session.get(ContractTenant, (contract.id, user.id))
+        if linked is None:
+            raise PermissionError("Bạn không thuộc hợp đồng này")
+    elif user.role != "LANDLORD" or house.landlord_id != user.id:
+        raise PermissionError("Bạn không có quyền huỷ đăng ký này")
+
+    _ensure_invoice_not_created(session, contract.id, registration.billingMonth)
+
+    registration.status = "CANCELLED"
+    registration.updatedAt = datetime.now()
+    try:
+        session.commit()
+        session.refresh(registration)
+    except Exception:
+        session.rollback()
+        raise
+
+    service = session.get(Service, registration.serviceId)
+    return _serialize(session, registration, service, room, house)

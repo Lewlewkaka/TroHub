@@ -38,8 +38,8 @@ export default function ServiceCard({ service, onEdit, onDelete }) {
             </div>
           </div>
 
-          <Badge variant={service.isMetered ? "info" : "neutral"} size="xs">
-            {service.isMetered ? "Đồng hồ" : "Cố định"}
+          <Badge variant={service.isDefault ? "success" : "info"} size="xs">
+            {service.isDefault ? "Mặc định" : "Đăng ký"}
           </Badge>
         </div>
 

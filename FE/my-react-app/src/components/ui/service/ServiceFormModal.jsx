@@ -121,6 +121,30 @@ export default function ServiceFormModal({
           </div>
         </div>
 
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+            Loại dịch vụ
+          </label>
+          <select
+            value={formData.isDefault ? "default" : "optional"}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                isDefault: e.target.value === "default",
+              })
+            }
+            className="w-full cursor-pointer rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
+          >
+            <option value="default">Mặc định — áp dụng cho mọi phòng</option>
+            <option value="optional">Đăng ký — tenant dùng mới tính</option>
+          </select>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-gray-600 dark:text-gray-400">
+            {formData.isDefault
+              ? "Điện, nước, wifi... thường là dịch vụ mặc định khi thuê phòng."
+              : "Dịch vụ cộng thêm như dọn phòng, bảo trì, gửi xe... tenant đăng ký mới dùng."}
+          </p>
+        </div>
+
         <p className="rounded-md border border-gray-100 bg-gray-50 px-3.5 py-2.5 text-xs leading-relaxed text-gray-600 dark:border-neutral-800 dark:bg-neutral-800/60 dark:text-gray-400">
           {isMeterUnit(formData.unit)
             ? "Dịch vụ này sẽ được chốt chỉ số đồng hồ hàng tháng trước khi lập hóa đơn."

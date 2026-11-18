@@ -10,6 +10,7 @@ class ServiceCreate(BaseModel):
     unit: str
     price: Decimal
     isMetered: bool = False
+    isDefault: bool = True
     houseId: UUID
 
 class ServiceResponse(ServiceCreate):

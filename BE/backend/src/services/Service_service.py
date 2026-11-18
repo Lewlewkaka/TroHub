@@ -17,6 +17,7 @@ def _service_to_dict(service: Service, house_name: Optional[str]) -> dict:
         "unit": service.unit,
         "price": float(service.price),
         "isMetered": bool(service.isMetered),
+        "isDefault": bool(service.isDefault),
         "houseId": str(service.houseId),
         "houseName": house_name,
     }
@@ -124,6 +125,7 @@ def update_service(
     service.unit = new_data.unit.strip()
     service.price = new_data.price
     service.isMetered = new_data.isMetered
+    service.isDefault = new_data.isDefault
     service.houseId = new_data.houseId
     session.commit()
     session.refresh(service)
