@@ -47,6 +47,33 @@ def get_tenant_for_landlord(
     return User_manage_service.landlord_get_all_active_users(session, landlord_id)
 
 
+@User_router.get("/tenant-accounts")
+def list_tenant_accounts(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    return User_manage_service.get_tenant_accounts_for_landlord(
+        session, current_user.id
+    )
+
+
+@User_router.patch("/tenant-accounts/{tenant_id}/status")
+def update_tenant_account_status(
+    tenant_id: UUID,
+    body: dict,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return User_manage_service.set_tenant_account_status(
+            session, current_user.id, tenant_id, body.get("status")
+        )
+    except PermissionError as error:
+        raise HTTPException(403, str(error))
+    except ValueError as error:
+        raise HTTPException(400, str(error))
+
+
 @User_router.get("/{user_id}", response_model=Response_User)
 def get_one_user(
     user_id: UUID,

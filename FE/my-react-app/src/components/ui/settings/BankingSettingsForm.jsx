@@ -1,10 +1,21 @@
 import { Save } from "lucide-react";
 
+const BANKS = [
+  "MBBank",
+  "Vietcombank",
+  "Techcombank",
+  "ACB",
+  "VPBank",
+  "TPBank",
+  "BIDV",
+];
+
 export default function BankingSettingsForm({
   bankInfo,
   setBankInfo,
   onSubmit,
   qrPreviewUrl,
+  saving,
 }) {
   return (
     <form
@@ -16,8 +27,7 @@ export default function BankingSettingsForm({
           Tài khoản Ngân hàng nhận thanh toán (VietQR)
         </h3>
         <p className="text-xs text-gray-600 dark:text-gray-400">
-          Hệ thống sẽ dùng số tài khoản này để tạo mã QR động trên từng hóa đơn
-          thu tiền
+          Hệ thống sẽ dùng số tài khoản này để tạo mã QR đăng trên từng hoá đơn thu tiền
         </p>
       </div>
 
@@ -27,19 +37,17 @@ export default function BankingSettingsForm({
             Ngân hàng thụ hưởng
           </label>
           <select
-            value={bankInfo.bankId}
+            value={bankInfo.bankName}
             onChange={(e) =>
-              setBankInfo({ ...bankInfo, bankId: e.target.value })
+              setBankInfo({ ...bankInfo, bankName: e.target.value })
             }
             className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
           >
-            <option value="MB">MBBank (Ngân hàng Quân Đội)</option>
-            <option value="VCB">Vietcombank</option>
-            <option value="TCB">Techcombank</option>
-            <option value="ACB">ACB (Á Châu)</option>
-            <option value="VPB">VPBank</option>
-            <option value="TPB">TPBank</option>
-            <option value="BIDV">BIDV</option>
+            {BANKS.map((bank) => (
+              <option key={bank} value={bank}>
+                {bank}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -50,9 +58,9 @@ export default function BankingSettingsForm({
           <input
             type="text"
             required
-            value={bankInfo.accountNo}
+            value={bankInfo.accountNumber}
             onChange={(e) =>
-              setBankInfo({ ...bankInfo, accountNo: e.target.value })
+              setBankInfo({ ...bankInfo, accountNumber: e.target.value })
             }
             className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm font-mono font-bold text-[#61afef] outline-none focus:border-[#61afef]"
           />
@@ -91,8 +99,8 @@ export default function BankingSettingsForm({
           className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
         />
         <span className="text-[11px] text-gray-600 dark:text-gray-400 mt-1 block">
-          Ví dụ: Nếu nhập <b>TIEN TRO</b> thì hóa đơn phòng P.101 tháng 8 sẽ có
-          nội dung <b>TIEN TRO P.101 2026-08</b>
+          Ví dụ: nếu nhập <b>TIEN TRO</b> thì hoá đơn phòng P.101 tháng 8 sẽ có nội
+          dung <b>TIEN TRO P.101 2026-08</b>
         </span>
       </div>
 
@@ -107,8 +115,8 @@ export default function BankingSettingsForm({
             Xem trước mã VietQR tự động
           </span>
           <p>
-            Mã QR trên hóa đơn sẽ tự động liên kết với App ngân hàng của khách
-            thuê, tự điền đúng STK và số tiền thanh toán.
+            Mã QR trên hoá đơn sẽ tự tạo liên kết với App ngân hàng của khách thuê,
+            tự điền đúng STK và số tiền thanh toán.
           </p>
         </div>
       </div>
@@ -116,10 +124,11 @@ export default function BankingSettingsForm({
       <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-neutral-800">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-neutral-800 transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-neutral-800 transition disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
         >
           <Save className="w-4 h-4" />
-          Lưu thông tin ngân hàng
+          {saving ? "Đang lưu..." : "Lưu thông tin ngân hàng"}
         </button>
       </div>
     </form>

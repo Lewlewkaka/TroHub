@@ -11,7 +11,7 @@ from src.models.User import User
 from src.models.Image import Image
 from src.models.RoomImage import RoomImage
 from src.models.Amenity import Amenity
-from src.models.RoomAmenity import RoomAmenity
+from src.models.Room_amenity import RoomAmenity
 from src.models.RoomCategory import RoomCategory
 from src.models.Package import Package
 from src.models.Subcription import Subscription

@@ -1,162 +1,299 @@
-import React, { useState } from "react";
-import { Building2, Zap, Landmark, ShieldCheck } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Building2, Zap, Landmark, ShieldCheck, CircleAlert, CircleCheck } from "lucide-react";
 import Tabs from "../ui/Tabs";
 import GeneralSettingsForm from "../ui/settings/GeneralSettingsForm";
 import PricingSettingsForm from "../ui/settings/PricingSettingsForm";
 import BankingSettingsForm from "../ui/settings/BankingSettingsForm";
 import AccountsTable from "../ui/settings/AccountsTable";
-import AddAccountModal from "../ui/settings/AddAccountModal";
+import { getBankCode } from "../util/bankQr";
+import api from "../util/api";
+
+const EMPTY_GENERAL = {
+  systemName: "",
+  hostName: "",
+  phone: "",
+  email: "",
+  address: "",
+  curfewTime: "23:00",
+  rules: "",
+};
+
+const DEFAULT_PRICE = {
+  electricityPrice: 3500,
+  waterPrice: 25000,
+  waterType: "cubic",
+  cutoffDate: 25,
+  dueDate: 5,
+  lateFeeDaily: 10000,
+};
+
+const EMPTY_BANK = {
+  bankName: "MBBank",
+  accountNumber: "",
+  accountName: "",
+  qrTransferPrefix: "TIEN TRO",
+};
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("general");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState(null);
 
-  const [generalInfo, setGeneralInfo] = useState({
-    systemName: "Hệ Thống Nhà Trọ TrọHub Cần Thơ",
-    hostName: "Lâm Gia Huy",
-    phone: "0912 345 678",
-    email: "contact@trohub.vn",
-    address: "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ",
-    curfewTime: "23:00",
-    rules:
-      "1. Giữ gìn vệ sinh chung, không xả rác bừa bãi.\n2. Khóa cửa cổng sau 23:00, không gây ồn ào ảnh hưởng phòng khác.\n3. Thanh toán tiền phòng đúng hạn từ ngày 1 đến ngày 5 hằng tháng.\n4. Đăng ký tạm trú đầy đủ với chủ nhà.",
-  });
+  const [generalInfo, setGeneralInfo] = useState(EMPTY_GENERAL);
+  const [priceConfig, setPriceConfig] = useState(DEFAULT_PRICE);
+  const [bankInfo, setBankInfo] = useState(EMPTY_BANK);
+  const [accounts, setAccounts] = useState([]);
 
-  const [priceConfig, setPriceConfig] = useState({
-    electricityPrice: 3500,
-    waterPrice: 25000,
-    waterType: "cubic",
-    cutoffDate: 25,
-    dueDate: 5,
-    lateFeeDaily: 10000,
-  });
+  useEffect(() => {
+    let cancelled = false;
 
-  const [bankInfo, setBankInfo] = useState({
-    bankId: "MB",
-    bankName: "MBBank (Ngân hàng Quân Đội)",
-    accountNo: "090123456789",
-    accountName: "NGUYEN VAN QUAN LY",
-    qrTransferPrefix: "TIEN TRO",
-  });
+    const loadSettings = async () => {
+      try {
+        const setting = await api.get("/settings/me");
+        if (cancelled) return;
 
-  const [accounts, setAccounts] = useState([
-    { id: 1, name: "Quản trị viên chính", email: "admin@trohub.vn", role: "admin", roleName: "Admin (Toàn quyền)", branch: "Tất cả chi nhánh" },
-    { id: 2, name: "Bảo vệ Ninh Kiều 1", email: "baove.nk1@trohub.vn", role: "manager", roleName: "Quản lý khu vực", branch: "Nhà trọ Ninh Kiều 1" },
-    { id: 3, name: "Quản lý Nam Long", email: "quanly.namlong@trohub.vn", role: "manager", roleName: "Quản lý khu vực", branch: "Nhà trọ Nam Long" },
-  ]);
+        setGeneralInfo({
+          systemName: setting.systemName || "",
+          hostName: setting.hostName || "",
+          phone: setting.hotline || "",
+          email: setting.email || "",
+          address: setting.address || "",
+          curfewTime: setting.curfewTime || "23:00",
+          rules: setting.rules || "",
+        });
+        setPriceConfig({
+          electricityPrice: Number(setting.electricityPrice),
+          waterPrice: Number(setting.waterPrice),
+          waterType: setting.waterType || "cubic",
+          cutoffDate: setting.cutoffDate,
+          dueDate: setting.dueDate,
+          lateFeeDaily: Number(setting.lateFeeDaily),
+        });
+        setBankInfo((prev) => ({
+          ...prev,
+          qrTransferPrefix: setting.qrTransferPrefix || "TIEN TRO",
+        }));
+      } catch (error) {
+        if (!cancelled) setNotice({ type: "error", text: error.message });
+      }
 
-  const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
-  const [newAccForm, setNewAccForm] = useState({
-    name: "",
-    email: "",
-    role: "manager",
-    branch: "Nhà trọ Ninh Kiều 1",
-  });
+      try {
+        const bank = await api.get("/config/payment-account");
+        if (cancelled || !bank) return;
+        setBankInfo((prev) => ({
+          ...prev,
+          bankName: bank.bankName || prev.bankName,
+          accountNumber: bank.accountNumber || "",
+          accountName: bank.accountName || "",
+        }));
+      } catch {
+        /* chưa cấu hình tài khoản ngân hàng */
+      }
 
-  const handleSaveGeneral = (e) => {
-    e.preventDefault();
-    alert("Đã lưu thông tin chung thành công!");
-  };
+      try {
+        const tenantAccounts = await api.get("/api/user/tenant-accounts");
+        if (!cancelled) setAccounts(Array.isArray(tenantAccounts) ? tenantAccounts : []);
+      } catch (error) {
+        if (!cancelled) setNotice({ type: "error", text: error.message });
+      }
 
-  const handleSavePrices = (e) => {
-    e.preventDefault();
-    alert("Đã lưu bảng đơn giá mặc định thành công!");
-  };
+      if (!cancelled) setLoading(false);
+    };
 
-  const handleSaveBank = (e) => {
-    e.preventDefault();
-    alert("Đã lưu cấu hình tài khoản ngân hàng & VietQR thành công!");
-  };
+    loadSettings();
 
-  const handleAddAccount = (e) => {
-    e.preventDefault();
-    if (!newAccForm.name.trim() || !newAccForm.email.trim()) return;
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-    setAccounts([
-      ...accounts,
-      {
-        id: Date.now(),
-        name: newAccForm.name,
-        email: newAccForm.email,
-        role: newAccForm.role,
-        roleName: newAccForm.role === "admin" ? "Admin (Toàn quyền)" : "Quản lý khu vực",
-        branch: newAccForm.branch,
-      },
-    ]);
-    setIsAddAccountOpen(false);
-  };
-
-  const handleDeleteAccount = (id) => {
-    if (window.confirm("Bạn có chắc muốn xóa tài khoản này?")) {
-      setAccounts(accounts.filter((a) => a.id !== id));
+  const handleSaveGeneral = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      await api.put("/settings/me", {
+        systemName: generalInfo.systemName,
+        hostName: generalInfo.hostName,
+        hotline: generalInfo.phone,
+        email: generalInfo.email,
+        address: generalInfo.address,
+        curfewTime: generalInfo.curfewTime,
+        rules: generalInfo.rules,
+      });
+      setNotice({ type: "success", text: "Đã lưu thông tin nhà trọ." });
+    } catch (error) {
+      setNotice({ type: "error", text: error.message });
+    } finally {
+      setSaving(false);
     }
   };
 
-  const qrPreviewUrl = `https://img.vietqr.io/image/${bankInfo.bankId}-${bankInfo.accountNo}-compact2.png?amount=100000&addInfo=DEMO&accountName=${encodeURIComponent(
-    bankInfo.accountName
-  )}`;
+  const handleSavePrices = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      await api.put("/settings/me", {
+        electricityPrice: Number(priceConfig.electricityPrice),
+        waterPrice: Number(priceConfig.waterPrice),
+        waterType: priceConfig.waterType,
+        cutoffDate: Number(priceConfig.cutoffDate),
+        dueDate: Number(priceConfig.dueDate),
+        lateFeeDaily: Number(priceConfig.lateFeeDaily),
+      });
+      setNotice({
+        type: "success",
+        text: "Đã lưu đơn giá. Giá mới áp dụng cho tất cả nhà trọ của bạn.",
+      });
+    } catch (error) {
+      setNotice({ type: "error", text: error.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveBank = async (event) => {
+    event.preventDefault();
+    if (!bankInfo.accountNumber.trim() || !bankInfo.accountName.trim()) {
+      setNotice({ type: "error", text: "Vui lòng nhập số tài khoản và tên chủ tài khoản." });
+      return;
+    }
+
+    setSaving(true);
+    setNotice(null);
+    try {
+      await api.put("/config/payment-account", {
+        bankName: bankInfo.bankName,
+        accountNumber: bankInfo.accountNumber,
+        accountName: bankInfo.accountName,
+        isActive: true,
+      });
+      await api.put("/settings/me", {
+        qrTransferPrefix: bankInfo.qrTransferPrefix,
+      });
+      setNotice({ type: "success", text: "Đã lưu tài khoản ngân hàng & VietQR." });
+    } catch (error) {
+      setNotice({ type: "error", text: error.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleAccount = async (account) => {
+    const nextStatus = account.status === "ACTIVE" ? "BANNED" : "ACTIVE";
+    const action = nextStatus === "BANNED" ? "khoá" : "mở khoá";
+    if (!window.confirm(`Bạn chắc muốn ${action} tài khoản ${account.name}?`)) {
+      return;
+    }
+
+    setNotice(null);
+    try {
+      await api.patch(`/api/user/tenant-accounts/${account.id}/status`, {
+        status: nextStatus,
+      });
+      setAccounts((prev) =>
+        prev.map((item) =>
+          item.id === account.id ? { ...item, status: nextStatus } : item,
+        ),
+      );
+      setNotice({
+        type: "success",
+        text: `Đã ${action} tài khoản ${account.name}.`,
+      });
+    } catch (error) {
+      setNotice({ type: "error", text: error.message });
+    }
+  };
+
+  const qrPreviewUrl = `https://img.vietqr.io/image/${getBankCode(
+    bankInfo.bankName,
+  )}-${bankInfo.accountNumber || "0000000000"}-compact2.png?amount=100000&addInfo=${encodeURIComponent(
+    `${bankInfo.qrTransferPrefix || "TIEN TRO"} DEMO`,
+  )}&accountName=${encodeURIComponent(bankInfo.accountName || "DEMO")}`;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Cài đặt Hệ thống (Settings)</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            Cài đặt Hệ thống (Settings)
+          </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Cấu hình thông tin cơ sở, đơn giá điện nước, tài khoản VietQR và phân quyền quản lý
+            Cấu hình thông tin cơ sở, đơn giá điện nước, tài khoản VietQR và tài khoản người thuê
           </p>
         </div>
       </div>
+
+      {notice && (
+        <div
+          className={`flex items-start gap-2 rounded-md border p-3 text-xs ${
+            notice.type === "success"
+              ? "border-[#98c379]/30 bg-[#98c379]/10 text-[#2f7d32] dark:text-[#98c379]"
+              : "border-[#e06c75]/30 bg-[#e06c75]/10 text-[#e06c75]"
+          }`}
+        >
+          {notice.type === "success" ? (
+            <CircleCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          ) : (
+            <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          )}
+          <span>{notice.text}</span>
+        </div>
+      )}
 
       <Tabs
         tabs={[
           { id: "general", label: "Thông tin nhà trọ", icon: Building2 },
           { id: "pricing", label: "Đơn giá mặc định", icon: Zap },
           { id: "banking", label: "Ngân hàng & VietQR", icon: Landmark },
-          { id: "accounts", label: "Phân quyền & Tài khoản", icon: ShieldCheck },
+          { id: "accounts", label: "Tài khoản người thuê", icon: ShieldCheck },
         ]}
         activeTab={activeTab}
         onChange={setActiveTab}
       />
 
-      {activeTab === "general" && (
-        <GeneralSettingsForm
-          generalInfo={generalInfo}
-          setGeneralInfo={setGeneralInfo}
-          onSubmit={handleSaveGeneral}
-        />
-      )}
-
-      {activeTab === "pricing" && (
-        <PricingSettingsForm
-          priceConfig={priceConfig}
-          setPriceConfig={setPriceConfig}
-          onSubmit={handleSavePrices}
-        />
-      )}
-
-      {activeTab === "banking" && (
-        <BankingSettingsForm
-          bankInfo={bankInfo}
-          setBankInfo={setBankInfo}
-          onSubmit={handleSaveBank}
-          qrPreviewUrl={qrPreviewUrl}
-        />
-      )}
-
-      {activeTab === "accounts" && (
+      {loading ? (
+        <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-10 text-center text-sm text-gray-600 dark:text-gray-400">
+          Đang tải cấu hình...
+        </div>
+      ) : (
         <>
-          <AccountsTable
-            accounts={accounts}
-            onAdd={() => setIsAddAccountOpen(true)}
-            onDeleteAccount={handleDeleteAccount}
-          />
+          {activeTab === "general" && (
+            <GeneralSettingsForm
+              generalInfo={generalInfo}
+              setGeneralInfo={setGeneralInfo}
+              onSubmit={handleSaveGeneral}
+              saving={saving}
+            />
+          )}
 
-          <AddAccountModal
-            isOpen={isAddAccountOpen}
-            onClose={() => setIsAddAccountOpen(false)}
-            form={newAccForm}
-            setForm={setNewAccForm}
-            onSubmit={handleAddAccount}
-          />
+          {activeTab === "pricing" && (
+            <PricingSettingsForm
+              priceConfig={priceConfig}
+              setPriceConfig={setPriceConfig}
+              onSubmit={handleSavePrices}
+              saving={saving}
+            />
+          )}
+
+          {activeTab === "banking" && (
+            <BankingSettingsForm
+              bankInfo={bankInfo}
+              setBankInfo={setBankInfo}
+              onSubmit={handleSaveBank}
+              qrPreviewUrl={qrPreviewUrl}
+              saving={saving}
+            />
+          )}
+
+          {activeTab === "accounts" && (
+            <AccountsTable
+              accounts={accounts}
+              onToggleStatus={handleToggleAccount}
+            />
+          )}
         </>
       )}
     </div>

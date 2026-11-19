@@ -1,176 +1,305 @@
-import React, { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import MeterPageHeader from "../ui/meter/MeterPageHeader";
 import MeterToolbar from "../ui/meter/MeterToolbar";
 import MeterStats from "../ui/meter/MeterStats";
 import MeterFilterBar from "../ui/meter/MeterFilterBar";
 import MeterTable from "../ui/meter/MeterTable";
 import MeterInvoiceModal from "../ui/meter/MeterInvoiceModal";
+import MeterStatusBanner from "../ui/meter/MeterStatusBanner";
+import MeterInvoiceResult from "../ui/meter/MeterInvoiceResult";
+import MeterPlaceholder from "../ui/meter/MeterPlaceholder";
+import api from "../util/api";
 
-const MOCK_READINGS = [
-  { id: 1, house: "Ninh Kiều 1", room: "P.101", tenant: "Nguyễn Văn Mười", oldElec: 1240, newElec: 1315, oldWater: 85, newWater: 92, elecPrice: 3500, waterPrice: 25000, recorded: true },
-  { id: 2, house: "Ninh Kiều 1", room: "P.102", tenant: "Nguyễn Kiều Anh", oldElec: 980, newElec: 1045, oldWater: 62, newWater: 68, elecPrice: 3500, waterPrice: 25000, recorded: true },
-  { id: 3, house: "Ninh Kiều 1", room: "P.103", tenant: "Nguyễn Văn Anh Ba", oldElec: 1540, newElec: "", oldWater: 110, newWater: "", elecPrice: 3500, waterPrice: 25000, recorded: false },
-  { id: 4, house: "Ninh Kiều 1", room: "P.201", tenant: "Lâm Văn Hùng", oldElec: 2100, newElec: 2190, oldWater: 145, newWater: 153, elecPrice: 3500, waterPrice: 25000, recorded: true },
-  { id: 5, house: "Ninh Kiều 1", room: "P.202", tenant: "Phòng Trống", oldElec: 450, newElec: 450, oldWater: 30, newWater: 30, elecPrice: 3500, waterPrice: 25000, recorded: true },
-  { id: 6, house: "Ninh Kiều 2", room: "P.101", tenant: "Phòng Trống", oldElec: 320, newElec: "", oldWater: 22, newWater: "", elecPrice: 3500, waterPrice: 25000, recorded: false },
-  { id: 7, house: "Ninh Kiều 2", room: "P.102", tenant: "Trần Thị Mai", oldElec: 1670, newElec: 1750, oldWater: 95, newWater: 102, elecPrice: 3500, waterPrice: 25000, recorded: true },
-  { id: 8, house: "Ninh Kiều 2", room: "P.201", tenant: "Lê Minh Trí", oldElec: 890, newElec: "", oldWater: 58, newWater: "", elecPrice: 3500, waterPrice: 25000, recorded: false },
-  { id: 9, house: "Nam Long", room: "P.101", tenant: "Võ Hoàng Yến", oldElec: 1340, newElec: 1420, oldWater: 88, newWater: 96, elecPrice: 3500, waterPrice: 25000, recorded: true },
-  { id: 10, house: "Nam Long", room: "P.201", tenant: "Lâm Gia Huy", oldElec: 1780, newElec: "", oldWater: 120, newWater: "", elecPrice: 3500, waterPrice: 25000, recorded: false },
-];
+const currentMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const monthLabel = (value) => {
+  const [year, month] = String(value || "").split("-");
+  return `${month}/${year}`;
+};
+
+const isElectricUnit = (unit) => String(unit || "").toLowerCase() === "kwh";
+
+const isFilled = (value) => value !== null && value !== undefined && value !== "";
+
+const isRecorded = (row) =>
+  isFilled(row.newValue) && Number(row.newValue) >= row.oldValue;
 
 export default function MeterReadingsPage({ initialType = "electricity" }) {
   const [meterType, setMeterType] = useState(initialType);
-  const [records, setRecords] = useState(MOCK_READINGS);
+  const [billingMonth, setBillingMonth] = useState(currentMonth());
+  const [data, setData] = useState({ billingMonth: "", houses: [], rows: [] });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [result, setResult] = useState(null);
   const [selectedHouse, setSelectedHouse] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [billingMonth, setBillingMonth] = useState("2026-08");
-
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
-  const [invoiceCount, setInvoiceCount] = useState(0);
 
-  const isElec = meterType === "electricity";
-  const unitLabel = isElec ? "kWh" : "m³";
-  const defaultPrice = isElec ? 3500 : 25000;
+  const loadReadings = useCallback(async (month) => {
+    const payload = await api.get(`/meter-reading?billing_month=${month}`);
+    setData(payload);
+    setError("");
+  }, []);
 
-  const handleInputChange = (id, value) => {
-    const numVal = value === "" ? "" : Number(value);
-    setRecords((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          if (isElec) {
-            return {
-              ...item,
-              newElec: numVal,
-              recorded: numVal !== "" && numVal >= item.oldElec,
-            };
-          } else {
-            return {
-              ...item,
-              newWater: numVal,
-              recorded: numVal !== "" && numVal >= item.oldWater,
-            };
-          }
-        }
-        return item;
+  useEffect(() => {
+    let cancelled = false;
+
+    api
+      .get(`/meter-reading?billing_month=${billingMonth}`)
+      .then((payload) => {
+        if (cancelled) return;
+        setData(payload);
+        setError("");
       })
-    );
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err.message);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [billingMonth]);
+
+  const handleChangeMonth = (value) => {
+    if (!value) return;
+    setLoading(true);
+    setNotice("");
+    setResult(null);
+    setBillingMonth(value);
   };
 
-  const handleSaveAll = () => {
-    alert("Đã lưu toàn bộ chỉ số điện nước của tháng " + billingMonth);
+  const handleInputChange = (id, value) => {
+    setData((prev) => ({
+      ...prev,
+      rows: prev.rows.map((row) =>
+        row.id === id
+          ? { ...row, newValue: value === "" ? null : Number(value) }
+          : row,
+      ),
+    }));
+  };
+
+  const activeRows = useMemo(
+    () =>
+      (data.rows || []).filter((row) =>
+        meterType === "electricity"
+          ? isElectricUnit(row.unit)
+          : !isElectricUnit(row.unit),
+      ),
+    [data.rows, meterType],
+  );
+
+  const displayRecords = useMemo(() => {
+    const keyword = searchTerm.trim().toLowerCase();
+
+    return activeRows
+      .filter((row) => {
+        const matchesHouse =
+          selectedHouse === "all" || row.houseId === selectedHouse;
+        const matchesSearch =
+          row.roomName.toLowerCase().includes(keyword) ||
+          (row.tenantName || "").toLowerCase().includes(keyword);
+        const recorded = isRecorded(row);
+        const matchesStatus =
+          statusFilter === "all" ||
+          (statusFilter === "recorded" && recorded) ||
+          (statusFilter === "unrecorded" && !recorded);
+        return matchesHouse && matchesSearch && matchesStatus;
+      })
+      .map((row) => {
+        const filled = isFilled(row.newValue);
+        const invalid = filled && Number(row.newValue) < row.oldValue;
+        const recorded = filled && !invalid;
+        const consumption = recorded ? Number(row.newValue) - row.oldValue : 0;
+
+        return {
+          id: row.id,
+          room: row.roomName,
+          house: row.houseName,
+          tenant: row.tenantName || "Chưa có khách thuê",
+          oldVal: row.oldValue,
+          newVal: filled ? row.newValue : "",
+          price: row.price,
+          isInvalid: invalid,
+          isRecorded: recorded,
+          consumption,
+          amount: consumption * row.price,
+        };
+      });
+  }, [activeRows, selectedHouse, searchTerm, statusFilter]);
+
+  const totalRooms = activeRows.length;
+  const recordedRows = activeRows.filter(isRecorded);
+  const totalRecorded = recordedRows.length;
+  const totalConsumption = recordedRows.reduce(
+    (sum, row) => sum + (Number(row.newValue) - row.oldValue),
+    0,
+  );
+  const totalMoney = recordedRows.reduce(
+    (sum, row) => sum + (Number(row.newValue) - row.oldValue) * row.price,
+    0,
+  );
+  const progressPercent = totalRooms
+    ? Math.round((totalRecorded / totalRooms) * 100)
+    : 0;
+  const invoiceRoomCount = new Set(
+    (data.rows || []).filter(isRecorded).map((row) => row.roomId),
+  ).size;
+  const displayedPrice = activeRows[0]?.price || 0;
+  const unitLabel =
+    activeRows[0]?.unit || (meterType === "electricity" ? "kWh" : "m3");
+
+  const handleSaveAll = async () => {
+    const items = (data.rows || [])
+      .filter((row) => isFilled(row.newValue))
+      .map((row) => ({
+        roomId: row.roomId,
+        serviceId: row.serviceId,
+        oldValue: row.oldValue,
+        newValue: Number(row.newValue),
+      }));
+
+    if (items.length === 0) {
+      setError("Chưa nhập chỉ số mới nào");
+      return;
+    }
+
+    if (items.some((item) => item.newValue < item.oldValue)) {
+      setError("Có chỉ số mới nhỏ hơn chỉ số cũ, kiểm tra lại dòng màu đỏ");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await api.put("/meter-reading", {
+        billingMonth,
+        items,
+      });
+      setNotice(
+        `Đã lưu ${response.saved} chỉ số tháng ${monthLabel(billingMonth)}`,
+      );
+      await loadReadings(billingMonth);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCreateInvoices = () => {
-    const recordedCount = records.filter((r) =>
-      isElec ? r.newElec !== "" && r.newElec >= r.oldElec : r.newWater !== "" && r.newWater >= r.oldWater
-    ).length;
-    setInvoiceCount(recordedCount);
+    if (invoiceRoomCount === 0) {
+      setError("Chưa có phòng nào được ghi chỉ số, không thể lập hoá đơn");
+      return;
+    }
+    setError("");
     setIsInvoiceModalOpen(true);
   };
 
-  const handleConfirmInvoices = () => {
-    alert(`Đã tạo thành công hóa đơn cho ${invoiceCount} phòng!`);
-    setIsInvoiceModalOpen(false);
-  };
-
-  const filteredRecords = records.filter((item) => {
-    const matchesHouse = selectedHouse === "all" || item.house === selectedHouse;
-    const matchesSearch =
-      item.room.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.tenant.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const isDone = isElec
-      ? item.newElec !== "" && item.newElec >= item.oldElec
-      : item.newWater !== "" && item.newWater >= item.oldWater;
-
-    const matchesStatus =
-      statusFilter === "all" ||
-      (statusFilter === "recorded" && isDone) ||
-      (statusFilter === "unrecorded" && !isDone);
-
-    return matchesHouse && matchesSearch && matchesStatus;
-  });
-
-  const displayRecords = filteredRecords.map((item) => {
-    const oldVal = isElec ? item.oldElec : item.oldWater;
-    const newVal = isElec ? item.newElec : item.newWater;
-    const price = isElec ? item.elecPrice : item.waterPrice;
-
-    const isInvalid = newVal !== "" && Number(newVal) < oldVal;
-    const consumption = newVal !== "" && !isInvalid ? Number(newVal) - oldVal : 0;
-    const amount = consumption * price;
-    const isRecorded = newVal !== "" && !isInvalid;
-
-    return { ...item, oldVal, newVal, price, isInvalid, consumption, amount, isRecorded };
-  });
-
-  const totalRecorded = records.filter((r) =>
-    isElec ? r.newElec !== "" && r.newElec >= r.oldElec : r.newWater !== "" && r.newWater >= r.oldWater
-  ).length;
-
-  const totalConsumption = records.reduce((acc, curr) => {
-    const oldVal = isElec ? curr.oldElec : curr.oldWater;
-    const newVal = isElec ? curr.newElec : curr.newWater;
-    if (newVal !== "" && newVal >= oldVal) {
-      return acc + (newVal - oldVal);
+  const handleConfirmInvoices = async () => {
+    setCreating(true);
+    setError("");
+    try {
+      const response = await api.post("/invoice/generate-all", {
+        billingMonth,
+      });
+      setResult(response);
+      setIsInvoiceModalOpen(false);
+      await loadReadings(billingMonth);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCreating(false);
     }
-    return acc;
-  }, 0);
-
-  const totalMoney = totalConsumption * defaultPrice;
-  const progressPercent = Math.round((totalRecorded / records.length) * 100);
+  };
 
   return (
     <div className="space-y-6">
       <MeterPageHeader
-        isElec={isElec}
+        isElec={meterType === "electricity"}
         billingMonth={billingMonth}
         onSaveAll={handleSaveAll}
         onCreateInvoices={handleCreateInvoices}
+        saving={saving}
       />
 
       <MeterToolbar
         meterType={meterType}
         onChangeMeterType={setMeterType}
         billingMonth={billingMonth}
-        onChangeBillingMonth={setBillingMonth}
+        onChangeBillingMonth={handleChangeMonth}
       />
 
-      <MeterStats
-        isElec={isElec}
-        totalRecorded={totalRecorded}
-        totalRooms={records.length}
-        progressPercent={progressPercent}
-        totalConsumption={totalConsumption}
-        totalMoney={totalMoney}
-        unitLabel={unitLabel}
-      />
+      {error && <MeterStatusBanner variant="error">{error}</MeterStatusBanner>}
 
-      <MeterFilterBar
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        selectedHouse={selectedHouse}
-        onHouseChange={setSelectedHouse}
-        statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
-      />
+      {notice && (
+        <MeterStatusBanner variant="success">{notice}</MeterStatusBanner>
+      )}
 
-      <MeterTable
-        records={displayRecords}
-        unitLabel={unitLabel}
-        onInputChange={handleInputChange}
-      />
+      <MeterInvoiceResult result={result} />
+
+      {loading ? (
+        <MeterPlaceholder loading>
+          Đang tải chỉ số tháng {monthLabel(billingMonth)}...
+        </MeterPlaceholder>
+      ) : (
+        <>
+          <MeterStats
+            isElec={meterType === "electricity"}
+            totalRecorded={totalRecorded}
+            totalRooms={totalRooms}
+            progressPercent={progressPercent}
+            totalConsumption={totalConsumption}
+            totalMoney={totalMoney}
+            unitLabel={unitLabel}
+          />
+
+          <MeterFilterBar
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            selectedHouse={selectedHouse}
+            onHouseChange={setSelectedHouse}
+            statusFilter={statusFilter}
+            onStatusChange={setStatusFilter}
+            houses={data.houses || []}
+          />
+
+          {displayRecords.length === 0 ? (
+            <MeterPlaceholder>
+              Không có phòng nào cần ghi chỉ số trong tháng này.
+            </MeterPlaceholder>
+          ) : (
+            <MeterTable
+              records={displayRecords}
+              unitLabel={unitLabel}
+              onInputChange={handleInputChange}
+            />
+          )}
+        </>
+      )}
 
       <MeterInvoiceModal
         isOpen={isInvoiceModalOpen}
         onClose={() => setIsInvoiceModalOpen(false)}
         onConfirm={handleConfirmInvoices}
-        invoiceCount={invoiceCount}
+        invoiceCount={invoiceRoomCount}
         billingMonth={billingMonth}
-        defaultPrice={defaultPrice}
+        defaultPrice={displayedPrice}
         unitLabel={unitLabel}
+        submitting={creating}
       />
     </div>
   );

@@ -3,6 +3,10 @@ export const getBankCode = (bankName = "") => {
   if (name.includes("mbbank")) return "MB";
   if (name.includes("vietcombank")) return "VCB";
   if (name.includes("techcombank")) return "TCB";
+  if (name.includes("acb")) return "ACB";
+  if (name.includes("vpbank")) return "VPB";
+  if (name.includes("tpbank")) return "TPB";
+  if (name.includes("bidv")) return "BIDV";
   return "MB";
 };
 

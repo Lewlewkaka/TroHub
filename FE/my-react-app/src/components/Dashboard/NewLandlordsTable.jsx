@@ -45,16 +45,21 @@ export default function NewLandlordsTable() {
 
     const token = getToken();
     try {
-      const response = await fetch(`http://localhost:8000/admin/users/${id}/approve`, {
+      const response = await fetch(`http://localhost:8000/admin/user/${id}/status`, {
         method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: "ACTIVE" }),
       });
 
       if (response.ok) {
         alert(`Đã duyệt thành công: ${name}`);
         fetchPendingLandlords();
       } else {
-        alert("Có lỗi xảy ra khi duyệt!");
+        const error = await response.json().catch(() => null);
+        alert(error?.detail || "Có lỗi xảy ra khi duyệt!");
       }
     } catch (err) {
       console.error("Lỗi approve:", err);
@@ -67,20 +72,21 @@ export default function NewLandlordsTable() {
 
     const token = getToken();
     try {
-      const response = await fetch(`http://localhost:8000/admin/users/${id}/reject`, {
+      const response = await fetch(`http://localhost:8000/admin/user/${id}/status`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ reason }),
+        body: JSON.stringify({ status: "BANNED" }),
       });
 
       if (response.ok) {
         alert(`Đã từ chối: ${name}`);
         fetchPendingLandlords();
       } else {
-        alert("Có lỗi xảy ra khi từ chối!");
+        const error = await response.json().catch(() => null);
+        alert(error?.detail || "Có lỗi xảy ra khi từ chối!");
       }
     } catch (err) {
       console.error("Lỗi reject:", err);

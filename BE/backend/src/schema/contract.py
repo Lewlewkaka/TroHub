@@ -11,6 +11,14 @@ class ContractCreate(BaseModel):
     deposit: Decimal
     roomId: UUID
     tenantIds: List[UUID]
+    mainTenantId: Optional[UUID] = None
+
+class ContractUpdate(BaseModel):
+    endDate: Optional[datetime] = None
+    deposit: Optional[Decimal] = None
+
+class ContractTerminate(BaseModel):
+    note: Optional[str] = None
 
 class ContractResponse(BaseModel):
     id: UUID

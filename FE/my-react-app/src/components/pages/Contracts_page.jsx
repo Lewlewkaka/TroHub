@@ -1,28 +1,13 @@
 import React, { useEffect, useState } from "react";
-import {
-  Filter,
-  Eye,
-  FileCheck,
-  Clock,
-  Upload,
-  DollarSign,
-  Calculator,
-  Printer,
-} from "lucide-react";
-import Modal from "../ui/Modal";
+import { Clock, DollarSign, Eye, FileCheck, Filter, Printer } from "lucide-react";
 import DocumentViewer from "../ui/document/DocumentViewer";
 import ContractDocument from "../ui/document/ContractDocument";
+import ContractFormModal from "../ui/contract/ContractFormModal";
+import ContractTerminateModal from "../ui/contract/ContractTerminateModal";
 import Badge from "../ui/Badge";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
 import api from "../util/api";
-
-const todayLocal = () => {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
-};
 
 const getStatus = (contract) => {
   if (!contract.isActive) {
@@ -81,115 +66,82 @@ const mapContract = (contract) => {
 
 export default function ContractsPage() {
   const [contracts, setContracts] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [tenants, setTenants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-
-  useEffect(() => {
-    api
-      .get("/contract/all")
-      .then((data) => setContracts(data.map(mapContract)))
-      .catch((error) => alert(error.message));
-  }, []);
-
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [viewingContract, setViewingContract] = useState(null);
-  const [formData, setFormData] = useState({
-    room: "P.101",
-    house: "Ninh Kiều 1",
-    tenant: "",
-    phone: "",
-    startDate: "2026-09-01",
-    endDate: "2027-09-01",
-    deposit: "2500000",
-    monthlyRent: "2500000",
-    note: "",
-  });
+  const [terminatingContract, setTerminatingContract] = useState(null);
 
-  const [isTerminateModalOpen, setIsTerminateModalOpen] = useState(false);
-  const [selectedContract, setSelectedContract] = useState(null);
-  const [terminationForm, setTerminationForm] = useState({
-    damageFee: "0",
-    utilityDebt: "0",
-    note: "Khách trả phòng đúng hạn, kiểm tra phòng sạch sẽ.",
-  });
+  useEffect(() => {
+    let cancelled = false;
 
-  const handleOpenAddModal = () => {
-    setFormData({
-      room: "P.103",
-      house: "Ninh Kiều 1",
-      tenant: "",
-      phone: "",
-      startDate: todayLocal(),
-      endDate: "2027-08-31",
-      deposit: "2500000",
-      monthlyRent: "2500000",
-      note: "",
-    });
-    setIsAddModalOpen(true);
-  };
+    Promise.all([
+      api.get("/contract/all"),
+      api.get("/api/rooms/landlord_get_room"),
+      api.get("/contract/tenants"),
+    ])
+      .then(([contractList, roomList, tenantList]) => {
+        if (cancelled) return;
+        setContracts(contractList.map(mapContract));
+        setRooms(roomList.filter((room) => room.status === "EMPTY"));
+        setTenants(tenantList);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err.message);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+      });
 
-  const handleSaveContract = (e) => {
-    e.preventDefault();
-    if (!formData.tenant.trim() || !formData.room) {
-      alert("Vui lòng nhập họ tên khách thuê và phòng!");
-      return;
-    }
-
-    const newContract = {
-      id: crypto.randomUUID(),
-      room: formData.room,
-      house: formData.house,
-      tenant: formData.tenant,
-      phone: formData.phone || "0900 000 000",
-      startDate: formData.startDate,
-      endDate: formData.endDate,
-      deposit: Number(formData.deposit),
-      monthlyRent: Number(formData.monthlyRent),
-      status: "active",
-      statusText: "Đang hiệu lực",
-      statusVariant: "success",
-      fileAttached: false,
+    return () => {
+      cancelled = true;
     };
+  }, []);
 
-    setContracts([newContract, ...contracts]);
-    setIsAddModalOpen(false);
-    alert(`Tạo hợp đồng ${newContract.id} thành công!`);
+  const refreshAll = async () => {
+    const [contractList, roomList] = await Promise.all([
+      api.get("/contract/all"),
+      api.get("/api/rooms/landlord_get_room"),
+    ]);
+    setContracts(contractList.map(mapContract));
+    setRooms(roomList.filter((room) => room.status === "EMPTY"));
   };
 
-  const handleOpenTerminate = (contract) => {
-    setSelectedContract(contract);
-    setTerminationForm({
-      damageFee: "0",
-      utilityDebt: "0",
-      note: "Khách trả phòng đúng hạn.",
-    });
-    setIsTerminateModalOpen(true);
+  const handleOpenForm = () => {
+    setFormKey((prev) => prev + 1);
+    setIsFormOpen(true);
   };
 
-  const handleConfirmTerminate = () => {
-    if (!selectedContract) return;
-    setContracts((prev) =>
-      prev.map((c) =>
-        c.id === selectedContract.id
-          ? {
-              ...c,
-              status: "terminated",
-              statusText: "Đã thanh lý",
-              statusVariant: "danger",
-            }
-          : c,
-      ),
-    );
-    setIsTerminateModalOpen(false);
-    alert(`Đã hoàn tất thanh lý hợp đồng ${selectedContract.id}!`);
+  const handleCreated = async () => {
+    setIsFormOpen(false);
+    await refreshAll();
+    alert("Đã tạo hợp đồng mới. Phòng đã chuyển sang trạng thái đang thuê.");
+  };
+
+  const handleTerminated = async (result) => {
+    setTerminatingContract(null);
+    await refreshAll();
+    const debtMessage =
+      result.unpaidCount > 0
+        ? ` Còn ${result.unpaidCount} hoá đơn chưa thu (${result.unpaidAmount.toLocaleString("vi-VN")} đ).`
+        : "";
+    alert(`Đã thanh lý hợp đồng phòng ${result.roomName}.${debtMessage}`);
   };
 
   const filteredContracts = contracts.filter((c) => {
+    const keyword = searchTerm.toLowerCase();
     const matchesSearch =
-      c.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.tenant.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.room.toLowerCase().includes(searchTerm.toLowerCase());
+      c.id.toLowerCase().includes(keyword) ||
+      c.tenant.toLowerCase().includes(keyword) ||
+      c.room.toLowerCase().includes(keyword);
     const matchesStatus = statusFilter === "all" || c.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -217,7 +169,7 @@ export default function ContractsPage() {
           </p>
         </div>
 
-        <AddButton onClick={handleOpenAddModal}>Tạo hợp đồng mới</AddButton>
+        <AddButton onClick={handleOpenForm}>Tạo hợp đồng mới</AddButton>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -273,6 +225,12 @@ export default function ContractsPage() {
         </div>
       </div>
 
+      {error && (
+        <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 p-3 text-xs text-[#e06c75]">
+          {error}
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
           placeholder="Tìm theo mã HĐ, tên khách thuê, số phòng..."
@@ -311,78 +269,91 @@ export default function ContractsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-            {filteredContracts.map((item) => (
-              <tr
-                key={item.id}
-                className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition"
-              >
-                <td className="py-3.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
-                  {item.id}
-                </td>
-
-                <td className="py-3.5 px-3">
-                  <span className="font-semibold text-gray-800 dark:text-gray-200 block">
-                    {item.tenant}
-                  </span>
-                  <span className="text-[11px] text-gray-600 dark:text-gray-400 font-mono">
-                    {item.phone}
-                  </span>
-                </td>
-
-                <td className="py-3.5 px-3">
-                  <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
-                    {item.room}
-                  </span>
-                  <span className="block text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">
-                    {item.house}
-                  </span>
-                </td>
-
-                <td className="py-3.5 px-3 whitespace-nowrap">
-                  <span className="text-gray-700 dark:text-gray-300 font-medium">
-                    {item.startDate} ➔ {item.endDate}
-                  </span>
-                </td>
-
-                <td className="py-3.5 px-3 font-semibold text-gray-800 dark:text-gray-200">
-                  {item.deposit.toLocaleString("vi-VN")} đ
-                </td>
-
-                <td className="py-3.5 px-3 font-bold text-[#61afef]">
-                  {item.monthlyRent.toLocaleString("vi-VN")} đ
-                </td>
-
-                <td className="py-3.5 px-3">
-                  <Badge variant={item.statusVariant} dot size="xs">
-                    {item.statusText}
-                  </Badge>
-                </td>
-
-                <td className="py-3.5 pr-4 text-right">
-                  <div className="flex items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setViewingContract(item)}
-                      className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#98c379]/80 hover:bg-[#98c379]/20 dark:hover:bg-neutral-800 rounded-md transition"
-                      title="Xem chi tiết"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-
-                    {item.status !== "terminated" && (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenTerminate(item)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-[#e06c75] bg-[#e06c75]/10 hover:bg-[#e06c75]/20 rounded-md transition cursor-pointer"
-                      >
-                        Thanh lý
-                      </button>
-                    )}
-                  </div>
+            {loading && (
+              <tr>
+                <td
+                  colSpan={8}
+                  className="py-8 text-center text-gray-600 dark:text-gray-500"
+                >
+                  Đang tải danh sách hợp đồng...
                 </td>
               </tr>
-            ))}
-            {filteredContracts.length === 0 && (
+            )}
+
+            {!loading &&
+              filteredContracts.map((item) => (
+                <tr
+                  key={item.id}
+                  className="hover:bg-gray-50/70 dark:hover:bg-neutral-800/50 transition"
+                >
+                  <td className="py-3.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
+                    {item.id}
+                  </td>
+
+                  <td className="py-3.5 px-3">
+                    <span className="font-semibold text-gray-800 dark:text-gray-200 block">
+                      {item.tenant}
+                    </span>
+                    <span className="text-[11px] text-gray-600 dark:text-gray-400 font-mono">
+                      {item.phone}
+                    </span>
+                  </td>
+
+                  <td className="py-3.5 px-3">
+                    <span className="font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
+                      {item.room}
+                    </span>
+                    <span className="block text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">
+                      {item.house}
+                    </span>
+                  </td>
+
+                  <td className="py-3.5 px-3 whitespace-nowrap">
+                    <span className="text-gray-700 dark:text-gray-300 font-medium">
+                      {item.startDate} ➔ {item.endDate}
+                    </span>
+                  </td>
+
+                  <td className="py-3.5 px-3 font-semibold text-gray-800 dark:text-gray-200">
+                    {item.deposit.toLocaleString("vi-VN")} đ
+                  </td>
+
+                  <td className="py-3.5 px-3 font-bold text-[#61afef]">
+                    {item.monthlyRent.toLocaleString("vi-VN")} đ
+                  </td>
+
+                  <td className="py-3.5 px-3">
+                    <Badge variant={item.statusVariant} dot size="xs">
+                      {item.statusText}
+                    </Badge>
+                  </td>
+
+                  <td className="py-3.5 pr-4 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewingContract(item)}
+                        className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#98c379]/80 hover:bg-[#98c379]/20 dark:hover:bg-neutral-800 rounded-md transition"
+                        title="Xem chi tiết"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+
+                      {item.status !== "terminated" && (
+                        <button
+                          type="button"
+                          onClick={() => setTerminatingContract(item)}
+                          className="px-2.5 py-1 text-[11px] font-semibold text-[#e06c75] bg-[#e06c75]/10 hover:bg-[#e06c75]/20 rounded-md transition cursor-pointer"
+                        >
+                          Thanh lý
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+
+            {!loading && filteredContracts.length === 0 && (
               <tr>
                 <td
                   colSpan={8}
@@ -396,246 +367,22 @@ export default function ContractsPage() {
         </table>
       </div>
 
-      <Modal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Tạo Hợp đồng Thuê Phòng Mới"
-        maxWidth="max-w-2xl"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setIsAddModalOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-md transition cursor-pointer"
-            >
-              Hủy
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveContract}
-              className="px-5 py-2 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-md transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
-            >
-              Ký & Lưu Hợp đồng
-            </button>
-          </>
-        }
-      >
-        <form onSubmit={handleSaveContract} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Chọn Phòng <span className="text-[#e06c75]">*</span>
-              </label>
-              <select
-                value={formData.room}
-                onChange={(e) =>
-                  setFormData({ ...formData, room: e.target.value })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
-              >
-                <option value="P.101">P.101 - Nhà trọ Ninh Kiều 1</option>
-                <option value="P.102">P.102 - Nhà trọ Ninh Kiều 1</option>
-                <option value="P.103">P.103 - Nhà trọ Ninh Kiều 1</option>
-                <option value="P.201">P.201 - Nhà trọ Ninh Kiều 2</option>
-                <option value="P.202">P.202 - Nhà trọ Nam Long</option>
-              </select>
-            </div>
+      <ContractFormModal
+        key={formKey}
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        rooms={rooms}
+        tenants={tenants}
+        onCreated={handleCreated}
+      />
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Tên khách thuê đại diện{" "}
-                <span className="text-[#e06c75]">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="VD: Nguyễn Văn A"
-                value={formData.tenant}
-                onChange={(e) =>
-                  setFormData({ ...formData, tenant: e.target.value })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Số điện thoại / Zalo
-              </label>
-              <input
-                type="text"
-                placeholder="VD: 0912 345 678"
-                value={formData.phone}
-                onChange={(e) =>
-                  setFormData({ ...formData, phone: e.target.value })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Tiền cọc giữ chỗ (VNĐ) <span className="text-[#e06c75]">*</span>
-              </label>
-              <input
-                type="number"
-                required
-                value={formData.deposit}
-                onChange={(e) =>
-                  setFormData({ ...formData, deposit: e.target.value })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Ngày bắt đầu HĐ
-              </label>
-              <input
-                type="date"
-                value={formData.startDate}
-                onChange={(e) =>
-                  setFormData({ ...formData, startDate: e.target.value })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Ngày kết thúc HĐ
-              </label>
-              <input
-                type="date"
-                value={formData.endDate}
-                onChange={(e) =>
-                  setFormData({ ...formData, endDate: e.target.value })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#61afef]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Đính kèm file Hợp đồng ký tay (PDF / Ảnh)
-            </label>
-            <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-200 dark:border-neutral-700 rounded-md transition hover:scale-[1.01] hover:border-neutral-400 dark:hover:border-neutral-500 cursor-pointer">
-              <Upload className="w-6 h-6 text-gray-600 dark:text-gray-400 mb-1" />
-              <span className="text-xs text-gray-600 dark:text-gray-500 font-medium">
-                Bấm để tải file hoặc kéo thả vào đây
-              </span>
-              <span className="text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">
-                Hỗ trợ JPG, PNG, PDF tối đa 10MB
-              </span>
-            </div>
-          </div>
-        </form>
-      </Modal>
-
-      <Modal
-        isOpen={isTerminateModalOpen}
-        onClose={() => setIsTerminateModalOpen(false)}
-        title={`Thanh lý Hợp đồng ${selectedContract?.id} - Phòng ${selectedContract?.room}`}
-        maxWidth="max-w-lg"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setIsTerminateModalOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-md transition cursor-pointer"
-            >
-              Hủy
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirmTerminate}
-              className="px-5 py-2 text-xs font-semibold text-neutral-950 bg-[#e06c75] hover:bg-[#e06c75]/85 rounded-md shadow-md transition cursor-pointer"
-            >
-              Xác nhận Thanh lý HĐ
-            </button>
-          </>
-        }
-      >
-        {selectedContract && (
-          <div className="space-y-4">
-            <div className="p-3 rounded-md bg-gray-50 dark:bg-neutral-800/60 text-xs space-y-1">
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-500">Khách thuê:</span>
-                <b className="text-gray-900 dark:text-white">
-                  {selectedContract.tenant}
-                </b>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-500">Tiền cọc ban đầu:</span>
-                <b className="text-[#61afef]">
-                  {selectedContract.deposit.toLocaleString("vi-VN")} đ
-                </b>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                Khấu trừ tiền điện nước còn nợ (VNĐ)
-              </label>
-              <input
-                type="number"
-                value={terminationForm.utilityDebt}
-                onChange={(e) =>
-                  setTerminationForm({
-                    ...terminationForm,
-                    utilityDebt: e.target.value,
-                  })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2 text-xs outline-none focus:border-[#61afef]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                Khấu trừ hư hỏng thiết bị (nếu có)
-              </label>
-              <input
-                type="number"
-                value={terminationForm.damageFee}
-                onChange={(e) =>
-                  setTerminationForm({
-                    ...terminationForm,
-                    damageFee: e.target.value,
-                  })
-                }
-                className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3.5 py-2 text-xs outline-none focus:border-[#61afef]"
-              />
-            </div>
-
-            {(() => {
-              const refund =
-                selectedContract.deposit -
-                Number(terminationForm.utilityDebt || 0) -
-                Number(terminationForm.damageFee || 0);
-
-              return (
-                <div className="p-4 rounded-md bg-[#98c379]/10 border border-[#98c379]/30 text-xs">
-                  <div className="flex items-center justify-between text-[#98c379]">
-                    <span className="font-semibold flex items-center gap-1">
-                      <Calculator className="w-4 h-4" /> Số tiền thực tế hoàn
-                      trả cho khách:
-                    </span>
-                    <b className="text-base font-extrabold">
-                      {refund > 0 ? refund.toLocaleString("vi-VN") : 0} đ
-                    </b>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-      </Modal>
+      <ContractTerminateModal
+        key={terminatingContract?.id || "empty"}
+        isOpen={Boolean(terminatingContract)}
+        onClose={() => setTerminatingContract(null)}
+        contract={terminatingContract}
+        onTerminated={handleTerminated}
+      />
 
       <DocumentViewer
         isOpen={Boolean(viewingContract)}

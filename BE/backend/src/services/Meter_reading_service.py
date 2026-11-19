@@ -1,48 +1,217 @@
-from typing import List, Optional
-from sqlalchemy.orm import Session
-from src.schema.meter_reading import MeterReadingCreate, MeterReadingResponse
-from src.models.Meter_reading import MeterReading
 from uuid import UUID
 
-def get_meter_reading(session: Session, reading_id: UUID) -> Optional[MeterReadingResponse]:
-    stmt = session.query(MeterReading).where(MeterReading.id == reading_id)
-    reading = session.scalars(stmt).one_or_none()
-    if reading is None:
-        return None
-    return MeterReadingResponse.model_validate(reading)
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-def get_meter_readings(session: Session, room_id: Optional[UUID] = None, billing_month: Optional[str] = None) -> List[MeterReadingResponse]:
-    stmt = session.query(MeterReading)
-    if room_id is not None:
-        stmt = stmt.where(MeterReading.roomId == room_id)
-    if billing_month is not None:
-        stmt = stmt.where(MeterReading.billingMonth == billing_month)
-    readings = session.scalars(stmt).all()
-    return [MeterReadingResponse.model_validate(r) for r in readings]
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
+from src.models.House import House
+from src.models.Invoice import Invoice
+from src.models.Meter_reading import MeterReading
+from src.models.Room import Room
+from src.models.Service import Service
+from src.models.User import User
+from src.schema.meter_reading import MeterReadingSave
 
-def add_meter_reading(session: Session, reading_create: MeterReadingCreate) -> MeterReadingResponse:
-    reading = MeterReading(**reading_create.model_dump())
-    session.add(reading)
+
+def get_previous_month(billing_month: str) -> str:
+    parts = billing_month.split("-")
+    if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        raise ValueError("Tháng phải có dạng YYYY-MM")
+
+    year = int(parts[0])
+    month = int(parts[1])
+    if month < 1 or month > 12:
+        raise ValueError("Tháng phải có dạng YYYY-MM")
+
+    if month == 1:
+        return f"{year - 1}-12"
+    return f"{year}-{month - 1:02d}"
+
+
+def _get_readings_by_room_and_service(
+    session: Session, room_ids: list[UUID], billing_month: str
+) -> dict:
+    readings = session.scalars(
+        select(MeterReading).where(
+            MeterReading.roomId.in_(room_ids),
+            MeterReading.billingMonth == billing_month,
+        )
+    ).all()
+
+    readings_by_key = {}
+    for reading in readings:
+        readings_by_key[(reading.roomId, reading.serviceId)] = reading
+    return readings_by_key
+
+
+def get_meter_readings_for_landlord(
+    session: Session, landlord_id: UUID, billing_month: str
+) -> dict:
+    previous_month = get_previous_month(billing_month)
+
+    houses = session.scalars(
+        select(House).where(House.landlord_id == landlord_id).order_by(House.name)
+    ).all()
+    if not houses:
+        return {"billingMonth": billing_month, "houses": [], "rows": []}
+
+    house_by_id = {house.id: house for house in houses}
+    house_ids = list(house_by_id.keys())
+
+    rooms = session.scalars(
+        select(Room).where(Room.houseId.in_(house_ids)).order_by(Room.name)
+    ).all()
+    room_ids = [room.id for room in rooms]
+
+    metered_services = session.scalars(
+        select(Service)
+        .where(Service.houseId.in_(house_ids), Service.isMetered.is_(True))
+        .order_by(Service.name)
+    ).all()
+
+    metered_services_by_house = {}
+    for service in metered_services:
+        metered_services_by_house.setdefault(service.houseId, []).append(service)
+
+    active_contract_by_room = {}
+    for contract in session.scalars(
+        select(Contract).where(
+            Contract.roomId.in_(room_ids),
+            Contract.isActive.is_(True),
+        )
+    ).all():
+        active_contract_by_room[contract.roomId] = contract
+
+    contract_ids = [contract.id for contract in active_contract_by_room.values()]
+
+    main_tenant_name_by_contract = {}
+    for contract_id, tenant_name in session.execute(
+        select(ContractTenant.contractId, User.name)
+        .join(User, User.id == ContractTenant.tenantId)
+        .where(ContractTenant.contractId.in_(contract_ids))
+        .order_by(ContractTenant.isMainTenant.desc())
+    ).all():
+        if contract_id not in main_tenant_name_by_contract:
+            main_tenant_name_by_contract[contract_id] = tenant_name
+
+    readings_this_month = _get_readings_by_room_and_service(
+        session, room_ids, billing_month
+    )
+    readings_previous_month = _get_readings_by_room_and_service(
+        session, room_ids, previous_month
+    )
+
+    result_rows = []
+    for room in rooms:
+        contract = active_contract_by_room.get(room.id)
+        if contract is None:
+            continue
+
+        house = house_by_id[room.houseId]
+        for service in metered_services_by_house.get(room.houseId, []):
+            existing_reading = readings_this_month.get((room.id, service.id))
+            if existing_reading is not None:
+                old_value = existing_reading.oldValue
+                new_value = existing_reading.newValue
+            else:
+                previous_reading = readings_previous_month.get((room.id, service.id))
+                if previous_reading is not None and previous_reading.newValue is not None:
+                    old_value = previous_reading.newValue
+                else:
+                    old_value = 0
+                new_value = None
+
+            result_rows.append(
+                {
+                    "id": f"{room.id}:{service.id}",
+                    "roomId": str(room.id),
+                    "roomName": room.name,
+                    "houseId": str(house.id),
+                    "houseName": house.name,
+                    "tenantName": main_tenant_name_by_contract.get(contract.id),
+                    "serviceId": str(service.id),
+                    "serviceName": service.name,
+                    "unit": service.unit,
+                    "price": float(service.price),
+                    "oldValue": old_value,
+                    "newValue": new_value,
+                }
+            )
+
+    return {
+        "billingMonth": billing_month,
+        "houses": [{"id": str(house.id), "name": house.name} for house in houses],
+        "rows": result_rows,
+    }
+
+
+def save_meter_readings_for_landlord(
+    session: Session, landlord_id: UUID, payload: MeterReadingSave
+) -> dict:
+    get_previous_month(payload.billingMonth)
+    if not payload.items:
+        raise ValueError("Chưa có chỉ số nào để lưu")
+
+    saved_count = 0
+    for reading_input in payload.items:
+        room = session.scalars(
+            select(Room)
+            .join(House, House.id == Room.houseId)
+            .where(Room.id == reading_input.roomId, House.landlord_id == landlord_id)
+        ).first()
+        if room is None:
+            raise PermissionError("Không có quyền ghi chỉ số cho phòng này")
+
+        service = session.get(Service, reading_input.serviceId)
+        if service is None or service.houseId != room.houseId or not service.isMetered:
+            raise PermissionError("Dịch vụ không thuộc phòng này")
+
+        if reading_input.newValue < reading_input.oldValue:
+            raise ValueError(f"Chỉ số mới của phòng {room.name} nhỏ hơn chỉ số cũ")
+
+        contract = session.scalars(
+            select(Contract).where(
+                Contract.roomId == room.id,
+                Contract.isActive.is_(True),
+            )
+        ).first()
+        if contract is not None:
+            invoice_id = session.scalar(
+                select(Invoice.id).where(
+                    Invoice.contractId == contract.id,
+                    Invoice.billingMonth == payload.billingMonth,
+                )
+            )
+            if invoice_id is not None:
+                raise ValueError(
+                    f"Phòng {room.name} đã có hoá đơn tháng {payload.billingMonth}, "
+                    "không sửa chỉ số được nữa"
+                )
+
+        existing_reading = session.scalars(
+            select(MeterReading).where(
+                MeterReading.roomId == reading_input.roomId,
+                MeterReading.serviceId == reading_input.serviceId,
+                MeterReading.billingMonth == payload.billingMonth,
+            )
+        ).first()
+
+        if existing_reading is None:
+            session.add(
+                MeterReading(
+                    billingMonth=payload.billingMonth,
+                    oldValue=reading_input.oldValue,
+                    newValue=reading_input.newValue,
+                    roomId=reading_input.roomId,
+                    serviceId=reading_input.serviceId,
+                )
+            )
+        else:
+            existing_reading.oldValue = reading_input.oldValue
+            existing_reading.newValue = reading_input.newValue
+
+        saved_count += 1
+
     session.commit()
-    session.refresh(reading)
-    return MeterReadingResponse.model_validate(reading)
-
-def delete_meter_reading(session: Session, reading_id: UUID) -> Optional[MeterReadingResponse]:
-    stmt = session.query(MeterReading).where(MeterReading.id == reading_id)
-    reading_deleted = session.scalars(stmt).one_or_none()
-    if reading_deleted is None:
-        return None
-    session.delete(reading_deleted)
-    session.commit()
-    return MeterReadingResponse.model_validate(reading_deleted)
-
-def update_meter_reading(session: Session,reading_id: UUID,new_reading: MeterReadingCreate) -> Optional[MeterReadingResponse]:
-    stmt = session.query(MeterReading).where(MeterReading.id == reading_id)
-    reading_updated = session.scalars(stmt).one_or_none()
-    if reading_updated is None:
-        return None
-    for key, value in new_reading.model_dump().items():
-        setattr(reading_updated, key, value)
-    session.commit()
-    session.refresh(reading_updated)
-    return MeterReadingResponse.model_validate(reading_updated)
+    return {"billingMonth": payload.billingMonth, "saved": saved_count}

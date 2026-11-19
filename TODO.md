@@ -1,6 +1,6 @@
 # TODO — Việc còn lại của TrọHub
 
-Cập nhật: 18/11/2026
+Cập nhật: 19/11/2026
 
 Xếp theo thứ tự ưu tiên. Đánh dấu `[x]` khi xong.
 
@@ -8,92 +8,121 @@ Xếp theo thứ tự ưu tiên. Đánh dấu `[x]` khi xong.
 
 ## P0 — Làm trước, ảnh hưởng buổi demo
 
-### [ ] 1. Sửa nút Duyệt / Từ chối landlord bị 404 — ~15 phút
+### [x] 1. Sửa nút Duyệt / Từ chối landlord bị 404 — ~15 phút
 
-**Vấn đề:** FE gọi sai URL.
-
-```text
-FE gọi:      PATCH /admin/users/{id}/approve     <- không tồn tại
-             PATCH /admin/users/{id}/reject      <- không tồn tại
-BE thật có:  PATCH /admin/user/{id}/status  body { "status": "ACTIVE" }
-```
-
-**Sửa:** `FE/my-react-app/src/components/Dashboard/NewLandlordsTable.jsx`
-
-- dòng ~48: `http://localhost:8000/admin/users/${id}/approve`
-  -> `http://localhost:8000/admin/user/${id}/status`
-  + `headers: { "Content-Type": "application/json", Authorization: ... }`
-  + `body: JSON.stringify({ status: "ACTIVE" })`
-- dòng ~70: tương tự, `body: JSON.stringify({ status: "BANNED" })`
-
-Không cần sửa backend. Test bằng tài khoản admin (đang có 5 landlord PENDING).
+**Đã xong 19/11.** Sửa `NewLandlordsTable.jsx` gọi
+`PATCH /admin/user/{id}/status` với `{ "status": "ACTIVE" }` / `{ "status": "BANNED" }`.
+Đã test: duyệt landlord PENDING trả 200 và đổi status trong DB.
+Không cần sửa backend.
 
 ---
 
-### [ ] 2. Chốt chỉ số điện / nước — ~3-4 giờ
+### [x] 2. Chốt chỉ số điện / nước — ~3-4 giờ
 
-**Vấn đề:** `FE/my-react-app/src/components/pages/MeterReadings_page.jsx` dùng
-`MOCK_READINGS`, nút lưu chỉ `alert()`. Backend **không có router** cho
-`MeterReading` (model có sẵn nhưng không dùng).
+**Đã xong 19/11.**
 
-`Invoice_service._collect_invoice_lines` đọc `MeterReading` theo
-`(roomId, billingMonth)` -> không có chỉ số là hoá đơn không có tiền điện/nước.
+- `BE/backend/src/schema/meter_reading.py`: `MeterReadingItem` + `MeterReadingSave`.
+- `BE/backend/src/services/Meter_reading_service.py`:
+  - `get_landlord_meter_readings` trả `{ billingMonth, houses, rows }`, mỗi dòng
+    1 phòng x 1 service `isMetered = true`, chỉ lấy phòng đang có hợp đồng hiệu lực.
+    `oldValue` lấy từ dòng đã ghi, không có thì `newValue` tháng trước, không nữa thì 0.
+  - `save_meter_readings` upsert theo `(roomId, serviceId, billingMonth)`, chặn
+    phòng không thuộc landlord (403), `newValue < oldValue` (400) và chặn sửa
+    chỉ số khi tháng đó đã có hoá đơn.
+- `BE/backend/src/router/Meter_reading_router.py`: `GET /meter-reading`,
+  `PUT /meter-reading`, cả 2 đều `require_role("LANDLORD")`. Đã include ở `main.py`.
+- FE `MeterReadings_page.jsx`: bỏ `MOCK_READINGS`, load từ API theo tháng, lưu
+  bằng PUT, banner xanh sau khi lưu, tab Điện/Nước lọc theo `unit`, nút lập hoá
+  đơn gọi `POST /invoice/generate-all`.
+- `MeterPageHeader` / `MeterFilterBar` / `MeterInvoiceModal`: nhận prop thật
+  (`saving`, `houses`, `submitting`), bỏ danh sách nhà hard-code.
+- Tách thêm 3 component nhỏ trong `ui/meter/`: `MeterStatusBanner` (lỗi/thành
+  công), `MeterInvoiceResult` (kết quả lập hoá đơn), `MeterPlaceholder`
+  (đang tải / danh sách rỗng).
 
-**Bảng có sẵn:** `MeterReading(id, billingMonth, oldValue, newValue, roomId, serviceId)`.
-Không có cột giá, giá lấy từ `Service.price`.
-
-**Việc cần làm:**
-
-1. BE tạo `BE/backend/src/router/Meter_reading_router.py` + service, 2 endpoint:
-   - `GET /meter-reading?billing_month=2026-11`
-     -> mọi phòng của landlord, mỗi phòng các service `isMetered = true`,
-     kèm `oldValue` (lấy `newValue` tháng trước, không có thì 0), `newValue`,
-     `price`, `unit`.
-   - `PUT /meter-reading` body `[{ roomId, serviceId, oldValue, newValue }]`
-     -> upsert theo `(roomId, serviceId, billingMonth)`.
-     `newValue < oldValue` thì trả lỗi 400.
-2. BE `BE/backend/main.py`: thêm `include_router`.
-3. FE `MeterReadings_page.jsx`: bỏ `MOCK_READINGS`, load từ API, nút "Lưu"
-   gọi PUT, xong hiện thông báo xanh.
-
-Xong thì luồng **chốt chỉ số -> Lập hoá đơn** chạy thật.
+**Đã test:** GET 200 (13 nhà / 134 dòng), PUT 200, update được, `newValue < oldValue`
+-> 400, tenant gọi -> 403, tháng sai định dạng -> 400. Dữ liệu test tháng 12/2026
+đã xoá sạch.
 
 ---
 
-### [ ] 3. Tạo / thanh lý hợp đồng — ~4-8 giờ
+### [x] 3. Tạo / thanh lý hợp đồng — ~4-8 giờ
 
-**Vấn đề:** `Contracts_page.handleSaveContract` chỉ
-`setContracts([newContract, ...])` vào state, refresh là mất.
-BE chỉ có `GET /contract/all`.
+**Đã xong 19/11.**
 
-**Thiếu 3 API:**
+BE:
 
-| API | Việc |
-|---|---|
-| `POST /contract` | tạo `Contract` + gán `ContractTenant`, đổi `Room.status = 'RENTED'` |
-| `PUT /contract/{id}` | sửa ngày kết thúc / tiền cọc |
-| `PATCH /contract/{id}/terminate` | `isActive = false`, `Room.status = 'EMPTY'` |
+- `src/schema/contract.py`: `ContractCreate` thêm `mainTenantId`,
+  thêm `ContractUpdate`, `ContractTerminate`.
+- `src/services/Contract_service.py`:
+  - `get_tenants_for_contract` — danh sách tenant ACTIVE kèm phòng đang thuê.
+  - `create_contract` — kiểm tra phòng thuộc landlord, ngày hợp lệ, tenant hợp lệ,
+    phòng chưa có hợp đồng hiệu lực; tạo `Contract` + `ContractTenant`, đổi
+    `Room.status = RENTED`.
+  - `update_contract` — sửa `endDate`, `deposit`.
+  - `terminate_contract` — `isActive = False`, `Room.status = EMPTY`, trả thêm
+    `unpaidCount` / `unpaidAmount` của hoá đơn chưa thu.
+- `src/router/Contract_router.py`: `GET /contract/tenants`, `POST /contract`,
+  `PUT /contract/{id}`, `PATCH /contract/{id}/terminate` (đều `require_role`).
 
-**Lưu ý khi làm POST:** form FE đang nhập tên + SĐT tenant dạng text.
-Phải đổi thành **chọn tenant từ danh sách** — dùng API có sẵn
-`GET /api/user/get4landlord/{landlordId}` (trả tenant ACTIVE).
-Không có user id thì không ghi được `ContractTenant`.
+FE:
 
-Payload đề xuất:
+- `Contracts_page.jsx`: load thật `GET /contract/all`, phòng trống
+  (`/api/rooms/landlord_get_room`), tenant (`/contract/tenants`); tạo/thanh lý
+  xong gọi lại API thay vì sửa state.
+- Tách `ui/contract/ContractFormModal.jsx` (chọn phòng trống, tick nhiều tenant,
+  chọn người đại diện, tự điền cọc theo phòng) và
+  `ui/contract/ContractTerminateModal.jsx` (tính tiền hoàn cọc, gọi API thật).
 
-```json
-{
-  "roomId": "...",
-  "tenantIds": ["..."],
-  "mainTenantId": "...",
-  "startDate": "2026-11-18",
-  "endDate": "2027-11-18",
-  "deposit": 2000000
-}
-```
+**Đã test:** tạo HĐ 201 (phòng → RENTED, 2 tenant, đúng người đại diện), tạo
+trùng phòng 409, phòng landlord khác 403, ngày sai 409, người đại diện sai 409,
+sửa HĐ 200, thanh lý 200 (phòng → EMPTY), thanh lý lần 2 409, tenant gọi POST
+403. Dữ liệu test đã xoá sạch.
 
-**Thứ tự:** BE (service + router) -> FE nối form -> test tạo hợp đồng mới rồi
-lập hoá đơn cho nó.
+**Còn lại (không bắt buộc):** nút "Sửa hợp đồng" trên bảng (API `PUT` đã có).
+
+---
+
+### [x] 3b. Cài đặt hệ thống cho landlord (`/setting`) — ~2-3 giờ
+
+**Đã xong 19/11.** Trước đây cả 4 tab đều là dữ liệu giả trong state, F5 là mất.
+
+BE:
+
+- Bảng mới `LandlordSetting` (1 dòng / 1 landlord) chứa: thông tin nhà trọ
+  (tên, chủ trọ, hotline, email, địa chỉ, giờ đóng cổng, nội quy), đơn giá mặc
+  định (điện, nước, kiểu nước, ngày chốt số, hạn đóng tiền, phạt trễ) và
+  `qrTransferPrefix`. Đã tạo bảng trong DB.
+- `src/models/Landlord_setting.py`, `src/schema/landlord_setting.py`,
+  `src/services/Landlord_setting_service.py`,
+  `src/router/Landlord_setting_router.py`.
+- `GET /settings/me`, `PUT /settings/me` (`require_role("LANDLORD")`). Chưa cấu
+  hình thì trả giá trị mặc định lấy từ tài khoản (tên, email, SĐT).
+- Khi lưu đơn giá điện/nước, service tự cập nhật luôn `Service.price` của tất cả
+  nhà thuộc landlord đó, nên hoá đơn tháng sau dùng giá mới ngay.
+- `GET /api/user/tenant-accounts` và
+  `PATCH /api/user/tenant-accounts/{id}/status` (LANDLORD): liệt kê tài khoản
+  người thuê (kèm phòng/nhà, mọi trạng thái) và khoá/mở khoá. Chỉ thao tác được
+  trên người thuê từng có hợp đồng trong nhà của mình (403 nếu không).
+
+FE:
+
+- `Settings_page.jsx` load thật `GET /settings/me`, `GET /config/payment-account`
+  (tái dùng endpoint có sẵn) và danh sách tài khoản; lưu bằng PUT, hiện banner
+  thành công/lỗi thay cho `alert`.
+- `BankingSettingsForm.jsx`: dùng `PaymentAccount` thật, xem trước VietQR theo
+  ngân hàng đã chọn (mở rộng `getBankCode` cho ACB/VPBank/TPBank/BIDV).
+- `AccountsTable.jsx`: bảng tài khoản người thuê thật + nút Khoá/Mở khoá.
+  Tab đổi tên thành "Tài khoản người thuê" (hệ thống chỉ có 3 role
+  TENANT/LANDLORD/SUPER_ADMIN, không có "quản lý chi nhánh").
+- Bỏ `AddAccountModal` khỏi trang vì chưa có API tạo tài khoản do landlord quản lý.
+
+**Đã test:** GET mặc định 200, PUT 200 + lưu DB, giá điện/nước đổi trong bảng
+`Service`, tenant gọi 403, khoá/mở khoá tài khoản 200 + đổi `User.status`, người
+thuê của landlord khác 403, status sai 400. Đã khôi phục giá và xoá dữ liệu test.
+
+**Đã dump lại `trohub.sql`** (pg_dump custom, 26 bảng, có `LandlordSetting`,
+không còn bảng rác `v_landlord_id`).
 
 ---
 
@@ -174,9 +203,12 @@ endpoint upload.
 
 ## Trước khi nộp
 
-- [ ] **Dump lại `trohub.sql`.** File hiện tại 14/11 thiếu bảng
-      `ServiceRegistration` và cột `Service.isDefault`. Restore file cũ là
-      backend crash.
+- [x] **`trohub.sql` đã dump lại 19/11 18:57.** Đã có bảng
+      `ServiceRegistration` (9 cột, unique index, 2 check constraint) và cột
+      `Service.isDefault`. Đối chiếu 25 bảng: model khớp 100% cột với file dump.
+- [ ] **Xoá bảng rác `v_landlord_id`** (1 dòng, chỉ có cột `id`) rồi dump lại:
+      `DROP TABLE "v_landlord_id";`
+      Bảng này không có trong model, không có trong dump, không code nào dùng.
 - [ ] **Ghi README** cách dựng: tạo DB -> `psql -f trohub.sql` -> copy `.env`
       -> chạy backend + frontend.
 - [ ] **Chuẩn bị dữ liệu demo trước**, đừng nhập tay lúc bảo vệ:
@@ -200,3 +232,9 @@ endpoint upload.
   (global `python` có sqlalchemy/psycopg2, `.venv` của project thì không).
 - Kiểm tra FE trước khi commit: `npm run build` và `npx oxlint <file>`.
 - Kiểm tra BE: `python -m py_compile <file>`.
+- Đã xoá `src/models/RoomAmenity.py` — file trùng bảng với `Room_amenity.py`
+  (import cả hai là SQLAlchemy báo lỗi), `Room_service` đã đổi sang
+  `Room_amenity`.
+- Lệch nhỏ model vs DB (không ảnh hưởng chạy): `Image.userId`,
+  `PaymentAccount.userId`, `RoomImage.isMain` — model khai NOT NULL nhưng DB
+  cho phép NULL; model dùng `String` còn DB là `text`.

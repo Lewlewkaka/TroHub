@@ -1,13 +1,13 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from uuid import UUID
 
 from src.config.database import get_session
 from src.router.auth_router import require_role
 from src.models.User import User
-from src.schema.user import Create_User, Response_User, Update_Profile
-from src.services  import Contract_service
+from src.schema.contract import ContractCreate, ContractTerminate, ContractUpdate
+from src.services import Contract_service
 
 router = APIRouter(prefix="/contract", tags=["Contract"])
 
@@ -24,3 +24,55 @@ def list_contracts(
         room_id=room_id,
         is_active=is_active,
     )
+
+@router.get("/tenants")
+def list_tenants_for_contract(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
+):
+    return Contract_service.get_tenants_for_contract(session)
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_contract(
+    payload: ContractCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Contract_service.create_contract(session, current_user.id, payload)
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+@router.put("/{contract_id}")
+def update_contract(
+    contract_id: UUID,
+    payload: ContractUpdate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Contract_service.update_contract(
+            session, current_user.id, contract_id, payload
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+@router.patch("/{contract_id}/terminate")
+def terminate_contract(
+    contract_id: UUID,
+    payload: ContractTerminate | None = None,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Contract_service.terminate_contract(
+            session, current_user.id, contract_id
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))

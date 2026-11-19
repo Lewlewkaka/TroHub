@@ -4,6 +4,7 @@ export default function PricingSettingsForm({
   priceConfig,
   setPriceConfig,
   onSubmit,
+  saving,
 }) {
   return (
     <form
@@ -125,10 +126,11 @@ export default function PricingSettingsForm({
       <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-neutral-800">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-neutral-800 transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-neutral-800 transition disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
         >
           <Save className="w-4 h-4" />
-          Lưu bảng đơn giá
+          {saving ? "Đang lưu..." : "Lưu bảng đơn giá"}
         </button>
       </div>
     </form>

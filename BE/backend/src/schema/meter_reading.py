@@ -1,16 +1,16 @@
-from pydantic import BaseModel, ConfigDict
-from typing import Optional
+from typing import List
 from uuid import UUID
 
+from pydantic import BaseModel
 
-class MeterReadingCreate(BaseModel):
-    billingMonth: str
-    oldValue: int
-    newValue: Optional[int] = None
+
+class MeterReadingItem(BaseModel):
     roomId: UUID
     serviceId: UUID
+    oldValue: int
+    newValue: int
 
 
-class MeterReadingResponse(MeterReadingCreate):
-    id: UUID
-    model_config = ConfigDict(from_attributes=True)
+class MeterReadingSave(BaseModel):
+    billingMonth: str
+    items: List[MeterReadingItem]

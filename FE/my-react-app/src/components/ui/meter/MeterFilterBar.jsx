@@ -8,6 +8,7 @@ export default function MeterFilterBar({
   onHouseChange,
   statusFilter,
   onStatusChange,
+  houses = [],
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
@@ -25,9 +26,11 @@ export default function MeterFilterBar({
           className="rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-800 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 outline-none focus:border-[#61afef] focus:bg-white dark:focus:bg-neutral-900 transition cursor-pointer"
         >
           <option value="all">Tất cả nhà trọ</option>
-          <option value="Ninh Kiều 1">Ninh Kiều 1</option>
-          <option value="Ninh Kiều 2">Ninh Kiều 2</option>
-          <option value="Nam Long">Nam Long</option>
+          {houses.map((house) => (
+            <option key={house.id} value={house.id}>
+              {house.name}
+            </option>
+          ))}
         </select>
 
         <Filter className="w-4 h-4 text-gray-600 dark:text-gray-400 ml-2" />

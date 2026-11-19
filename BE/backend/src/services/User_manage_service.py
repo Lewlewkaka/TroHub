@@ -352,3 +352,70 @@ def get_user_detail(session: Session, user_id: str):
             "createdAt": h.createdAt.isoformat() if h.createdAt else None,
         } for h in houses]
     return detail
+
+
+def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> list:
+    rows = session.execute(
+        select(
+            User.id,
+            User.name,
+            User.email,
+            User.phone,
+            User.status,
+            Room.name.label("roomName"),
+            House.name.label("houseName"),
+            Contract.startDate,
+            Contract.isActive,
+        )
+        .select_from(User)
+        .join(ContractTenant, ContractTenant.tenantId == User.id)
+        .join(Contract, Contract.id == ContractTenant.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(House.landlord_id == landlord_id, User.role == "TENANT")
+        .order_by(User.name, Contract.isActive.desc(), Contract.startDate.desc())
+    ).mappings().all()
+
+    tenants = {}
+    for row in rows:
+        if row.id in tenants:
+            continue
+        tenants[row.id] = {
+            "id": str(row.id),
+            "name": row.name,
+            "email": row.email,
+            "phone": row.phone or "Chưa có",
+            "status": row.status,
+            "roomName": row.roomName,
+            "houseName": row.houseName,
+        }
+    return list(tenants.values())
+
+
+def set_tenant_account_status(
+    session: Session, landlord_id: UUID, tenant_id: UUID, new_status: str
+) -> dict:
+    if new_status not in ("ACTIVE", "BANNED"):
+        raise ValueError("Chỉ hỗ trợ ACTIVE hoặc BANNED")
+
+    linked_tenant = session.scalar(
+        select(ContractTenant.tenantId)
+        .join(Contract, Contract.id == ContractTenant.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            House.landlord_id == landlord_id,
+        )
+        .limit(1)
+    )
+    if linked_tenant is None:
+        raise PermissionError("Bạn không có quyền với tài khoản này")
+
+    user = session.get(User, tenant_id)
+    if user is None or user.role != "TENANT":
+        raise ValueError("Tài khoản không hợp lệ")
+
+    user.status = new_status
+    session.commit()
+    return {"id": str(user.id), "status": user.status}

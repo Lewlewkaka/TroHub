@@ -1,14 +1,18 @@
+from datetime import datetime
 from typing import List, Optional
 from uuid import UUID
-from sqlalchemy import select
+
+from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
 from src.models.Contract import Contract
-from src.models.Room import Room
-from src.models.House import House
 from src.models.Contract_tenant import ContractTenant
+from src.models.Enum import RoomStatus
+from src.models.House import House
+from src.models.Invoice import Invoice
+from src.models.Room import Room
 from src.models.User import User
-from src.schema.contract import ContractResponse
+from src.schema.contract import ContractCreate, ContractUpdate
 
 
 def get_contracts(
@@ -53,7 +57,7 @@ def get_contracts(
             "roomPrice": float(row.room_price) if row.room_price is not None else None,
             "isActive": row.Contract.isActive,
             "createdAt": row.Contract.createdAt.isoformat() if row.Contract.createdAt else None,
-            "tenants": tenants_map.get(row.Contract.id, []),  
+            "tenants": tenants_map.get(row.Contract.id, []),
         }
         for row in rows
     ]
@@ -82,3 +86,198 @@ def _get_tenants_map(session: Session, contract_ids: list[UUID]) -> dict:
             "isMainTenant": r.isMainTenant,
         })
     return result
+
+
+def get_tenants_for_contract(session: Session) -> List[dict]:
+    rows = session.execute(
+        select(
+            User.id,
+            User.name,
+            User.phone,
+            User.email,
+            Room.name.label("room_name"),
+            House.name.label("house_name"),
+        )
+        .select_from(User)
+        .outerjoin(ContractTenant, ContractTenant.tenantId == User.id)
+        .outerjoin(
+            Contract,
+            and_(
+                Contract.id == ContractTenant.contractId,
+                Contract.isActive.is_(True),
+            ),
+        )
+        .outerjoin(Room, Room.id == Contract.roomId)
+        .outerjoin(House, House.id == Room.houseId)
+        .where(User.role == "TENANT", User.status == "ACTIVE")
+        .order_by(User.name)
+    ).all()
+
+    result = {}
+    for row in rows:
+        if row.id in result:
+            continue
+        result[row.id] = {
+            "id": str(row.id),
+            "name": row.name,
+            "phone": row.phone,
+            "email": row.email,
+            "roomName": row.room_name,
+            "houseName": row.house_name,
+        }
+    return list(result.values())
+
+
+def _get_contract_detail(session: Session, landlord_id: UUID, contract_id: UUID):
+    row = session.execute(
+        select(Contract, Room, House)
+        .select_from(Contract)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(Contract.id == contract_id)
+    ).first()
+    if row is None:
+        raise ValueError("Hợp đồng không tồn tại")
+    if row.House.landlord_id != landlord_id:
+        raise PermissionError("Bạn không có quyền với hợp đồng này")
+    return row.Contract, row.Room, row.House
+
+
+def _contract_to_dict(session: Session, contract: Contract, room: Room, house: House) -> dict:
+    tenants = _get_tenants_map(session, [contract.id]).get(contract.id, [])
+    return {
+        "id": str(contract.id),
+        "roomId": str(room.id),
+        "roomName": room.name,
+        "houseName": house.name,
+        "startDate": contract.startDate.isoformat() if contract.startDate else None,
+        "endDate": contract.endDate.isoformat() if contract.endDate else None,
+        "deposit": float(contract.deposit),
+        "roomPrice": float(room.price) if room.price is not None else None,
+        "isActive": contract.isActive,
+        "createdAt": contract.createdAt.isoformat() if contract.createdAt else None,
+        "tenants": tenants,
+    }
+
+
+def _to_naive(value: datetime) -> datetime:
+    if value.tzinfo is not None:
+        return value.replace(tzinfo=None)
+    return value
+
+
+def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate) -> dict:
+    row = session.execute(
+        select(Room, House)
+        .join(House, House.id == Room.houseId)
+        .where(Room.id == payload.roomId)
+    ).first()
+    if row is None:
+        raise ValueError("Phòng không tồn tại")
+    room, house = row
+    if house.landlord_id != landlord_id:
+        raise PermissionError("Phòng không thuộc quyền quản lý của bạn")
+
+    tenant_ids = list(dict.fromkeys(payload.tenantIds))
+    if not tenant_ids:
+        raise ValueError("Phải chọn ít nhất 1 khách thuê")
+
+    main_tenant_id = payload.mainTenantId or tenant_ids[0]
+    if main_tenant_id not in tenant_ids:
+        raise ValueError("Người đại diện phải nằm trong danh sách khách thuê")
+
+    if _to_naive(payload.endDate) <= _to_naive(payload.startDate):
+        raise ValueError("Ngày kết thúc phải sau ngày bắt đầu")
+
+    tenants = session.scalars(
+        select(User).where(
+            User.id.in_(tenant_ids),
+            User.role == "TENANT",
+            User.status == "ACTIVE",
+        )
+    ).all()
+    if len(tenants) != len(tenant_ids):
+        raise PermissionError("Có khách thuê không hợp lệ hoặc đã bị khoá")
+
+    active_contract_id = session.scalar(
+        select(Contract.id).where(
+            Contract.roomId == room.id,
+            Contract.isActive.is_(True),
+        )
+    )
+    if active_contract_id is not None:
+        raise ValueError(f"Phòng {room.name} đang có người thuê")
+
+    contract = Contract(
+        startDate=_to_naive(payload.startDate),
+        endDate=_to_naive(payload.endDate),
+        deposit=payload.deposit,
+        isActive=True,
+        roomId=room.id,
+    )
+    session.add(contract)
+    session.flush()
+
+    for tenant in tenants:
+        session.add(
+            ContractTenant(
+                contractId=contract.id,
+                tenantId=tenant.id,
+                isMainTenant=tenant.id == main_tenant_id,
+            )
+        )
+
+    room.status = RoomStatus.RENTED
+    session.commit()
+    session.refresh(contract)
+    return _contract_to_dict(session, contract, room, house)
+
+
+def update_contract(
+    session: Session, landlord_id: UUID, contract_id: UUID, payload: ContractUpdate
+) -> dict:
+    contract, room, house = _get_contract_detail(session, landlord_id, contract_id)
+    if not contract.isActive:
+        raise ValueError("Hợp đồng đã kết thúc, không sửa được")
+
+    new_end_date = payload.endDate
+    if new_end_date is not None:
+        if _to_naive(new_end_date) <= _to_naive(contract.startDate):
+            raise ValueError("Ngày kết thúc phải sau ngày bắt đầu")
+        contract.endDate = _to_naive(new_end_date)
+
+    if payload.deposit is not None:
+        contract.deposit = payload.deposit
+
+    contract.updatedAt = datetime.utcnow()
+    session.commit()
+    session.refresh(contract)
+    return _contract_to_dict(session, contract, room, house)
+
+
+def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -> dict:
+    contract, room, house = _get_contract_detail(session, landlord_id, contract_id)
+    if not contract.isActive:
+        raise ValueError("Hợp đồng đã được thanh lý trước đó")
+
+    contract.isActive = False
+    contract.updatedAt = datetime.utcnow()
+    room.status = RoomStatus.EMPTY
+
+    unpaid_invoices = session.scalars(
+        select(Invoice).where(
+            Invoice.contractId == contract.id,
+            Invoice.status.in_(["UNPAID", "PARTIAL"]),
+        )
+    ).all()
+    unpaid_amount = sum(float(invoice.totalAmount) - float(invoice.amountPaid) for invoice in unpaid_invoices)
+
+    session.commit()
+    return {
+        "id": str(contract.id),
+        "roomName": room.name,
+        "houseName": house.name,
+        "isActive": False,
+        "unpaidCount": len(unpaid_invoices),
+        "unpaidAmount": unpaid_amount,
+    }
