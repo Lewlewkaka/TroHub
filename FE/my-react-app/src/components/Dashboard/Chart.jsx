@@ -107,6 +107,7 @@ export default function RevenueChart({
     ...data.map((item) => Math.max(item.revenue || 0, item.expenses || 0)),
     1
   );
+  const hasExpenses = data.some((item) => Number(item.expenses) > 0);
 
   return (
     <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800">
@@ -114,10 +115,10 @@ export default function RevenueChart({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between mb-6">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Doanh thu & Chi phí
+            Doanh thu
           </h2>
           <p className="text-xs text-gray-600 dark:text-gray-500">
-            Tổng quan tình hình thu chi các tháng
+            Doanh thu gói dịch vụ các tháng
           </p>
         </div>
 
@@ -127,10 +128,12 @@ export default function RevenueChart({
             <span className="h-3 w-3 rounded-full bg-[#61afef]" />
             <span className="text-gray-600 dark:text-gray-300">Doanh thu</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#8296d2]/40 dark:bg-[#8296d2]/50" />
-            <span className="text-gray-600 dark:text-gray-300">Chi phí</span>
-          </div>
+          {hasExpenses && (
+            <div className="flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded-full bg-[#8296d2]/40 dark:bg-[#8296d2]/50" />
+              <span className="text-gray-600 dark:text-gray-300">Chi phí</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -157,14 +160,16 @@ export default function RevenueChart({
                 </div>
 
                 
-                <div
-                  style={{ height: expensesHeight }}
-                  className="w-3 sm:w-4 bg-[#8296d2]/40 dark:bg-[#8296d2]/50 rounded-t-md transition-all duration-300 group-hover:bg-[#8296d2]/60 dark:group-hover:bg-[#8296d2]/70 relative"
-                >
-                  <span className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block rounded bg-neutral-900 dark:bg-neutral-800 dark:border dark:border-neutral-700 px-1.5 py-0.5 text-[10px] text-white z-10 whitespace-nowrap">
-                    {item.expenses}tr
-                  </span>
-                </div>
+                {hasExpenses && (
+                  <div
+                    style={{ height: expensesHeight }}
+                    className="w-3 sm:w-4 bg-[#8296d2]/40 dark:bg-[#8296d2]/50 rounded-t-md transition-all duration-300 group-hover:bg-[#8296d2]/60 dark:group-hover:bg-[#8296d2]/70 relative"
+                  >
+                    <span className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block rounded bg-neutral-900 dark:bg-neutral-800 dark:border dark:border-neutral-700 px-1.5 py-0.5 text-[10px] text-white z-10 whitespace-nowrap">
+                      {item.expenses}tr
+                    </span>
+                  </div>
+                )}
               </div>
 
               

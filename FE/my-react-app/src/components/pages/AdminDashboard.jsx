@@ -3,7 +3,6 @@ import { Building2, Users, DoorOpen, Wallet } from "lucide-react";
 import StatCard from "../Dashboard/Stat";
 import RevenueChart from "../Dashboard/Chart";
 import CategoryChart from "../Dashboard/CategoryChart";
-import ActivityFeed from "../Dashboard/ActivityFeed";
 import AdminAlertsBanner from "../Dashboard/AdminAlertsBanner";
 import AdminQuickActions from "../Dashboard/AdminQuickActions";
 import NewLandlordsTable from "../Dashboard/NewLandlordsTable";
@@ -64,14 +63,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <NewLandlordsTable />
-        </div>
-        <div className="lg:col-span-1">
-          <ActivityFeed />
-        </div>
-      </div>
+      <NewLandlordsTable />
     </div>
   );
 }

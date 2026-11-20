@@ -83,7 +83,7 @@ def get_revenue_chart(session: Session, admin_id: UUID) -> list | None:
         {
             "month": f"T{int(r.month.split('-')[1])}",
             "revenue": round(float(r.revenue or 0) / 1_000_000, 1),
-            "expenses": round(float(r.revenue or 0) / 1_000_000 * 0.6, 1),
+            "expenses": 0,
         }
         for r in rows
     ]

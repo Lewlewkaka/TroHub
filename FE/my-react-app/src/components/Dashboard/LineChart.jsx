@@ -187,11 +187,11 @@ export default function RevenueLineChart({
 
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex h-full flex-col rounded-md border border-gray-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <h2 className="mb-2 text-lg font-bold text-gray-900 dark:text-white">
           Doanh thu theo tháng
         </h2>
-        <p className="py-10 text-center text-sm text-gray-600 dark:text-gray-500">
+        <p className="flex-1 py-10 text-center text-sm text-gray-600 dark:text-gray-500">
           Chưa có dữ liệu doanh thu
         </p>
       </div>
@@ -199,8 +199,8 @@ export default function RevenueLineChart({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-md border border-gray-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-      <div className="relative">
+    <div className="relative flex h-full flex-col overflow-hidden rounded-md border border-gray-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex flex-1 flex-col">
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -226,7 +226,7 @@ export default function RevenueLineChart({
         </div>
 
         <div
-          className="relative"
+          className="relative flex flex-1 flex-col justify-center"
           onMouseLeave={() => setActiveIndex(null)}
         >
           <svg
