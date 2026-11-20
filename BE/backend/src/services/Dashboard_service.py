@@ -63,6 +63,9 @@ def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict | None:
     }
 
 
+MONTHLY_OPERATING_COST_MILLION = 10
+
+
 def get_revenue_chart(session: Session, admin_id: UUID) -> list | None:
     if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
         return None
@@ -83,7 +86,7 @@ def get_revenue_chart(session: Session, admin_id: UUID) -> list | None:
         {
             "month": f"T{int(r.month.split('-')[1])}",
             "revenue": round(float(r.revenue or 0) / 1_000_000, 1),
-            "expenses": 0,
+            "expenses": MONTHLY_OPERATING_COST_MILLION,
         }
         for r in rows
     ]

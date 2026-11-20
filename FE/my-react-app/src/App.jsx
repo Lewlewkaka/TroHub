@@ -30,6 +30,7 @@ import LandlordTickets from "./components/pages/LandlordTickets";
 import UserManage from "./components/pages/UserManage";
 import AdminUserDetail from "./components/pages/AdminUserDetail";
 import PackagesPage from "./components/pages/Packages";
+import Vanguard from "./components/pages/Vanguard";
 import Tickets from "./components/pages/Tickets";
 import SettingsSystem from "./components/pages/SettingSaaS";
 import AdminDashboard from "./components/pages/AdminDashboard";
@@ -81,6 +82,7 @@ function MainLayout({ user, onLogout }) {
                   element={<AdminUserDetail />}
                 />
                 <Route path="admin/packages" element={<PackagesPage />} />
+                <Route path="admin/vanguard" element={<Vanguard />} />
                 <Route path="admin/tickets" element={<Tickets />} />
                 <Route path="admin/tickets/:id" element={<Tickets />} />
                 <Route path="admin/setting" element={<SettingsSystem />} />

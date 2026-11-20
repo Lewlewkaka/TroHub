@@ -115,10 +115,10 @@ export default function RevenueChart({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between mb-6">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Doanh thu
+            Doanh thu & Chi phí
           </h2>
           <p className="text-xs text-gray-600 dark:text-gray-500">
-            Doanh thu gói dịch vụ các tháng
+            Tổng quan tình hình thu chi các tháng
           </p>
         </div>
 

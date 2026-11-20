@@ -60,6 +60,26 @@ export default function ServiceCard({
             </span>
           </div>
         </div>
+
+        <div className="mb-4">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-600 dark:text-neutral-400">
+              Tỉ lệ sử dụng
+            </span>
+            <span className="font-bold text-neutral-900 dark:text-neutral-300">
+              {item.usagePercent}%
+            </span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
+            <div
+              className="h-full rounded-full bg-[#61afef]"
+              style={{ width: `${item.usagePercent}%` }}
+            />
+          </div>
+          <p className="mt-1 text-[11px] text-slate-600 dark:text-neutral-500">
+            {item.usageCount} landlord đang dùng gói này
+          </p>
+        </div>
       </div>
 
       

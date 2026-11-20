@@ -49,20 +49,28 @@ export default function PackagesPage() {
   const fetchServices = async () => {
     setLoading(true);
     try {
-      const data = await api.get("/package/all");
+      const [packages, packageUsage] = await Promise.all([
+        api.get("/package/all"),
+        api.get("/admin/dashboard/categorychart"),
+      ]);
 
-      const mappedData = data.map((pkg, index) => ({
-        id: pkg.id,
-        name: pkg.name,
-        price: Number(pkg.price),
-        unit: mapDaysToUnit(pkg.durationDays),
-        maxHouses: pkg.maxHouses,
-        maxRooms: pkg.maxRooms,
-        icon: ICONS[index % ICONS.length],
-        description: pkg.description,
-        appliedRooms: 0,
-        isActive: true,
-      }));
+      const mappedData = packages.map((pkg, index) => {
+        const usage = packageUsage.find((item) => item.label === pkg.name) || {};
+
+        return {
+          id: pkg.id,
+          name: pkg.name,
+          price: Number(pkg.price),
+          unit: mapDaysToUnit(pkg.durationDays),
+          maxHouses: pkg.maxHouses,
+          maxRooms: pkg.maxRooms,
+          icon: ICONS[index % ICONS.length],
+          description: pkg.description,
+          usagePercent: usage.percent || 0,
+          usageCount: usage.count || 0,
+          isActive: true,
+        };
+      });
 
       setServices(mappedData);
       setError(null);
