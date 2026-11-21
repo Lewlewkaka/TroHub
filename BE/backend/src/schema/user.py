@@ -2,6 +2,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 from typing import Optional
 from uuid import UUID
 from datetime import datetime
+from decimal import Decimal
 
 class Create_User(BaseModel):
     email: EmailStr
@@ -36,6 +37,17 @@ class Response_User(BaseModel):
     address: Optional[str] = None
     bio: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
+
+class TenantCreate(BaseModel):
+    name: str
+    email: EmailStr
+    password: str
+    phone: Optional[str] = None
+    roomId: UUID
+    startDate: datetime
+    endDate: datetime
+    deposit: Optional[Decimal] = None
+
 
 class Update_Profile(BaseModel):
     name: Optional[str] = None

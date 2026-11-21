@@ -6,7 +6,7 @@ from uuid import UUID
 from src.config.database import get_session
 from src.router.auth_router import get_current_user, require_role
 from src.models.User import User
-from src.schema.user import Create_User, Response_User, Update_Profile
+from src.schema.user import Create_User, Response_User, Update_Profile, TenantCreate
 from src.services import User_service, User_manage_service
 
 User_router = APIRouter(
@@ -55,6 +55,36 @@ def list_tenant_accounts(
     return User_manage_service.get_tenant_accounts_for_landlord(
         session, current_user.id
     )
+
+
+@User_router.post("/tenant-accounts", status_code=201)
+def create_tenant_account(
+    payload: TenantCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return User_manage_service.create_tenant_for_landlord(
+            session, current_user.id, payload
+        )
+    except PermissionError as error:
+        raise HTTPException(403, str(error))
+    except ValueError as error:
+        raise HTTPException(400, str(error))
+
+
+@User_router.get("/tenant-accounts/{tenant_id}")
+def get_tenant_account(
+    tenant_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    detail = User_manage_service.get_tenant_detail_for_landlord(
+        session, current_user.id, tenant_id
+    )
+    if detail is None:
+        raise HTTPException(404, "Không tìm thấy người thuê")
+    return detail
 
 
 @User_router.patch("/tenant-accounts/{tenant_id}/status")

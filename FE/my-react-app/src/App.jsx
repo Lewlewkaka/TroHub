@@ -18,6 +18,7 @@ import Dashboard from "./components/pages/dashboard";
 import RoomsPage from "./components/pages/Room-manage";
 import RoomTypesPage from "./components/pages/RoomTypes_page";
 import UserList from "./components/pages/User_list";
+import LandlordTenantDetail from "./components/pages/LandlordTenantDetail";
 import ContractsPage from "./components/pages/Contracts_page";
 import InvoicesPage from "./components/pages/Invoices_page";
 import MeterReadingsPage from "./components/pages/MeterReadings_page";
@@ -26,11 +27,11 @@ import SettingsPage from "./components/pages/Settings_page";
 import Room_Info from "./components/pages/Room_info";
 import UserProfile from "./components/pages/UserProfile";
 import LandlordTickets from "./components/pages/LandlordTickets";
+import CashFlowPage from "./components/pages/CashFlow_page";
 
 import UserManage from "./components/pages/UserManage";
 import AdminUserDetail from "./components/pages/AdminUserDetail";
 import PackagesPage from "./components/pages/Packages";
-import Vanguard from "./components/pages/Vanguard";
 import Tickets from "./components/pages/Tickets";
 import SettingsSystem from "./components/pages/SettingSaaS";
 import AdminDashboard from "./components/pages/AdminDashboard";
@@ -82,11 +83,11 @@ function MainLayout({ user, onLogout }) {
                   element={<AdminUserDetail />}
                 />
                 <Route path="admin/packages" element={<PackagesPage />} />
-                <Route path="admin/vanguard" element={<Vanguard />} />
                 <Route path="admin/tickets" element={<Tickets />} />
                 <Route path="admin/tickets/:id" element={<Tickets />} />
                 <Route path="admin/setting" element={<SettingsSystem />} />
                 <Route path="admin/listings" element={<NotificationPage />} />
+                <Route path="admin/cashflow" element={<CashFlowPage />} />
               </>
             )}
 
@@ -97,8 +98,10 @@ function MainLayout({ user, onLogout }) {
                 <Route path="rooms/:id" element={<Room_Info user={user} />} />
                 <Route path="room-types" element={<RoomTypesPage />} />
                 <Route path="tenants" element={<UserList />} />
+                <Route path="tenants/:id" element={<LandlordTenantDetail />} />
                 <Route path="contracts" element={<ContractsPage />} />
                 <Route path="invoices" element={<InvoicesPage />} />
+                <Route path="cashflow" element={<CashFlowPage />} />
                 <Route
                   path="electricity"
                   element={<MeterReadingsPage initialType="electricity" />}

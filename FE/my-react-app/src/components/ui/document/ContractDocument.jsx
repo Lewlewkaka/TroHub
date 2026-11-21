@@ -77,9 +77,14 @@ const getDurationMonths = (start, end) => {
   return Math.max(Math.round(days / 30.44), 0);
 };
 
-export default function ContractDocument({ contract }) {
-  const tenantInfo = TENANT_PROFILES[contract.tenant] || {};
-  const houseAddress = HOUSE_ADDRESSES[contract.house] || "TP. Cần Thơ";
+export default function ContractDocument({ contract, landlord, tenantProfile }) {
+  const landlordInfo = { ...LANDLORD_INFO };
+  Object.entries(landlord || {}).forEach(([key, value]) => {
+    if (value) landlordInfo[key] = value;
+  });
+  const tenantInfo = tenantProfile || TENANT_PROFILES[contract.tenant] || {};
+  const houseAddress =
+    contract.houseAddress || HOUSE_ADDRESSES[contract.house] || "TP. Cần Thơ";
   const duration = getDurationMonths(contract.startDate, contract.endDate);
   const [signedYear, signedMonth, signedDay] = (contract.startDate || "").split("-");
 
@@ -111,14 +116,14 @@ export default function ContractDocument({ contract }) {
         <p className="font-bold">1. Bên cho thuê (Bên A):</p>
         <div className="mt-1 space-y-0.5 pl-4">
           <p>
-            Ông/Bà: <b>{LANDLORD_INFO.name}</b>
+            Ông/Bà: <b>{landlordInfo.name}</b>
           </p>
           <p>
-            CMND/CCCD số: {LANDLORD_INFO.cccd} — cấp ngày{" "}
-            {LANDLORD_INFO.cccdIssueDate} tại {LANDLORD_INFO.cccdIssuePlace}
+            CMND/CCCD số: {landlordInfo.cccd} — cấp ngày{" "}
+            {landlordInfo.cccdIssueDate} tại {landlordInfo.cccdIssuePlace}
           </p>
-          <p>Hộ khẩu thường trú: {LANDLORD_INFO.address}</p>
-          <p>Điện thoại: {LANDLORD_INFO.phone}</p>
+          <p>Hộ khẩu thường trú: {landlordInfo.address}</p>
+          <p>Điện thoại: {landlordInfo.phone}</p>
           <p>
             Là chủ sở hữu dãy trọ <b>{contract.house}</b> tại địa chỉ:{" "}
             {houseAddress}
@@ -267,7 +272,7 @@ export default function ContractDocument({ contract }) {
         <div>
           <p className="font-bold uppercase">Bên A</p>
           <p className="text-[11px] italic">(Ký, ghi rõ họ tên)</p>
-          <p className="mt-16 text-sm font-semibold">{LANDLORD_INFO.name}</p>
+          <p className="mt-16 text-sm font-semibold">{landlordInfo.name}</p>
         </div>
         <div>
           <p className="font-bold uppercase">Bên B</p>

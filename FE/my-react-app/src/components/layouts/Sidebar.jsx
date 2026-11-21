@@ -15,7 +15,7 @@ import {
   Headset,
   Bell,
   Settings,
-  ShieldAlert,
+  Wallet,
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
 
@@ -26,6 +26,7 @@ const LANDLORD_ITEMS = [
   { path: "/tenants", label: "Người thuê", icon: Users },
   { path: "/contracts", label: "Hợp đồng", icon: FileSignature },
   { path: "/invoices", label: "Hóa đơn", icon: FileSpreadsheet },
+  { path: "/cashflow", label: "Dòng tiền", icon: Wallet },
   { path: "/electricity", label: "Chỉ số điện nước", icon: Zap },
   { path: "/tickets", label: "Yêu cầu và hỗ trợ", icon: Headset },
   { path: "/notification", label: "Thông báo", icon: Bell },
@@ -35,9 +36,9 @@ const LANDLORD_ITEMS = [
 
 const ADMIN_MENU = [
   { path: "/admin/dashboard", label: "Tổng quan", icon: LayoutDashboard },
-  { path: "/admin/vanguard", label: "Vanguard AI", icon: ShieldAlert },
   { path: "/admin/usersmanage", label: "Quản lý người dùng", icon: Users },
   { path: "/admin/packages", label: "Quản lý gói cước", icon: Package },
+  { path: "/admin/cashflow", label: "Dòng tiền", icon: Wallet },
   { path: "/admin/tickets", label: "Yêu cầu và hỗ trợ", icon: Headset },
   { path: "/admin/listings", label: "Thông báo", icon: Bell },
   { path: "/admin/setting", label: "Cấu hình hệ thống", icon: Settings },

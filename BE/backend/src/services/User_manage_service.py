@@ -242,7 +242,7 @@ def get_pending_users(session: Session) -> list:
     } for u in users]
 
 
-def get_user_detail(session: Session, user_id: str):
+def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
     user = session.get(User, user_id)
     if user is None:
         return None
@@ -270,6 +270,13 @@ def get_user_detail(session: Session, user_id: str):
         "paymentStatus": "UNPAID",
     }
     if user.role == "TENANT":
+        conditions = [
+            ContractTenant.tenantId == user.id,
+            Contract.isActive == True,
+        ]
+        if landlord_id is not None:
+            conditions.append(House.landlord_id == landlord_id)
+
         row = session.execute(
             select(Contract, Room, House, RoomCategory, User)
             .select_from(Contract)
@@ -278,7 +285,7 @@ def get_user_detail(session: Session, user_id: str):
             .join(House, House.id == Room.houseId)
             .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
             .join(User, User.id == House.landlord_id)
-            .where(ContractTenant.tenantId == user.id, Contract.isActive == True)
+            .where(*conditions)
             .limit(1)
         ).first()
         if row:
@@ -388,17 +395,19 @@ def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> lis
             "status": row.status,
             "roomName": row.roomName,
             "houseName": row.houseName,
+            "startDate": row.startDate.isoformat() if row.startDate else None,
+            "isActive": row.isActive,
         }
+
+    avatar_map = _batch_avatar_map(session, list(tenants.keys()))
+    for tenant in tenants.values():
+        tenant["avatar"] = avatar_map.get(tenant["id"])
+
     return list(tenants.values())
 
 
-def set_tenant_account_status(
-    session: Session, landlord_id: UUID, tenant_id: UUID, new_status: str
-) -> dict:
-    if new_status not in ("ACTIVE", "BANNED"):
-        raise ValueError("Chỉ hỗ trợ ACTIVE hoặc BANNED")
-
-    linked_tenant = session.scalar(
+def landlord_owns_tenant(session: Session, landlord_id: UUID, tenant_id: UUID) -> bool:
+    owned_id = session.scalar(
         select(ContractTenant.tenantId)
         .join(Contract, Contract.id == ContractTenant.contractId)
         .join(Room, Room.id == Contract.roomId)
@@ -409,7 +418,78 @@ def set_tenant_account_status(
         )
         .limit(1)
     )
-    if linked_tenant is None:
+    return owned_id is not None
+
+
+def get_tenant_detail_for_landlord(session: Session, landlord_id: UUID, tenant_id: UUID):
+    if not landlord_owns_tenant(session, landlord_id, tenant_id):
+        return None
+    return get_user_detail(session, tenant_id, landlord_id)
+
+
+def create_tenant_for_landlord(session: Session, landlord_id: UUID, payload) -> dict:
+    from src.auth.security import hash_password
+    from src.models.Enum import RoomStatus
+    from src.schema.contract import ContractCreate
+    from src.services import Contract_service
+
+    email = payload.email.lower().strip()
+    if session.scalar(select(User.id).where(User.email == email)) is not None:
+        raise ValueError("Email này đã được đăng ký")
+    if len(payload.password) < 6:
+        raise ValueError("Mật khẩu phải có ít nhất 6 ký tự")
+
+    row = session.execute(
+        select(Room, House)
+        .join(House, House.id == Room.houseId)
+        .where(Room.id == payload.roomId)
+    ).first()
+    if row is None:
+        raise ValueError("Phòng không tồn tại")
+    room, house = row
+    if house.landlord_id != landlord_id:
+        raise PermissionError("Phòng không thuộc quyền quản lý của bạn")
+    if room.status != RoomStatus.EMPTY:
+        raise ValueError(f"Phòng {room.name} đang có người thuê")
+
+    user = User(
+        email=email,
+        password=hash_password(payload.password),
+        name=payload.name.strip(),
+        phone=payload.phone,
+        role="TENANT",
+        status="ACTIVE",
+    )
+    session.add(user)
+    session.flush()
+
+    try:
+        Contract_service.create_contract(
+            session,
+            landlord_id,
+            ContractCreate(
+                roomId=payload.roomId,
+                tenantIds=[user.id],
+                mainTenantId=user.id,
+                startDate=payload.startDate,
+                endDate=payload.endDate,
+                deposit=payload.deposit if payload.deposit is not None else room.deposit,
+            ),
+        )
+    except Exception:
+        session.rollback()
+        raise
+
+    return {"id": str(user.id), "name": user.name, "email": user.email}
+
+
+def set_tenant_account_status(
+    session: Session, landlord_id: UUID, tenant_id: UUID, new_status: str
+) -> dict:
+    if new_status not in ("ACTIVE", "SUSPENDED", "BANNED"):
+        raise ValueError("Chỉ hỗ trợ ACTIVE, SUSPENDED hoặc BANNED")
+
+    if not landlord_owns_tenant(session, landlord_id, tenant_id):
         raise PermissionError("Bạn không có quyền với tài khoản này")
 
     user = session.get(User, tenant_id)
