@@ -1,19 +1,12 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Download,
   Search,
   Wallet,
-  TrendingUp,
-  TrendingDown,
   Calendar,
-  Filter,
   FileSpreadsheet,
-  CheckCircle2,
-  Building,
-  ShieldCheck,
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
 
@@ -248,7 +241,6 @@ export default function CashFlowPage() {
   const activeRoleView = isAdmin ? "ADMIN" : "LANDLORD";
   const [filterType, setFilterType] = useState("ALL"); // ALL | IN | OUT
   const [searchTerm, setSearchTerm] = useState("");
-  const [timeFilter, setTimeFilter] = useState("month"); // all | month | week
 
   // Dữ liệu theo vai trò được chọn
   const rawData =

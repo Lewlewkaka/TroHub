@@ -4,12 +4,22 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from uuid import UUID
 
 from src.config.database import get_session
-from src.router.auth_router import require_role
+from src.router.auth_router import require_role, get_current_user
 from src.models.User import User
 from src.schema.contract import ContractCreate, ContractTerminate, ContractUpdate
 from src.services import Contract_service
 
 router = APIRouter(prefix="/contract", tags=["Contract"])
+
+@router.get("/me")
+def get_my_active_contract(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    contract = Contract_service.get_tenant_active_contract(session, current_user.id)
+    if not contract:
+        return {"contract": None, "message": "Chưa có hợp đồng thuê nào"}
+    return contract
 
 @router.get("/all")
 def list_contracts(

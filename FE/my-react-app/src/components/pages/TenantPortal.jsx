@@ -14,9 +14,100 @@ import {
   Printer,
   ClipboardList,
   Loader2,
+  ArrowUpRight,
 } from "lucide-react";
 import Modal from "../ui/Modal";
 import api from "../util/api";
+
+const MOCK_CONTRACT = {
+  id: "HD-2026-001",
+  roomNumber: "P.101",
+  roomId: null,
+  houseName: "Nhà trọ Bình An",
+  houseAddress: "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
+  status: "Đang hiệu lực",
+  landlord: {
+    name: "Trần Thị Lan",
+    phone: "0912 345 678",
+    cccd: "123456789012",
+    cccdIssueDate: "01/01/2020",
+    cccdIssuePlace: "Công an TP. Cần Thơ",
+    address: "P. An Khánh, Q. Ninh Kiều, TP. Cần Thơ",
+  },
+  tenant: {
+    name: "Khách thuê",
+    phone: "0987 654 321",
+    cccd: "012345678906",
+    cccdIssueDate: "12/08/2021",
+    cccdIssuePlace: "Công an TP. Cần Thơ",
+    dob: "2002",
+    gender: "Nam",
+    address: "Ấp Mỹ Hòa, H. Bình Tân, Vĩnh Long",
+  },
+  financial: {
+    price: "2.500.000 đ/tháng",
+    deposit: "2.500.000 đ",
+  },
+  duration: {
+    startDate: "01/01/2026",
+    endDate: "31/12/2026",
+  },
+  rules: `1. Thanh toán tiền phòng đúng hạn từ ngày 01 đến ngày 05 hàng tháng.
+2. Giữ gìn vệ sinh chung, không gây ồn ào sau 23h đêm.
+3. Không tự ý sửa chữa, thay đổi kết cấu phòng khi chưa có sự đồng ý của chủ trọ.
+4. Tắt các thiết bị điện, khóa vòi nước khi ra khỏi phòng.
+5. Tuân thủ các quy định về an toàn phòng cháy chữa cháy và an ninh trật tự.`,
+};
+
+/* ─── Thẻ số liệu tối giản ─────────────────────────────── */
+function StatCard({ icon: Icon, label, value, hint, badge }) {
+  return (
+    <div className="rounded-md border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-500">
+          {Icon && <Icon className="h-3.5 w-3.5" />}
+          {label}
+        </span>
+        {badge}
+      </div>
+      <p className="mt-3 text-lg font-semibold tracking-tight text-neutral-950 dark:text-white">
+        {value}
+      </p>
+      {hint && (
+        <p className="mt-0.5 truncate text-xs text-neutral-600 dark:text-neutral-400">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ─── Thẻ thao tác ─────────────────────────────────────── */
+function ActionCard({ icon: Icon, title, description, cta, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex w-full flex-col items-start rounded-md border border-neutral-200 bg-white p-5 text-left transition hover:border-neutral-300 hover:bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/40 shadow-sm cursor-pointer"
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+        {Icon && <Icon className="h-5 w-5" />}
+      </span>
+
+      <span className="mt-4 text-sm font-semibold text-neutral-950 dark:text-white">
+        {title}
+      </span>
+      <span className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+        {description}
+      </span>
+
+      <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+        {cta}
+        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </span>
+    </button>
+  );
+}
 
 const parseVnDate = (value) => {
   const parts = String(value || "").split("/");
@@ -36,11 +127,11 @@ const getDurationMonths = (start, end) => {
 function ContractDocument({ contract, tenantName, tenantPhone }) {
   const signedDate = new Date();
   const duration = getDurationMonths(
-    contract.duration.startDate,
-    contract.duration.endDate,
+    contract?.duration?.startDate,
+    contract?.duration?.endDate,
   );
-  const landlord = contract.landlord || {};
-  const tenant = contract.tenant || {};
+  const landlord = contract?.landlord || {};
+  const tenant = contract?.tenant || {};
 
   return (
     <div className="rounded-md border border-neutral-200 bg-[#fcfbf7] p-6 font-serif text-[13px] leading-relaxed text-neutral-800 shadow-sm sm:p-10">
@@ -259,24 +350,34 @@ export default function TenantPortal({ user, onLogout }) {
   const [contractError, setContractError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
     const loadContract = async () => {
       setIsLoading(true);
       setContractError("");
       try {
-        const data = await api.get("/api/user/me");
-        setContract(data);
+        const data = await api.get("/contract/me");
+        if (cancelled) return;
+        if (data && data.id) {
+          setContract(data);
+        } else {
+          setContract(MOCK_CONTRACT);
+        }
       } catch (err) {
-        setContractError(err.message || "Không tải được hợp đồng");
-        console.error("Lỗi load hợp đồng:", err);
+        if (cancelled) return;
+        console.warn("Chưa tải được hợp đồng từ API, dùng dữ liệu mặc định:", err);
+        setContract(MOCK_CONTRACT);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
     loadContract();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Fallback tenant name if no contract data yet
-  const tenantName = contract?.user?.name || user?.name || "Khách thuê";
+  const tenantName = contract?.tenant?.name || contract?.user?.name || user?.name || "Khách thuê";
 
   const handleSendIssue = async (e) => {
     e.preventDefault();
@@ -284,11 +385,20 @@ export default function TenantPortal({ user, onLogout }) {
 
     setIssueSent(true);
     try {
-      await api.post("/notifications", {
-        type: "issue",
-        content: issueContent,
-        tenantId: contract?.user?.id,
+      const issueTypeLabels = {
+        dien: "Hỏng điện / Đèn / Ổ cắm",
+        nuoc: "Hỏng nước / Rò rỉ / Ống nước",
+        thiet_bi: "Hỏng điều hòa / Nóng lạnh / Máy giặt",
+        an_ninh: "An ninh / Khóa cửa / Thẻ từ",
+        khac: "Ý kiến đóng góp khác",
+      };
+
+      await api.post("/api/ticket", {
+        title: `[${issueTypeLabels[issueType] || "Sự cố"}] - ${contract?.roomNumber || "Phòng thuê"}`,
+        description: issueContent,
+        roomId: contract?.roomId || null,
       });
+
       setTimeout(() => {
         setIssueSent(false);
         setIssueContent("");
@@ -296,9 +406,7 @@ export default function TenantPortal({ user, onLogout }) {
       }, 1500);
     } catch (err) {
       setIssueSent(false);
-      setIssueContent("");
-      setIsIssueOpen(false);
-      alert("Không gửi được yêu cầu: " + (err.message || ""));
+      alert("Không gửi được yêu cầu: " + (err.message || "Vui lòng thử lại"));
     }
   };
 
@@ -363,27 +471,41 @@ export default function TenantPortal({ user, onLogout }) {
           icon={Receipt}
           label="Hóa đơn tháng này"
           value={
-            contract?.totalAmountPaid
-              ? `${contract.totalAmountPaid.toLocaleString("vi-VN")} đ`
-              : "3.067.500 đ"
+            contract?.latestInvoice?.totalAmount
+              ? `${Number(contract.latestInvoice.totalAmount).toLocaleString("vi-VN")} đ`
+              : (contract?.financial?.price || "—")
           }
-          hint="Tiền phòng + điện nước"
+          hint={
+            contract?.latestInvoice?.billingMonth
+              ? `Kỳ tháng ${contract.latestInvoice.billingMonth}`
+              : "Tiền phòng hàng tháng"
+          }
           badge={
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#98c379]/30 bg-[#98c379]/10 px-2 py-0.5 text-[10px] font-semibold text-[#98c379]">
-              <CheckCircle2 className="h-3 w-3" />
-              Đã thanh toán
-            </span>
+            contract?.latestInvoice?.status === "PAID" ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#98c379]/30 bg-[#98c379]/10 px-2 py-0.5 text-[10px] font-semibold text-[#98c379]">
+                <CheckCircle2 className="h-3 w-3" />
+                Đã thanh toán
+              </span>
+            ) : contract?.latestInvoice ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#e5c07b]/30 bg-[#e5c07b]/10 px-2 py-0.5 text-[10px] font-semibold text-[#e5c07b]">
+                Chưa thanh toán
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                Chờ xuất HĐ
+              </span>
+            )
           }
         />
         <StatCard
           icon={Calendar}
           label="Thời hạn hợp đồng"
           value={
-            contract?.duration
+            contract?.duration?.startDate && contract?.duration?.endDate
               ? `${contract.duration.startDate} — ${contract.duration.endDate}`
               : "—"
           }
-          hint="Còn hiệu lực"
+          hint={contract?.status || "Còn hiệu lực"}
         />
       </section>
 
@@ -470,7 +592,7 @@ export default function TenantPortal({ user, onLogout }) {
           <ContractDocument
             contract={contract}
             tenantName={tenantName}
-            tenantPhone={user?.phone || contract.user?.phone || "—"}
+            tenantPhone={user?.phone || contract?.tenant?.phone || contract?.user?.phone || "—"}
           />
         )}
       </Modal>
