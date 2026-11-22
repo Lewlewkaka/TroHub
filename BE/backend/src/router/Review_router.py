@@ -8,7 +8,7 @@ from src.models.User import User
 from src.schema.review import ReviewCreate, ReviewResponse
 from src.services import Review_service
 
-router = APIRouter(prefix="/review", tag="Review")
+router = APIRouter(prefix="/review", tags=["Review"])
 
 @router.post("/")
 def post_review(data: ReviewCreate, session=Depends(get_session), current_user=Depends(get_current_user)):
