@@ -19,47 +19,6 @@ import {
 import Modal from "../ui/Modal";
 import api from "../util/api";
 
-const MOCK_CONTRACT = {
-  id: "HD-2026-001",
-  roomNumber: "P.101",
-  roomId: null,
-  houseName: "Nhà trọ Bình An",
-  houseAddress: "Hẻm 132, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ",
-  status: "Đang hiệu lực",
-  landlord: {
-    name: "Trần Thị Lan",
-    phone: "0912 345 678",
-    cccd: "123456789012",
-    cccdIssueDate: "01/01/2020",
-    cccdIssuePlace: "Công an TP. Cần Thơ",
-    address: "P. An Khánh, Q. Ninh Kiều, TP. Cần Thơ",
-  },
-  tenant: {
-    name: "Khách thuê",
-    phone: "0987 654 321",
-    cccd: "012345678906",
-    cccdIssueDate: "12/08/2021",
-    cccdIssuePlace: "Công an TP. Cần Thơ",
-    dob: "2002",
-    gender: "Nam",
-    address: "Ấp Mỹ Hòa, H. Bình Tân, Vĩnh Long",
-  },
-  financial: {
-    price: "2.500.000 đ/tháng",
-    deposit: "2.500.000 đ",
-  },
-  duration: {
-    startDate: "01/01/2026",
-    endDate: "31/12/2026",
-  },
-  rules: `1. Thanh toán tiền phòng đúng hạn từ ngày 01 đến ngày 05 hàng tháng.
-2. Giữ gìn vệ sinh chung, không gây ồn ào sau 23h đêm.
-3. Không tự ý sửa chữa, thay đổi kết cấu phòng khi chưa có sự đồng ý của chủ trọ.
-4. Tắt các thiết bị điện, khóa vòi nước khi ra khỏi phòng.
-5. Tuân thủ các quy định về an toàn phòng cháy chữa cháy và an ninh trật tự.`,
-};
-
-/* ─── Thẻ số liệu tối giản ─────────────────────────────── */
 function StatCard({ icon: Icon, label, value, hint, badge }) {
   return (
     <div className="rounded-md border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 shadow-sm">
@@ -82,7 +41,6 @@ function StatCard({ icon: Icon, label, value, hint, badge }) {
   );
 }
 
-/* ─── Thẻ thao tác ─────────────────────────────────────── */
 function ActionCard({ icon: Icon, title, description, cta, onClick }) {
   return (
     <button
@@ -135,12 +93,11 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
 
   return (
     <div className="rounded-md border border-neutral-200 bg-[#fcfbf7] p-6 font-serif text-[13px] leading-relaxed text-neutral-800 shadow-sm sm:p-10">
-      
       <div className="mb-4 flex items-center justify-between font-sans text-[10px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
         <span>Mã hợp đồng: {contract.id}</span>
         <span>{contract.status}</span>
       </div>
-      
+
       <div className="text-center">
         <p className="text-sm font-bold uppercase tracking-wide">
           Cộng hòa xã hội chủ nghĩa Việt Nam
@@ -154,16 +111,15 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
       </h2>
 
       <p className="mt-2 text-right italic">
-        TP. Cần Thơ, ngày {signedDate.getDate()} tháng {signedDate.getMonth() + 1}{" "}
-        năm {signedDate.getFullYear()}
+        TP. Cần Thơ, ngày {signedDate.getDate()} tháng{" "}
+        {signedDate.getMonth() + 1} năm {signedDate.getFullYear()}
       </p>
 
       <p className="mt-4 text-justify">
-        Căn cứ Bộ luật Dân sự số 91/2015/QH13 và Luật Nhà ở số 65/2014/QH13;
-        căn cứ nhu cầu và khả năng của các bên, hôm nay hai bên chúng tôi gồm:
+        Căn cứ Bộ luật Dân sự số 91/2015/QH13 và Luật Nhà ở số 65/2014/QH13; căn
+        cứ nhu cầu và khả năng của các bên, hôm nay hai bên chúng tôi gồm:
       </p>
 
-      
       <div className="mt-4">
         <p className="font-bold">1. Bên cho thuê (Bên A):</p>
         <div className="mt-1 space-y-0.5 pl-4">
@@ -183,7 +139,6 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </div>
       </div>
 
-      
       <div className="mt-4">
         <p className="font-bold">2. Bên thuê (Bên B):</p>
         <div className="mt-1 space-y-0.5 pl-4">
@@ -207,13 +162,12 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         sau:
       </p>
 
-      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 1. Đối tượng và mục đích thuê</p>
         <p>
           1.1. Bên A đồng ý cho Bên B thuê toàn bộ phòng{" "}
-          <b>{contract.roomNumber}</b> thuộc dãy trọ{" "}
-          <b>{contract.houseName}</b>, địa chỉ: {contract.houseAddress}.
+          <b>{contract.roomNumber}</b> thuộc dãy trọ <b>{contract.houseName}</b>
+          , địa chỉ: {contract.houseAddress}.
         </p>
         <p>
           1.2. Mục đích thuê: để ở và sinh hoạt cá nhân. Bên B không được tự ý
@@ -221,7 +175,6 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 2. Thời hạn thuê</p>
         <p>
@@ -235,13 +188,11 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 3. Tiền thuê và tiền cọc</p>
         <p>
-          3.1. Tiền thuê hàng tháng là{" "}
-          <b>{contract.financial.price}</b>. Bên B thanh toán trước ngày 05
-          hàng tháng.
+          3.1. Tiền thuê hàng tháng là <b>{contract.financial.price}</b>. Bên B
+          thanh toán trước ngày 05 hàng tháng.
         </p>
         <p>
           3.2. Tiền cọc giữ chỗ là <b>{contract.financial.deposit}</b>, được
@@ -254,7 +205,6 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 4. Quyền và nghĩa vụ của các bên</p>
         <p className="font-semibold">4.1. Bên A có trách nhiệm:</p>
@@ -262,8 +212,8 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
           – Bàn giao phòng và trang thiết bị đúng hiện trạng đã thỏa thuận.
         </p>
         <p className="pl-4">
-          – Đảm bảo điều kiện sinh hoạt, sửa chữa các hư hỏng thuộc kết cấu
-          công trình.
+          – Đảm bảo điều kiện sinh hoạt, sửa chữa các hư hỏng thuộc kết cấu công
+          trình.
         </p>
         <p className="pl-4">
           – Hoàn trả tiền cọc đúng thời hạn sau khi thanh lý hợp đồng.
@@ -282,13 +232,11 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 5. Nội quy dãy trọ</p>
         <p className="whitespace-pre-line pl-4">{contract.rules}</p>
       </div>
 
-      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 6. Chấm dứt hợp đồng</p>
         <p>
@@ -302,7 +250,6 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      
       <div className="mt-4 space-y-1">
         <p className="font-bold">Điều 7. Điều khoản chung</p>
         <p>
@@ -319,7 +266,6 @@ function ContractDocument({ contract, tenantName, tenantPhone }) {
         </p>
       </div>
 
-      
       <div className="mt-10 grid grid-cols-2 gap-6 text-center">
         <div>
           <p className="font-bold uppercase">Bên A</p>
@@ -364,7 +310,10 @@ export default function TenantPortal({ user, onLogout }) {
         }
       } catch (err) {
         if (cancelled) return;
-        console.warn("Chưa tải được hợp đồng từ API, dùng dữ liệu mặc định:", err);
+        console.warn(
+          "Chưa tải được hợp đồng từ API, dùng dữ liệu mặc định:",
+          err,
+        );
         setContract(MOCK_CONTRACT);
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -377,7 +326,11 @@ export default function TenantPortal({ user, onLogout }) {
   }, []);
 
   // Fallback tenant name if no contract data yet
-  const tenantName = contract?.tenant?.name || contract?.user?.name || user?.name || "Khách thuê";
+  const tenantName =
+    contract?.tenant?.name ||
+    contract?.user?.name ||
+    user?.name ||
+    "Khách thuê";
 
   const handleSendIssue = async (e) => {
     e.preventDefault();
@@ -412,7 +365,6 @@ export default function TenantPortal({ user, onLogout }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600 dark:text-neutral-500">
@@ -447,7 +399,9 @@ export default function TenantPortal({ user, onLogout }) {
         <div className="flex min-h-[400px] items-center justify-center">
           <div className="text-center">
             <Loader2 className="mb-3 h-8 w-8 animate-spin text-[#61afef]" />
-            <p className="text-xs text-neutral-600 dark:text-neutral-500">Đang tải thông tin hợp đồng...</p>
+            <p className="text-xs text-neutral-600 dark:text-neutral-500">
+              Đang tải thông tin hợp đồng...
+            </p>
           </div>
         </div>
       )}
@@ -459,7 +413,6 @@ export default function TenantPortal({ user, onLogout }) {
         </div>
       )}
 
-      
       <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           icon={Building2}
@@ -473,7 +426,7 @@ export default function TenantPortal({ user, onLogout }) {
           value={
             contract?.latestInvoice?.totalAmount
               ? `${Number(contract.latestInvoice.totalAmount).toLocaleString("vi-VN")} đ`
-              : (contract?.financial?.price || "—")
+              : contract?.financial?.price || "—"
           }
           hint={
             contract?.latestInvoice?.billingMonth
@@ -509,7 +462,6 @@ export default function TenantPortal({ user, onLogout }) {
         />
       </section>
 
-      
       <section className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">
@@ -545,7 +497,6 @@ export default function TenantPortal({ user, onLogout }) {
         </div>
       </section>
 
-      
       <div className="mt-8 flex items-start gap-3 rounded-md border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600 dark:text-neutral-500" />
         <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -554,7 +505,6 @@ export default function TenantPortal({ user, onLogout }) {
         </p>
       </div>
 
-      
       <Modal
         isOpen={isContractOpen}
         onClose={() => setIsContractOpen(false)}
@@ -592,12 +542,16 @@ export default function TenantPortal({ user, onLogout }) {
           <ContractDocument
             contract={contract}
             tenantName={tenantName}
-            tenantPhone={user?.phone || contract?.tenant?.phone || contract?.user?.phone || "—"}
+            tenantPhone={
+              user?.phone ||
+              contract?.tenant?.phone ||
+              contract?.user?.phone ||
+              "—"
+            }
           />
         )}
       </Modal>
 
-      
       <Modal
         isOpen={isIssueOpen}
         onClose={() => setIsIssueOpen(false)}
