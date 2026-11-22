@@ -1,73 +1,56 @@
-from typing import List, Optional
+from sqlalchemy import select
 from sqlalchemy.orm import Session
-from src.schema.review import ReviewCreate, ReviewResponse
-from src.models.Review import Review
 from uuid import UUID
+from fastapi import HTTPException
 
+from src.models.Review import Review
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
+from src.models.User import User
+from src.schema.review import ReviewCreate
 
+def create_review(session: Session, tenant_id: UUID, data: ReviewCreate):
+    # 1. Check xem Tenant có Hợp đồng active với phòng này không?
+    is_renting = session.scalar(
+        select(Contract.id)
+        .join(ContractTenant, ContractTenant.contractId == Contract.id)
+        .where(
+            Contract.roomId == data.roomId,
+            ContractTenant.tenantId == tenant_id,
+            Contract.isActive == True
+        )
+    )
+    if not is_renting:
+        raise HTTPException(403, "Bạn chỉ có thể đánh giá phòng mình đang thuê!")
 
-def get_review(session: Session, review_id: UUID) -> Optional[ReviewResponse]:
-    stmt = session.query(Review).where(Review.id == review_id)
-    review = session.scalars(stmt).one_or_none()
-    if review is None:
-        return None
-    return ReviewResponse.model_validate(review)
-
-
-
-def get_reviews(
-    session: Session,
-    room_id: Optional[UUID] = None,
-    house_id: Optional[UUID] = None,
-    tenant_id: Optional[UUID] = None,
-) -> List[ReviewResponse]:
-    stmt = session.query(Review)
-    if room_id is not None:
-        stmt = stmt.where(Review.roomId == room_id)
-    if house_id is not None:
-        stmt = stmt.where(Review.houseId == house_id)
-    if tenant_id is not None:
-        stmt = stmt.where(Review.tenantId == tenant_id)
-    reviews = session.scalars(stmt).all()
-    return [ReviewResponse.model_validate(r) for r in reviews]
-
-
-
-def add_review(
-    session: Session,
-    review_create: ReviewCreate,
-    tenant_id: UUID,
-) -> ReviewResponse:
-    review = Review(**review_create.model_dump(), tenantId=tenant_id)
-    session.add(review)
+    # 2. Tạo review
+    new_review = Review(
+        tenantId=tenant_id,
+        roomId=data.roomId,
+        rating=data.rating,
+        comment=data.comment
+    )
+    session.add(new_review)
     session.commit()
-    session.refresh(review)
-    return ReviewResponse.model_validate(review)
+    session.refresh(new_review)
+    return new_review
 
-
-
-def delete_review(session: Session, review_id: UUID) -> Optional[ReviewResponse]:
-    stmt = session.query(Review).where(Review.id == review_id)
-    review_deleted = session.scalars(stmt).one_or_none()
-    if review_deleted is None:
-        return None
-    session.delete(review_deleted)
-    session.commit()
-    return ReviewResponse.model_validate(review_deleted)
-
-
-
-def update_review(
-    session: Session,
-    review_id: UUID,
-    new_review: ReviewCreate,
-) -> Optional[ReviewResponse]:
-    stmt = session.query(Review).where(Review.id == review_id)
-    review_updated = session.scalars(stmt).one_or_none()
-    if review_updated is None:
-        return None
-    for key, value in new_review.model_dump().items():
-        setattr(review_updated, key, value)
-    session.commit()
-    session.refresh(review_updated)
-    return ReviewResponse.model_validate(review_updated)
+def get_room_reviews(session: Session, room_id: UUID):
+    # Lấy danh sách review kèm tên người đánh giá
+    stmt = (
+        select(Review, User.name.label("tenant_name"))
+        .join(User, User.id == Review.tenantId)
+        .where(Review.roomId == room_id)
+        .order_by(Review.createdAt.desc())
+    )
+    results = session.execute(stmt).all()
+    
+    return [
+        {
+            "id": r.Review.id,
+            "rating": r.Review.rating,
+            "comment": r.Review.comment,
+            "tenantName": r.tenant_name,
+            "createdAt": r.Review.createdAt
+        } for r in results
+    ]

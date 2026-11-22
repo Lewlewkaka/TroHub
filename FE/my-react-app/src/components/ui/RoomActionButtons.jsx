@@ -9,6 +9,7 @@ export default function RoomActionButtons({
   room,
   onScrollToBooking,
   onStatusChange,
+  onRoomUpdated,
 }) {
   const currentUser = getCurrentUser(propUser);
   const role = currentUser?.role || "GUEST";
@@ -37,6 +38,7 @@ export default function RoomActionButtons({
           room={room}
           currentStatus={currentStatus}
           onCycleStatus={handleCycleStatus}
+          onRoomUpdated={onRoomUpdated}
         />
       )}
 

@@ -8,6 +8,7 @@ export default function RoomDetailHeader({
   room,
   onScrollToBooking,
   onStatusChange,
+  onRoomUpdated,
 }) {
   const navigate = useNavigate();
 
@@ -95,6 +96,7 @@ export default function RoomDetailHeader({
           room={room}
           onScrollToBooking={onScrollToBooking}
           onStatusChange={onStatusChange}
+          onRoomUpdated={onRoomUpdated}
         />
       </div>
     </div>

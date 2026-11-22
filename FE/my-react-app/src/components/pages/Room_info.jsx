@@ -41,6 +41,7 @@ export default function Room_Info({ user }) {
           id: data.id,
           name: `Phòng ${data.name} - ${data.house.name}`,
           subtitle: data.name,
+          houseId: data.houseId,
           statusBadge:
             data.status === "EMPTY" ? "CÓ THỂ DỌN VÀO NGAY" : "ĐÃ CHO THUÊ",
           status: data.status.toLowerCase(),
@@ -105,6 +106,28 @@ export default function Room_Info({ user }) {
     setRoom((prev) => ({ ...prev, status: newStatus }));
   };
 
+  const handleRoomUpdated = (updatedData) => {
+    // reload lại full data từ API sau khi sửa
+    setRoom((prev) => ({
+      ...prev,
+      subtitle: updatedData.name ?? prev.subtitle,
+      name: updatedData.name
+        ? `Phòng ${updatedData.name} - ${prev.house?.name}`
+        : prev.name,
+      basePrice: updatedData.price ?? prev.basePrice,
+      priceDisplay: updatedData.price
+        ? formatPrice(Number(updatedData.price))
+        : prev.priceDisplay,
+      deposit: updatedData.deposit
+        ? formatPrice(Number(updatedData.deposit))
+        : prev.deposit,
+      area: updatedData.area ? `${updatedData.area} m²` : prev.area,
+      capacity: updatedData.capacity
+        ? `Tối đa ${updatedData.capacity} người`
+        : prev.capacity,
+    }));
+  };
+
   const currentUser = (() => {
     if (user) return user;
     try {
@@ -153,6 +176,7 @@ export default function Room_Info({ user }) {
             room={room}
             onScrollToBooking={scrollToBookingForm}
             onStatusChange={handleStatusChange}
+            onRoomUpdated={handleRoomUpdated}
           />
         </div>
 

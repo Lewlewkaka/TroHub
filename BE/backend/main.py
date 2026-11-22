@@ -23,6 +23,7 @@ from src.router import (
     Service_registration_router,
     Meter_reading_router,
     Landlord_setting_router,
+    CashFlow_router,
 )
 
 load_dotenv()
@@ -62,7 +63,8 @@ app.include_router(Service_router.router)
 app.include_router(Subscription_router.router)
 app.include_router(Service_registration_router.router)
 app.include_router(Meter_reading_router.router)
-app.include_router(Landlord_setting_router.router)
+app.include_router(CashFlow_router.router)
+
 
 
 @app.get("/")

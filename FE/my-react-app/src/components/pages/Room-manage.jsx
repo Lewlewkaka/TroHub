@@ -220,7 +220,7 @@ export default function RoomsPage() {
               actionButton={
                 <button
                   type="button"
-                  onClick={() => navigate(`/rooms/${room.id}`)}
+                  onClick={() => navigate(`/rooms-info/${room.id}`)}
                   className="inline-block text-xs font-semibold text-[#61afef] transition hover:scale-105 cursor-pointer"
                 >
                   Chi tiết ➔

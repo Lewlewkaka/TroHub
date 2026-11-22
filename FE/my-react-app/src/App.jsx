@@ -95,7 +95,7 @@ function MainLayout({ user, onLogout }) {
               <>
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="rooms" element={<RoomsPage />} />
-                <Route path="rooms/:id" element={<Room_Info user={user} />} />
+                <Route path="rooms-info/:id" element={<Room_Info user={user} />} />
                 <Route path="room-types" element={<RoomTypesPage />} />
                 <Route path="tenants" element={<UserList />} />
                 <Route path="tenants/:id" element={<LandlordTenantDetail />} />

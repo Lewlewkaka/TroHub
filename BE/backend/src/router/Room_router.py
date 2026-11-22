@@ -1,13 +1,21 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
+from typing import Optional
 
 from src.config.database import get_session
 from src.models.User import User
+from src.models.Room import Room
+from src.models.Enum import RoomStatus
 from src.router.auth_router import require_role
 from src.services import Room_service
 from src.schema.room import RoomCreate, RoomDetailResponse, RoomResponse
 
 router = APIRouter(prefix="/api/rooms", tags=["Rooms"])
+
+
+class RoomStatusUpdate(BaseModel):
+    status: RoomStatus
 
 @router.get("/listings")
 def get_room_listings(
@@ -52,4 +60,54 @@ def get_room_detail(
     if not detail:
         raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
     return detail
+
+
+@router.put("/{id}", response_model=RoomResponse)
+def update_room(
+    id: str,
+    payload: RoomCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    from uuid import UUID as _UUID
+    try:
+        room_uuid = _UUID(id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    room = session.get(Room, room_uuid)
+    if not room:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+    if room.landlordId != current_user.id:
+        raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
+
+    updated = Room_service.update_room(session, room_uuid, payload)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+    return updated
+
+
+@router.patch("/{id}/status", response_model=RoomResponse)
+def update_room_status(
+    id: str,
+    payload: RoomStatusUpdate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    from uuid import UUID as _UUID
+    try:
+        room_uuid = _UUID(id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    room = session.get(Room, room_uuid)
+    if not room:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+    if room.landlordId != current_user.id:
+        raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
+
+    room.status = payload.status
+    session.commit()
+    session.refresh(room)
+    return RoomResponse.model_validate(room)
 
