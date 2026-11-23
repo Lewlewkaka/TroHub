@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import {
   User,
@@ -54,41 +54,42 @@ export default function UserProfile() {
     bio: "",
   });
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const data = await api.get("/api/user/me");
-        setDetail(data);
+  const loadProfile = useCallback(async () => {
+    try {
+      const data = await api.get("/api/user/me");
+      setDetail(data);
 
-        const u = data?.user || (data?.id ? data : {});
+      const u = data?.user || (data?.id ? data : {});
 
-        setFormData({
-          name: u.name || "",
-          email: u.email || "",
-          phone: u.phone && u.phone !== "Chưa có" ? u.phone : "",
-          cccd: u.cccd || "",
-          cccdDate: u.cccdIssueDate
-            ? String(u.cccdIssueDate).split("T")[0]
-            : "",
-          cccdPlace: u.cccdIssuePlace || "",
-          dob: u.dob ? String(u.dob).split("T")[0] : "",
-          gender: u.gender || "Nam",
-          address: u.address || "",
-          bio: u.bio || "",
-          businessName: u.businessName || "",
-          taxCode: u.taxCode || "",
-          bankName: u.bankName || "",
-          bankAccount: u.bankAccount || "",
-          bankOwner: u.bankOwner || "",
-        });
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProfile();
+      setFormData({
+        name: u.name || "",
+        email: u.email || "",
+        phone: u.phone && u.phone !== "Chưa có" ? u.phone : "",
+        cccd: u.cccd || "",
+        cccdDate: u.cccdIssueDate
+          ? String(u.cccdIssueDate).split("T")[0]
+          : "",
+        cccdPlace: u.cccdIssuePlace || "",
+        dob: u.dob ? String(u.dob).split("T")[0] : "",
+        gender: u.gender || "Nam",
+        address: u.address || "",
+        bio: u.bio || "",
+        businessName: u.businessName || "",
+        taxCode: u.taxCode || "",
+        bankName: u.bankName || "",
+        bankAccount: u.bankAccount || "",
+        bankOwner: u.bankOwner || "",
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
 
   const user = detail?.user || (detail?.id ? detail : {});
   const contract = detail?.contract;
@@ -256,7 +257,11 @@ export default function UserProfile() {
           )}
 
           {activeTab === "residence" && (
-            <ProfileResidenceTab contract={contract} />
+            <ProfileResidenceTab
+              contract={contract}
+              invoices={invoices}
+              onContractTerminated={loadProfile}
+            />
           )}
 
           {activeTab === "invoices" && (

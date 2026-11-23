@@ -10,6 +10,7 @@ from src.models.Contract_tenant import ContractTenant
 from src.models.Enum import RoomStatus
 from src.models.House import House
 from src.models.Invoice import Invoice
+from src.models.Notification import Notification
 from src.models.Room import Room
 from src.models.User import User
 from src.schema.contract import ContractCreate, ContractUpdate
@@ -278,6 +279,77 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
         "roomName": room.name,
         "houseName": house.name,
         "isActive": False,
+        "unpaidCount": len(unpaid_invoices),
+        "unpaidAmount": unpaid_amount,
+    }
+
+
+def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
+    row = session.execute(
+        select(Contract, Room, House)
+        .select_from(Contract)
+        .join(ContractTenant, ContractTenant.contractId == Contract.id)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .order_by(Contract.createdAt.desc())
+    ).first()
+    if row is None:
+        raise ValueError("Bạn không có hợp đồng thuê đang hoạt động")
+
+    contract, room, house = row
+    tenant = session.get(User, tenant_id)
+    tenant_name = tenant.name if tenant else "Khách thuê"
+
+    links = session.scalars(
+        select(ContractTenant).where(ContractTenant.contractId == contract.id)
+    ).all()
+
+    unpaid_invoices = session.scalars(
+        select(Invoice).where(
+            Invoice.contractId == contract.id,
+            Invoice.status.in_(["UNPAID", "PARTIAL"]),
+        )
+    ).all()
+    unpaid_amount = sum(
+        float(invoice.totalAmount) - float(invoice.amountPaid)
+        for invoice in unpaid_invoices
+    )
+
+    left_room = len(links) > 1
+    if left_room:
+        for link in links:
+            if link.tenantId != tenant_id:
+                continue
+            if link.isMainTenant:
+                remaining = next(
+                    (item for item in links if item.tenantId != tenant_id), None
+                )
+                if remaining is not None:
+                    remaining.isMainTenant = True
+            session.delete(link)
+            break
+        title = "Khách thuê rời phòng"
+        content = (
+            f"{tenant_name} đã rời khỏi hợp đồng thuê phòng "
+            f"{room.name} ({house.name})."
+        )
+    else:
+        contract.isActive = False
+        contract.updatedAt = datetime.utcnow()
+        room.status = RoomStatus.EMPTY
+        title = "Khách thuê trả phòng"
+        content = (
+            f"{tenant_name} đã hủy thuê phòng {room.name} ({house.name})."
+        )
+
+    session.commit()
+    return {
+        "id": str(contract.id),
+        "roomName": room.name,
+        "houseName": house.name,
+        "isActive": contract.isActive,
+        "leftRoom": left_room,
         "unpaidCount": len(unpaid_invoices),
         "unpaidAmount": unpaid_amount,
     }

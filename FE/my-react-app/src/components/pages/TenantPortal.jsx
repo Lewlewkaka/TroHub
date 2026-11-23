@@ -4,6 +4,7 @@ import { Loader2, ShieldCheck } from "lucide-react";
 import api from "../util/api";
 import PortalHeader from "../ui/tenantPortal/PortalHeader";
 import PortalStats from "../ui/tenantPortal/PortalStats";
+import PortalReviewCard from "../ui/tenantPortal/PortalReviewCard";
 import PortalActions from "../ui/tenantPortal/PortalActions";
 import PortalContractModal from "../ui/tenantPortal/PortalContractModal";
 import PortalIssueModal from "../ui/tenantPortal/PortalIssueModal";
@@ -117,6 +118,8 @@ export default function TenantPortal({ user, onLogout }) {
       )}
 
       {!isLoading && <PortalStats contract={contract} />}
+
+      {!isLoading && <PortalReviewCard enabled={user?.role === "TENANT"} />}
 
       {!isLoading && (
         <PortalActions

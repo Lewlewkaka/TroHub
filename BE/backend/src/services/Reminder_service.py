@@ -87,12 +87,23 @@ def _subscription_summary(session: Session, subscription, reminder_created: bool
         "startDate": subscription.startDate.isoformat() if subscription.startDate else None,
         "endDate": subscription.endDate.isoformat() if subscription.endDate else None,
         "status": subscription.status,
+        "autoRenew": bool(subscription.autoRenew),
         "daysLeft": _days_left(subscription.endDate),
         "maxRooms": package.maxRooms if package else 0,
         "maxHouses": package.maxHouses if package else 0,
         "usedRooms": used_rooms,
         "reminderCreated": reminder_created,
     }
+
+
+def set_auto_renew(session: Session, landlord_id: UUID, enabled: bool) -> dict:
+    subscription = _get_active_subscription(session, landlord_id)
+    if subscription is None:
+        raise ValueError("Không có gói dịch vụ đang hoạt động")
+
+    subscription.autoRenew = enabled
+    session.commit()
+    return _subscription_summary(session, subscription)
 
 
 def check_subscription_reminder(session: Session, landlord_id: UUID) -> dict:

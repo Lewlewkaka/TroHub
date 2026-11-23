@@ -19,3 +19,9 @@ def post_review(data: ReviewCreate, session=Depends(get_session), current_user=D
 @router.get("/room/{room_id}")
 def get_reviews(room_id: UUID, session=Depends(get_session)):
     return Review_service.get_room_reviews(session, room_id)
+
+@router.get("/me")
+def get_my_reviews(session=Depends(get_session), current_user=Depends(get_current_user)):
+    if current_user.role != "TENANT":
+        raise HTTPException(403, "Chỉ khách thuê mới có đánh giá")
+    return Review_service.get_tenant_reviews(session, current_user.id)

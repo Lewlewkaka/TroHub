@@ -13,5 +13,6 @@ class SubscriptionCreate(BaseModel):
 class SubscriptionResponse(SubscriptionCreate):
     id: UUID
     status: str
+    autoRenew: bool = True
     createdAt: datetime
     model_config = ConfigDict(from_attributes=True)

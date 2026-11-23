@@ -21,6 +21,19 @@ def get_my_active_contract(
         return {"contract": None, "message": "Chưa có hợp đồng thuê nào"}
     return contract
 
+
+@router.patch("/me/terminate")
+def terminate_my_contract(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("TENANT")),
+):
+    try:
+        return Contract_service.terminate_contract_by_tenant(
+            session, current_user.id
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
 @router.get("/all")
 def list_contracts(
     room_id: Optional[UUID] = Query(None),

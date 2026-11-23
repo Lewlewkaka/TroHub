@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Star, MessageSquarePlus, Loader2, Check } from "lucide-react";
+import { Star, MessageSquarePlus, Loader2, Check, LogOut } from "lucide-react";
 import { fmtDate, fmtMoney } from "./profileFormat";
 import Modal from "../ui/Modal";
+import TenantCancelRoomModal from "../ui/contract/TenantCancelRoomModal";
 import api from "../util/api";
 
 function StarRating({ value, onChange }) {
@@ -33,13 +34,28 @@ function StarRating({ value, onChange }) {
   );
 }
 
-export default function ProfileResidenceTab({ contract }) {
+export default function ProfileResidenceTab({
+  contract,
+  invoices = [],
+  onContractTerminated,
+}) {
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [cancelledResult, setCancelledResult] = useState(null);
+
+  const unpaidInvoices = invoices.filter(
+    (invoice) => invoice.status !== "PAID",
+  );
+
+  const handleCancelled = (result) => {
+    setCancelledResult(result);
+    onContractTerminated?.();
+  };
 
   const openReviewModal = () => {
     setRating(0);
@@ -87,9 +103,22 @@ export default function ProfileResidenceTab({ contract }) {
         <p className="text-xs text-neutral-600 sm:text-sm dark:text-neutral-400">
           {contract
             ? "Chi tiết hợp đồng thuê phòng hiện tại của bạn"
-            : "Bạn chưa được gán vào hợp đồng thuê nào."}
+            : cancelledResult
+              ? "Bạn đã trả phòng. Thông tin hợp đồng cũ đã được lưu lại."
+              : "Bạn chưa được gán vào hợp đồng thuê nào."}
         </p>
       </div>
+
+      {cancelledResult && (
+        <div className="rounded-md border border-[#98c379]/30 bg-[#98c379]/10 px-4 py-3 text-xs leading-relaxed text-[#3f7a3f] dark:text-[#98c379]">
+          <b>
+            {cancelledResult.leftRoom
+              ? `Bạn đã rời khỏi phòng ${cancelledResult.roomName}.`
+              : `Bạn đã hủy thuê phòng ${cancelledResult.roomName} (${cancelledResult.houseName}).`}
+          </b>{" "}
+          Chủ trọ đã được thông báo để quyết toán tiền cọc và công nợ.
+        </div>
+      )}
 
       {contract ? (
         <>
@@ -160,8 +189,16 @@ export default function ProfileResidenceTab({ contract }) {
             </div>
           </div>
 
-          {/* ── Nút Đánh giá ── */}
-          <div className="flex justify-end pt-1">
+          {/* ── Nút Hủy phòng & Đánh giá ── */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setIsCancelOpen(true)}
+              className="inline-flex items-center gap-2 rounded-md border border-[#e06c75]/40 bg-[#e06c75]/10 px-4 py-2 text-xs font-semibold text-[#e06c75] shadow-xs transition hover:bg-[#e06c75]/20 active:scale-[0.98]"
+            >
+              <LogOut className="h-4 w-4" />
+              Hủy thuê phòng
+            </button>
             <button
               type="button"
               onClick={openReviewModal}
@@ -277,6 +314,14 @@ export default function ProfileResidenceTab({ contract }) {
           </form>
         )}
       </Modal>
+
+      <TenantCancelRoomModal
+        isOpen={isCancelOpen}
+        onClose={() => setIsCancelOpen(false)}
+        contract={contract}
+        unpaidInvoices={unpaidInvoices}
+        onCancelled={handleCancelled}
+      />
     </div>
   );
 }

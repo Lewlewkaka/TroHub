@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from uuid import UUID
 from fastapi import HTTPException
@@ -6,6 +6,8 @@ from fastapi import HTTPException
 from src.models.Review import Review
 from src.models.Contract import Contract
 from src.models.Contract_tenant import ContractTenant
+from src.models.House import House
+from src.models.Room import Room
 from src.models.User import User
 from src.schema.review import ReviewCreate
 
@@ -53,4 +55,31 @@ def get_room_reviews(session: Session, room_id: UUID):
             "tenantName": r.tenant_name,
             "createdAt": r.Review.createdAt
         } for r in results
+    ]
+
+def get_tenant_reviews(session: Session, tenant_id: UUID):
+    stmt = (
+        select(
+            Review,
+            Room.name.label("room_name"),
+            House.name.label("house_name"),
+        )
+        .outerjoin(Room, Room.id == Review.roomId)
+        .outerjoin(House, House.id == func.coalesce(Review.houseId, Room.houseId))
+        .where(Review.tenantId == tenant_id)
+        .order_by(Review.createdAt.desc())
+    )
+    results = session.execute(stmt).all()
+
+    return [
+        {
+            "id": r.Review.id,
+            "rating": r.Review.rating,
+            "comment": r.Review.comment,
+            "roomId": r.Review.roomId,
+            "roomName": r.room_name,
+            "houseName": r.house_name,
+            "createdAt": r.Review.createdAt,
+        }
+        for r in results
     ]
