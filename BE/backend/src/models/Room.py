@@ -1,7 +1,7 @@
 from uuid import UUID, uuid4
 from datetime import datetime
 from typing import Optional, Dict, Any
-from sqlalchemy import String, Text, ForeignKey, Integer, Float, Enum, Numeric
+from sqlalchemy import String, Text, ForeignKey, Integer, Float, Enum, Numeric, Boolean
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from src.config.database import Base
@@ -22,6 +22,7 @@ class Room(Base):
     landlordId: Mapped[UUID] = mapped_column(ForeignKey("User.id", ondelete="CASCADE"))
     createdAt: Mapped[datetime] = mapped_column(default=datetime.utcnow)
     updatedAt: Mapped[datetime] = mapped_column(default=datetime.utcnow, onupdate=datetime.utcnow)
+    isListing: Mapped[bool] = mapped_column(Boolean, default=True,  server_default="true",nullable=False)
 
 
 
