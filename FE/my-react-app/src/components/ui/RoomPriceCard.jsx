@@ -1,5 +1,5 @@
 import React from "react";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, Loader2 } from "lucide-react";
 
 export default function RoomPriceCard({
   priceDisplay = "2.5 triệu",
@@ -7,6 +7,7 @@ export default function RoomPriceCard({
   deposit = "2.5 triệu",
   estimatedTotal = "5.0 triệu",
   onBook,
+  loading = false,
 }) {
   return (
     <div className="w-full lg:w-80 shrink-0 rounded-md border border-[#e5c07b]/80 dark:border-[#e5c07b]/30 bg-gradient-to-br from-[#e5c07b]/40 via-white to-[#d19a66]/30 dark:from-neutral-900 dark:via-neutral-900 dark:to-[#e5c07b]/20 p-5 shadow-sm">
@@ -45,10 +46,15 @@ export default function RoomPriceCard({
         <button
           type="button"
           onClick={onBook}
-          className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#e5c07b] px-4 py-3 text-sm font-bold text-neutral-950 shadow-md transition hover:bg-[#e5c07b]/85 active:scale-[0.98]"
+          disabled={loading}
+          className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#e5c07b] px-4 py-3 text-sm font-bold text-neutral-950 shadow-md transition hover:bg-[#e5c07b]/85 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <CalendarCheck className="h-4 w-4" />
-          Đặt phòng
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <CalendarCheck className="h-4 w-4" />
+          )}
+          {loading ? "Đang đặt..." : "Đặt phòng"}
         </button>
       )}
     </div>

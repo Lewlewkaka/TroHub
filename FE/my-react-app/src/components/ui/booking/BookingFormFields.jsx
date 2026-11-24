@@ -19,6 +19,7 @@ export default function BookingFormFields({
         </label>
         <input
           type="text"
+          required
           value={formData.fullName}
           onChange={(e) => onChange("fullName", e.target.value)}
           placeholder="Nhập họ và tên..."
@@ -110,7 +111,7 @@ export default function BookingFormFields({
         {formLoading ? (
           <span className="inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
         ) : (
-          <span>Tiếp tục</span>
+          <span>Gửi yêu cầu xem phòng</span>
         )}
       </button>
     </form>

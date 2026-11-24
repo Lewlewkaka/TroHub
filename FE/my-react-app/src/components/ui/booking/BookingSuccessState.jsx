@@ -12,11 +12,11 @@ export default function BookingSuccessState({
         <CheckCircle2 className="w-7 h-7" />
       </div>
       <h3 className="text-base font-bold text-[#98c379]">
-        Gửi yêu cầu thành công!
+        Đã gửi yêu cầu xem phòng!
       </h3>
       <p className="text-xs text-[#98c379] leading-relaxed">
-        Cảm ơn bạn <b>{fullName || "bạn"}</b>. Bộ phận tư vấn của TrọHub sẽ liên
-        hệ qua số Zalo <b>{phone}</b> trong ít phút tới.
+        Cảm ơn bạn <b>{fullName || "bạn"}</b>. Chủ trọ sẽ liên hệ qua số Zalo{" "}
+        <b>{phone}</b> để hẹn giờ xem phòng.
       </p>
       <button
         type="button"

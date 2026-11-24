@@ -1,62 +1,139 @@
-from typing import List, Optional
-from sqlalchemy.orm import Session
-from src.schema.notification import NotificationCreate, NotificationResponse
-from src.models.Notification import Notification
-from src.models.Contract import Contract
-from src.schema.contract import ContractCreate, ContractResponse
-from src.models.User import User
-from src.schema.user import Create_User, Response_User
-from src.models.Contract_tenant import ContractTenant
-from src.schema.contract_tenant import ContractTenantCreate, ContractTenantResponse
-from src.models.Room import Room
-from src.services.Notification_service import add_notification
+from datetime import datetime, timedelta
 from uuid import UUID
-from sqlalchemy import select, func, or_
-from sqlalchemy.orm import Session, aliased
 
-def create_new_request(
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
+from src.models.Enum import RoomStatus
+from src.models.House import House
+from src.models.Notification import Notification
+from src.models.Room import Room
+from src.schema.booking import BookingRequest
+
+
+def instant_book_room(
     session: Session,
     tenant_id: UUID,
-    landlord_id: UUID,
     room_id: UUID,
-) -> NotificationResponse:
+    data: BookingRequest,
+) -> dict:
+    try:
+        # Khóa phòng để 2 khách không thể đặt cùng lúc
+        room = session.scalar(
+            select(Room).where(Room.id == room_id).with_for_update()
+        )
+        if room is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+        if room.status != RoomStatus.EMPTY:
+            raise HTTPException(status_code=400, detail="Phòng đã có người thuê")
+
+        house = session.get(House, room.houseId)
+        if house is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy nhà trọ")
+
+        now = datetime.utcnow()
+        contract = Contract(
+            startDate=now,
+            endDate=now + timedelta(days=180),
+            deposit=room.price,
+            isActive=True,
+            roomId=room.id,
+        )
+        session.add(contract)
+        session.flush()
+
+        session.add(
+            ContractTenant(
+                contractId=contract.id,
+                tenantId=tenant_id,
+                isMainTenant=True,
+            )
+        )
+
+        room.status = RoomStatus.RENTED
+
+        room_uuid = room.id
+        room_name = room.name
+        contract_id = contract.id
+
+        content = (
+            f"{data.fullName} vừa đặt phòng {room.name} ({house.name}). "
+            f"SĐT Zalo: {data.phone}."
+        )
+        if data.note:
+            content = f"{content}\nGhi chú: {data.note}"
+
+        session.add(
+            Notification(
+                title="Có khách đặt phòng tức thì",
+                content=content,
+                type="ANNOUNCEMENT",
+                senderId=tenant_id,
+                receiverId=house.landlord_id,
+            )
+        )
+
+        session.commit()
+
+        return {
+            "message": "Đặt phòng thành công",
+            "roomId": str(room_uuid),
+            "roomName": room_name,
+            "contractId": str(contract_id),
+            "status": RoomStatus.RENTED.value,
+        }
+    except HTTPException:
+        session.rollback()
+        raise
+    except Exception as error:
+        session.rollback()
+        raise HTTPException(status_code=500, detail=f"Đặt phòng thất bại: {error}")
 
 
-    tenant = session.get(User, tenant_id)
-    if tenant is None:
-        raise ValueError(f"Tenant {tenant_id} không tồn tại")
+def request_room_viewing(
+    session: Session,
+    room_id: UUID,
+    data: BookingRequest,
+) -> dict:
+    try:
+        room = session.get(Room, room_id)
+        if room is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
 
-    landlord = session.get(User, landlord_id)
-    if landlord is None:
-        raise ValueError(f"Landlord {landlord_id} không tồn tại")
+        house = session.get(House, room.houseId)
+        if house is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy nhà trọ")
 
-    room = session.get(Room, room_id)
-    if room is None:
-        raise ValueError(f"Room {room_id} không tồn tại")
+        room_name = room.name
 
-    if room.landlordId != landlord_id:
-        raise ValueError(f"Phòng '{room.name}' không thuộc landlord này")
+        content = (
+            f"{data.fullName} muốn ghé xem phòng {room_name} ({house.name}). "
+            f"SĐT Zalo: {data.phone}."
+        )
+        if data.note:
+            content = f"{content}\nGhi chú: {data.note}"
 
+        session.add(
+            Notification(
+                title="Khách đăng ký xem phòng",
+                content=content,
+                type="ANNOUNCEMENT",
+                receiverId=house.landlord_id,
+            )
+        )
 
-    room_status = room.status.value if hasattr(room.status, "value") else str(room.status)
-    if room_status != "EMPTY":
-        raise ValueError(f"Phòng '{room.name}' hiện không còn trống (status={room_status})")
+        session.commit()
 
-
-    notification_create = NotificationCreate(
-        title="Yêu cầu đặt phòng mới",
-        content=(
-            f"{tenant.name} vừa gửi yêu cầu đặt phòng '{room.name}'. "
-            f"Vui lòng kiểm tra và phản hồi."
-        ),
-        type="ANNOUNCEMENT",
-        isRead=False,
-        receiverId=landlord_id,
-    )
-
-
-    return add_notification(
-        session=session,
-        notification_create=notification_create,
-        sender_id=tenant_id,
-    )
+        return {
+            "message": "Đã gửi yêu cầu xem phòng",
+            "roomName": room_name,
+        }
+    except HTTPException:
+        session.rollback()
+        raise
+    except Exception as error:
+        session.rollback()
+        raise HTTPException(status_code=500, detail=f"Gửi yêu cầu thất bại: {error}")

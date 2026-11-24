@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from typing import Optional
+from uuid import UUID
 
 from src.config.database import get_session
 from src.models.User import User
@@ -9,7 +10,9 @@ from src.models.Room import Room
 from src.models.Enum import RoomStatus
 from src.router.auth_router import require_role
 from src.services import Room_service
+from src.services.Booking_service import instant_book_room, request_room_viewing
 from src.schema.room import RoomCreate, RoomDetailResponse, RoomResponse
+from src.schema.booking import BookingRequest
 
 router = APIRouter(prefix="/api/rooms", tags=["Rooms"])
 
@@ -17,11 +20,42 @@ router = APIRouter(prefix="/api/rooms", tags=["Rooms"])
 class RoomStatusUpdate(BaseModel):
     status: RoomStatus
 
+
 @router.get("/listings")
 def get_room_listings(
     session: Session = Depends(get_session),
 ):
     return Room_service.get_room_listings(session)
+
+
+@router.post("/{room_id}/book")
+def book_room(
+    room_id: str,
+    payload: BookingRequest,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("TENANT")),
+):
+    try:
+        room_uuid = UUID(room_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    return instant_book_room(session, current_user.id, room_uuid, payload)
+
+
+@router.post("/{room_id}/viewing-request")
+def request_viewing(
+    room_id: str,
+    payload: BookingRequest,
+    session: Session = Depends(get_session),
+):
+    try:
+        room_uuid = UUID(room_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    return request_room_viewing(session, room_uuid, payload)
+
 
 @router.get("/landlord_get_room")
 def landlord_get_rooms(
@@ -33,12 +67,14 @@ def landlord_get_rooms(
         raise HTTPException(status_code=403, detail="Không có quyền truy cập danh sách phòng")
     return rooms
 
+
 @router.get("/room_quota")
 def get_room_quota(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("LANDLORD")),
 ):
     return Room_service.get_room_quota(session, current_user.id)
+
 
 @router.post("", response_model=RoomResponse, status_code=status.HTTP_201_CREATED)
 def create_room(
@@ -50,6 +86,7 @@ def create_room(
         return Room_service.add_room(session, payload, current_user.id)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
 
 @router.get("/{id}", response_model=RoomDetailResponse)
 def get_room_detail(
@@ -110,4 +147,3 @@ def update_room_status(
     session.commit()
     session.refresh(room)
     return RoomResponse.model_validate(room)
-

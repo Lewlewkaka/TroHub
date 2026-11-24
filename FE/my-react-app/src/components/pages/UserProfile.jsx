@@ -22,6 +22,19 @@ import PaymentSection from "../ui/PaymentSection";
 import api from "../util/api";
 import { useUser } from "../../context/UserContext";
 
+const BANK_CODES = {
+  Vietcombank: "VCB",
+  MBBank: "MB",
+  Techcombank: "TCB",
+  BIDV: "BIDV",
+  Agribank: "VBA",
+  ACB: "ACB",
+  Sacombank: "STB",
+  VPBank: "VPB",
+  TPBank: "TPB",
+  VietinBank: "ICB",
+};
+
 export default function UserProfile() {
   const { refreshUser } = useUser();
   const location = useLocation();
@@ -35,6 +48,10 @@ export default function UserProfile() {
 
   const [activeTab, setActiveTab] = useState("personal");
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [toastMessage, setToastMessage] = useState(
+    "Thông tin cá nhân đã được lưu thành công!",
+  );
+  const [paying, setPaying] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -110,6 +127,19 @@ export default function UserProfile() {
       : null;
   const paymentStatus = unpaidInvoice ? "UNPAID" : isPaid ? "PAID" : "UNPAID";
 
+  const paymentAccount = detail?.paymentAccount;
+  const qrUrl =
+    paymentAccount?.qrCodeUrl ||
+    (paymentAccount?.bankName && paymentAccount?.accountNumber
+      ? `https://img.vietqr.io/image/${
+          BANK_CODES[paymentAccount.bankName] || paymentAccount.bankName
+        }-${paymentAccount.accountNumber}-compact2.png?amount=${
+          paymentAmount || 0
+        }&addInfo=${encodeURIComponent(paymentPeriod || "")}&accountName=${encodeURIComponent(
+          paymentAccount.accountName,
+        )}`
+      : null);
+
   const roomDisplay = isLandlord
     ? `${houses.length} dãy trọ`
     : contract?.room?.name || "Chưa xếp phòng";
@@ -131,6 +161,12 @@ export default function UserProfile() {
       formData.taxCode,
   );
 
+  const showToast = (message) => {
+    setToastMessage(message);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 3000);
+  };
+
   const handleSaveInfo = async (e) => {
     e.preventDefault();
     try {
@@ -147,10 +183,22 @@ export default function UserProfile() {
       };
       await api.put("/api/user/me", payload);
       await refreshUser();
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+      showToast("Thông tin cá nhân đã được lưu thành công!");
     } catch (err) {
       alert("Lỗi khi lưu: " + err.message);
+    }
+  };
+
+  const handlePayInvoice = async () => {
+    setPaying(true);
+    try {
+      const data = await api.post("/invoice/me/pay");
+      await loadProfile();
+      showToast(data?.message || "Thanh toán thành công!");
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -213,7 +261,7 @@ export default function UserProfile() {
         cccdVerified={Boolean(user.cccd || formData.cccd)}
       />
 
-      <ProfileToast show={saveSuccess} />
+      <ProfileToast show={saveSuccess} message={toastMessage} />
 
       
       <div className="overflow-hidden rounded-md border border-neutral-200/90 bg-white shadow-xs transition-colors dark:border-neutral-800 dark:bg-neutral-900">
@@ -274,6 +322,12 @@ export default function UserProfile() {
               amount={isLandlord ? undefined : paymentAmount}
               period={isLandlord ? undefined : paymentPeriod}
               status={isLandlord ? "UNPAID" : paymentStatus}
+              bankName={paymentAccount?.bankName}
+              bankAccount={paymentAccount?.accountNumber}
+              bankOwner={paymentAccount?.accountName}
+              qrUrl={qrUrl}
+              onPay={isLandlord ? undefined : handlePayInvoice}
+              paying={paying}
             />
           )}
 

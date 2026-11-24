@@ -12,6 +12,7 @@ from src.models.Invoice import Invoice
 from src.models.Subcription import Subscription
 from src.models.Package import Package
 from src.models.Image import Image
+from src.models.PaymentAccount import PaymentAccount
 
 
 def _batch_avatar_map(session: Session, user_ids: list) -> dict:
@@ -268,6 +269,7 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
         "houses": [],
         "invoices": [],
         "paymentStatus": "UNPAID",
+        "paymentAccount": None,
     }
     if user.role == "TENANT":
         conditions = [
@@ -333,6 +335,22 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
                     break
             if current_inv and current_inv["status"] == "PAID":
                 detail["paymentStatus"] = "PAID"
+
+            payment = session.scalars(
+                select(PaymentAccount)
+                .where(
+                    PaymentAccount.userId == landlord.id,
+                    PaymentAccount.isActive.is_(True),
+                )
+                .order_by(PaymentAccount.updatedAt.desc())
+            ).first()
+            if payment:
+                detail["paymentAccount"] = {
+                    "bankName": payment.bankName,
+                    "accountNumber": payment.accountNumber,
+                    "accountName": payment.accountName,
+                    "qrCodeUrl": payment.qrCodeUrl or None,
+                }
 
     elif user.role == "LANDLORD":
         houses = session.scalars(

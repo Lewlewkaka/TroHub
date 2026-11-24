@@ -15,6 +15,8 @@ export default function PaymentSection({
   bankAccount = "Đang cập nhật",
   bankOwner = "Trọ Hub",
   qrUrl,
+  onPay,
+  paying = false,
 }) {
   const isLandlord = role === "LANDLORD";
   const isPaid = status === "PAID";
@@ -128,6 +130,17 @@ export default function PaymentSection({
               cập nhật trạng thái thanh toán trong thời gian sớm nhất.
             </span>
           </div>
+
+          {onPay && (
+            <button
+              type="button"
+              onClick={onPay}
+              disabled={isPaid || paying}
+              className="w-full cursor-pointer rounded-md bg-neutral-900 px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-neutral-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            >
+              {paying ? "Đang xử lý..." : isPaid ? "Đã thanh toán" : "Thanh toán"}
+            </button>
+          )}
         </div>
       </div>
     </div>

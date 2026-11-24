@@ -57,12 +57,12 @@ export default function BookingSuccessModal({ open, onClose, roomName, priceDisp
         </h2>
 
         <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-          Yêu cầu đặt{" "}
+          Phòng{" "}
           <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-            {roomName || "phòng này"}
+            {roomName || "này"}
           </span>{" "}
-          đã được ghi nhận. TrọHub sẽ liên hệ với bạn trong thời gian sớm nhất để
-          xác nhận.
+          đã được giữ cho bạn và hợp đồng đã được tạo. Chủ trọ sẽ liên hệ để bàn
+          giao phòng.
         </p>
 
         {priceDisplay && (

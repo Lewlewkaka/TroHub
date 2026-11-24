@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import BookingFormFields from "./booking/BookingFormFields";
 import BookingSuccessState from "./booking/BookingSuccessState";
 import BookingSupportFooter from "./booking/BookingSupportFooter";
+import api from "../util/api";
 
 export default function BookingFormWidget({
+  roomId = "",
   roomName = "Phòng 203",
   supportPhone = "0355430074",
   onSubmitSuccess,
@@ -23,7 +25,7 @@ export default function BookingFormWidget({
     if (field === "phone" && phoneError) setPhoneError("");
   };
 
-  const handleBookingSubmit = (e) => {
+  const handleSubmitViewing = async (e) => {
     e.preventDefault();
     if (!formData.phone.trim()) {
       setPhoneError("Vui lòng nhập số điện thoại dùng trên Zalo.");
@@ -31,11 +33,21 @@ export default function BookingFormWidget({
       return;
     }
     setFormLoading(true);
-    setTimeout(() => {
-      setFormLoading(false);
+
+    try {
+      const data = await api.post(`/api/rooms/${roomId}/viewing-request`, {
+        fullName: formData.fullName,
+        phone: formData.phone,
+        note: formData.note,
+      });
+
       setFormSubmitted(true);
-      if (onSubmitSuccess) onSubmitSuccess(formData);
-    }, 600);
+      if (onSubmitSuccess) onSubmitSuccess(data);
+    } catch (err) {
+      alert(err.message || "Gửi yêu cầu thất bại, vui lòng thử lại!");
+    } finally {
+      setFormLoading(false);
+    }
   };
 
   const handleReset = () => {
@@ -51,9 +63,8 @@ export default function BookingFormWidget({
           Bạn muốn ghé xem {roomName}?
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-          Bạn để lại số điện thoại đang dùng trên Zalo. Sau một bước xác thực
-          ngắn, TrọHub sẽ kiểm tra lại phòng và liên hệ để cùng bạn chọn giờ xem
-          phù hợp.
+          Bạn để lại số điện thoại đang dùng trên Zalo. Chủ trọ sẽ nhận được
+          thông báo và liên hệ để cùng bạn chọn giờ xem phù hợp.
         </p>
       </div>
 
@@ -69,7 +80,7 @@ export default function BookingFormWidget({
           phoneError={phoneError}
           formLoading={formLoading}
           onChange={handleChange}
-          onSubmit={handleBookingSubmit}
+          onSubmit={handleSubmitViewing}
         />
       )}
 

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import api from "../util/api";
+import { getCurrentUser } from "../util/currentUser";
 
 import RoomDetailHeader from "../ui/RoomDetailHeader";
 import RoomImageGallery from "../ui/RoomImageGallery";
@@ -30,6 +31,7 @@ export default function Room_Info({ user }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showBookingSuccess, setShowBookingSuccess] = useState(false);
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   useEffect(() => {
     const fetchRoomDetail = async () => {
@@ -128,17 +130,39 @@ export default function Room_Info({ user }) {
     }));
   };
 
-  const currentUser = (() => {
-    if (user) return user;
-    try {
-      const saved = localStorage.getItem("trohub_user");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  })();
+  const currentUser = getCurrentUser(user);
   const canBook =
     currentUser?.role !== "LANDLORD" && currentUser?.role !== "SUPER_ADMIN";
+
+  const handleInstantBook = async () => {
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+    if (!currentUser.phone) {
+      alert("Vui lòng cập nhật số điện thoại trong hồ sơ trước khi đặt phòng.");
+      return;
+    }
+
+    setBookingLoading(true);
+    try {
+      await api.post(`/api/rooms/${room.id}/book`, {
+        fullName: currentUser.name,
+        phone: currentUser.phone,
+      });
+
+      setRoom((prev) => ({
+        ...prev,
+        status: "rented",
+        statusBadge: "ĐÃ CHO THUÊ",
+      }));
+      setShowBookingSuccess(true);
+    } catch (err) {
+      alert(err.message || "Đặt phòng thất bại, vui lòng thử lại!");
+    } finally {
+      setBookingLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -185,7 +209,10 @@ export default function Room_Info({ user }) {
           priceUnit={room.priceUnit}
           deposit={room.deposit}
           estimatedTotal={room.estimatedTotal}
-          onBook={canBook ? () => setShowBookingSuccess(true) : undefined}
+          loading={bookingLoading}
+          onBook={
+            canBook && room.status === "empty" ? handleInstantBook : undefined
+          }
         />
       </div>
 
@@ -229,12 +256,9 @@ export default function Room_Info({ user }) {
           className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24"
         >
           <BookingFormWidget
+            roomId={room.id}
             roomName={room.name}
             supportPhone={room.supportPhone}
-            onSubmitSuccess={(data) => {
-              console.log("Gửi lịch hẹn xem phòng:", data);
-              setShowBookingSuccess(true);
-            }}
           />
         </div>
       </div>

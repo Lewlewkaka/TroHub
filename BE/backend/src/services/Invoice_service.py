@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from src.schema.invoice import InvoiceCreate, InvoiceResponse
 from src.models.Invoice import Invoice
 from src.models.Invoice_detail import InvoiceDetail
+from src.models.Invoice_payment import InvoicePayment
 from src.models.Contract import Contract
 from src.models.Contract_tenant import ContractTenant
 from src.models.Meter_reading import MeterReading
@@ -528,4 +529,68 @@ def create_invoices_for_month(session: Session, landlord: User, billing_month: s
         "skippedCount": skipped,
         "notifiedCount": notified,
         "failed": failed,
+    }
+
+
+def pay_current_invoice(session: Session, tenant_id: UUID) -> dict:
+    row = session.execute(
+        select(Contract, Room, House)
+        .select_from(Contract)
+        .join(ContractTenant, ContractTenant.contractId == Contract.id)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .order_by(Contract.createdAt.desc())
+    ).first()
+    if row is None:
+        raise ValueError("Bạn chưa có hợp đồng thuê phòng")
+
+    contract, room, house = row
+    billing_month = datetime.now().strftime("%Y-%m")
+
+    invoice = session.scalar(
+        select(Invoice).where(
+            Invoice.contractId == contract.id,
+            Invoice.billingMonth == billing_month,
+        )
+    )
+    if invoice is None:
+        create_invoice_for_contract(
+            session, house.landlord_id, contract.id, billing_month
+        )
+        invoice = session.scalar(
+            select(Invoice).where(
+                Invoice.contractId == contract.id,
+                Invoice.billingMonth == billing_month,
+            )
+        )
+
+    if invoice is None:
+        raise ValueError("Không tạo được hoá đơn tháng này")
+    if invoice.status == InvoiceStatus.PAID:
+        raise ValueError("Hoá đơn tháng này đã được thanh toán")
+    if Decimal(invoice.totalAmount) <= 0:
+        raise ValueError("Hoá đơn không có số tiền cần thanh toán")
+
+    invoice.amountPaid = invoice.totalAmount
+    invoice.status = InvoiceStatus.PAID
+    session.add(
+        InvoicePayment(
+            invoiceId=invoice.id,
+            amount=invoice.totalAmount,
+            paymentMethod="Chuyển khoản QR",
+            status="COMPLETED",
+            note=f"Khách thuê thanh toán hoá đơn tháng {billing_month}",
+            createdBy=tenant_id,
+        )
+    )
+    session.commit()
+
+    return {
+        "message": "Thanh toán thành công",
+        "invoiceId": str(invoice.id),
+        "billingMonth": invoice.billingMonth,
+        "roomName": room.name,
+        "amount": float(invoice.totalAmount),
+        "status": "PAID",
     }

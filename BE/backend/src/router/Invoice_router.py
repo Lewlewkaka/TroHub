@@ -14,6 +14,17 @@ from src.services import Invoice_service
 router = APIRouter(prefix="/invoice", tags=["Invoice"])
 
 
+@router.post("/me/pay")
+def pay_my_invoice(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("TENANT")),
+):
+    try:
+        return Invoice_service.pay_current_invoice(session, current_user.id)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
 @router.get("/all")
 def list_invoices(
     billing_month: Optional[str] = Query(None),
