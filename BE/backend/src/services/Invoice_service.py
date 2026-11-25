@@ -584,6 +584,24 @@ def pay_current_invoice(session: Session, tenant_id: UUID) -> dict:
             createdBy=tenant_id,
         )
     )
+
+    # Thông báo cho chủ trọ
+    tenant_user = session.get(User, tenant_id)
+    if tenant_user:
+        session.add(
+            Notification(
+                title="Khách thuê đã thanh toán hoá đơn",
+                content=(
+                    f"{tenant_user.name} đã thanh toán hoá đơn tháng {billing_month} "
+                    f"phòng {room.name} ({house.name}): "
+                    f"{invoice.totalAmount:,.0f} đ"
+                ),
+                type="BILLING",
+                senderId=tenant_id,
+                receiverId=house.landlord_id,
+            )
+        )
+
     session.commit()
 
     return {

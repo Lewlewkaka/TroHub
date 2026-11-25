@@ -126,42 +126,34 @@ không còn bảng rác `v_landlord_id`).
 
 ---
 
-### [ ] 4. Thanh toán — ~1 buổi
+### [x] 4. Thanh toán — ~1 buổi (đã làm theo spec đơn giản)
 
-Chọn cách **xác nhận thủ công** (không làm webhook ngân hàng).
+Luồng thực hiện: **Tenant quét QR → bấm "Thanh toán" → ghi DB + notify landlord → xong**
+(Không up ảnh bill, không landlord confirm thủ công — như yêu cầu.)
 
-Luồng:
+BE:
+- `POST /invoice/me/pay` (TENANT) — tìm hợp đồng active của tenant, tự tạo hóa đơn
+  tháng hiện tại nếu chưa có, set `Invoice.amountPaid = totalAmount`, `status = PAID`,
+  ghi `InvoicePayment(status='COMPLETED', method='Chuyển khoản QR')`, rồi gửi
+  `Notification(type='BILLING)` cho landlord kèm số tiền + phòng.
 
-```text
-Tenant mở hoá đơn -> bấm "Thanh toán" -> hiện QR
-  -> chuyển khoản xong, bấm "Tôi đã chuyển khoản" + up ảnh bill
-  -> DB: InvoicePayment(status='PENDING', proofUrl=...)
-  -> Landlord thấy badge "Chờ xác nhận", xem ảnh bill
-  -> Landlord bấm "Đã nhận tiền"
-  -> DB: InvoicePayment.status='COMPLETED'
-        Invoice.amountPaid += số tiền
-        Invoice.status = PAID (hoặc PARTIAL nếu trả thiếu)
-        gửi Notification cho tenant
+FE:
+- `PaymentSection.jsx` đã hiển thị QR (tự sinh VietQR nếu landlord chưa upload `qrCodeUrl`)
+  và nút "Thanh toán" gọi `POST /invoice/me/pay`, hiển thị "Đang xử lý..." / "Đã thanh toán".
+- `UserProfile.jsx` có `handlePayInvoice` + toast thành công, reload profile sau khi trả.
+
+Test thật (tenant Thầy Thức, P.101):
+```
+pay: 200 {'message': 'Thanh toán thành công', 'status': 'PAID', 'amount': 1900000.0}
+invoice: PAID | amountPaid: 1.900.000
+payment: 1.900.000 | COMPLETED | Chuyển khoản QR
+notify: "Khách thuê đã thanh toán hoá đơn | Thầy Thức đã thanh toán hoá đơn tháng 2026-11 phòng P.101 ... 1,900,000 đ | type: BILLING"
 ```
 
-3 mảnh cần làm:
+Luồng phức tạp hơn trong TODO cũ (up ảnh bill → PENDING → landlord xác nhận) đã bỏ qua
+theo yêu cầu đơn giản hóa.
 
-1. **BE** 3 endpoint:
-   - `POST /invoice/{id}/payments` (TENANT) — báo đã chuyển khoản, body
-     `{ amount, proofUrl, note }` -> tạo `InvoicePayment` status PENDING.
-   - `PATCH /invoice/{id}/payments/{paymentId}/confirm` (LANDLORD) — set
-     COMPLETED, cộng `amountPaid`, tính lại `status`, notify tenant.
-   - `GET /invoice/my` (TENANT) — hoá đơn của tenant đang đăng nhập.
-2. **FE tenant**: trang `/report/invoices` — danh sách hoá đơn, chi tiết,
-   nút QR (dùng lại `InvoiceQrModal.jsx`), nút "Tôi đã chuyển khoản".
-3. **FE landlord**: nút "Xác nhận đã thu tiền" trong
-   `InvoiceDetailModal.jsx` đang chỉ `setState` -> gọi API thật.
-
-Logic tính status: `amountPaid == 0` -> UNPAID, `< totalAmount` -> PARTIAL,
-`>= totalAmount` -> PAID.
-
-`Dashboard_service` đọc `Invoice.amountPaid` / `Invoice.status` nên dashboard
-tự cập nhật, **không cần sửa dashboard**.
+---
 
 ---
 
@@ -238,3 +230,55 @@ endpoint upload.
 - Lệch nhỏ model vs DB (không ảnh hưởng chạy): `Image.userId`,
   `PaymentAccount.userId`, `RoomImage.isMain` — model khai NOT NULL nhưng DB
   cho phép NULL; model dùng `String` còn DB là `text`.
+
+---
+
+## 🐞 Lỗi đã phát hiện trong luồng "Đặt phòng tức thì" + "Thanh toán"
+
+### 1. Import lỗi BE — `booking_service` không tìm thấy (P0, đã sửa)
+**Lỗi:** `Room_router.py` import `src.services.booking_service` (viết thường) nhưng file thực tế là `Booking_service.py` (viết hoa). FastAPI CLI báo `ModuleNotFoundError: No module named 'src.services.booking_service'` khi chạy `fastapi dev`.
+**Xử lý:** Đổi import thành `from src.services.Booking_service import instant_book_room`. Đã test `import main` OK.
+
+### 2. Form đặt phòng ban đầu chỉ là "đăng ký xem phòng" (P0, đã sửa)
+**Lỗi:** Form cuối trang `Booking.jsx` trước đây chỉ gọi `setTimeout` giả lập rồi hiện modal "Gửi yêu cầu thành công", không gọi API thật, không tạo hợp đồng, không đổi trạng thái phòng.
+**Xử lý:** Tách thành 2 luồng riêng:
+- **Nút "Đặt phòng" (thẻ giá vàng):** `POST /api/rooms/{room_id}/book` (TENANT only) — tạo `Contract` (6 tháng, cọc = giá phòng), `ContractTenant(isMainTenant=True)`, đổi `Room.status = RENTED`, tạo `Notification` (ANNOUNCEMENT) cho landlord kèm SĐT Zalo + ghi chú. Tất cả trong 1 transaction, rollback nếu lỗi. Thành công → modal "Đặt phòng thành công!" + reload trang sau 2s.
+- **Form cuối trang:** `POST /api/rooms/{room_id}/viewing-request` (public) — chỉ tạo `Notification` "Khách đăng ký xem phòng" cho landlord, không tạo hợp đồng, không đổi trạng thái phòng.
+
+### 3. Tenant có thể đặt nhiều phòng cùng lúc (P1, chưa sửa)
+**Lỗi:** Sau khi đặt phòng A (phòng A thành RENTED), tenant vào phòng B còn EMPTY vẫn bấm "Đặt phòng" được. Không kiểm tra tenant đã có hợp đồng active chưa.
+**Cách xử lý:** Cần thêm kiểm tra trong `instant_book_room`: nếu `tenant_id` đã có `Contract` active (`ContractTenant` + `isActive=true`) → trả 409 "Bạn đã có hợp đồng thuê phòng".
+
+### 4. Tenant không có trang "Phòng của tôi" (P1, chưa sửa)
+**Lỗi:** Tenant không thấy danh sách phòng mình đang thuê/đã đặt. Chỉ xem được chi tiết từng phòng hoặc Profile → Phòng & Hợp đồng.
+**Cách xử lý:** Thêm trang/section danh sách phòng của tenant (filter `ContractTenant.tenantId` + `Contract.isActive=true`).
+
+### 5. Landlord không có trang quản lý đặt phòng (P1, chưa sửa)
+**Lỗi:** Landlord chỉ nhận notification "Có khách đặt phòng tức thì", không có danh sách booking để duyệt/nhận/từ chối. Không có endpoint liệt kê booking theo landlord.
+**Cách xử lý:** Thêm `GET /api/rooms/bookings` (LANDLORD) liệt kê các phòng vừa được tenant đặt tức thì (status RENTED, có Contract mới tạo), kèm thông tin tenant + SĐT.
+
+### 6. Hợp đồng đặt tức thì không tự tạo hóa đơn đầu tháng (P1, đã xử lý phần nào)
+**Lỗi:** Hợp đồng được tạo ngay khi đặt nhưng không sinh hóa đơn ngay. Nếu tenant bấm Thanh toán, hệ thống tự tạo hóa đơn tháng hiện tại (đã làm qua endpoint `POST /invoice/me/pay`).
+**Xử lý:** Đã thêm `POST /invoice/me/pay` — tự tạo hóa đơn nếu chưa có, set PAID + ghi `InvoicePayment`. Có thể xem là đủ cho demo, nhưng logic "tenant tự tạo hóa đơn" có thể gây nhầm.
+
+### 7. `/invoices` còn `MOCK_INVOICES` fallback (P1, chưa sửa)
+**Lỗi:** Trang `/invoices` của landlord/tenant vẫn dùng dữ liệu giả.
+**Cách xử lý:** Cần thay bằng API thật `GET /invoice/all` (landlord) và `GET /invoice/my` (tenant).
+
+### 8. Admin "Xem tất cả" trỏ `/admin/landlords` không tồn tại (P2, chưa sửa)
+**Lỗi:** Nút này trong admin dashboard dẫn tới route không có.
+**Cách xử lý:** Thêm route `/admin/landlords` hoặc đổi link trỏ đúng trang có sẵn.
+
+### 9. Admin "Đăng tin" trỏ `/admin/listings` nhưng render trang thông báo (P2, chưa sửa)
+**Lỗi:** Route `/admin/listings` hiện render component thông báo thay vì trang đăng tin phòng.
+**Cách xử lý:** Kiểm tra lại mapping route → component.
+
+### 10. Admin settings danh sách tài khoản hardcoded (P2, chưa sửa)
+**Lỗi:** Danh sách tài khoản trong trang settings admin là dữ liệu cứng trong state, không load từ API.
+**Cách xử lý:** Kết nối `GET /api/user/tenant-accounts` (đã có BE).
+
+### 11. Có 2 trang thông báo trùng lắp (P2, chưa sửa)
+**Lỗi:** `Notify_page.jsx` và `Notify_page_landlord.jsx` trùng chức năng.
+**Cách xử lý:** Gộp thành 1 trang, xóa file thừa.
+
+---
