@@ -25,6 +25,14 @@ def pay_my_invoice(
         raise HTTPException(status_code=409, detail=str(error))
 
 
+@router.get("/my")
+def get_my_invoices(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("TENANT")),
+):
+    return Invoice_service.get_tenant_invoices(session, current_user.id)
+
+
 @router.get("/all")
 def list_invoices(
     billing_month: Optional[str] = Query(None),

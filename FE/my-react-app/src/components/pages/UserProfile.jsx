@@ -313,7 +313,13 @@ export default function UserProfile() {
           )}
 
           {activeTab === "invoices" && (
-            <ProfileInvoicesTab invoices={invoices} />
+            <ProfileInvoicesTab
+              invoices={invoices}
+              onPay={() => {
+                setActiveTab("payment");
+                handlePayInvoice();
+              }}
+            />
           )}
 
           {activeTab === "payment" && !isSuperAdmin && (

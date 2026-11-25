@@ -53,10 +53,13 @@ export default function Room_Info({ user }) {
           priceDisplay: formatPrice(data.price),
           priceUnit: "tháng",
           deposit: formatPrice(data.deposit),
+          depositValue: data.deposit,
           estimatedTotal: formatPrice(data.price + data.deposit),
           moveInCostValue: data.price + data.deposit,
           area: data.area ? `${data.area} m²` : "Chưa rõ",
+          areaValue: data.area ?? "",
           capacity: data.capacity ? `Tối đa ${data.capacity} người` : "Chưa rõ",
+          capacityValue: data.capacity ?? "",
           roomType: data.categoryName || "Chưa phân loại",
           supportPhone: data.landlord.phone,
 
@@ -82,7 +85,7 @@ export default function Room_Info({ user }) {
           reviews: data.reviews || [],
         };
 
-        setRoom(mappedRoom);
+        setRoom({ ...mappedRoom, isListing: data.isListing ?? true });
       } catch (err) {
         setError(err.message);
       } finally {
@@ -124,9 +127,13 @@ export default function Room_Info({ user }) {
         ? formatPrice(Number(updatedData.deposit))
         : prev.deposit,
       area: updatedData.area ? `${updatedData.area} m²` : prev.area,
+      areaValue: updatedData.area ?? prev.areaValue,
       capacity: updatedData.capacity
         ? `Tối đa ${updatedData.capacity} người`
         : prev.capacity,
+      capacityValue: updatedData.capacity ?? prev.capacityValue,
+      depositValue: updatedData.deposit ?? prev.depositValue,
+      isListing: updatedData.isListing ?? prev.isListing,
     }));
   };
 

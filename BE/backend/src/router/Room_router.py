@@ -124,6 +124,31 @@ def update_room(
     return updated
 
 
+@router.delete("/{id}")
+def delete_room(
+    id: str,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    from uuid import UUID as _UUID
+    try:
+        room_uuid = _UUID(id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    room = session.get(Room, room_uuid)
+    if not room:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+    if room.landlordId != current_user.id:
+        raise HTTPException(status_code=403, detail="Bạn không có quyền xoá phòng này")
+    if room.status != RoomStatus.EMPTY:
+        raise HTTPException(status_code=400, detail="Chỉ được xoá phòng đang trống")
+
+    session.delete(room)
+    session.commit()
+    return {"message": "Đã xoá phòng"}
+
+
 @router.patch("/{id}/status", response_model=RoomResponse)
 def update_room_status(
     id: str,
@@ -144,6 +169,37 @@ def update_room_status(
         raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
 
     room.status = payload.status
+    session.commit()
+    session.refresh(room)
+    return RoomResponse.model_validate(room)
+
+
+class RoomListingUpdate(BaseModel):
+    isListing: bool
+
+
+@router.patch("/{id}/listing", response_model=RoomResponse)
+def update_room_listing(
+    id: str,
+    payload: RoomListingUpdate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    from uuid import UUID as _UUID
+    try:
+        room_uuid = _UUID(id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    room = session.get(Room, room_uuid)
+    if not room:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+    if room.landlordId != current_user.id:
+        raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
+    if room.status != RoomStatus.EMPTY:
+        raise HTTPException(status_code=400, detail="Chỉ được đăng tin khi phòng đang trống")
+
+    room.isListing = payload.isListing
     session.commit()
     session.refresh(room)
     return RoomResponse.model_validate(room)

@@ -612,3 +612,59 @@ def pay_current_invoice(session: Session, tenant_id: UUID) -> dict:
         "amount": float(invoice.totalAmount),
         "status": "PAID",
     }
+
+
+def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
+    rows = session.execute(
+        select(Invoice, Room, House, InvoicePayment)
+        .select_from(Invoice)
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(ContractTenant, ContractTenant.contractId == Contract.id)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .outerjoin(
+            InvoicePayment,
+            InvoicePayment.invoiceId == Invoice.id,
+        )
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            Contract.isActive.is_(True),
+        )
+        .order_by(Invoice.createdAt.desc())
+    ).all()
+
+    result = []
+    for invoice, room, house, payment in rows:
+        result.append(
+            {
+                "id": str(invoice.id),
+                "billingMonth": invoice.billingMonth,
+                "totalAmount": float(invoice.totalAmount),
+                "amountPaid": float(invoice.amountPaid),
+                "status": invoice.status,
+                "paymentProof": invoice.paymentProof,
+                "createdAt": invoice.createdAt.isoformat()
+                if invoice.createdAt
+                else None,
+                "contractId": str(invoice.contractId),
+                "room": {
+                    "id": str(room.id),
+                    "name": room.name,
+                },
+                "house": {
+                    "id": str(house.id),
+                    "name": house.name,
+                    "address": house.address,
+                },
+                "payment": {
+                    "id": str(payment.id) if payment else None,
+                    "amount": float(payment.amount) if payment else None,
+                    "method": payment.method if payment else None,
+                    "status": payment.status if payment else None,
+                    "paymentDate": payment.paymentDate.isoformat()
+                    if payment and payment.paymentDate
+                    else None,
+                },
+            }
+        )
+    return result

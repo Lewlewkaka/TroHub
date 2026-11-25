@@ -153,7 +153,7 @@ def get_room_listings(session: Session):
         .join(House, House.id == Room.houseId)
         .join(User, User.id == House.landlord_id)
         .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
-        .where(Room.status == "EMPTY")
+        .where(Room.status == "EMPTY", Room.isListing.is_(True))
         .order_by(Room.createdAt.desc())
     ).all()
 
@@ -260,7 +260,8 @@ def get_room_detail(session: Session, room_id: str):
             "name": landlord.name,
             "phone": landlord.phone or "Chưa có",
             "avatar": avatar
-        }
+        },
+        "isListing": room.isListing,
     }
 
 def get_room_for_landlord(session: Session, landlord_id: UUID):

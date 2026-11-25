@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Edit3,
+  Eye,
+  EyeOff,
   FileText,
   RotateCcw,
   Share2,
@@ -42,13 +44,16 @@ export default function LandlordRoomActions({
   // ── Status update state ───────────────────────────────────
   const [statusUpdating, setStatusUpdating] = useState(false);
 
+  // ── Listing update state ──────────────────────────────────
+  const [listingUpdating, setListingUpdating] = useState(false);
+
   const openEditModal = () => {
     setFormData({
       name: room?.subtitle || "",
       price: room?.basePrice || "",
-      deposit: "",
-      area: parseFloat(room?.area) || "",
-      capacity: parseInt(room?.capacity) || "",
+      deposit: room?.depositValue ?? "",
+      area: room?.areaValue ?? "",
+      capacity: room?.capacityValue ?? "",
       houseId: room?.houseId || "",
     });
     setFormError(null);
@@ -100,6 +105,22 @@ export default function LandlordRoomActions({
     }
   };
 
+  const handleToggleListing = async () => {
+    if (room?.status !== "empty" || listingUpdating) return;
+    setListingUpdating(true);
+    try {
+      const next = !(room?.isListing ?? true);
+      await api.patch(`/api/rooms/${room?.id}/listing`, {
+        isListing: next,
+      });
+      if (onRoomUpdated) onRoomUpdated({ isListing: next });
+    } catch (err) {
+      alert(err?.message || "Không đổi được trạng thái đăng tin");
+    } finally {
+      setListingUpdating(false);
+    }
+  };
+
   return (
     <>
       {/* ── Nút Sửa phòng ── */}
@@ -110,6 +131,33 @@ export default function LandlordRoomActions({
       >
         <Edit3 className="w-4 h-4" />
         <span>Sửa phòng</span>
+      </button>
+
+      {/* ── Nút Đăng tin / Bỏ đăng tin ── */}
+      <button
+        type="button"
+        onClick={handleToggleListing}
+        disabled={listingUpdating || room?.status !== "empty"}
+        title={
+          room?.status !== "empty"
+            ? "Chỉ đăng tin khi phòng đang trống"
+            : "Bật/tắt đăng tin phòng"
+        }
+        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+      >
+        {listingUpdating ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : room?.isListing === false ? (
+          <>
+            <Eye className="w-4 h-4 text-[#61afef]" />
+            <span>Đăng tin</span>
+          </>
+        ) : (
+          <>
+            <EyeOff className="w-4 h-4 text-[#e06c75]" />
+            <span>Bỏ đăng tin</span>
+          </>
+        )}
       </button>
 
       {/* ── Nút Trạng thái ── */}

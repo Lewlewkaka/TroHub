@@ -1,7 +1,7 @@
 import React from "react";
 import { fmtMoney } from "./profileFormat";
 
-export default function ProfileInvoicesTab({ invoices }) {
+export default function ProfileInvoicesTab({ invoices, onPay }) {
   return (
     <div className="w-full space-y-4 rounded-md border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="border-b border-neutral-100 pb-4 dark:border-neutral-800">
@@ -24,9 +24,11 @@ export default function ProfileInvoicesTab({ invoices }) {
               <tr className="border-b border-neutral-200 text-[11px] uppercase tracking-wider text-neutral-600 dark:text-neutral-500 dark:border-neutral-700">
                 <th className="px-4 py-3">Mã hóa đơn</th>
                 <th className="px-4 py-3">Kỳ hóa đơn</th>
+                <th className="px-4 py-3">Phòng</th>
                 <th className="px-4 py-3">Tổng tiền</th>
                 <th className="px-4 py-3">Đã thanh toán</th>
                 <th className="px-4 py-3">Trạng thái</th>
+                <th className="px-4 py-3">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 font-medium dark:divide-neutral-800">
@@ -42,6 +44,9 @@ export default function ProfileInvoicesTab({ invoices }) {
                     </td>
                     <td className="px-4 py-3 font-semibold text-neutral-900 dark:text-white">
                       Tháng {inv.billingMonth}
+                    </td>
+                    <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
+                      {inv.room?.name || "—"}
                     </td>
                     <td className="px-4 py-3 font-bold text-neutral-900 dark:text-white">
                       {fmtMoney(inv.totalAmount)}
@@ -59,6 +64,24 @@ export default function ProfileInvoicesTab({ invoices }) {
                       >
                         {isInvPaid ? "Đã thanh toán" : "Chưa thanh toán"}
                       </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {isInvPaid ? (
+                        <span className="text-[10px] text-[#98c379] font-medium">
+                          Đã xong
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onPay?.();
+                          }}
+                          className="rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-neutral-800 active:scale-[0.98] dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+                        >
+                          Thanh toán
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );

@@ -43,6 +43,7 @@ class RoomResponse(RoomCreate):
     createdAt: datetime
     updatedAt: datetime
     images: List[str] = []
+    isListing: bool = True
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -74,5 +75,6 @@ class RoomDetailResponse(BaseModel):
     amenities: List[AmenityResponse] = []
     images: List[RoomImageSchema] = []
     landlord: RoomLandlordInfo
+    isListing: bool = True
 
     model_config = ConfigDict(from_attributes=True)

@@ -159,28 +159,43 @@ theo yêu cầu đơn giản hóa.
 
 ## P1 — Làm nếu còn thời gian
 
-### [ ] 5. Trang hoá đơn cho tenant — ~2-3 giờ
+### [x] 5. Trang hoá đơn cho tenant — ~2-3 giờ (đã làm)
 
-Hiện tenant không có trang/route nào xem hoá đơn.
+BE:
+- Thêm `GET /invoice/my` (TENANT only) — trả danh sách hóa đơn của tenant qua
+  `ContractTenant.tenantId`, kèm `roomName`, `house`, `payment` info.
+- `User_manage_service.get_user_detail` đã thêm `roomName` vào mỗi invoice trong
+  response `GET /api/user/me`.
 
-- BE: `GET /invoice/my` (theo `ContractTenant.tenantId`), hoặc thêm nhánh
-  role TENANT vào `get_invoice_list`.
-- FE: trang `/report/invoices`, dùng lại `InvoiceQrModal` có sẵn.
+FE:
+- `ProfileInvoicesTab.jsx` — thêm cột "Phòng", cột "Thao tác" với nút "Thanh toán"
+  cho mỗi hóa đơn chưa thanh toán. Nút gọi `onPay()` → `POST /invoice/me/pay`.
+- `UserProfile.jsx` — truyền `handlePayInvoice` vào `ProfileInvoicesTab`.
 
-### [ ] 6. Sửa / xoá phòng — ~1 giờ
+Luồng: Tenant vào tab "Lịch sử hóa đơn" → xem hóa đơn chưa thanh toán → bấm
+"Thanh toán" → tự tạo hóa đơn nếu chưa có → set PAID + ghi InvoicePayment +
+notify landlord.
 
-- BE `BE/backend/src/router/Room_router.py`: thêm `PUT /api/rooms/{id}`,
-  `DELETE /api/rooms/{id}` (kiểm tra phòng thuộc landlord đang đăng nhập).
-- FE `Room-manage.jsx`: hiện chỉ có tạo, thêm nút sửa/xoá.
+### [x] 6. Sửa / xoá phòng — ~1 giờ (đã làm)
 
-### [ ] 7. Upload ảnh bill / file hợp đồng — ~1-2 giờ
+BE:
+- `Room_router.py` đã có `PUT /api/rooms/{id}` (sửa phòng, kiểm tra landlordId).
+- Thêm `DELETE /api/rooms/{id}`: chỉ cho xoá khi phòng `EMPTY`, kiểm tra landlordId (403 nếu không phải chủ sở hữu, 400 nếu không phải EMPTY).
 
-Cột đã có (`Invoice.paymentProof`, `InvoicePayment.proofUrl`) nhưng chưa có
-endpoint upload.
+FE `Room-manage.jsx`:
+- Thêm nút **Sửa** (biểu tượng Edit) và **Xoá** (biểu tượng Trash2) trên mỗi phòng.
+- Nút Sửa/Xoá bị disable nếu phòng không phải `EMPTY` (chỉ sửa/xoá được phòng trống).
+- Mở modal cùng form để cập nhật phòng (nhận `editId`, gọi `PUT /api/rooms/{id}`).
+- Nút Xoá gọi `DELETE /api/rooms/{id}`, xóa khỏi danh sách sau khi thành công.
+- Nút Chi tiết vẫn giữ nguyên.
 
-- `POST /upload` -> lưu vào `BE/backend/static/`, trả URL.
-- `app.mount("/static", StaticFiles(directory="static"), name="static")`.
-- Làm cùng #4 thì tiện.
+Test: `npm run build` pass, `oxlint` sạch, `import main` OK.
+
+### [x] 7. Upload ảnh bill / file hợp đồng — BỎ QUA (không làm)
+
+Cột `Invoice.paymentProof`, `InvoicePayment.proofUrl` đã có sẵn trong DB nhưng
+không cần endpoint upload cho buổi demo. Thanh toán đơn giản: quét QR → bấm
+"Thanh toán" → ghi DB + notify landlord.
 
 ---
 
@@ -245,9 +260,15 @@ endpoint upload.
 - **Nút "Đặt phòng" (thẻ giá vàng):** `POST /api/rooms/{room_id}/book` (TENANT only) — tạo `Contract` (6 tháng, cọc = giá phòng), `ContractTenant(isMainTenant=True)`, đổi `Room.status = RENTED`, tạo `Notification` (ANNOUNCEMENT) cho landlord kèm SĐT Zalo + ghi chú. Tất cả trong 1 transaction, rollback nếu lỗi. Thành công → modal "Đặt phòng thành công!" + reload trang sau 2s.
 - **Form cuối trang:** `POST /api/rooms/{room_id}/viewing-request` (public) — chỉ tạo `Notification` "Khách đăng ký xem phòng" cho landlord, không tạo hợp đồng, không đổi trạng thái phòng.
 
-### 3. Tenant có thể đặt nhiều phòng cùng lúc (P1, chưa sửa)
-**Lỗi:** Sau khi đặt phòng A (phòng A thành RENTED), tenant vào phòng B còn EMPTY vẫn bấm "Đặt phòng" được. Không kiểm tra tenant đã có hợp đồng active chưa.
-**Cách xử lý:** Cần thêm kiểm tra trong `instant_book_room`: nếu `tenant_id` đã có `Contract` active (`ContractTenant` + `isActive=true`) → trả 409 "Bạn đã có hợp đồng thuê phòng".
+### [x] 3. Tenant đặt nhiều phòng cùng lúc (P1, đã sửa)
+**Lỗi:** Sau khi đặt phòng A (phòng A thành RENTED), tenant vào phòng B còn EMPTY vẫn bấm "Đặt phòng" được.
+**Sửa:** Trong `instant_book_room`, trước khi tạo hợp đồng, kiểm tra `ContractTenant` + `Contract.isActive = true` của `tenant_id`. Nếu đã có → trả 409 "Bạn đã có hợp đồng thuê phòng".
+**Test:** tenant đã có HĐ active đặt lại → 409, không tạo HĐ mới.
+
+### [x] 3c. isListing toggle — đăng tin/bỏ đăng tin phòng (đã làm)
+**BE:** `PATCH /api/rooms/{id}/listing` — chỉ cho đổi khi phòng `EMPTY`, kiểm tra `landlordId` (403 nếu không phải chủ sở hữu, 400 nếu không phải `EMPTY`). `RoomResponse` + `RoomDetailResponse` trả thêm `isListing`. `GET /api/rooms/listings` chỉ trả phòng có `isListing = true`.
+**FE:** `LandlordRoomActions.jsx` — thêm nút **Đăng tin** / **Bỏ đăng tin** cạnh nút Sửa phòng (chỉ landlord mới thấy, chỉ bật được khi phòng `EMPTY`). Gọi `PATCH /api/rooms/{id}/listing` với `{ isListing: boolean }`. `Room_info.jsx` map `isListing`, `capacityValue`, `depositValue`, `areaValue` từ API.
+**Sửa thêm:** form Sửa phòng bị trống Sức chứa / Tiền cọc / Diện tích do parse chuỗi hiển thị (`"Tối đa 2 người"`); giờ dùng giá trị số gốc từ API.
 
 ### 4. Tenant không có trang "Phòng của tôi" (P1, chưa sửa)
 **Lỗi:** Tenant không thấy danh sách phòng mình đang thuê/đã đặt. Chỉ xem được chi tiết từng phòng hoặc Profile → Phòng & Hợp đồng.
@@ -261,9 +282,9 @@ endpoint upload.
 **Lỗi:** Hợp đồng được tạo ngay khi đặt nhưng không sinh hóa đơn ngay. Nếu tenant bấm Thanh toán, hệ thống tự tạo hóa đơn tháng hiện tại (đã làm qua endpoint `POST /invoice/me/pay`).
 **Xử lý:** Đã thêm `POST /invoice/me/pay` — tự tạo hóa đơn nếu chưa có, set PAID + ghi `InvoicePayment`. Có thể xem là đủ cho demo, nhưng logic "tenant tự tạo hóa đơn" có thể gây nhầm.
 
-### 7. `/invoices` còn `MOCK_INVOICES` fallback (P1, chưa sửa)
-**Lỗi:** Trang `/invoices` của landlord/tenant vẫn dùng dữ liệu giả.
-**Cách xử lý:** Cần thay bằng API thật `GET /invoice/all` (landlord) và `GET /invoice/my` (tenant).
+### 7. `/invoices` còn `MOCK_INVOICES` fallback (P1, đã sửa)
+**Lỗi:** Trang `/invoices` của landlord dùng dữ liệu giả.
+**Xử lý:** Xóa `MOCK_INVOICES`, gọi `GET /invoice/all` thật, thêm loading/error/empty states. `npm run build` pass, `oxlint` sạch.
 
 ### 8. Admin "Xem tất cả" trỏ `/admin/landlords` không tồn tại (P2, chưa sửa)
 **Lỗi:** Nút này trong admin dashboard dẫn tới route không có.

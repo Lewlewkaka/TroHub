@@ -5,8 +5,10 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
   const getStatusText = () => {
     switch (status) {
       case "available":
+      case "empty":
         return "Còn trống";
       case "occupied":
+      case "rented":
         return "Đã cho thuê";
       case "maintenance":
         return "Đang bảo trì";
@@ -18,8 +20,10 @@ export default function RoomQuickSpecs({ area = "25 m²", capacity = "2 người
   const getStatusColor = () => {
     switch (status) {
       case "available":
+      case "empty":
         return "text-[#2f7d32] dark:text-[#98c379]";
       case "occupied":
+      case "rented":
         return "text-[#c0392b] dark:text-[#e06c75]";
       case "maintenance":
         return "text-[#9a6700] dark:text-[#e5c07b]";

@@ -30,6 +30,20 @@ def instant_book_room(
         if room.status != RoomStatus.EMPTY:
             raise HTTPException(status_code=400, detail="Phòng đã có người thuê")
 
+        # Kiểm tra khách thuê đã có hợp đồng active chưa
+        existing = session.scalar(
+            select(Contract)
+            .join(ContractTenant, ContractTenant.contractId == Contract.id)
+            .where(
+                ContractTenant.tenantId == tenant_id,
+                Contract.isActive.is_(True),
+            )
+        )
+        if existing:
+            raise HTTPException(
+                status_code=409, detail="Bạn đã có hợp đồng thuê phòng"
+            )
+
         house = session.get(House, room.houseId)
         if house is None:
             raise HTTPException(status_code=404, detail="Không tìm thấy nhà trọ")
