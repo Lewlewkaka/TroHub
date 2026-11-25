@@ -4,6 +4,7 @@ class RoomStatus(str, enum.Enum):
     EMPTY = "EMPTY"
     RENTED = "RENTED"
     MAINTENANCE = "MAINTENANCE"
+    FROZEN = "FROZEN"
 
 class InvoiceStatus(str, enum.Enum):
     UNPAID = "UNPAID"

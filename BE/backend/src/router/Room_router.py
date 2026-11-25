@@ -144,9 +144,10 @@ def delete_room(
     if room.status != RoomStatus.EMPTY:
         raise HTTPException(status_code=400, detail="Chỉ được xoá phòng đang trống")
 
-    session.delete(room)
+    room.status = RoomStatus.FROZEN
     session.commit()
-    return {"message": "Đã xoá phòng"}
+    session.refresh(room)
+    return {"message": "Đã đóng phòng (Frozen)", "room": RoomResponse.model_validate(room)}
 
 
 @router.patch("/{id}/status", response_model=RoomResponse)

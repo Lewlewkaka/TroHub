@@ -7,6 +7,7 @@ import AddButton from "../ui/Add_button";
 import Badge from "../ui/Badge";
 import Modal from "../ui/Modal";
 import api from "../util/api";
+import { Trash2 } from "lucide-react";
 
 const EMPTY_ROOM = {
   name: "",
@@ -31,6 +32,7 @@ export default function RoomsPage() {
   const [formData, setFormData] = useState(EMPTY_ROOM);
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -122,6 +124,22 @@ export default function RoomsPage() {
       setFormError(err?.message || "Không thêm được phòng");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeleteRoom = async (roomId) => {
+    if (!window.confirm("Bạn có chắc muốn xóa phòng này? Phòng sẽ bị đóng và không còn hiển thị cho khách thuê.")) {
+      return;
+    }
+    setDeletingId(roomId);
+    try {
+      await api.delete(`/api/rooms/${roomId}`);
+      setRooms((prev) => prev.map((r) => (r.id === roomId ? { ...r, status: "FROZEN" } : r)));
+      setError(null);
+    } catch (err) {
+      setError(err?.message || "Không xóa được phòng");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -218,13 +236,30 @@ export default function RoomsPage() {
                 house_name: room.houseName ?? room.house_name,
               }}
               actionButton={
-                <button
-                  type="button"
-                  onClick={() => navigate(`/rooms-info/${room.id}`)}
-                  className="inline-block text-xs font-semibold text-[#61afef] transition hover:scale-105 cursor-pointer"
-                >
-                  Chi tiết ➔
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/rooms-info/${room.id}`)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#61afef] transition hover:scale-105 cursor-pointer"
+                  >
+                    Chi tiết ➔
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteRoom(room.id)}
+                    disabled={deletingId === room.id}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#e06c75] transition hover:text-[#c0392b] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {deletingId === room.id ? (
+                      <span className="animate-pulse">Đang xóa...</span>
+                    ) : (
+                      <>
+                        <Trash2 className="w-3 h-3" />
+                        <span>Xóa</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               }
             />
           ))}

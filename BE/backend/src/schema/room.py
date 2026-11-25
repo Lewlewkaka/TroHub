@@ -76,5 +76,6 @@ class RoomDetailResponse(BaseModel):
     images: List[RoomImageSchema] = []
     landlord: RoomLandlordInfo
     isListing: bool = True
+    reviews: List[Any] = []
 
     model_config = ConfigDict(from_attributes=True)

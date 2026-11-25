@@ -13,6 +13,7 @@ from src.models.RoomImage import RoomImage
 from src.models.Amenity import Amenity
 from src.models.Room_amenity import RoomAmenity
 from src.models.RoomCategory import RoomCategory
+from src.models.Review import Review
 from src.models.Package import Package
 from src.models.Subcription import Subscription
 
@@ -237,6 +238,27 @@ def get_room_detail(session: Session, room_id: str):
     ).all()
 
 
+    reviews_rows = session.execute(
+        select(Review, User)
+        .outerjoin(User, User.id == Review.tenantId)
+        .where(Review.roomId == room.id)
+        .order_by(Review.createdAt.desc())
+    ).all()
+
+    reviews = [
+        {
+            "id": str(r.id),
+            "rating": r.rating,
+            "comment": r.comment,
+            "createdAt": r.createdAt.isoformat() if r.createdAt else None,
+            "tenant": {
+                "name": u.name if u else "Người thuê ẩn danh",
+            },
+        }
+        for r, u in reviews_rows
+    ]
+
+
     avatar = session.scalar(
         select(Image.url).where(Image.userId == landlord.id).limit(1)
     )
@@ -256,6 +278,7 @@ def get_room_detail(session: Session, room_id: str):
         "house": house,
         "amenities": amenities,
         "images": [{"id": i.id, "url": i.url, "isMain": i.isMain} for i in images],
+        "reviews": reviews,
         "landlord": {
             "name": landlord.name,
             "phone": landlord.phone or "Chưa có",
