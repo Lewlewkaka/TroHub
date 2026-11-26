@@ -265,6 +265,31 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
     contract.updatedAt = datetime.utcnow()
     room.status = RoomStatus.EMPTY
 
+    session.add(
+        Notification(
+            title="Hợp đồng đã kết thúc",
+            content=f"Hợp đồng phòng {room.name} ({house.name}) đã được thanh lý.",
+            type="ANNOUNCEMENT",
+            senderId=None,
+            receiverId=house.landlord_id,
+        )
+    )
+
+    # Thông báo cho tất cả khách thuê trong hợp đồng
+    tenant_links = session.scalars(
+        select(ContractTenant).where(ContractTenant.contractId == contract.id)
+    ).all()
+    for link in tenant_links:
+        session.add(
+            Notification(
+                title="Hợp đồng đã kết thúc",
+                content=f"Hợp đồng phòng {room.name} ({house.name}) đã được chủ trọ thanh lý.",
+                type="ANNOUNCEMENT",
+                senderId=house.landlord_id,
+                receiverId=link.tenantId,
+            )
+        )
+
     unpaid_invoices = session.scalars(
         select(Invoice).where(
             Invoice.contractId == contract.id,
@@ -338,6 +363,16 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
         contract.isActive = False
         contract.updatedAt = datetime.utcnow()
         room.status = RoomStatus.EMPTY
+
+        session.add(
+            Notification(
+                title="Hợp đồng đã kết thúc",
+                content=f"Hợp đồng phòng {room.name} ({house.name}) đã được thanh lý.",
+                type="ANNOUNCEMENT",
+                senderId=tenant_id,
+                receiverId=house.landlord_id,
+            )
+        )
         title = "Khách thuê trả phòng"
         content = (
             f"{tenant_name} đã hủy thuê phòng {room.name} ({house.name})."

@@ -11,6 +11,7 @@ from src.models.Enum import RoomStatus
 from src.models.House import House
 from src.models.Notification import Notification
 from src.models.Room import Room
+from src.models.User import User
 from src.schema.booking import BookingRequest
 
 
@@ -29,6 +30,16 @@ def instant_book_room(
             raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
         if room.status != RoomStatus.EMPTY:
             raise HTTPException(status_code=400, detail="Phòng đã có người thuê")
+        if not room.isListing:
+            raise HTTPException(status_code=400, detail="Phòng này hiện không được đăng tin")
+
+        tenant_user = session.get(User, tenant_id)
+        if tenant_user is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy khách thuê")
+        if tenant_user.status != "ACTIVE":
+            raise HTTPException(
+                status_code=403, detail="Tài khoản của bạn không thể đặt phòng lúc này"
+            )
 
         # Kiểm tra khách thuê đã có hợp đồng active chưa
         existing = session.scalar(

@@ -555,9 +555,12 @@ def pay_current_invoice(session: Session, tenant_id: UUID) -> dict:
         )
     )
     if invoice is None:
-        create_invoice_for_contract(
-            session, house.landlord_id, contract.id, billing_month
-        )
+        try:
+            create_invoice_for_contract(
+                session, house.landlord_id, contract.id, billing_month
+            )
+        except ValueError as error:
+            raise ValueError(f"Không tạo được hoá đơn tháng này: {error}")
         invoice = session.scalar(
             select(Invoice).where(
                 Invoice.contractId == contract.id,

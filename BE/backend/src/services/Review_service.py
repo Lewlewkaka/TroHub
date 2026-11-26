@@ -25,6 +25,16 @@ def create_review(session: Session, tenant_id: UUID, data: ReviewCreate):
     if not is_renting:
         raise HTTPException(403, "Bạn chỉ có thể đánh giá phòng mình đang thuê!")
 
+    # 2. Check xem đã đánh giá phòng này chưa
+    already_reviewed = session.scalar(
+        select(Review.id).where(
+            Review.roomId == data.roomId,
+            Review.tenantId == tenant_id,
+        )
+    )
+    if already_reviewed:
+        raise HTTPException(409, "Bạn đã đánh giá phòng này rồi")
+
     # 2. Tạo review
     new_review = Review(
         tenantId=tenant_id,

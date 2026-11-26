@@ -223,6 +223,9 @@ def get_room_detail(session: Session, room_id: str):
 
     room, house, landlord, category = row
 
+    if not room.isListing:
+        return None
+
 
     images = session.scalars(
         select(RoomImage)
