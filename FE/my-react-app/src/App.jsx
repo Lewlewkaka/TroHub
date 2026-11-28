@@ -26,6 +26,7 @@ import ServicesPage from "./components/pages/Services_page";
 import SettingsPage from "./components/pages/Settings_page";
 import Room_Info from "./components/pages/Room_info";
 import UserProfile from "./components/pages/UserProfile";
+import ImageUploadPage from "./components/pages/ImageUploadPage";
 import LandlordTickets from "./components/pages/LandlordTickets";
 import CashFlowPage from "./components/pages/CashFlow_page";
 
@@ -234,6 +235,7 @@ export default function App() {
               )
             }
           />
+          <Route path="/upload" element={<ImageUploadPage />} />
         </Route>
 
         <Route

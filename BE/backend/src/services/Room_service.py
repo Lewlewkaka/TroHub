@@ -83,11 +83,22 @@ def add_room(session: Session, room_create: RoomCreate, landlord_id: UUID) -> Ro
     if not room_name:
         raise ValueError("Tên phòng không được để trống")
 
-    room = Room(**room_create.model_dump(), landlordId=landlord_id)
+    room = Room(**room_create.model_dump(exclude={"imageUrl"}), landlordId=landlord_id)
     room.name = room_name
     session.add(room)
     session.commit()
     session.refresh(room)
+
+    if room_create.imageUrl:
+        room_image = RoomImage(
+            url=room_create.imageUrl,
+            isMain=True,
+            roomId=room.id,
+        )
+        session.add(room_image)
+        session.commit()
+        session.refresh(room_image)
+
     return RoomResponse.model_validate(room)
 
 
@@ -140,10 +151,30 @@ def update_room(session: Session, room_id: UUID, new_room: RoomCreate) -> Option
     room_updated = session.scalars(stmt).one_or_none()
     if room_updated is None:
         return None
-    for key, value in new_room.model_dump().items():
+    for key, value in new_room.model_dump(exclude={"imageUrl"}).items():
         setattr(room_updated, key, value)
     session.commit()
     session.refresh(room_updated)
+
+    if new_room.imageUrl:
+        existing = session.scalars(
+            select(RoomImage).where(
+                RoomImage.roomId == room_id,
+                RoomImage.isMain == True,
+            )
+        ).first()
+        if existing:
+            existing.url = new_room.imageUrl
+            session.add(existing)
+        else:
+            room_image = RoomImage(
+                url=new_room.imageUrl,
+                isMain=True,
+                roomId=room_id,
+            )
+            session.add(room_image)
+        session.commit()
+
     return RoomResponse.model_validate(room_updated)
 
 

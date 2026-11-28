@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from pydantic import BaseModel
 from typing import Optional
 from uuid import UUID
@@ -7,8 +8,10 @@ from uuid import UUID
 from src.config.database import get_session
 from src.models.User import User
 from src.models.Room import Room
+from src.models.Image import Image
+from src.models.RoomImage import RoomImage
 from src.models.Enum import RoomStatus
-from src.router.auth_router import require_role
+from src.router.auth_router import get_current_user, require_role
 from src.services import Room_service
 from src.services.Booking_service import instant_book_room, request_room_viewing
 from src.schema.room import RoomCreate, RoomDetailResponse, RoomResponse
@@ -204,3 +207,49 @@ def update_room_listing(
     session.commit()
     session.refresh(room)
     return RoomResponse.model_validate(room)
+
+
+class RoomImageUpdate(BaseModel):
+    imageUrl: str
+
+
+@router.put("/{room_id}/image")
+def update_room_image(
+    room_id: str,
+    payload: RoomImageUpdate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    from uuid import UUID as _UUID
+    try:
+        room_uuid = _UUID(room_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    room = session.get(Room, room_uuid)
+    if not room:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+
+    if current_user.role != "LANDLORD" or room.landlordId != current_user.id:
+        raise HTTPException(status_code=403, detail="Bạn không có quyền đổi ảnh phòng này!")
+
+    existing = session.scalars(
+        select(RoomImage).where(
+            RoomImage.roomId == room_uuid,
+            RoomImage.isMain == True,
+        )
+    ).first()
+
+    if existing:
+        existing.url = payload.imageUrl
+        session.add(existing)
+    else:
+        room_image = RoomImage(
+            url=payload.imageUrl,
+            isMain=True,
+            roomId=room_uuid,
+        )
+        session.add(room_image)
+
+    session.commit()
+    return {"message": "Cập nhật ảnh phòng thành công", "url": payload.imageUrl}

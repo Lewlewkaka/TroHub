@@ -1,11 +1,14 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from uuid import UUID
 
 from src.config.database import get_session
 from src.router.auth_router import get_current_user, require_role
 from src.models.User import User
+from src.models.Image import Image
 from src.schema.user import Create_User, Response_User, Update_Profile, TenantCreate
 from src.services import User_service, User_manage_service
 
@@ -21,6 +24,34 @@ def get_my_profile(
 ):
     detail = User_manage_service.get_user_detail(session, current_user.id)
     return detail
+
+
+class AvatarUpdate(BaseModel):
+    avatarUrl: str
+
+
+@User_router.put("/me/avatar")
+def update_my_avatar(
+    payload: AvatarUpdate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    existing = session.scalars(
+        select(Image).where(Image.userId == current_user.id)
+    ).first()
+
+    if existing:
+        existing.url = payload.avatarUrl
+        session.add(existing)
+    else:
+        new_image = Image(
+            url=payload.avatarUrl,
+            userId=current_user.id,
+        )
+        session.add(new_image)
+
+    session.commit()
+    return {"message": "Cập nhật avatar thành công", "avatarUrl": payload.avatarUrl}
 
 
 @User_router.put("/me", response_model=Response_User)

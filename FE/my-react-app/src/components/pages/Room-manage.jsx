@@ -16,6 +16,7 @@ const EMPTY_ROOM = {
   deposit: "",
   area: "",
   capacity: "",
+  imageUrl: "",
 };
 
 export default function RoomsPage() {
@@ -30,9 +31,33 @@ export default function RoomsPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState(EMPTY_ROOM);
+  const [imageUrl, setImageUrl] = useState("");
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+
+  const handleUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setFormError("Vui lòng chọn file ảnh!");
+      return;
+    }
+
+    const uploadData = new FormData();
+    uploadData.append("file", file);
+
+    try {
+      const data = await api.post("/upload", uploadData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      const url = data.url;
+      setImageUrl(url);
+      setFormData({ ...formData, imageUrl: url });
+    } catch (err) {
+      setFormError(err?.message || "Không tải lên được ảnh");
+    }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -101,6 +126,7 @@ export default function RoomsPage() {
       deposit: Number(formData.deposit),
       area: formData.area ? Number(formData.area) : null,
       capacity: formData.capacity ? Number(formData.capacity) : null,
+      imageUrl: imageUrl || formData.imageUrl || undefined,
     };
 
     setSaving(true);
@@ -340,6 +366,30 @@ export default function RoomsPage() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              Ảnh phòng
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleUpload}
+              className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 cursor-pointer"
+            />
+            {imageUrl && (
+              <div className="mt-3 rounded-md border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/50">
+                <img
+                  src={imageUrl}
+                  alt="Preview"
+                  className="w-32 h-32 rounded-md object-cover"
+                />
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  Ảnh đã chọn
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

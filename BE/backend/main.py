@@ -1,10 +1,12 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 
 from src.router import Payment_account_router
 from src.router import Room_router 
+from src.router import Upload_router
 from src.router import (
     auth_router,
     user_router,
@@ -34,6 +36,9 @@ app = FastAPI(
     debug=os.getenv("DEBUG", "false").lower() == "true",
 )
 
+os.makedirs("uploads", exist_ok=True)
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -55,6 +60,7 @@ app.include_router(System_router.router)
 app.include_router(Payment_account_router.router)  
 app.include_router(Notify_router.router) 
 app.include_router(Room_router.router)  
+app.include_router(Upload_router.router)
 app.include_router(Package_router.router)  
 app.include_router(Ticket_router.router)
 app.include_router(House_router.router)

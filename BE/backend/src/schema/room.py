@@ -34,6 +34,7 @@ class RoomCreate(BaseModel):
     description: Optional[Dict[str, Any]] = None
     houseId: UUID
     categoryId: Optional[UUID] = None
+    imageUrl: Optional[str] = None
 
 
 class RoomResponse(RoomCreate):

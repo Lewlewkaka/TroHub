@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, ImagePlus } from "lucide-react";
 import api from "../util/api";
 import { getCurrentUser } from "../util/currentUser";
 
@@ -26,12 +26,14 @@ export default function Room_Info({ user }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const bookingFormRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showBookingSuccess, setShowBookingSuccess] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [roomImage, setRoomImage] = useState(null);
 
   useEffect(() => {
     const fetchRoomDetail = async () => {
@@ -85,6 +87,10 @@ export default function Room_Info({ user }) {
           reviews: data.reviews || [],
         };
 
+        if (data.images && data.images.length > 0) {
+          setRoomImage(data.images[0].url);
+        }
+
         setRoom({ ...mappedRoom, isListing: data.isListing ?? true });
       } catch (err) {
         setError(err.message);
@@ -135,6 +141,30 @@ export default function Room_Info({ user }) {
       depositValue: updatedData.deposit ?? prev.depositValue,
       isListing: updatedData.isListing ?? prev.isListing,
     }));
+  };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Vui lòng chọn file ảnh!");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const uploadData = await api.post("/upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      const imageUrl = uploadData.url;
+
+      await api.put(`/api/rooms/${id}/image`, { imageUrl });
+      setRoomImage(imageUrl);
+    } catch (err) {
+      alert(err.message || "Không tải lên được ảnh");
+    }
   };
 
   const currentUser = getCurrentUser(user);
