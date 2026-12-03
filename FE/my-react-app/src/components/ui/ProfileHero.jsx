@@ -1,5 +1,5 @@
 import React from "react";
-import { Mail, Phone, MapPin, CheckCircle2, Sparkles } from "lucide-react";
+import { Mail, Phone, MapPin, CheckCircle2, Sparkles, User as UserIcon, ImagePlus } from "lucide-react";
 
 export default function ProfileHero({
   name = "Người dùng",
@@ -10,6 +10,7 @@ export default function ProfileHero({
   phone = "",
   address = "",
   avatar = null,
+  onAvatarClick = null,
   isVerified = true,
   partnerBadge = "TrọHub Member",
   actions = null,
@@ -19,6 +20,7 @@ export default function ProfileHero({
   const avatarUrl =
     avatar ||
     `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
+  const hasCustomAvatar = Boolean(avatar);
 
   const shellClass = embedded
     ? "w-full overflow-hidden bg-white dark:bg-neutral-900 transition-colors"
@@ -46,13 +48,58 @@ export default function ProfileHero({
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
             
             <div className="relative shrink-0 -mt-16 sm:-mt-20 lg:-mt-24 z-10">
-              <div className="h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40 rounded-md sm:rounded-md border-4 border-white bg-neutral-100 shadow-md dark:border-neutral-900 dark:bg-neutral-800 overflow-hidden">
-                <img
-                  src={avatarUrl}
-                  alt={name}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              {hasCustomAvatar && onAvatarClick ? (
+                <div
+                  className="h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40 rounded-full border-4 border-white bg-neutral-100 shadow-md dark:border-neutral-900 dark:bg-neutral-800 overflow-hidden cursor-pointer"
+                  onClick={onAvatarClick}
+                >
+                  <img
+                    src={avatarUrl}
+                    alt={name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ) : !hasCustomAvatar && onAvatarClick ? (
+                <div className="flex flex-col items-center cursor-pointer" onClick={onAvatarClick}>
+                  <div className="h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40 rounded-full border-4 border-white bg-neutral-200 dark:border-neutral-800 dark:bg-neutral-800 flex items-center justify-center">
+                    <UserIcon className="h-12 w-12 text-gray-400" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onAvatarClick}
+                    className="mt-2 text-xs text-[#61afef] underline"
+                  >
+                    Cập nhật ảnh
+                  </button>
+                </div>
+              ) : (
+                <div className="h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40 rounded-md sm:rounded-md border-4 border-white bg-neutral-100 shadow-md dark:border-neutral-900 dark:bg-neutral-800 overflow-hidden">
+                  <img
+                    src={avatarUrl}
+                    alt={name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
+
+              {hasCustomAvatar && onAvatarClick && (
+                <button
+                  type="button"
+                  onClick={onAvatarClick}
+                  className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#61afef] text-white shadow-md ring-2 ring-white"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" />
+                </button>
+              )}
+
+              {isVerified && (
+                <div
+                  className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow ring-2 ring-white dark:ring-neutral-900"
+                  title="Tài khoản đã xác thực"
+                >
+                  <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
+              )}
               {isVerified && (
                 <div
                   className="absolute -bottom-1 -right-1 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow ring-2 ring-white dark:ring-neutral-900"

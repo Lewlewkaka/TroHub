@@ -5,6 +5,8 @@ import ProfileHero from "../ui/ProfileHero";
 
 export default function ProfileHeroSection({
   user,
+  avatarUrl,
+  onAvatarClick,
   formData,
   roleLabel,
   isLandlord,
@@ -32,7 +34,8 @@ export default function ProfileHeroSection({
       email={formData.email || user.email}
       phone={formData.phone || user.phone}
       address={formData.address || user.address || "—"}
-      avatar={user.avatar}
+      avatar={avatarUrl || user.avatar}
+      onAvatarClick={onAvatarClick}
       partnerBadge={isLandlord ? "SaaS TrọHub Partner" : "Thành viên TrọHub"}
       roleBadge={
         <div className="flex flex-wrap items-center gap-2">

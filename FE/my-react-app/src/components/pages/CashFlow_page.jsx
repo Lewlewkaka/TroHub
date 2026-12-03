@@ -7,11 +7,13 @@ import {
   Calendar,
   FileSpreadsheet,
   Loader2,
+  Plus,
   RefreshCw,
   Search,
   Wallet,
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
+import Modal from "../ui/Modal";
 import api from "../util/api";
 
 const CATEGORY_LABELS = {
@@ -64,6 +66,19 @@ export default function CashFlowPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [isExpenseOpen, setIsExpenseOpen] = useState(false);
+  const [expenseRooms, setExpenseRooms] = useState([]);
+  const [savingExpense, setSavingExpense] = useState(false);
+  const [expenseError, setExpenseError] = useState("");
+  const [expenseForm, setExpenseForm] = useState({
+    title: "",
+    amount: "",
+    category: "MAINTENANCE",
+    roomId: "",
+    payeeName: "",
+    expenseDate: new Date().toISOString().slice(0, 10),
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -165,6 +180,60 @@ export default function CashFlowPage() {
     URL.revokeObjectURL(url);
   };
 
+  const openExpenseModal = async () => {
+    setExpenseError("");
+    setExpenseForm({
+      title: "",
+      amount: "",
+      category: "MAINTENANCE",
+      roomId: "",
+      payeeName: "",
+      expenseDate: new Date().toISOString().slice(0, 10),
+    });
+    setIsExpenseOpen(true);
+
+    if (isAdmin) return;
+    try {
+      const list = await api.get("/api/rooms/landlord_get_room");
+      setExpenseRooms(Array.isArray(list) ? list : []);
+    } catch {
+      setExpenseRooms([]);
+    }
+  };
+
+  const handleCreateExpense = async (e) => {
+    e.preventDefault();
+    if (!expenseForm.title.trim()) {
+      setExpenseError("Vui lòng nhập nội dung chi phí");
+      return;
+    }
+    if (!expenseForm.amount || Number(expenseForm.amount) <= 0) {
+      setExpenseError("Số tiền phải lớn hơn 0");
+      return;
+    }
+
+    setSavingExpense(true);
+    setExpenseError("");
+    try {
+      await api.post("/expenses/", {
+        title: expenseForm.title.trim(),
+        amount: Number(expenseForm.amount),
+        category: expenseForm.category,
+        roomId: expenseForm.roomId || null,
+        payeeName: expenseForm.payeeName.trim() || null,
+        expenseDate: expenseForm.expenseDate
+          ? `${expenseForm.expenseDate}T00:00:00`
+          : null,
+      });
+      setIsExpenseOpen(false);
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setExpenseError(err.message || "Không thêm được chi phí");
+    } finally {
+      setSavingExpense(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 border-b border-gray-100 pb-2 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
@@ -180,6 +249,14 @@ export default function CashFlowPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={openExpenseModal}
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors duration-150 hover:bg-neutral-800 active:scale-95 sm:text-sm dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Thêm chi phí</span>
+          </button>
           <button
             type="button"
             onClick={handleExportExcel}
@@ -475,6 +552,147 @@ export default function CashFlowPage() {
           </div>
         </>
       )}
+
+      <Modal
+        isOpen={isExpenseOpen}
+        onClose={() => setIsExpenseOpen(false)}
+        title="Thêm chi phí"
+        description="Ghi lại các khoản chi như sửa chữa, điện nước, lương..."
+        maxWidth="max-w-lg"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setIsExpenseOpen(false)}
+              className="rounded-md px-4 py-2 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              form="expense-form"
+              disabled={savingExpense}
+              className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-5 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            >
+              {savingExpense && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {savingExpense ? "Đang lưu..." : "Thêm chi phí"}
+            </button>
+          </>
+        }
+      >
+        <form id="expense-form" onSubmit={handleCreateExpense} className="space-y-4">
+          {expenseError && (
+            <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs font-semibold text-[#e06c75]">
+              {expenseError}
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              Nội dung chi <span className="text-[#e06c75]">*</span>
+            </label>
+            <input
+              type="text"
+              value={expenseForm.title}
+              onChange={(e) =>
+                setExpenseForm({ ...expenseForm, title: e.target.value })
+              }
+              placeholder="VD: Sửa ống nước phòng 1"
+              className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Số tiền <span className="text-[#e06c75]">*</span>
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={expenseForm.amount}
+                onChange={(e) =>
+                  setExpenseForm({ ...expenseForm, amount: e.target.value })
+                }
+                placeholder="VD: 500000"
+                className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Loại chi phí
+              </label>
+              <select
+                value={expenseForm.category}
+                onChange={(e) =>
+                  setExpenseForm({ ...expenseForm, category: e.target.value })
+                }
+                className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              >
+                {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {!isAdmin && expenseRooms.length > 0 && (
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Phòng liên quan
+              </label>
+              <select
+                value={expenseForm.roomId}
+                onChange={(e) =>
+                  setExpenseForm({ ...expenseForm, roomId: e.target.value })
+                }
+                className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              >
+                <option value="">Không chọn</option>
+                {expenseRooms.map((room) => (
+                  <option key={room.id} value={room.id}>
+                    {room.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Người nhận tiền
+              </label>
+              <input
+                type="text"
+                value={expenseForm.payeeName}
+                onChange={(e) =>
+                  setExpenseForm({ ...expenseForm, payeeName: e.target.value })
+                }
+                placeholder="VD: Thợ sửa ống nước"
+                className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Ngày chi
+              </label>
+              <input
+                type="date"
+                value={expenseForm.expenseDate}
+                onChange={(e) =>
+                  setExpenseForm({ ...expenseForm, expenseDate: e.target.value })
+                }
+                className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              />
+            </div>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

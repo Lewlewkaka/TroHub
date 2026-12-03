@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import {
   User,
@@ -8,6 +8,7 @@ import {
   Loader2,
   Receipt,
   CreditCard,
+  ImagePlus,
 } from "lucide-react";
 import ProfileHeader from "../profile/ProfileHeader";
 import ProfileHeroSection from "../profile/ProfileHeroSection";
@@ -52,6 +53,8 @@ export default function UserProfile() {
     "Thông tin cá nhân đã được lưu thành công!",
   );
   const [paying, setPaying] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(null);
+  const avatarInputRef = useRef(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -77,6 +80,8 @@ export default function UserProfile() {
       setDetail(data);
 
       const u = data?.user || (data?.id ? data : {});
+
+      setAvatarUrl(u.avatar || null);
 
       setFormData({
         name: u.name || "",
@@ -189,6 +194,30 @@ export default function UserProfile() {
     }
   };
 
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Vui lòng chọn file ảnh!");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const uploadData = await api.post("/api/upload", formData);
+      const imageUrl = uploadData.url;
+
+      await api.put("/api/user/me/avatar", { avatarUrl: imageUrl });
+      setAvatarUrl(imageUrl);
+      await loadProfile();
+      showToast("Cập nhật avatar thành công!");
+    } catch (err) {
+      alert(err.message || "Không tải lên được ảnh");
+    }
+  };
+
   const handlePayInvoice = async () => {
     setPaying(true);
     try {
@@ -252,8 +281,17 @@ export default function UserProfile() {
     );
   }
 
+  const currentUser = detail?.user || (detail?.id ? detail : {});
+
   return (
     <div className="w-full space-y-5">
+      <input
+        type="file"
+        hidden
+        ref={avatarInputRef}
+        accept="image/*"
+        onChange={handleAvatarUpload}
+      />
       <ProfileHeader
         isDashboard={isDashboard}
         dashboardLink={dashboardLink}
@@ -268,6 +306,8 @@ export default function UserProfile() {
         <ProfileHeroSection
           embedded
           user={user}
+          avatarUrl={avatarUrl || currentUser.avatar}
+          onAvatarClick={() => avatarInputRef.current.click()}
           formData={formData}
           roleLabel={roleLabel}
           isLandlord={isLandlord}

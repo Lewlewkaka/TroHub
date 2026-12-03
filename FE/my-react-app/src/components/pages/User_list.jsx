@@ -6,6 +6,7 @@ import SearchBar from "../ui/SearchBar";
 import TenantCard from "../ui/tenant/TenantCard";
 import TenantFormModal from "../ui/tenant/TenantFormModal";
 import api from "../util/api";
+import { getCurrentUser } from "../util/currentUser";
 
 const todayValue = () => {
   const now = new Date();
@@ -35,6 +36,8 @@ const emptyForm = () => ({
 
 export default function TenantList() {
   const navigate = useNavigate();
+  const currentUser = getCurrentUser();
+  const canLock = currentUser?.role === "SUPER_ADMIN";
   const [tenants, setTenants] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -286,6 +289,7 @@ export default function TenantList() {
             <TenantCard
               key={tenant.id}
               tenant={tenant}
+              canLock={canLock}
               onOpen={() => navigate(`/tenants/${tenant.id}`)}
               onToggleLock={handleToggleLock}
             />

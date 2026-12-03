@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Star, MessageSquarePlus, Loader2, Check, LogOut } from "lucide-react";
 import { fmtDate, fmtMoney } from "./profileFormat";
 import Modal from "../ui/Modal";
@@ -40,6 +40,7 @@ export default function ProfileResidenceTab({
   onContractTerminated,
 }) {
   const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [hasReviewed, setHasReviewed] = useState(false);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +48,30 @@ export default function ProfileResidenceTab({
   const [submitted, setSubmitted] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [cancelledResult, setCancelledResult] = useState(null);
+
+  useEffect(() => {
+    const roomId = contract?.room?.id;
+    if (!roomId) {
+      setHasReviewed(false);
+      return;
+    }
+
+    let cancelled = false;
+    api
+      .get("/review/me")
+      .then((data) => {
+        if (cancelled) return;
+        const list = Array.isArray(data) ? data : [];
+        setHasReviewed(list.some((item) => item.roomId === roomId));
+      })
+      .catch(() => {
+        if (!cancelled) setHasReviewed(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [contract?.room?.id]);
 
   const unpaidInvoices = invoices.filter(
     (invoice) => invoice.status !== "PAID",
@@ -86,6 +111,7 @@ export default function ProfileResidenceTab({
         houseId: contract?.house?.id || null,
       });
       setSubmitted(true);
+      setHasReviewed(true);
       setTimeout(() => setIsReviewOpen(false), 1800);
     } catch (err) {
       setSubmitError(err?.message || "Gửi đánh giá thất bại, thử lại nhé!");
@@ -202,10 +228,15 @@ export default function ProfileResidenceTab({
             <button
               type="button"
               onClick={openReviewModal}
-              className="inline-flex items-center gap-2 rounded-md border border-[#e5c07b]/40 bg-[#e5c07b]/10 px-4 py-2 text-xs font-semibold text-[#b8860b] shadow-xs transition hover:bg-[#e5c07b]/20 active:scale-[0.98] dark:border-[#e5c07b]/30 dark:text-[#e5c07b]"
+              disabled={hasReviewed}
+              className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-xs font-semibold shadow-xs transition active:scale-[0.98] ${
+                hasReviewed
+                  ? "cursor-not-allowed border-neutral-200 bg-neutral-100 text-neutral-400 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-500"
+                  : "border-[#e5c07b]/40 bg-[#e5c07b]/10 text-[#b8860b] hover:bg-[#e5c07b]/20 dark:border-[#e5c07b]/30 dark:text-[#e5c07b]"
+              }`}
             >
               <MessageSquarePlus className="h-4 w-4" />
-              Đánh giá phòng trọ
+              {hasReviewed ? "Đã đánh giá" : "Đánh giá phòng trọ"}
             </button>
           </div>
         </>

@@ -15,6 +15,7 @@ import IdentityInfoCard from "../ui/IdentityInfoCard";
 import DocumentViewer from "../ui/document/DocumentViewer";
 import ContractDocument from "../ui/document/ContractDocument";
 import api from "../util/api";
+import { getCurrentUser } from "../util/currentUser";
 
 const fmtDate = (value) =>
   value ? new Date(value).toLocaleDateString("vi-VN") : "—";
@@ -37,6 +38,8 @@ const INVOICE_LABELS = {
 export default function LandlordTenantDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const currentUser = getCurrentUser();
+  const canLock = currentUser?.role === "SUPER_ADMIN";
 
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -252,6 +255,7 @@ export default function LandlordTenantDetail() {
           </div>
         }
         actions={
+          canLock && (
           <button
             type="button"
             onClick={handleToggleLock}
@@ -273,6 +277,7 @@ export default function LandlordTenantDetail() {
               </>
             )}
           </button>
+          )
         }
         metrics={
           <>

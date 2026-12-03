@@ -123,7 +123,7 @@ def update_tenant_account_status(
     tenant_id: UUID,
     body: dict,
     session: Session = Depends(get_session),
-    current_user: User = Depends(require_role("LANDLORD")),
+    current_user: User = Depends(require_role("SUPER_ADMIN")),
 ):
     try:
         return User_manage_service.set_tenant_account_status(

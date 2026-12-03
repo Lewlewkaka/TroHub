@@ -26,8 +26,8 @@ def create_new_expense(
     - **payeeName**: (Optional) Tên người/đơn vị nhận tiền
     """
     # Kiểm tra quyền (Chỉ LANDLORD mới được thêm chi phí)
-    if current_user.role != "LANDLORD":
-        raise HTTPException(status_code=403, detail="Chỉ chủ trọ mới có quyền thêm chi phí")
+    if current_user.role not in ("LANDLORD", "SUPER_ADMIN"):
+        raise HTTPException(status_code=403, detail="Chỉ chủ trọ hoặc admin mới có quyền thêm chi phí")
 
     return Expense_service.add_expense(
         session=session, 
@@ -47,8 +47,8 @@ def update_existing_expense(
     Cập nhật khoản chi phí (Không hỗ trợ xóa).
     Chỉ được sửa các khoản chi phí do chính mình tạo ra.
     """
-    if current_user.role != "LANDLORD":
-        raise HTTPException(status_code=403, detail="Chỉ chủ trọ mới có quyền sửa chi phí")
+    if current_user.role not in ("LANDLORD", "SUPER_ADMIN"):
+        raise HTTPException(status_code=403, detail="Chỉ chủ trọ hoặc admin mới có quyền sửa chi phí")
 
     return Expense_service.update_expense(
         session=session,

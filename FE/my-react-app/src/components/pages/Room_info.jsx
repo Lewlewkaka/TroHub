@@ -155,9 +155,7 @@ export default function Room_Info({ user }) {
     formData.append("file", file);
 
     try {
-      const uploadData = await api.post("/upload", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const uploadData = await api.post("/api/upload", formData);
       const imageUrl = uploadData.url;
 
       await api.put(`/api/rooms/${id}/image`, { imageUrl });
@@ -255,6 +253,36 @@ export default function Room_Info({ user }) {
 
       
       <RoomImageGallery images={room.images} roomName={room.name} />
+
+      <input
+        type="file"
+        hidden
+        ref={fileInputRef}
+        accept="image/*"
+        onChange={handleFileUpload}
+      />
+
+      {currentUser?.role === "LANDLORD" && (
+        <div
+          className="rounded-md border border-dashed border-gray-300 bg-gray-50 dark:border-neutral-700 dark:bg-neutral-800/50 p-8 text-center cursor-pointer hover:bg-gray-100 dark:hover:bg-neutral-800/30 transition"
+          onClick={() => fileInputRef.current.click()}
+        >
+          {roomImage ? (
+            <img
+              src={roomImage}
+              alt="Phòng"
+              className="w-32 h-32 mx-auto rounded-md object-cover"
+            />
+          ) : (
+            <>
+              <ImagePlus className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+              <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                Thêm ảnh phòng
+              </p>
+            </>
+          )}
+        </div>
+      )}
 
       
       <RoomQuickSpecs

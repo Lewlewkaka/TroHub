@@ -48,9 +48,7 @@ export default function RoomsPage() {
     uploadData.append("file", file);
 
     try {
-      const data = await api.post("/upload", uploadData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const data = await api.post("/api/upload", uploadData);
       const url = data.url;
       setImageUrl(url);
       setFormData({ ...formData, imageUrl: url });

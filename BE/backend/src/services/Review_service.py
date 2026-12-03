@@ -36,9 +36,16 @@ def create_review(session: Session, tenant_id: UUID, data: ReviewCreate):
         raise HTTPException(409, "Bạn đã đánh giá phòng này rồi")
 
     # 2. Tạo review
+    house_id = data.houseId
+    if house_id is None and data.roomId is not None:
+        house_id = session.scalar(
+            select(Room.houseId).where(Room.id == data.roomId)
+        )
+
     new_review = Review(
         tenantId=tenant_id,
         roomId=data.roomId,
+        houseId=house_id,
         rating=data.rating,
         comment=data.comment
     )

@@ -31,7 +31,7 @@ def add_expense(
     _validate_room_ownership(session, expense_create.roomId, landlord_id)
 
     try:
-        expense_data = expense_create.model_dump()
+        expense_data = expense_create.model_dump(exclude_none=True)
         new_expense = Expense(
             **expense_data,
             landlordId=landlord_id

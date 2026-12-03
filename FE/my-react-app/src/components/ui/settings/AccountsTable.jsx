@@ -7,7 +7,7 @@ const STATUS_CONFIG = {
   BANNED: { text: "Đã khoá", variant: "danger" },
 };
 
-export default function AccountsTable({ accounts, onToggleStatus }) {
+export default function AccountsTable({ accounts, onToggleStatus, canLock = false }) {
   return (
     <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
       <div className="border-b border-gray-100 dark:border-neutral-800 pb-4">
@@ -63,25 +63,29 @@ export default function AccountsTable({ accounts, onToggleStatus }) {
                     </Badge>
                   </td>
                   <td className="py-3.5 pr-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onToggleStatus(account)}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                        isActive
-                          ? "bg-[#e06c75]/10 text-[#e06c75] hover:bg-[#e06c75]/20"
-                          : "bg-[#98c379]/10 text-[#2f7d32] hover:bg-[#98c379]/20 dark:text-[#98c379]"
-                      }`}
-                    >
-                      {isActive ? (
-                        <>
-                          <Lock className="h-3.5 w-3.5" /> Khoá
-                        </>
-                      ) : (
-                        <>
-                          <Unlock className="h-3.5 w-3.5" /> Mở khoá
-                        </>
-                      )}
-                    </button>
+                    {canLock ? (
+                      <button
+                        type="button"
+                        onClick={() => onToggleStatus(account)}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                          isActive
+                            ? "bg-[#e06c75]/10 text-[#e06c75] hover:bg-[#e06c75]/20"
+                            : "bg-[#98c379]/10 text-[#2f7d32] hover:bg-[#98c379]/20 dark:text-[#98c379]"
+                        }`}
+                      >
+                        {isActive ? (
+                          <>
+                            <Lock className="h-3.5 w-3.5" /> Khoá
+                          </>
+                        ) : (
+                          <>
+                            <Unlock className="h-3.5 w-3.5" /> Mở khoá
+                          </>
+                        )}
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-gray-400 dark:text-neutral-600">—</span>
+                    )}
                   </td>
                 </tr>
               );

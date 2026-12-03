@@ -3,7 +3,7 @@ import { Calendar, DoorClosed, Lock, LockOpen, Phone } from "lucide-react";
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString("vi-VN") : "—";
 
-export default function TenantCard({ tenant, onOpen, onToggleLock }) {
+export default function TenantCard({ tenant, onOpen, onToggleLock, canLock = false }) {
   const isLocked = tenant.status !== "ACTIVE";
   const avatar =
     tenant.avatar ||
@@ -80,26 +80,28 @@ export default function TenantCard({ tenant, onOpen, onToggleLock }) {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-neutral-800">
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleLock(tenant);
-          }}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-            isLocked
-              ? "text-[#98c379] hover:bg-[#98c379]/10"
-              : "text-[#e06c75] hover:bg-[#e06c75]/10"
-          }`}
-        >
-          {isLocked ? (
-            <LockOpen className="h-3.5 w-3.5" />
-          ) : (
-            <Lock className="h-3.5 w-3.5" />
-          )}
-          {isLocked ? "Mở khóa" : "Khóa"}
-        </button>
+      <div className={`mt-4 flex items-center border-t border-slate-100 pt-3 dark:border-neutral-800 ${canLock ? "justify-between" : "justify-end"}`}>
+        {canLock && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleLock(tenant);
+            }}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
+              isLocked
+                ? "text-[#98c379] hover:bg-[#98c379]/10"
+                : "text-[#e06c75] hover:bg-[#e06c75]/10"
+            }`}
+          >
+            {isLocked ? (
+              <LockOpen className="h-3.5 w-3.5" />
+            ) : (
+              <Lock className="h-3.5 w-3.5" />
+            )}
+            {isLocked ? "Mở khóa" : "Khóa"}
+          </button>
+        )}
 
         <span className="text-xs font-semibold text-slate-600 transition hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-300">
           Chi tiết ➔

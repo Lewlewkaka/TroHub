@@ -7,6 +7,7 @@ import BankingSettingsForm from "../ui/settings/BankingSettingsForm";
 import AccountsTable from "../ui/settings/AccountsTable";
 import { getBankCode } from "../util/bankQr";
 import api from "../util/api";
+import { getCurrentUser } from "../util/currentUser";
 
 const EMPTY_GENERAL = {
   systemName: "",
@@ -35,6 +36,8 @@ const EMPTY_BANK = {
 };
 
 export default function SettingsPage() {
+  const currentUser = getCurrentUser();
+  const canLock = currentUser?.role === "SUPER_ADMIN";
   const [activeTab, setActiveTab] = useState("general");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -291,6 +294,7 @@ export default function SettingsPage() {
           {activeTab === "accounts" && (
             <AccountsTable
               accounts={accounts}
+              canLock={canLock}
               onToggleStatus={handleToggleAccount}
             />
           )}

@@ -503,13 +503,14 @@ def create_tenant_for_landlord(session: Session, landlord_id: UUID, payload) -> 
 
 
 def set_tenant_account_status(
-    session: Session, landlord_id: UUID, tenant_id: UUID, new_status: str
+    session: Session, actor_id: UUID, tenant_id: UUID, new_status: str
 ) -> dict:
     if new_status not in ("ACTIVE", "SUSPENDED", "BANNED"):
         raise ValueError("Chỉ hỗ trợ ACTIVE, SUSPENDED hoặc BANNED")
 
-    if not landlord_owns_tenant(session, landlord_id, tenant_id):
-        raise PermissionError("Bạn không có quyền với tài khoản này")
+    actor = session.get(User, actor_id)
+    if actor is None or actor.role != "SUPER_ADMIN":
+        raise PermissionError("Chỉ admin mới được khóa hoặc mở khóa tài khoản")
 
     user = session.get(User, tenant_id)
     if user is None or user.role != "TENANT":
