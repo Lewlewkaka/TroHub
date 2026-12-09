@@ -1,11 +1,14 @@
 import { Loader2, Send, AlertCircle } from "lucide-react";
 import Modal from "../Modal";
+import ImageUploader from "./ImageUploader";
 
 export default function TicketCreateModal({
   isOpen,
   onClose,
   form,
   setForm,
+  files,
+  onFilesChange,
   isCreating,
   error,
   onSubmit,
@@ -71,6 +74,8 @@ export default function TicketCreateModal({
             className="w-full resize-none rounded-md border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
           />
         </div>
+
+        <ImageUploader files={files} onChange={onFilesChange} />
 
         {error && (
           <div className="flex items-start gap-2 rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-3 py-2 text-xs text-[#e06c75]">

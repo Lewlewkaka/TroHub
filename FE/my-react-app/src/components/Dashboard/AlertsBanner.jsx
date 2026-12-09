@@ -50,7 +50,7 @@ export default function AlertsBanner() {
     },
     {
       id: 3,
-      title: `${alerts.openTickets} ticket chưa xử lý`,
+      title: `${alerts.openTickets} yêu cầu chưa xử lý`,
       detail: "Cần phản hồi khách thuê",
       icon: Wrench,
       tone: "blue",

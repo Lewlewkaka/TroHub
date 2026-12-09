@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import ImageUploader from "./ticket/ImageUploader";
 import GmailReplyAvatar from "./gmail/GmailReplyAvatar";
 import GmailReplyRecipientBar from "./gmail/GmailReplyRecipientBar";
 import GmailReplyFormattingToolbar from "./gmail/GmailReplyFormattingToolbar";
@@ -9,6 +10,8 @@ export default function GmailReplyComposer({
   senderName = "Tôi",
   senderAvatar,
   avatarBg = "bg-[#c0392b]",
+  files = [],
+  onFilesChange,
   onSend,
   onDiscard,
   isSubmitting = false,
@@ -28,14 +31,14 @@ export default function GmailReplyComposer({
     if (e.ctrlKey && e.key === "Enter") {
       e.preventDefault();
       if (content.trim() && !isSubmitting) {
-        onSend(content.trim());
+        onSend(content.trim(), files);
       }
     }
   };
 
   const handleSendClick = () => {
     if (content.trim() && !isSubmitting) {
-      onSend(content.trim());
+      onSend(content.trim(), files);
     }
   };
 
@@ -79,6 +82,16 @@ export default function GmailReplyComposer({
         </div>
 
         {showFormatting && <GmailReplyFormattingToolbar />}
+
+        {onFilesChange && (
+          <div className="px-4 pb-3">
+            <ImageUploader
+              files={files}
+              onChange={onFilesChange}
+              label=""
+            />
+          </div>
+        )}
 
         <GmailReplyActionBar
           showFormatting={showFormatting}

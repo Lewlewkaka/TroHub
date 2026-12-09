@@ -35,18 +35,24 @@ export default function IdentityReadOnlyView({
         />
         <IdentityReadOnlyItem
           label="Số CCCD / CMND"
-          value={data.cccd || "092002012345"}
+          value={data.cccd || "Chưa cập nhật"}
           mono
         />
         <IdentityReadOnlyItem
           label="Ngày sinh & Giới tính"
-          value={`${data.dob || "15/08/1998"} • ${data.gender || "Nam"}`}
+          value={
+            data.dob || data.gender
+              ? `${data.dob || "—"} • ${data.gender || "—"}`
+              : "Chưa cập nhật"
+          }
         />
         <IdentityReadOnlyItem
           label="Ngày cấp & Nơi cấp CCCD"
-          value={`${data.cccdDate || "12/04/2022"} — ${
-            data.cccdPlace || "Cục CSQLHC về TTXH"
-          }`}
+          value={
+            data.cccdDate || data.cccdPlace
+              ? `${data.cccdDate || "—"} — ${data.cccdPlace || "—"}`
+              : "Chưa cập nhật"
+          }
         />
       </div>
 
@@ -55,8 +61,7 @@ export default function IdentityReadOnlyView({
           Địa chỉ thường trú / Hộ khẩu
         </span>
         <p className="text-xs sm:text-sm text-neutral-900 dark:text-white font-medium">
-          {data.address ||
-            "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ"}
+          {data.address || "Chưa cập nhật"}
         </p>
       </div>
 

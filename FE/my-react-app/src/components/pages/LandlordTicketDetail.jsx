@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../util/api";
+import { uploadImages } from "../util/upload";
 import { useUser } from "../../context/UserContext";
 
 import GmailHeader from "../ui/GmailHeader";
@@ -90,9 +91,11 @@ export default function LandlordTicketDetail({
   const { user } = useUser();
   const [ticket, setTicket] = useState(initialTicket);
   const [replies, setReplies] = useState(() => MOCK_REPLIES[initialTicket?.id] || []);
+  const [images, setImages] = useState([]);
   const [loadingReplies, setLoadingReplies] = useState(!isDemo);
   const [isReplying, setIsReplying] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [replyFiles, setReplyFiles] = useState([]);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -133,7 +136,22 @@ export default function LandlordTicketDetail({
     }
   }, [ticketId, fetchReplies]);
 
-  const handleSendReply = async (content) => {
+  const fetchImages = useCallback(async () => {
+    if (!ticketId || isDemo) return;
+    try {
+      const data = await api.get(`/api/ticket/${ticketId}/images`);
+      setImages(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Lỗi khi tải ảnh:", err);
+    }
+  }, [ticketId, isDemo]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect
+    fetchImages();
+  }, [fetchImages]);
+
+  const handleSendReply = async (content, files = []) => {
     setIsSubmitting(true);
     try {
       let newReply;
@@ -150,13 +168,24 @@ export default function LandlordTicketDetail({
           createdAt: new Date().toISOString(),
         };
       } else {
+        const imageUrls = files.length > 0 ? await uploadImages(files) : [];
+
         newReply = await api.post(`/api/ticket/${ticket.id}/replies`, {
           content,
         });
+
+        if (imageUrls.length > 0) {
+          const added = await api.post(`/api/ticket/${ticket.id}/images`, {
+            imageUrls,
+            replyId: newReply.id,
+          });
+          setImages((prev) => [...prev, ...added]);
+        }
       }
 
       setReplies((prev) => [...prev, newReply]);
       setIsReplying(false);
+      setReplyFiles([]);
 
       let updatedTicket = {
         ...ticket,
@@ -224,6 +253,15 @@ export default function LandlordTicketDetail({
     }
   };
 
+  const ticketImages = images
+    .filter((image) => !image.replyId)
+    .map((image) => image.url);
+
+  const imagesOfReply = (replyId) =>
+    images
+      .filter((image) => String(image.replyId) === String(replyId))
+      .map((image) => image.url);
+
   const senderName =
     ticket?.senderName ||
     (isOwnTicket ? user?.name || "Bạn" : "Người thuê");
@@ -275,6 +313,7 @@ export default function LandlordTicketDetail({
         recipientEmail={recipientEmail}
         createdAt={ticket?.createdAt}
         content={ticket?.description}
+        images={ticketImages}
         onReply={() => setIsReplying(true)}
         avatarUrl={ticket?.senderAvatar}
         avatarBg="bg-[#c0392b]"
@@ -327,6 +366,7 @@ export default function LandlordTicketDetail({
                 recipientEmail={toEmail}
                 createdAt={reply.createdAt}
                 content={reply.content}
+                images={imagesOfReply(reply.id)}
                 onReply={() => setIsReplying(true)}
                 avatarUrl={reply.authorAvatar}
                 avatarBg={isMe ? "bg-[#0b57d0]" : "bg-[#2e7d32]"}
@@ -350,8 +390,13 @@ export default function LandlordTicketDetail({
             senderName={user?.name || "Chủ trọ"}
             senderAvatar={user?.avatar}
             avatarBg="bg-[#c0392b]"
+            files={replyFiles}
+            onFilesChange={setReplyFiles}
             onSend={handleSendReply}
-            onDiscard={() => setIsReplying(false)}
+            onDiscard={() => {
+              setIsReplying(false);
+              setReplyFiles([]);
+            }}
             isSubmitting={isSubmitting}
           />
         )}

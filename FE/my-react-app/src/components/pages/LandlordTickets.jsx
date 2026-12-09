@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import AddButton from "../ui/Add_button";
 import api from "../util/api";
+import { uploadImages } from "../util/upload";
 import { useUser } from "../../context/UserContext";
 import LandlordTicketDetail from "./LandlordTicketDetail";
 import TicketFilterBar from "../ui/ticket/TicketFilterBar";
@@ -182,6 +183,7 @@ export default function LandlordTickets() {
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({ title: "", description: "" });
+  const [createFiles, setCreateFiles] = useState([]);
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState("");
 
@@ -341,18 +343,28 @@ export default function LandlordTickets() {
           createdAt: now,
           updatedAt: now,
           replyCount: 0,
+          images: [],
           assigneeName: "Ban Quản Trị",
           assigneeEmail: "support@trohub.vn",
         };
       } else {
+        const imageUrls =
+          createFiles.length > 0 ? await uploadImages(createFiles) : [];
+
         created = await api.post("/api/ticket", {
           title,
           description: createForm.description.trim() || null,
         });
+
+        if (imageUrls.length > 0) {
+          await api.post(`/api/ticket/${created.id}/images`, { imageUrls });
+          created.images = imageUrls;
+        }
       }
 
       setTickets((prev) => [created, ...prev]);
       setCreateForm({ title: "", description: "" });
+      setCreateFiles([]);
       setIsCreateOpen(false);
       setSourceFilter("SELF");
       navigate(`/tickets/${created.id}`);
@@ -454,6 +466,8 @@ export default function LandlordTickets() {
         onClose={handleCloseCreate}
         form={createForm}
         setForm={setCreateForm}
+        files={createFiles}
+        onFilesChange={setCreateFiles}
         isCreating={isCreating}
         error={createError}
         onSubmit={handleCreateTicket}

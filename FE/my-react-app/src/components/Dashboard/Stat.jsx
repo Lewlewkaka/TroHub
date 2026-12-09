@@ -1,17 +1,22 @@
 import React, { useEffect, useState } from "react";
 
-const cache = new Map();
+// Chỉ gộp các request đang bay cùng lúc (4 thẻ gọi chung 1 endpoint),
+// KHÔNG cache lâu -> sau khi duyệt landlord, quay lại dashboard là số mới ngay.
+const inflight = new Map();
 
 function fetchWithCache(endpoint, token) {
-  if (cache.has(endpoint)) return cache.get(endpoint);
+  if (inflight.has(endpoint)) return inflight.get(endpoint);
 
   const promise = fetch(`http://localhost:8000${endpoint}`, {
     headers: { Authorization: `Bearer ${token}` },
-  }).then((r) => r.json());
+  })
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .finally(() => inflight.delete(endpoint));
 
-  cache.set(endpoint, promise);
-
-  setTimeout(() => cache.delete(endpoint), 30000);
+  inflight.set(endpoint, promise);
 
   return promise;
 }
@@ -89,7 +94,7 @@ export default function StatCard({
               {isIncrease ? "↗" : "↘"} {change}
             </span>
             <span className="ml-1.5 font-normal text-gray-600 dark:text-gray-500">
-              vs last month
+              so với tháng trước
             </span>
           </div>
         )}

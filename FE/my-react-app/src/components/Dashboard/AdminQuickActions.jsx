@@ -4,14 +4,14 @@ import { ShieldCheck, Headphones, PackageSearch, Settings, FileText } from "luci
 
 const ACTIONS = [
   {
-    title: "Duyệt Landlord",
+    title: "Duyệt chủ trọ",
     desc: "Xác minh tài khoản",
     icon: ShieldCheck,
     link: "/admin/usersmanage",
     color: "text-[#e5c07b]",
   },
   {
-    title: "Xem Ticket",
+    title: "Xem yêu cầu",
     desc: "Hỗ trợ người dùng",
     icon: Headphones,
     link: "/admin/tickets",
@@ -19,7 +19,7 @@ const ACTIONS = [
   },
   {
     title: "Quản lý Gói",
-    desc: "Cấu hình Subscription",
+    desc: "Cấu hình gói cước",
     icon: PackageSearch,
     link: "/admin/packages",
     color: "text-[#98c379]",
@@ -47,7 +47,7 @@ export default function AdminQuickActions() {
     <div className="rounded-md border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <div className="mb-4">
         <h2 className="text-lg font-bold text-gray-900 dark:text-white">Thao tác quản trị</h2>
-        <p className="text-xs text-gray-600 dark:text-gray-500">Lối tắt xử lý nghiệp vụ Admin</p>
+        <p className="text-xs text-gray-600 dark:text-gray-500">Lối tắt xử lý nghiệp vụ quản trị</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">

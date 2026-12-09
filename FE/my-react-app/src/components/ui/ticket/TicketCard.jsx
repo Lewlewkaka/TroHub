@@ -1,5 +1,6 @@
 import { ChevronRight, User, Clock, MessageSquare } from "lucide-react";
 import Badge from "../Badge";
+import TicketImageStrip from "./TicketImageStrip";
 
 export default function TicketCard({
   ticket,
@@ -29,6 +30,8 @@ export default function TicketCard({
       <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-neutral-400">
         {ticket.description}
       </p>
+
+      <TicketImageStrip images={ticket.images} />
 
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-neutral-400">
         <span className="inline-flex items-center gap-1">

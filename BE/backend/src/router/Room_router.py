@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 from uuid import UUID
 
 from src.config.database import get_session
@@ -211,6 +211,77 @@ def update_room_listing(
 
 class RoomImageUpdate(BaseModel):
     imageUrl: str
+
+
+class RoomImagesUpdate(BaseModel):
+    imageUrls: List[str]
+
+
+MAX_ROOM_IMAGES = 3
+
+
+@router.put("/{room_id}/images")
+def update_room_images(
+    room_id: str,
+    payload: RoomImagesUpdate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Thay thế toàn bộ ảnh của phòng bằng danh sách URL (tối đa 3 ảnh).
+    Ảnh đầu tiên trong danh sách trở thành ảnh chính."""
+    from datetime import datetime, timedelta
+
+    try:
+        room_uuid = UUID(room_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID phòng không hợp lệ")
+
+    room = session.get(Room, room_uuid)
+    if not room:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+
+    if current_user.role != "LANDLORD" or room.landlordId != current_user.id:
+        raise HTTPException(status_code=403, detail="Bạn không có quyền đổi ảnh phòng này!")
+
+    urls = [url.strip() for url in payload.imageUrls if url and url.strip()]
+    if len(urls) > MAX_ROOM_IMAGES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Chỉ được tải lên tối đa {MAX_ROOM_IMAGES} ảnh cho mỗi phòng",
+        )
+
+    existing = session.scalars(
+        select(RoomImage).where(RoomImage.roomId == room_uuid)
+    ).all()
+    for image in existing:
+        session.delete(image)
+    session.flush()
+
+    base_time = datetime.utcnow()
+    for index, url in enumerate(urls):
+        session.add(
+            RoomImage(
+                url=url,
+                isMain=index == 0,
+                roomId=room_uuid,
+                createdAt=base_time + timedelta(seconds=index),
+            )
+        )
+    session.commit()
+
+    images = session.scalars(
+        select(RoomImage)
+        .where(RoomImage.roomId == room_uuid)
+        .order_by(RoomImage.isMain.desc(), RoomImage.createdAt)
+    ).all()
+
+    return {
+        "message": "Cập nhật ảnh phòng thành công",
+        "images": [
+            {"id": str(image.id), "url": image.url, "isMain": image.isMain}
+            for image in images
+        ],
+    }
 
 
 @router.put("/{room_id}/image")

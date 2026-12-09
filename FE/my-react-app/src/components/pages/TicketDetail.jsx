@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../util/api";
+import { uploadImages } from "../util/upload";
 import { useUser } from "../../context/UserContext";
 
 import GmailHeader from "../ui/GmailHeader";
@@ -16,9 +17,11 @@ export default function TicketDetail({
   const { user } = useUser();
   const [ticket, setTicket] = useState(initialTicket);
   const [replies, setReplies] = useState([]);
+  const [images, setImages] = useState([]);
   const [loadingReplies, setLoadingReplies] = useState(true);
   const [isReplying, setIsReplying] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [replyFiles, setReplyFiles] = useState([]);
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = "success") => {
@@ -38,21 +41,42 @@ export default function TicketDetail({
     }
   };
 
+  const fetchImages = async () => {
+    try {
+      const data = await api.get(`/api/ticket/${ticket.id}/images`);
+      setImages(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Lỗi khi tải ảnh:", err);
+    }
+  };
+
   useEffect(() => {
     if (ticket?.id) {
       fetchReplies();
+      fetchImages();
     }
   }, [ticket?.id]);
 
-  const handleSendReply = async (content) => {
+  const handleSendReply = async (content, files = []) => {
     setIsSubmitting(true);
     try {
+      const imageUrls = files.length > 0 ? await uploadImages(files) : [];
+
       const newReply = await api.post(`/api/ticket/${ticket.id}/replies`, {
         content,
       });
 
+      if (imageUrls.length > 0) {
+        const added = await api.post(`/api/ticket/${ticket.id}/images`, {
+          imageUrls,
+          replyId: newReply.id,
+        });
+        setImages((prev) => [...prev, ...added]);
+      }
+
       setReplies((prev) => [...prev, newReply]);
       setIsReplying(false);
+      setReplyFiles([]);
 
       let updatedTicket = {
         ...ticket,
@@ -112,6 +136,15 @@ export default function TicketDetail({
     }
   };
 
+  const ticketImages = images
+    .filter((image) => !image.replyId)
+    .map((image) => image.url);
+
+  const imagesOfReply = (replyId) =>
+    images
+      .filter((image) => String(image.replyId) === String(replyId))
+      .map((image) => image.url);
+
   return (
     <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
       
@@ -149,6 +182,7 @@ export default function TicketDetail({
         recipientEmail={ticket?.assigneeEmail || "support@trohub.vn"}
         createdAt={ticket?.createdAt}
         content={ticket?.description}
+        images={ticketImages}
         onReply={() => setIsReplying(true)}
         avatarUrl={ticket?.senderAvatar}
         avatarBg="bg-[#c0392b]"
@@ -189,6 +223,7 @@ export default function TicketDetail({
                 recipientEmail={toEmail}
                 createdAt={reply.createdAt}
                 content={reply.content}
+                images={imagesOfReply(reply.id)}
                 onReply={() => setIsReplying(true)}
                 avatarUrl={reply.authorAvatar}
                 avatarBg={isMe ? "bg-[#0b57d0]" : "bg-[#2e7d32]"}
@@ -214,8 +249,13 @@ export default function TicketDetail({
             senderName={user?.name || "Lam Gia Huy"}
             senderAvatar={user?.avatar}
             avatarBg="bg-[#c0392b]"
+            files={replyFiles}
+            onFilesChange={setReplyFiles}
             onSend={handleSendReply}
-            onDiscard={() => setIsReplying(false)}
+            onDiscard={() => {
+              setIsReplying(false);
+              setReplyFiles([]);
+            }}
             isSubmitting={isSubmitting}
           />
         )}

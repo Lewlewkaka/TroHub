@@ -10,6 +10,7 @@ from src.models.User import User
 from src.models.TicketReply import TicketReply
 from src.models.Room import Room
 from src.models.Image import Image
+from src.models.TicketImage import TicketImage
 
 
 def _avatar_map(session: Session, user_ids) -> dict:
@@ -25,6 +26,21 @@ def _avatar_map(session: Session, user_ids) -> dict:
     for uid, url in rows:
         avatars.setdefault(uid, url)
     return avatars
+
+
+def _image_map(session: Session, ticket_ids) -> dict:
+    ids = [tid for tid in ticket_ids if tid]
+    if not ids:
+        return {}
+    rows = session.execute(
+        select(TicketImage.ticketId, TicketImage.url)
+        .where(TicketImage.ticketId.in_(ids))
+        .order_by(TicketImage.createdAt.asc())
+    ).all()
+    images = {}
+    for ticket_id, url in rows:
+        images.setdefault(ticket_id, []).append(url)
+    return images
 
 
 def get_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
@@ -140,6 +156,7 @@ def get_admin_tickets_view(session: Session):
         session,
         {t.createdBy for t, *_ in results} | {t.assignedTo for t, *_ in results},
     )
+    images = _image_map(session, [t.id for t, *_ in results])
     return [
         {
             "id": str(t.id),
@@ -159,6 +176,7 @@ def get_admin_tickets_view(session: Session):
             "assigneeEmail": assignee_email,
             "assigneeAvatar": avatars.get(t.assignedTo) if t.assignedTo else None,
             "replyCount": reply_count,
+            "images": images.get(t.id, []),
         }
         for t, sender_name, sender_role, sender_email, assignee_name, assignee_email, reply_count in results
     ]
@@ -200,6 +218,7 @@ def get_landlord_tickets_view(landlord_id: UUID, session: Session):
         session,
         {t.createdBy for t, *_ in results} | {t.assignedTo for t, *_ in results},
     )
+    images = _image_map(session, [t.id for t, *_ in results])
     return [
         {
             "id": str(t.id),
@@ -219,6 +238,7 @@ def get_landlord_tickets_view(landlord_id: UUID, session: Session):
             "assigneeEmail": assignee_email,
             "assigneeAvatar": avatars.get(t.assignedTo) if t.assignedTo else None,
             "replyCount": reply_count,
+            "images": images.get(t.id, []),
         }
         for t, sender_name, sender_role, sender_email, assignee_name, assignee_email, reply_count in results
     ]

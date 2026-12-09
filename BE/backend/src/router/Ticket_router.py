@@ -9,11 +9,13 @@ from src.config.database import get_session
 from src.models.Enum import ReplyAuthorRole, TicketStatus
 from src.models.Room import Room
 from src.models.Ticket import Ticket
+from src.models.TicketReply import TicketReply
 from src.models.User import User
 from src.router.auth_router import get_current_user, require_role
 from src.schema.ticket import TicketCreate, TicketResponse, TicketUpdate
+from src.schema.ticket_image import TicketImageCreate, TicketImageResponse
 from src.schema.ticket_reply import TicketReplyCreate, TicketReplyResponse
-from src.services import TicketReply_service, Ticket_service
+from src.services import TicketImage_service, TicketReply_service, Ticket_service
 
 router = APIRouter(prefix="/api/ticket", tags=["Tickets"])
 
@@ -250,6 +252,75 @@ def create_reply(
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/{ticket_id}/images", response_model=List[TicketImageResponse])
+def get_ticket_images(
+    ticket_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = _get_ticket_or_404(session, ticket_id)
+    _ensure_can_access(session, ticket, current_user)
+    return TicketImage_service.get_ticket_images(session, ticket_id)
+
+
+@router.post(
+    "/{ticket_id}/images",
+    response_model=List[TicketImageResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+def add_ticket_images(
+    ticket_id: UUID,
+    payload: TicketImageCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = _get_ticket_or_404(session, ticket_id)
+    _ensure_can_access(session, ticket, current_user)
+
+    if payload.replyId:
+        reply = session.get(TicketReply, payload.replyId)
+        if not reply or reply.ticketId != ticket_id:
+            raise HTTPException(
+                status_code=400, detail="Phản hồi không thuộc ticket này"
+            )
+        if current_user.role != "SUPER_ADMIN" and reply.authorId != current_user.id:
+            raise HTTPException(
+                status_code=403,
+                detail="Bạn chỉ được thêm ảnh vào phản hồi của mình",
+            )
+
+    return TicketImage_service.add_ticket_images(
+        session, ticket_id, payload, current_user.id
+    )
+
+
+@router.delete("/images/{image_id}")
+def delete_ticket_image(
+    image_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    image = TicketImage_service.get_ticket_image(session, image_id)
+    if not image:
+        raise HTTPException(status_code=404, detail="Không tìm thấy ảnh")
+
+    ticket = _get_ticket_or_404(session, image.ticketId)
+    _ensure_can_access(session, ticket, current_user)
+
+    can_delete = (
+        current_user.role == "SUPER_ADMIN"
+        or image.uploadedBy == current_user.id
+        or ticket.createdBy == current_user.id
+    )
+    if not can_delete:
+        raise HTTPException(
+            status_code=403, detail="Bạn không có quyền xoá ảnh này"
+        )
+
+    TicketImage_service.delete_ticket_image(session, image)
+    return {"success": True, "message": "Xoá ảnh thành công"}
 
 
 @router.delete("/replies/{reply_id}")

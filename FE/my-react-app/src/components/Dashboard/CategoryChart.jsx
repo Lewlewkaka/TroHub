@@ -7,11 +7,10 @@ const DEFAULT_ROOM_STATS = [
   { label: "Gói Enterprise", count: 0, percent: 0, color: "#e5c07b" },
 ];
 
-let chartCache = null;
+// Chỉ gộp request đang bay, không cache lâu để số liệu luôn mới
 let chartPromise = null;
 
 function fetchCategoryChart(token) {
-  if (chartCache) return Promise.resolve(chartCache);
   if (chartPromise) return chartPromise;
 
   chartPromise = fetch("http://localhost:8000/admin/dashboard/categorychart", {
@@ -21,10 +20,8 @@ function fetchCategoryChart(token) {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
     })
-    .then((data) => {
-      chartCache = data;
-      setTimeout(() => { chartCache = null; chartPromise = null; }, 30000);
-      return data;
+    .finally(() => {
+      chartPromise = null;
     });
 
   return chartPromise;
@@ -44,17 +41,27 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
   const [data, setData] = useState(propData || DEFAULT_ROOM_STATS);
   const [totalRooms, setTotalRooms] = useState(propTotal || 0);
   const [activeItem, setActiveItem] = useState(null);
+  const [loading, setLoading] = useState(!propData);
 
   useEffect(() => {
     if (propData && propData.length > 0) {
       setData(propData);
       setTotalRooms(propTotal || propData.reduce((s, i) => s + (i.count || 0), 0));
+      setLoading(false);
       return;
     }
 
     const userStr = localStorage.getItem("trohub_user");
-    const token = userStr ? JSON.parse(userStr)?.access_token : null;
-    if (!token) return;
+    let token = null;
+    try {
+      token = userStr ? JSON.parse(userStr)?.access_token : null;
+    } catch {
+      token = null;
+    }
+    if (!token) {
+      setLoading(false);
+      return;
+    }
 
     let mounted = true;
     fetchCategoryChart(token)
@@ -66,7 +73,10 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
           setTotalRooms(list.reduce((s, i) => s + (i.count || 0), 0));
         }
       })
-      .catch((err) => console.error("Lỗi load category chart:", err));
+      .catch((err) => console.error("Lỗi load category chart:", err))
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
 
     return () => { mounted = false; };
   }, [propData, propTotal]);
@@ -74,6 +84,15 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
   const radius = 60;
   const circumference = 2 * Math.PI * radius;
   const segments = useMemo(() => calculateSegments(data, circumference), [data, circumference]);
+
+  if (loading) {
+    return (
+      <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800">
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Phân bố gói</h2>
+        <p className="text-center py-10 text-gray-600 dark:text-gray-400 text-sm">Đang tải dữ liệu...</p>
+      </div>
+    );
+  }
 
   if (totalRooms === 0) {
     return (
@@ -89,7 +108,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
       <div className="flex items-center justify-between mb-2">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Phân bố gói dịch vụ</h2>
-          <p className="text-xs text-gray-600 dark:text-gray-500">Tổng {totalRooms} landlord đang dùng</p>
+          <p className="text-xs text-gray-600 dark:text-gray-500">Tổng {totalRooms} chủ trọ đang dùng</p>
         </div>
         <PieIcon className="h-6 w-6 shrink-0 text-neutral-600 dark:text-neutral-300" strokeWidth={1.6} />
       </div>

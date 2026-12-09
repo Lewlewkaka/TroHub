@@ -14,6 +14,7 @@ export default function GmailMessage({
   recipientEmail = "support@system.com",
   createdAt,
   content,
+  images = [],
   onReply,
   avatarUrl,
   avatarBg = "bg-[#c0392b]",
@@ -176,6 +177,27 @@ export default function GmailMessage({
       <div className="mt-5 pl-13 text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap font-sans">
         {content}
       </div>
+
+      {images.length > 0 && (
+        <div className="mt-3 pl-13 flex flex-wrap gap-2">
+          {images.map((url) => (
+            <a
+              key={url}
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              className="group/image block overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-700"
+            >
+              <img
+                src={url}
+                alt=""
+                loading="lazy"
+                className="h-24 w-24 object-cover transition group-hover/image:scale-105"
+              />
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

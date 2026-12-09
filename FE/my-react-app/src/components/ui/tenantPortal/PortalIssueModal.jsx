@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Send } from "lucide-react";
 import Modal from "../Modal";
+import ImageUploader from "../ticket/ImageUploader";
 import { ISSUE_TYPES } from "./issueTypes";
 
 export default function PortalIssueModal({
@@ -9,6 +10,8 @@ export default function PortalIssueModal({
   onTypeChange,
   content,
   onContentChange,
+  files,
+  onFilesChange,
   isSent,
   onSubmit,
 }) {
@@ -81,6 +84,8 @@ export default function PortalIssueModal({
             className="w-full resize-none rounded-md border border-neutral-200 bg-white p-3 text-sm text-neutral-800 outline-none transition focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:focus:border-neutral-500"
           />
         </div>
+
+        <ImageUploader files={files} onChange={onFilesChange} />
 
         <div className="flex items-start gap-2 rounded-md bg-neutral-50 p-3 text-[11px] leading-relaxed text-neutral-600 dark:bg-neutral-800/50 dark:text-neutral-400">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

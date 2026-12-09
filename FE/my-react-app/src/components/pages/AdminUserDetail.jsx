@@ -65,18 +65,37 @@ export default function AdminUserDetail() {
   const contract = detail?.contract;
   const houses = detail?.houses || [];
   const invoices = detail?.invoices || [];
+  const subscription = detail?.subscription;
+  const subscriptionPayments = detail?.subscriptionPayments || [];
 
   const isLandlord = user.role === "LANDLORD";
+  const isPending = user.status === "PENDING";
   const isLocked = user.status === "SUSPENDED" || user.status === "BANNED";
   const isPaid = detail?.paymentStatus === "PAID";
+
+  const statusLabel = isPending
+    ? "Chờ duyệt"
+    : user.status === "BANNED"
+      ? "Bị ban"
+      : user.status === "SUSPENDED"
+        ? "Tạm khóa"
+        : "Đang hoạt động";
 
   const roomDisplay = isLandlord
     ? `${houses.length} dãy trọ`
     : contract?.room?.name || "Chưa xếp phòng";
 
-  const handleToggleLock = async () => {
-    const token = JSON.parse(localStorage.getItem("trohub_user"))?.access_token;
-    const newStatus = isLocked ? "ACTIVE" : "SUSPENDED";
+  const updateStatus = async (newStatus, successMessage) => {
+    let token = null;
+    try {
+      token = JSON.parse(localStorage.getItem("trohub_user"))?.access_token;
+    } catch {
+      token = null;
+    }
+    if (!token || !id) {
+      showToast("Phiên đăng nhập đã hết, vui lòng đăng nhập lại!");
+      return;
+    }
 
     try {
       const res = await fetch(`http://localhost:8000/admin/user/${id}/status`, {
@@ -87,21 +106,34 @@ export default function AdminUserDetail() {
         },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.detail || `HTTP ${res.status}`);
+      }
 
       setDetail((prev) => ({
         ...prev,
         user: { ...prev.user, status: newStatus },
       }));
 
-      showToast(
-        newStatus === "SUSPENDED"
-          ? `Đã khóa tài khoản ${user.name}!`
-          : `Đã mở khóa tài khoản ${user.name}!`,
-      );
+      showToast(successMessage);
     } catch (err) {
       showToast(`Lỗi: ${err.message}`);
     }
+  };
+
+  const handleToggleLock = () => {
+    const newStatus = isLocked ? "ACTIVE" : "SUSPENDED";
+    updateStatus(
+      newStatus,
+      newStatus === "SUSPENDED"
+        ? `Đã khóa tài khoản ${user.name}!`
+        : `Đã mở khóa tài khoản ${user.name}!`,
+    );
+  };
+
+  const handleApprove = () => {
+    updateStatus("ACTIVE", `Đã duyệt tài khoản ${user.name}!`);
   };
 
   if (loading) {
@@ -211,16 +243,14 @@ export default function AdminUserDetail() {
 
             <span
               className={`rounded-md px-2.5 py-1 text-xs font-bold border ${
-                isLocked
-                  ? "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30"
-                  : "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30"
+                isPending
+                  ? "bg-[#e5c07b]/10 text-[#e5c07b] border-[#e5c07b]/30"
+                  : isLocked
+                    ? "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30"
+                    : "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30"
               }`}
             >
-              {user.status === "BANNED"
-                ? "Bị ban"
-                : user.status === "SUSPENDED"
-                  ? "Tạm khóa"
-                  : "Đang hoạt động"}
+              {statusLabel}
             </span>
 
             {!isLandlord && (
@@ -238,27 +268,40 @@ export default function AdminUserDetail() {
         }
         actions={
           <>
-            <button
-              type="button"
-              onClick={handleToggleLock}
-              className={`inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white transition cursor-pointer shadow-xs ${
-                isLocked
-                  ? "bg-neutral-900 text-white hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
-                  : "bg-[#e06c75] hover:bg-[#e06c75]/85"
-              }`}
-            >
-              {isLocked ? (
-                <>
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Mở khóa tài khoản</span>
-                </>
-              ) : (
-                <>
-                  <ShieldAlert className="w-4 h-4" />
-                  <span>Khóa tài khoản</span>
-                </>
-              )}
-            </button>
+            {isPending && (
+              <button
+                type="button"
+                onClick={handleApprove}
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white bg-[#98c379] hover:bg-[#98c379]/85 transition cursor-pointer shadow-xs"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Duyệt tài khoản</span>
+              </button>
+            )}
+
+            {!isPending && (
+              <button
+                type="button"
+                onClick={handleToggleLock}
+                className={`inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white transition cursor-pointer shadow-xs ${
+                  isLocked
+                    ? "bg-neutral-900 text-white hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+                    : "bg-[#e06c75] hover:bg-[#e06c75]/85"
+                }`}
+              >
+                {isLocked ? (
+                  <>
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Mở khóa tài khoản</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldAlert className="w-4 h-4" />
+                    <span>Khóa tài khoản</span>
+                  </>
+                )}
+              </button>
+            )}
           </>
         }
         metrics={
@@ -304,14 +347,20 @@ export default function AdminUserDetail() {
               </span>
               <span
                 className={`text-base sm:text-lg font-bold ${
-                  isLocked ? "text-[#e06c75]" : "text-[#98c379]"
+                  isPending
+                    ? "text-[#e5c07b]"
+                    : isLocked
+                      ? "text-[#e06c75]"
+                      : "text-[#98c379]"
                 }`}
               >
-                {isLocked
-                  ? user.status === "BANNED"
-                    ? "Bị ban"
-                    : "Đã khóa"
-                  : "Hoạt động"}
+                {isPending
+                  ? "Chờ duyệt"
+                  : isLocked
+                    ? user.status === "BANNED"
+                      ? "Bị ban"
+                      : "Đã khóa"
+                    : "Hoạt động"}
               </span>
             </div>
           </>
@@ -327,7 +376,7 @@ export default function AdminUserDetail() {
             icon: Home,
             label: isLandlord ? "Cơ sở nhà trọ" : "Phòng & Hợp đồng",
           },
-          { id: "invoices", icon: Receipt, label: "Lịch sử hóa đơn" },
+          { id: "invoices", icon: Receipt, label: isLandlord ? "Thanh toán gói cước" : "Lịch sử hóa đơn" },
         ].map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -385,7 +434,11 @@ export default function AdminUserDetail() {
                 </div>
                 <div className="flex justify-between items-center py-1.5 border-b border-neutral-100 dark:border-neutral-800">
                   <span className="text-neutral-600 dark:text-neutral-500">Tình trạng xác minh:</span>
-                  <span className="font-semibold text-[#98c379]">
+                  <span
+                    className={`font-semibold ${
+                      user.cccd ? "text-[#98c379]" : "text-[#e5c07b]"
+                    }`}
+                  >
                     {user.cccd ? "Đã xác minh CCCD" : "Chưa xác minh"}
                   </span>
                 </div>
@@ -529,18 +582,116 @@ export default function AdminUserDetail() {
         <div className="w-full p-6 sm:p-7 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-4 shadow-xs">
           <div className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
             <h3 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
-              Lịch sử hóa đơn ({invoices.length})
+              {isLandlord
+                ? `Lịch sử thanh toán gói cước (${subscriptionPayments.length})`
+                : `Lịch sử hóa đơn (${invoices.length})`}
             </h3>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-              Theo dõi tình trạng thanh toán các kỳ hóa đơn
+              {isLandlord
+                ? "Theo dõi các giao dịch thanh toán gói dịch vụ của chủ trọ"
+                : "Theo dõi tình trạng thanh toán các kỳ hóa đơn"}
             </p>
           </div>
 
-          {invoices.length === 0 ? (
+          {isLandlord &&
+            (subscription ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div className="p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block">
+                    Gói hiện tại
+                  </span>
+                  <b className="text-sm sm:text-base font-bold text-neutral-900 dark:text-white">
+                    {subscription.packageName}
+                  </b>
+                </div>
+                <div className="p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block">
+                    Hiệu lực
+                  </span>
+                  <b className="text-sm sm:text-base font-bold text-neutral-900 dark:text-white">
+                    {fmtDate(subscription.startDate)} — {fmtDate(subscription.endDate)}
+                  </b>
+                </div>
+                <div className="p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800">
+                  <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-500 uppercase block">
+                    Giá gói
+                  </span>
+                  <b className="text-sm sm:text-base font-bold text-neutral-900 dark:text-white">
+                    {fmtMoney(subscription.price)}
+                  </b>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 rounded-md bg-[#e5c07b]/10 border border-[#e5c07b]/30 text-xs sm:text-sm font-medium text-[#9a6700] dark:text-[#e5c07b]">
+                Chủ trọ chưa đăng ký gói dịch vụ nào.
+              </div>
+            ))}
+
+          {isLandlord ? (
+            subscriptionPayments.length === 0 ? (
+              <div className="p-8 text-center text-xs sm:text-sm text-neutral-600 dark:text-neutral-500">
+                Chủ trọ chưa có giao dịch thanh toán gói cước.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-500 text-[11px] uppercase tracking-wider">
+                      <th className="py-3 px-4">Mã giao dịch</th>
+                      <th className="py-3 px-4">Ngày thanh toán</th>
+                      <th className="py-3 px-4">Gói cước</th>
+                      <th className="py-3 px-4">Số tiền</th>
+                      <th className="py-3 px-4">Phương thức</th>
+                      <th className="py-3 px-4">Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                    {subscriptionPayments.map((payment) => (
+                      <tr
+                        key={payment.id}
+                        className="hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30 transition"
+                      >
+                        <td className="py-3.5 px-4 font-mono font-medium text-[11px]">
+                          {payment.id.slice(0, 8)}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-neutral-900 dark:text-white">
+                          {fmtDate(payment.paymentDate)}
+                        </td>
+                        <td className="py-3.5 px-4 text-neutral-700 dark:text-neutral-300">
+                          {payment.packageName || "—"}
+                        </td>
+                        <td className="py-3.5 px-4 font-bold text-neutral-900 dark:text-white">
+                          {fmtMoney(payment.amount)}
+                        </td>
+                        <td className="py-3.5 px-4 text-neutral-600 dark:text-neutral-300">
+                          {payment.paymentMethod || "—"}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold ${
+                              payment.status === "COMPLETED"
+                                ? "bg-[#98c379]/10 text-[#98c379]"
+                                : payment.status === "PENDING"
+                                  ? "bg-[#e5c07b]/10 text-[#e5c07b]"
+                                  : "bg-[#e06c75]/10 text-[#e06c75]"
+                            }`}
+                          >
+                            {payment.status === "COMPLETED"
+                              ? "Đã thanh toán"
+                              : payment.status === "PENDING"
+                                ? "Chờ xử lý"
+                                : "Thất bại"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
+          ) : invoices.length === 0 ? (
             <div className="p-8 text-center text-xs sm:text-sm text-neutral-600 dark:text-neutral-500">
-              {isLandlord
-                ? "Chủ trọ không có hóa đơn thuê."
-                : "Chưa có hóa đơn nào."}
+              Chưa có hóa đơn nào.
             </div>
           ) : (
             <div className="overflow-x-auto">

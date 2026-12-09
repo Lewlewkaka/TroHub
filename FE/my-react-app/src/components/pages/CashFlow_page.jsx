@@ -25,6 +25,11 @@ const CATEGORY_LABELS = {
   OTHER: "Khác",
 };
 
+const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => ({
+  value: String(i + 1),
+  label: `Tháng ${i + 1}`,
+}));
+
 const formatDateTime = (value) => {
   if (!value) return "—";
   const date = new Date(value);
@@ -59,6 +64,8 @@ export default function CashFlowPage() {
 
   const activeRoleView = isAdmin ? "ADMIN" : "LANDLORD";
   const [filterType, setFilterType] = useState("ALL");
+  const [filterMonth, setFilterMonth] = useState("ALL");
+  const [filterYear, setFilterYear] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
 
   const [transactions, setTransactions] = useState([]);
@@ -116,10 +123,38 @@ export default function CashFlowPage() {
     };
   }, [reloadKey]);
 
+  const availableYears = useMemo(() => {
+    const years = transactions
+      .map((item) => {
+        const date = new Date(item.date);
+        return Number.isNaN(date.getTime()) ? null : date.getFullYear();
+      })
+      .filter((year) => year !== null);
+
+    years.push(new Date().getFullYear());
+    return [...new Set(years)].sort((a, b) => b - a);
+  }, [transactions]);
+
+  const periodData = useMemo(() => {
+    return transactions.filter((item) => {
+      const date = new Date(item.date);
+      if (Number.isNaN(date.getTime())) {
+        return filterMonth === "ALL" && filterYear === "ALL";
+      }
+
+      const matchMonth =
+        filterMonth === "ALL" || date.getMonth() + 1 === Number(filterMonth);
+      const matchYear =
+        filterYear === "ALL" || date.getFullYear() === Number(filterYear);
+
+      return matchMonth && matchYear;
+    });
+  }, [transactions, filterMonth, filterYear]);
+
   const filteredData = useMemo(() => {
     const searchLower = searchTerm.trim().toLowerCase();
 
-    return transactions.filter((item) => {
+    return periodData.filter((item) => {
       const matchType = filterType === "ALL" || item.type === filterType;
       if (!matchType) return false;
       if (!searchLower) return true;
@@ -132,11 +167,27 @@ export default function CashFlowPage() {
         item.dateLabel.toLowerCase().includes(searchLower)
       );
     });
-  }, [transactions, filterType, searchTerm]);
+  }, [periodData, filterType, searchTerm]);
 
-  const totalInCount = transactions.filter((item) => item.type === "IN").length;
-  const totalOutCount = transactions.length - totalInCount;
-  const balance = summary.profit;
+  const periodSummary = useMemo(() => {
+    if (filterMonth === "ALL" && filterYear === "ALL") return summary;
+
+    let totalIn = 0;
+    let totalOut = 0;
+    periodData.forEach((item) => {
+      if (item.type === "IN") {
+        totalIn += item.amount;
+      } else {
+        totalOut += item.amount;
+      }
+    });
+
+    return { totalIn, totalOut, profit: totalIn - totalOut };
+  }, [summary, periodData, filterMonth, filterYear]);
+
+  const totalInCount = periodData.filter((item) => item.type === "IN").length;
+  const totalOutCount = periodData.length - totalInCount;
+  const balance = periodSummary.profit;
 
   const handleExportExcel = () => {
     const headers = [
@@ -312,7 +363,7 @@ export default function CashFlowPage() {
               </div>
               <div className="mt-3">
                 <h3 className="text-2xl font-bold text-[#2f7d32] dark:text-[#98c379]">
-                  +{summary.totalIn.toLocaleString("vi-VN")} đ
+                  +{periodSummary.totalIn.toLocaleString("vi-VN")} đ
                 </h3>
                 <p className="mt-1 text-xs text-gray-600 dark:text-gray-500">
                   {activeRoleView === "LANDLORD"
@@ -335,7 +386,7 @@ export default function CashFlowPage() {
               </div>
               <div className="mt-3">
                 <h3 className="text-2xl font-bold text-[#e06c75]">
-                  -{summary.totalOut.toLocaleString("vi-VN")} đ
+                  -{periodSummary.totalOut.toLocaleString("vi-VN")} đ
                 </h3>
                 <p className="mt-1 text-xs text-gray-600 dark:text-gray-500">
                   {activeRoleView === "LANDLORD"
@@ -381,7 +432,7 @@ export default function CashFlowPage() {
                       : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                   }`}
                 >
-                  Tất cả ({transactions.length})
+                  Tất cả ({periodData.length})
                 </button>
                 <button
                   type="button"
@@ -407,6 +458,34 @@ export default function CashFlowPage() {
                   <ArrowUpRight className="h-3.5 w-3.5 text-rose-500" />
                   Tiền ra ({totalOutCount})
                 </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={filterMonth}
+                  onChange={(e) => setFilterMonth(e.target.value)}
+                  className="rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 outline-none transition focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+                >
+                  <option value="ALL">Tất cả tháng</option>
+                  {MONTH_OPTIONS.map((month) => (
+                    <option key={month.value} value={month.value}>
+                      {month.label}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={filterYear}
+                  onChange={(e) => setFilterYear(e.target.value)}
+                  className="rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 outline-none transition focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+                >
+                  <option value="ALL">Tất cả năm</option>
+                  {availableYears.map((year) => (
+                    <option key={year} value={String(year)}>
+                      {year}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="relative max-w-sm flex-1">
@@ -455,12 +534,12 @@ export default function CashFlowPage() {
 
                           <td className="whitespace-nowrap px-4 py-3.5 text-center">
                             {isIncome ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/60 bg-emerald-100/70 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200/60 bg-emerald-100/70 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300">
                                 <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                                 Tiền vào
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-rose-200/60 bg-rose-100/70 px-2.5 py-1 text-xs font-semibold text-rose-800 dark:border-rose-800/50 dark:bg-rose-950/60 dark:text-rose-300">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-rose-200/60 bg-rose-100/70 px-2.5 py-1 text-xs font-semibold text-rose-800 dark:border-rose-800/50 dark:bg-rose-950/60 dark:text-rose-300">
                                 <ArrowUpRight className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                                 Tiền ra
                               </span>
@@ -542,11 +621,11 @@ export default function CashFlowPage() {
                 <strong className="text-gray-800 dark:text-gray-200">
                   {filteredData.length}
                 </strong>{" "}
-                / {transactions.length} giao dịch
+                / {periodData.length} giao dịch
               </span>
               <span>
-                Tổng thu: {summary.totalIn.toLocaleString("vi-VN")} đ · Tổng chi:{" "}
-                {summary.totalOut.toLocaleString("vi-VN")} đ
+                Tổng thu: {periodSummary.totalIn.toLocaleString("vi-VN")} đ · Tổng
+                chi: {periodSummary.totalOut.toLocaleString("vi-VN")} đ
               </span>
             </div>
           </div>

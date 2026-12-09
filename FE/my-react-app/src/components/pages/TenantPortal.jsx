@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import api from "../util/api";
+import { uploadImages } from "../util/upload";
 import PortalHeader from "../ui/tenantPortal/PortalHeader";
 import PortalStats from "../ui/tenantPortal/PortalStats";
 import PortalReviewCard from "../ui/tenantPortal/PortalReviewCard";
@@ -17,6 +18,7 @@ export default function TenantPortal({ user, onLogout }) {
 
   const [issueType, setIssueType] = useState("dien");
   const [issueContent, setIssueContent] = useState("");
+  const [issueFiles, setIssueFiles] = useState([]);
   const [issueSent, setIssueSent] = useState(false);
 
   const [contract, setContract] = useState(null);
@@ -63,7 +65,10 @@ export default function TenantPortal({ user, onLogout }) {
 
     setIssueSent(true);
     try {
-      await api.post("/api/ticket", {
+      const imageUrls =
+        issueFiles.length > 0 ? await uploadImages(issueFiles) : [];
+
+      const created = await api.post("/api/ticket", {
         title: `[${ISSUE_TYPE_LABELS[issueType] || "Sự cố"}] - ${
           contract?.roomNumber || "Phòng thuê"
         }`,
@@ -71,9 +76,14 @@ export default function TenantPortal({ user, onLogout }) {
         roomId: contract?.roomId || null,
       });
 
+      if (imageUrls.length > 0) {
+        await api.post(`/api/ticket/${created.id}/images`, { imageUrls });
+      }
+
       setTimeout(() => {
         setIssueSent(false);
         setIssueContent("");
+        setIssueFiles([]);
         setIsIssueOpen(false);
       }, 1500);
     } catch (err) {
@@ -153,6 +163,8 @@ export default function TenantPortal({ user, onLogout }) {
         onTypeChange={setIssueType}
         content={issueContent}
         onContentChange={setIssueContent}
+        files={issueFiles}
+        onFilesChange={setIssueFiles}
         isSent={issueSent}
         onSubmit={handleSendIssue}
       />

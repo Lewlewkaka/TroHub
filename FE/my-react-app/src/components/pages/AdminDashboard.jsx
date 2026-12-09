@@ -22,14 +22,14 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="TỔNG LANDLORD"
+          title="TỔNG CHỦ TRỌ"
           endpoint="/admin/dashboard/stats"
           field="totalLandlords"
           icon={Building2}
           lineColor="bg-[#61afef]"
         />
         <StatCard
-          title="TỔNG TENANT"
+          title="TỔNG KHÁCH THUÊ"
           endpoint="/admin/dashboard/stats"
           field="totalTenants"
           icon={Users}

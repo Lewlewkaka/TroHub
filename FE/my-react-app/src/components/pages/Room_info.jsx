@@ -33,7 +33,7 @@ export default function Room_Info({ user }) {
   const [error, setError] = useState(null);
   const [showBookingSuccess, setShowBookingSuccess] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
-  const [roomImage, setRoomImage] = useState(null);
+  const [uploadingImages, setUploadingImages] = useState(false);
 
   useEffect(() => {
     const fetchRoomDetail = async () => {
@@ -87,10 +87,6 @@ export default function Room_Info({ user }) {
           reviews: data.reviews || [],
         };
 
-        if (data.images && data.images.length > 0) {
-          setRoomImage(data.images[0].url);
-        }
-
         setRoom({ ...mappedRoom, isListing: data.isListing ?? true });
       } catch (err) {
         setError(err.message);
@@ -143,25 +139,96 @@ export default function Room_Info({ user }) {
     }));
   };
 
+  const MAX_ROOM_IMAGES = 3;
+
+  const applyRoomImages = (images) => {
+    const mapped = (images || []).map((img, index) => ({
+      id: img.id || `${img.url}-${index}`,
+      url: img.url,
+      caption: `Hình ảnh phòng ${index + 1}`,
+    }));
+    setRoom((prev) => ({ ...prev, images: mapped }));
+  };
+
+  const saveRoomImages = async (urls) => {
+    const data = await api.put(`/api/rooms/${id}/images`, { imageUrls: urls });
+    applyRoomImages(data?.images || urls.map((url, index) => ({ id: url, url, isMain: index === 0 })));
+  };
+
   const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    const currentUrls = (room.images || []).map((img) => img.url);
+    const remainingSlots = MAX_ROOM_IMAGES - currentUrls.length;
+    if (remainingSlots <= 0) {
+      alert(`Mỗi phòng chỉ được tối đa ${MAX_ROOM_IMAGES} ảnh.`);
+      return;
+    }
+
+    const imageFiles = files.filter((file) => file.type.startsWith("image/"));
+    if (imageFiles.length === 0) {
       alert("Vui lòng chọn file ảnh!");
       return;
     }
 
-    const formData = new FormData();
-    formData.append("file", file);
+    if (imageFiles.length > remainingSlots) {
+      alert(
+        `Chỉ còn ${remainingSlots} slot ảnh trống, hệ thống sẽ thêm ${remainingSlots} ảnh đầu tiên.`,
+      );
+    }
 
+    const filesToUpload = imageFiles.slice(0, remainingSlots);
+    setUploadingImages(true);
     try {
-      const uploadData = await api.post("/api/upload", formData);
-      const imageUrl = uploadData.url;
+      const uploadedUrls = [];
+      for (const file of filesToUpload) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const uploadData = await api.post("/api/upload", formData);
+        uploadedUrls.push(uploadData.url);
+      }
 
-      await api.put(`/api/rooms/${id}/image`, { imageUrl });
-      setRoomImage(imageUrl);
+      await saveRoomImages([...currentUrls, ...uploadedUrls]);
     } catch (err) {
       alert(err.message || "Không tải lên được ảnh");
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
+  const handleRemoveImage = async (urlToRemove) => {
+    if (!window.confirm("Xóa ảnh này khỏi phòng?")) return;
+    const nextUrls = (room.images || [])
+      .map((img) => img.url)
+      .filter((url) => url !== urlToRemove);
+
+    setUploadingImages(true);
+    try {
+      await saveRoomImages(nextUrls);
+    } catch (err) {
+      alert(err.message || "Không xóa được ảnh");
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
+  const handleSetMainImage = async (urlToMain) => {
+    const currentUrls = (room.images || []).map((img) => img.url);
+    if (currentUrls[0] === urlToMain) return;
+    const nextUrls = [
+      urlToMain,
+      ...currentUrls.filter((url) => url !== urlToMain),
+    ];
+
+    setUploadingImages(true);
+    try {
+      await saveRoomImages(nextUrls);
+    } catch (err) {
+      alert(err.message || "Không đặt được ảnh chính");
+    } finally {
+      setUploadingImages(false);
     }
   };
 
@@ -257,30 +324,86 @@ export default function Room_Info({ user }) {
       <input
         type="file"
         hidden
+        multiple
         ref={fileInputRef}
         accept="image/*"
         onChange={handleFileUpload}
       />
 
       {currentUser?.role === "LANDLORD" && (
-        <div
-          className="rounded-md border border-dashed border-gray-300 bg-gray-50 dark:border-neutral-700 dark:bg-neutral-800/50 p-8 text-center cursor-pointer hover:bg-gray-100 dark:hover:bg-neutral-800/30 transition"
-          onClick={() => fileInputRef.current.click()}
-        >
-          {roomImage ? (
-            <img
-              src={roomImage}
-              alt="Phòng"
-              className="w-32 h-32 mx-auto rounded-md object-cover"
-            />
-          ) : (
-            <>
-              <ImagePlus className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-              <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
-                Thêm ảnh phòng
+        <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 dark:border-neutral-700 dark:bg-neutral-800/50 p-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                Ảnh phòng
+              </h3>
+              <p className="text-xs text-gray-600 dark:text-gray-400">
+                Tối đa {MAX_ROOM_IMAGES} ảnh · ảnh đầu tiên là ảnh chính
               </p>
-            </>
+            </div>
+            <span className="rounded-md bg-white px-2 py-1 text-[11px] font-semibold text-gray-600 border border-gray-200 dark:border-neutral-700 dark:bg-neutral-900 dark:text-gray-300">
+              {(room.images || []).length}/{MAX_ROOM_IMAGES}
+            </span>
+          </div>
+
+          {uploadingImages && (
+            <div className="mb-3 flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-gray-300">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Đang cập nhật ảnh...
+            </div>
           )}
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {(room.images || []).map((img, index) => (
+              <div
+                key={img.id || img.url}
+                className="group relative overflow-hidden rounded-md border border-gray-200 bg-white dark:border-neutral-700 dark:bg-neutral-900"
+              >
+                <img
+                  src={img.url}
+                  alt={img.caption || `Ảnh phòng ${index + 1}`}
+                  className="h-24 w-full object-cover"
+                />
+                {index === 0 && (
+                  <span className="absolute left-1.5 top-1.5 rounded bg-[#e5c07b] px-1.5 py-0.5 text-[10px] font-bold text-neutral-900">
+                    Ảnh chính
+                  </span>
+                )}
+                <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 to-transparent p-1.5 opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+                  {index !== 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSetMainImage(img.url)}
+                      disabled={uploadingImages}
+                      className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-800 hover:bg-white disabled:opacity-50 cursor-pointer"
+                    >
+                      Đặt chính
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImage(img.url)}
+                    disabled={uploadingImages}
+                    className="rounded bg-[#e06c75] px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-[#e06c75]/85 disabled:opacity-50 cursor-pointer"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {(room.images || []).length < MAX_ROOM_IMAGES && (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingImages}
+                className="flex h-24 min-h-24 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-gray-300 bg-white text-gray-500 transition hover:border-[#61afef] hover:text-[#61afef] disabled:opacity-50 cursor-pointer dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400"
+              >
+                <ImagePlus className="h-6 w-6" />
+                <span className="text-[11px] font-semibold">Thêm ảnh</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 

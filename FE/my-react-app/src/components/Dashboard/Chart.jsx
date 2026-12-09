@@ -1,20 +1,9 @@
 import React, { useEffect, useState } from "react";
 
-const DATA_MAU = [
-  { month: "T1", revenue: 45, expenses: 30 },
-  { month: "T2", revenue: 52, expenses: 35 },
-  { month: "T3", revenue: 61, expenses: 40 },
-  { month: "T4", revenue: 58, expenses: 38 },
-  { month: "T5", revenue: 68, expenses: 45 },
-  { month: "T6", revenue: 72, expenses: 48 },
-  { month: "T7", revenue: 80, expenses: 52 },
-];
-
-const chartCache = new Map();
+// Chỉ gộp request đang bay, không cache lâu để số liệu luôn mới
 const chartPromises = new Map();
 
 function fetchChart(endpoint, token) {
-  if (chartCache.has(endpoint)) return Promise.resolve(chartCache.get(endpoint));
   if (chartPromises.has(endpoint)) return chartPromises.get(endpoint);
 
   const promise = fetch(`http://localhost:8000${endpoint}`, {
@@ -25,22 +14,11 @@ function fetchChart(endpoint, token) {
       return r.json();
     })
     .then((raw) => {
-      const chartData = Array.isArray(raw)
+      return Array.isArray(raw)
         ? raw
         : raw?.chart || raw?.revenueChart || raw?.data || [];
-      chartCache.set(endpoint, chartData);
-
-      setTimeout(() => {
-        chartCache.delete(endpoint);
-        chartPromises.delete(endpoint);
-      }, 30000);
-
-      return chartData;
     })
-    .catch((err) => {
-      chartPromises.delete(endpoint);
-      throw err;
-    });
+    .finally(() => chartPromises.delete(endpoint));
 
   chartPromises.set(endpoint, promise);
   return promise;
@@ -50,11 +28,13 @@ export default function RevenueChart({
   data: propData,
   endpoint = "/admin/dashboard/chart",
 }) {
-  const [data, setData] = useState(propData || DATA_MAU);
+  const [data, setData] = useState(propData || []);
+  const [loading, setLoading] = useState(!propData);
 
   useEffect(() => {
     if (propData) {
       setData(propData);
+      setLoading(false);
       return;
     }
 
@@ -65,30 +45,46 @@ export default function RevenueChart({
       try {
         const parsedData = JSON.parse(userStr);
         token = parsedData?.access_token || parsedData?.token;
-      } catch (error) {
+      } catch {
         token = userStr; 
       }
     }
 
-    if (!token) return;
+    if (!token) {
+      setLoading(false);
+      return;
+    }
 
     fetchChart(endpoint, token)
       .then((d) => {
-        if (Array.isArray(d) && d.length > 0) {
-          const formattedData = d.map(item => ({
+        const list = Array.isArray(d) ? d : [];
+        setData(
+          list.map((item) => ({
             month: item.month || item.thang || "N/A",
             revenue: Number(item.revenue || item.doanh_thu || 0),
-            expenses: Number(item.expenses || item.chi_phi || 0)
-          }));
-          setData(formattedData);
-        } else {
-          setData(DATA_MAU);
-        }
+            expenses: Number(item.expenses || item.chi_phi || 0),
+          })),
+        );
       })
       .catch((err) => {
         console.error("Lỗi load chart:", err);
-      });
+        setData([]);
+      })
+      .finally(() => setLoading(false));
   }, [propData, endpoint]);
+
+  if (loading) {
+    return (
+      <div className="rounded-md bg-white dark:bg-neutral-900 p-6 shadow-sm border border-gray-100 dark:border-neutral-800">
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+          Doanh thu & Chi phí
+        </h2>
+        <p className="text-center py-10 text-gray-600 dark:text-gray-500 text-sm">
+          Đang tải dữ liệu...
+        </p>
+      </div>
+    );
+  }
 
   if (!data || data.length === 0) {
     return (

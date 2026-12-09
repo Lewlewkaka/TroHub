@@ -37,16 +37,10 @@ def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict | None:
         .where(User.role == "LANDLORD", User.status == "PENDING")
     ) or 0
 
-    admin_ids = [
-        UUID("11111111-1111-1111-1111-111111111111"),
-        UUID("11111111-1111-1111-1111-111111111112"),
-    ]
+    # Đếm TẤT CẢ ticket đang OPEN, không phụ thuộc ticket được giao cho admin nào
     open_tickets = session.scalar(
         select(func.count()).select_from(Ticket)
-        .where(
-            Ticket.status == "OPEN",
-            Ticket.assignedTo.in_(admin_ids),
-        )
+        .where(Ticket.status == "OPEN")
     ) or 0
     expiring_subs = session.scalar(
         select(func.count()).select_from(Subscription)

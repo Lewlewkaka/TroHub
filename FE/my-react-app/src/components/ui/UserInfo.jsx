@@ -4,16 +4,17 @@ import { Phone, Calendar, DoorClosed, CheckCircle2, XCircle } from "lucide-react
 export default function UserInformation({ user, actionButton, onClick }) {
   if (!user) return null;
 
+  const isLandlord = user.role === "LANDLORD";
   const isPaid = user.thanh_toan === "yes" || user.thanh_toan === true || user.thanh_toan === "paid";
 
   const paymentStatus = isPaid
     ? {
-        label: "Đã thanh toán",
+        label: isLandlord ? "Gói đã thanh toán" : "Đã thanh toán",
         style: "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30 dark:border-[#98c379]/20",
         icon: CheckCircle2,
       }
     : {
-        label: "Chưa thanh toán",
+        label: isLandlord ? "Gói chưa thanh toán" : "Chưa thanh toán",
         style: "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30 dark:border-[#e06c75]/20",
         icon: XCircle,
       };

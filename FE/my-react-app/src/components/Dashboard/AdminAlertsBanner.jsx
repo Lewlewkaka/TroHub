@@ -1,46 +1,50 @@
 import React, { useEffect, useState } from "react";
 import { UserPlus, Ticket, Clock } from "lucide-react";
 import AlertTile from "./AlertTile";
+import api from "../util/api";
+
+const EMPTY_ALERTS = {
+  pendingLandlords: 0,
+  openTickets: 0,
+  expiringSubscriptions: 0,
+};
 
 export default function AdminAlertsBanner() {
-  const [alerts, setAlerts] = useState({
-    pendingLandlords: 0,
-    openTickets: 0,
-    expiringSubscriptions: 0,
-  });
+  const [alerts, setAlerts] = useState(EMPTY_ALERTS);
 
   useEffect(() => {
-    const userStr = localStorage.getItem("trohub_user");
-    const userData = userStr ? JSON.parse(userStr) : null;
-    const token = userData?.access_token;
+    let mounted = true;
 
-    if (!token) return;
-
-    fetch("http://localhost:8000/admin/dashboard/alerts", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+    // api.get tự đọc token + tự báo lỗi, không cần JSON.parse localStorage tay
+    api
+      .get("/admin/dashboard/alerts")
+      .then((data) => {
+        if (!mounted) return;
+        setAlerts({ ...EMPTY_ALERTS, ...(data?.alerts || data) });
       })
-      .then((data) => setAlerts(data.alerts || data))
-      .catch((err) => console.error("Lỗi load alerts:", err));
+      .catch((err) => console.error("Lỗi load alerts:", err.message));
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const items = [
     {
       id: 1,
-      title: `${alerts.pendingLandlords} Landlord chờ duyệt`,
+      title: `${alerts.pendingLandlords} chủ trọ chờ duyệt`,
       desc: "Cần xác minh CCCD & Giấy phép",
       icon: UserPlus,
       tone: "amber",
+      to: "/admin/usersmanage",
     },
     {
       id: 2,
-      title: `${alerts.openTickets} Ticket chưa xử lý`,
+      title: `${alerts.openTickets} yêu cầu chưa xử lý`,
       desc: "Lỗi thanh toán & Báo cáo vi phạm",
       icon: Ticket,
       tone: "rose",
+      to: "/admin/tickets",
     },
     {
       id: 3,
@@ -48,6 +52,7 @@ export default function AdminAlertsBanner() {
       desc: "Cần gửi email nhắc gia hạn",
       icon: Clock,
       tone: "blue",
+      to: "/admin/packages",
     },
   ];
 
@@ -60,6 +65,7 @@ export default function AdminAlertsBanner() {
           title={item.title}
           desc={item.desc}
           tone={item.tone}
+          to={item.to}
         />
       ))}
     </div>

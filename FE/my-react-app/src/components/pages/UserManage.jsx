@@ -54,7 +54,9 @@ export default function UserManage() {
             name: u.name,
             avatar,
             role: "LANDLORD",
-            date_in: "—",
+            date_in: u.createdAt
+              ? new Date(u.createdAt).toLocaleDateString("vi-VN")
+              : "—",
             loaiphong: u.categoryName,
             thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
             phone: u.phone,
@@ -86,9 +88,11 @@ export default function UserManage() {
           name: u.name,
           avatar,
           role: "LANDLORD",
-          date_in: "—",
+          date_in: u.createdAt
+            ? new Date(u.createdAt).toLocaleDateString("vi-VN")
+            : "—",
           loaiphong: u.packageName,
-          thanh_toan: "yes",
+          thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
           phone: u.phone,
           room_number: `${u.houseCount} dãy trọ`,
           email: u.email,
