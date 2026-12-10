@@ -45,6 +45,7 @@ def _batch_house_monthly_revenue(
         .join(Invoice, Invoice.contractId == Contract.id)
         .where(
             Room.houseId.in_(house_ids),
+            Contract.isActive == True,
             Invoice.billingMonth == month,
             Invoice.status.in_([InvoiceStatus.PAID, InvoiceStatus.PARTIAL]),
             Invoice.amountPaid > 0,

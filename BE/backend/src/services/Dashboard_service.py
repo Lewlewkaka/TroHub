@@ -271,6 +271,7 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
         .join(Room, Room.id == Contract.roomId)
         .where(
             Room.landlordId == landlord_id,
+            Contract.isActive == True,
             Invoice.billingMonth == current_month,
             Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
         )
@@ -284,6 +285,7 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
         .join(Room, Room.id == Contract.roomId)
         .where(
             Room.landlordId == landlord_id,
+            Contract.isActive == True,
             Invoice.billingMonth == current_month,
             Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
         )
@@ -396,14 +398,25 @@ def get_round_chart_house_effectiveness(
         .outerjoin(Contract, Contract.roomId == Room.id)
         .outerjoin(
             Invoice,
-            (Invoice.contractId == Contract.id) & (Invoice.billingMonth == billing_month),
+            (Invoice.contractId == Contract.id)
+            & (Contract.isActive == True)
+            & (Invoice.billingMonth == billing_month),
         )
         .where(House.landlord_id == landlord_id)
         .group_by(House.id, House.name)
     ).all()
 
+    total_rooms_all = session.scalar(
+        select(func.count(Room.id)).where(Room.landlordId == landlord_id)
+    ) or 0
+
     if not rows:
-        return {"billingMonth": billing_month, "totalRevenue": 0, "slices": []}
+        return {
+            "billingMonth": billing_month,
+            "totalRevenue": 0,
+            "totalRooms": total_rooms_all,
+            "slices": [],
+        }
 
     rented_map = {}
     for r in session.execute(
@@ -414,7 +427,6 @@ def get_round_chart_house_effectiveness(
         rented_map[r[0]] = r[1]
 
     total_revenue = sum(float(r.revenue or 0) for r in rows)
-    total_rooms_all = sum(r.total_rooms for r in rows)
 
     if total_revenue == 0:
         return {
@@ -469,23 +481,33 @@ def get_round_chart_house_effectiveness(
 def get_landlord_revenue(session: Session, landlord_id: UUID) -> dict | None:
     """Doanh thu 6 tháng gần nhất của chủ trọ.
 
-    Doanh thu = tiền khách đã trả trên hoá đơn theo tháng hoá đơn
-    (khớp thẻ "Doanh thu tháng" và biểu đồ hiệu quả theo dãy).
-    Chi phí = tiền mua gói + chi phí vận hành/sửa chữa (khớp trang dòng tiền).
+    Doanh thu = tổng tiền đã thanh toán trên hoá đơn (Invoice.amountPaid)
+    theo **tháng hoá đơn** — khớp với thẻ "Doanh thu tháng", thẻ chi tiết
+    từng dãy nhà trọ và thẻ người thuê. Không dùng tiền thu thực tế theo
+    ngày thanh toán (trang dòng tiền) vì số hai trang này định nghĩa khác
+    và có thể lệch do khách trả trễ hoá đơn tháng trước.
     """
     if not _has_scope(session, landlord_id, {"LANDLORD"}):
         return None
 
-    vn_tz = timezone(timedelta(hours=7))
-    now = datetime.now(vn_tz)
+    now = datetime.now(timezone.utc)
+    current_month = now.strftime("%Y-%m")
+    current_month = now.strftime("%Y-%m")
     month_index = now.year * 12 + (now.month - 1)
-    start_index = month_index - 5
-    start_year, start_month_zero_based = divmod(start_index, 12)
-    start_month = start_month_zero_based + 1
-    start = datetime(start_year, start_month, 1, tzinfo=vn_tz)
-    start_key = f"{start_year}-{start_month:02d}"
+    six_months_ago = (now - timedelta(days=183)).strftime("%Y-%m")
 
-    revenue_rows = session.execute(
+    monthly_revenue = session.scalar(
+        select(func.coalesce(func.sum(Invoice.amountPaid), 0))
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .where(
+            Room.landlordId == landlord_id,
+            Contract.isActive == True,
+            Invoice.billingMonth == current_month,
+        )
+    ) or 0
+
+    rows = session.execute(
         select(
             Invoice.billingMonth.label("month"),
             func.coalesce(func.sum(Invoice.amountPaid), 0).label("revenue"),
@@ -494,51 +516,25 @@ def get_landlord_revenue(session: Session, landlord_id: UUID) -> dict | None:
         .join(Room, Room.id == Contract.roomId)
         .where(
             Room.landlordId == landlord_id,
-            Invoice.billingMonth >= start_key,
+            Contract.isActive == True,
+            Invoice.billingMonth >= six_months_ago,
         )
         .group_by(Invoice.billingMonth)
-    ).all()
-    expense_rows = session.execute(
-        select(
-            func.to_char(Expense.expenseDate, 'YYYY-MM').label("month"),
-            func.coalesce(func.sum(Expense.amount), 0).label("expense"),
-        )
-        .where(Expense.landlordId == landlord_id, Expense.expenseDate >= start)
-        .group_by(func.to_char(Expense.expenseDate, 'YYYY-MM'))
-    ).all()
-    subscription_rows = session.execute(
-        select(
-            func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM').label("month"),
-            func.coalesce(func.sum(SubscriptionPayment.amount), 0).label("expense"),
-        )
-        .join(Subscription, Subscription.id == SubscriptionPayment.subscriptionId)
-        .where(
-            Subscription.landlordId == landlord_id,
-            SubscriptionPayment.status == "COMPLETED",
-            SubscriptionPayment.paymentDate >= start,
-        )
-        .group_by(func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM'))
+        .order_by(Invoice.billingMonth)
     ).all()
 
-    revenue_by_month = {r.month: float(r.revenue or 0) for r in revenue_rows}
-    expense_by_month = {r.month: float(r.expense or 0) for r in expense_rows}
-    for r in subscription_rows:
-        expense_by_month[r.month] = expense_by_month.get(r.month, 0) + float(r.expense or 0)
-
-    current_month = f"{now.year}-{now.month:02d}"
+    revenue_by_month = {r.month: float(r.revenue or 0) for r in rows}
     chart = []
     for offset in range(6):
-        year, month_zero_based = divmod(start_index + offset, 12)
-        month = month_zero_based + 1
-        key = f"{year}-{month:02d}"
+        year, month_zero_based = divmod(month_index - 5 + offset, 12)
         chart.append({
-            "month": f"T{month}",
-            "revenue": round(revenue_by_month.get(key, 0) / 1_000_000, 2),
-            "expenses": round(expense_by_month.get(key, 0) / 1_000_000, 2),
+            "month": f"T{month_zero_based + 1}",
+            "revenue": round(revenue_by_month.get(f"{year}-{month_zero_based + 1:02d}", 0) / 1_000_000, 2),
+            "expenses": 0,
         })
 
     return {
-        "currentMonth": round(revenue_by_month.get(current_month, 0), 2),
+        "currentMonth": round(float(monthly_revenue), 2),
         "billingMonth": current_month,
         "chart": chart,
     }

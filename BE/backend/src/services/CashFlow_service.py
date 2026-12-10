@@ -35,7 +35,11 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
             .join(Room, Room.id == Contract.roomId)
             .outerjoin(ContractTenant, (ContractTenant.contractId == Contract.id) & (ContractTenant.isMainTenant == True))
             .outerjoin(User, User.id == ContractTenant.tenantId)
-            .where(Room.landlordId == user_id, InvoicePayment.status == "COMPLETED")
+            .where(
+                Room.landlordId == user_id,
+                Contract.isActive == True,
+                InvoicePayment.status == "COMPLETED",
+            )
         )
 
         # 2. Nhánh TIỀN RA 1 (Mua gói)
