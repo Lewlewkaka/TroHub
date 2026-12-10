@@ -34,7 +34,7 @@ export default function AlertsBanner() {
   const items = [
     {
       id: 1,
-      title: `${alerts.unpaidInvoices} hóa đơn chưa thanh toán`,
+      title: `${alerts.unpaidInvoices} hóa đơn chưa thanh toán tháng này`,
       detail: `${formatCurrency(alerts.unpaidAmount)} chưa thu`,
       icon: ReceiptText,
       tone: "rose",

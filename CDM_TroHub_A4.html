@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>CDM TroHub (B&amp;W) - 1 Page A4</title>
+<style>
+  @page { size: A4 landscape; margin: 4mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #e5e5e5;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+  .toolbar {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 999;
+    display: flex;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.88);
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+  .toolbar button {
+    border: 1px solid #ffffff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #000;
+    background: #fff;
+  }
+  .toolbar button:hover { background: #e5e5e5; }
+  .a4-sheet {
+    width: 297mm;
+    height: 210mm;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .a4-sheet svg { width: 100%; height: 100%; display: block; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .a4-sheet { width: 100vw; height: 100vh; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">In / Lưu PDF (1 trang A4)</button>
+    <button onclick="exportPNG()">Tải ảnh PNG (300 DPI)</button>
+  </div>
+  <div class="a4-sheet">
+    <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1188" width="1680" height="1188" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+<path d="M 228.0 315.0 L 254.0 315.0 L 254.0 536.0 L 228.0 536.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="242.0" y="310.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="242.0" y="531.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<rect x="227.0" y="417.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="254.0" y="428.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">cấu_hình</text>
+<path d="M 228.0 315.0 L 268.0 315.0 L 268.0 722.0 L 228.0 722.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="242.0" y="310.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="242.0" y="717.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="241.0" y="510.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="268.0" y="521.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">sở_hữu</text>
+<path d="M 228.0 315.0 L 286.0 315.0 L 286.0 300.0 L 360.0 300.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="310.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="344.0" y="295.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="259.0" y="299.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="286.0" y="310.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">đăng_ký</text>
+<path d="M 545.0 139.0 L 613.0 139.0 L 613.0 300.0 L 545.0 300.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="559.0" y="134.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="559.0" y="295.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="586.0" y="211.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="613.0" y="222.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">áp_dụng</text>
+<path d="M 545.0 300.0 L 571.0 300.0 L 571.0 455.0 L 545.0 455.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="559.0" y="295.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="559.0" y="450.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="539.0" y="369.0" width="64.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="571.0" y="380.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">thanh_toán</text>
+<path d="M 228.0 305.0 L 310.0 305.0 L 310.0 612.0 L 360.0 612.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="300.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="344.0" y="607.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="283.0" y="450.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="310.0" y="461.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">gửi_nhận</text>
+<path d="M 228.0 310.0 L 485.5 310.0 L 485.5 120.0 L 695.0 120.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="305.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="679.0" y="115.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="458.5" y="206.5" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="485.5" y="218.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">quản_lý</text>
+<path d="M 228.0 315.0 L 437.5 315.0 L 437.5 261.0 L 695.0 261.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="310.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="679.0" y="256.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="410.5" y="279.5" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="437.5" y="291.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">tạo_loại</text>
+<path d="M 880.0 125.0 L 906.0 125.0 L 906.0 421.0 L 880.0 421.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="894.0" y="120.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="894.0" y="416.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="879.0" y="264.5" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="906.0" y="276.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">gồm_có</text>
+<path d="M 880.0 261.0 L 920.0 261.0 L 920.0 421.0 L 880.0 421.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="894.0" y="256.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="894.0" y="416.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="890.5" y="332.5" width="59.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="920.0" y="344.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">phân_loại</text>
+<path d="M 880.0 421.0 L 934.0 421.0 L 934.0 601.0 L 880.0 601.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="894.0" y="416.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<text x="894.0" y="596.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="907.0" y="502.5" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="934.0" y="514.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">trang_bị</text>
+<path d="M 880.0 125.0 L 948.0 125.0 L 948.0 777.0 L 880.0 777.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="894.0" y="120.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="894.0" y="772.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="921.0" y="442.5" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="948.0" y="454.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">cung_cấp</text>
+<path d="M 880.0 421.0 L 906.0 421.0 L 906.0 943.0 L 880.0 943.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="894.0" y="416.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="894.0" y="938.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="874.0" y="673.5" width="64.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="906.0" y="685.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">ghi_chỉ_số</text>
+<path d="M 880.0 777.0 L 920.0 777.0 L 920.0 943.0 L 880.0 943.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="894.0" y="772.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="894.0" y="938.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="883.0" y="851.5" width="74.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="920.0" y="863.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">theo_dịch_vụ</text>
+<path d="M 880.0 431.0 L 938.5 431.0 L 938.5 200.0 L 1045.0 200.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="896.0" y="426.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1029.0" y="195.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="911.5" y="307.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="938.5" y="318.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">cho_thuê</text>
+<path d="M 228.0 305.0 L 620.5 305.0 L 620.5 180.0 L 1045.0 180.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="300.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<text x="1029.0" y="175.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,N</text>
+<rect x="588.5" y="234.0" width="64.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="620.5" y="245.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">thuê_phòng</text>
+<path d="M 1045.0 190.0 L 1019.0 190.0 L 1019.0 388.0 L 1045.0 388.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="1031.0" y="185.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1031.0" y="383.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="987.0" y="280.5" width="64.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="1019.0" y="292.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">đăng_ký_dv</text>
+<path d="M 880.0 777.0 L 962.5 777.0 L 962.5 388.0 L 1045.0 388.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="896.0" y="772.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1029.0" y="383.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="933.0" y="574.0" width="59.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="962.5" y="585.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">được_chọn</text>
+<path d="M 1045.0 190.0 L 991.0 190.0 L 991.0 580.0 L 1045.0 580.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="1031.0" y="185.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1031.0" y="575.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="956.5" y="376.5" width="69.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="991.0" y="388.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">lập_hóa_đơn</text>
+<path d="M 1045.0 580.0 L 977.0 580.0 L 977.0 777.0 L 1045.0 777.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="1031.0" y="575.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1031.0" y="772.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,N</text>
+<rect x="950.0" y="670.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="977.0" y="681.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">chi_tiết</text>
+<path d="M 880.0 767.0 L 986.5 767.0 L 986.5 767.0 L 1045.0 767.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="896.0" y="762.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="1029.0" y="762.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="959.5" y="758.5" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="986.5" y="770.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">tính_phí</text>
+<path d="M 1045.0 580.0 L 1005.0 580.0 L 1005.0 960.0 L 1045.0 960.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="1031.0" y="575.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1031.0" y="955.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="978.0" y="761.5" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="1005.0" y="773.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">thu_tiền</text>
+<path d="M 228.0 315.0 L 278.0 315.0 L 278.0 792.0 L 360.0 792.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="310.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="344.0" y="787.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="251.0" y="545.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.0" y="556.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">chi_trả</text>
+<path d="M 695.0 426.0 L 612.0 426.0 L 612.0 797.0 L 545.0 797.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="679.0" y="421.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="561.0" y="792.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="582.5" y="603.0" width="59.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="612.0" y="614.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">phát_sinh</text>
+<path d="M 228.0 325.0 L 294.0 325.0 L 294.0 958.0 L 360.0 958.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="320.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="344.0" y="953.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="267.0" y="633.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="294.0" y="644.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">đánh_giá</text>
+<path d="M 695.0 411.0 L 628.0 411.0 L 628.0 938.0 L 545.0 938.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="679.0" y="406.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="561.0" y="933.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="588.5" y="666.0" width="79.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="628.0" y="677.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">được_đánh_giá</text>
+<path d="M 695.0 120.0 L 636.0 120.0 L 636.0 943.0 L 545.0 943.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="679.0" y="115.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="561.0" y="938.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="596.5" y="523.0" width="79.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="636.0" y="534.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">được_đánh_giá</text>
+<path d="M 228.0 315.0 L 843.0 315.0 L 843.0 280.0 L 1410.0 280.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="244.0" y="310.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1394.0" y="275.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="813.5" y="289.0" width="59.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="843.0" y="300.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">tạo_xử_lý</text>
+<path d="M 880.0 426.0 L 1121.0 426.0 L 1121.0 285.0 L 1410.0 285.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="896.0" y="421.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="1394.0" y="280.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="1091.5" y="347.0" width="59.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="1121.0" y="358.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">liên_quan</text>
+<path d="M 1410.0 280.0 L 1370.0 280.0 L 1370.0 493.0 L 1410.0 493.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="1396.0" y="275.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">1,1</text>
+<text x="1396.0" y="488.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="1343.0" y="378.0" width="54.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="1370.0" y="389.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">phản_hồi</text>
+<path d="M 880.0 411.0 L 1137.0 411.0 L 1137.0 705.0 L 1410.0 705.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="896.0" y="406.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="1394.0" y="700.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="1107.5" y="549.5" width="59.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="1137.0" y="561.0" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">ảnh_phòng</text>
+<path d="M 1410.0 280.0 L 1342.0 280.0 L 1342.0 715.0 L 1410.0 715.0" fill="none" stroke="#000000" stroke-width="1.0" stroke-opacity="0.82"/>
+<text x="1396.0" y="275.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,1</text>
+<text x="1396.0" y="710.0" text-anchor="middle" fill="#000000" font-size="9" font-weight="700">0,N</text>
+<rect x="1312.5" y="489.0" width="59.0" height="17" rx="8.5" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="1342.0" y="500.5" text-anchor="middle" fill="#000000" font-size="8.6" font-style="italic">ảnh_sự_cố</text>
+<rect x="38" y="82" width="190" height="114" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="38" y1="106" x2="228" y2="106" stroke="#000000" stroke-width="1.2"/>
+<text x="133.0" y="98" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">CẤU HÌNH HỆ THỐNG</text>
+<text x="48" y="117" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="48" y="131" fill="#000000" font-size="9.6" font-weight="400">systemName</text>
+<text x="48" y="145" fill="#000000" font-size="9.6" font-weight="400">companyName</text>
+<text x="48" y="159" fill="#000000" font-size="9.6" font-weight="400">hotline</text>
+<text x="48" y="173" fill="#000000" font-size="9.6" font-weight="400">email</text>
+<text x="48" y="187" fill="#000000" font-size="9.6" font-weight="400">website</text>
+<rect x="38" y="230" width="190" height="170" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="38" y1="254" x2="228" y2="254" stroke="#000000" stroke-width="1.2"/>
+<text x="133.0" y="246" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">NGƯỜI DÙNG (User)</text>
+<text x="48" y="265" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="48" y="279" fill="#000000" font-size="9.6" font-weight="400">email</text>
+<text x="48" y="293" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="48" y="307" fill="#000000" font-size="9.6" font-weight="400">phone</text>
+<text x="48" y="321" fill="#000000" font-size="9.6" font-weight="400">role</text>
+<text x="48" y="335" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<text x="48" y="349" fill="#000000" font-size="9.6" font-weight="400">cccd</text>
+<text x="48" y="363" fill="#000000" font-size="9.6" font-weight="400">dob</text>
+<text x="48" y="377" fill="#000000" font-size="9.6" font-weight="400">gender</text>
+<text x="48" y="391" fill="#000000" font-size="9.6" font-weight="400">address</text>
+<rect x="38" y="465" width="190" height="142" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="38" y1="489" x2="228" y2="489" stroke="#000000" stroke-width="1.2"/>
+<text x="133.0" y="481" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">CẤU HÌNH CHỦ TRỌ</text>
+<text x="48" y="500" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="48" y="514" fill="#000000" font-size="9.6" font-weight="400">systemName</text>
+<text x="48" y="528" fill="#000000" font-size="9.6" font-weight="400">hotline</text>
+<text x="48" y="542" fill="#000000" font-size="9.6" font-weight="400">electricityPrice</text>
+<text x="48" y="556" fill="#000000" font-size="9.6" font-weight="400">waterPrice</text>
+<text x="48" y="570" fill="#000000" font-size="9.6" font-weight="400">cutoffDate</text>
+<text x="48" y="584" fill="#000000" font-size="9.6" font-weight="400">dueDate</text>
+<text x="48" y="598" fill="#000000" font-size="9.6" font-weight="400">lateFeeDaily</text>
+<rect x="38" y="665" width="190" height="114" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="38" y1="689" x2="228" y2="689" stroke="#000000" stroke-width="1.2"/>
+<text x="133.0" y="681" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">TÀI KHOẢN THANH TOÁN</text>
+<text x="48" y="700" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="48" y="714" fill="#000000" font-size="9.6" font-weight="400">bankName</text>
+<text x="48" y="728" fill="#000000" font-size="9.6" font-weight="400">accountNumber</text>
+<text x="48" y="742" fill="#000000" font-size="9.6" font-weight="400">accountName</text>
+<text x="48" y="756" fill="#000000" font-size="9.6" font-weight="400">qrCodeUrl</text>
+<text x="48" y="770" fill="#000000" font-size="9.6" font-weight="400">isActive</text>
+<rect x="360" y="82" width="185" height="114" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="360" y1="106" x2="545" y2="106" stroke="#000000" stroke-width="1.2"/>
+<text x="452.5" y="98" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">GÓI DỊCH VỤ</text>
+<text x="370" y="117" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="370" y="131" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="370" y="145" fill="#000000" font-size="9.6" font-weight="400">price</text>
+<text x="370" y="159" fill="#000000" font-size="9.6" font-weight="400">durationDays</text>
+<text x="370" y="173" fill="#000000" font-size="9.6" font-weight="400">maxHouses</text>
+<text x="370" y="187" fill="#000000" font-size="9.6" font-weight="400">maxRooms</text>
+<rect x="360" y="250" width="185" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="360" y1="274" x2="545" y2="274" stroke="#000000" stroke-width="1.2"/>
+<text x="452.5" y="266" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">ĐĂNG KÝ GÓI</text>
+<text x="370" y="285" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="370" y="299" fill="#000000" font-size="9.6" font-weight="400">startDate</text>
+<text x="370" y="313" fill="#000000" font-size="9.6" font-weight="400">endDate</text>
+<text x="370" y="327" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<text x="370" y="341" fill="#000000" font-size="9.6" font-weight="400">autoRenew</text>
+<rect x="360" y="405" width="185" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="360" y1="429" x2="545" y2="429" stroke="#000000" stroke-width="1.2"/>
+<text x="452.5" y="421" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">THANH TOÁN GÓI</text>
+<text x="370" y="440" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="370" y="454" fill="#000000" font-size="9.6" font-weight="400">amount</text>
+<text x="370" y="468" fill="#000000" font-size="9.6" font-weight="400">paymentMethod</text>
+<text x="370" y="482" fill="#000000" font-size="9.6" font-weight="400">paymentDate</text>
+<text x="370" y="496" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<rect x="360" y="565" width="185" height="114" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="360" y1="589" x2="545" y2="589" stroke="#000000" stroke-width="1.2"/>
+<text x="452.5" y="581" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">THÔNG BÁO</text>
+<text x="370" y="600" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="370" y="614" fill="#000000" font-size="9.6" font-weight="400">title</text>
+<text x="370" y="628" fill="#000000" font-size="9.6" font-weight="400">content</text>
+<text x="370" y="642" fill="#000000" font-size="9.6" font-weight="400">type</text>
+<text x="370" y="656" fill="#000000" font-size="9.6" font-weight="400">isRead</text>
+<text x="370" y="670" fill="#000000" font-size="9.6" font-weight="400">createdAt</text>
+<rect x="360" y="735" width="185" height="114" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="360" y1="759" x2="545" y2="759" stroke="#000000" stroke-width="1.2"/>
+<text x="452.5" y="751" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">CHI PHÍ</text>
+<text x="370" y="770" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="370" y="784" fill="#000000" font-size="9.6" font-weight="400">title</text>
+<text x="370" y="798" fill="#000000" font-size="9.6" font-weight="400">amount</text>
+<text x="370" y="812" fill="#000000" font-size="9.6" font-weight="400">category</text>
+<text x="370" y="826" fill="#000000" font-size="9.6" font-weight="400">payeeName</text>
+<text x="370" y="840" fill="#000000" font-size="9.6" font-weight="400">expenseDate</text>
+<rect x="360" y="905" width="185" height="86" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="360" y1="929" x2="545" y2="929" stroke="#000000" stroke-width="1.2"/>
+<text x="452.5" y="921" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">ĐÁNH GIÁ</text>
+<text x="370" y="940" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="370" y="954" fill="#000000" font-size="9.6" font-weight="400">rating</text>
+<text x="370" y="968" fill="#000000" font-size="9.6" font-weight="400">comment</text>
+<text x="370" y="982" fill="#000000" font-size="9.6" font-weight="400">createdAt</text>
+<rect x="695" y="82" width="185" height="86" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="695" y1="106" x2="880" y2="106" stroke="#000000" stroke-width="1.2"/>
+<text x="787.5" y="98" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">NHÀ TRỌ</text>
+<text x="705" y="117" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="705" y="131" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="705" y="145" fill="#000000" font-size="9.6" font-weight="400">address</text>
+<text x="705" y="159" fill="#000000" font-size="9.6" font-weight="400">rules</text>
+<rect x="695" y="225" width="185" height="72" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="695" y1="249" x2="880" y2="249" stroke="#000000" stroke-width="1.2"/>
+<text x="787.5" y="241" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">LOẠI PHÒNG</text>
+<text x="705" y="260" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="705" y="274" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="705" y="288" fill="#000000" font-size="9.6" font-weight="400">descript</text>
+<rect x="695" y="350" width="185" height="142" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="695" y1="374" x2="880" y2="374" stroke="#000000" stroke-width="1.2"/>
+<text x="787.5" y="366" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">PHÒNG TRỌ</text>
+<text x="705" y="385" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="705" y="399" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="705" y="413" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<text x="705" y="427" fill="#000000" font-size="9.6" font-weight="400">price</text>
+<text x="705" y="441" fill="#000000" font-size="9.6" font-weight="400">deposit</text>
+<text x="705" y="455" fill="#000000" font-size="9.6" font-weight="400">area</text>
+<text x="705" y="469" fill="#000000" font-size="9.6" font-weight="400">capacity</text>
+<text x="705" y="483" fill="#000000" font-size="9.6" font-weight="400">isListing</text>
+<rect x="695" y="565" width="185" height="72" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="695" y1="589" x2="880" y2="589" stroke="#000000" stroke-width="1.2"/>
+<text x="787.5" y="581" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">TIỆN ÍCH</text>
+<text x="705" y="600" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="705" y="614" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="705" y="628" fill="#000000" font-size="9.6" font-weight="400">iconName</text>
+<rect x="695" y="720" width="185" height="114" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="695" y1="744" x2="880" y2="744" stroke="#000000" stroke-width="1.2"/>
+<text x="787.5" y="736" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">DỊCH VỤ</text>
+<text x="705" y="755" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="705" y="769" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="705" y="783" fill="#000000" font-size="9.6" font-weight="400">unit</text>
+<text x="705" y="797" fill="#000000" font-size="9.6" font-weight="400">price</text>
+<text x="705" y="811" fill="#000000" font-size="9.6" font-weight="400">isMetered</text>
+<text x="705" y="825" fill="#000000" font-size="9.6" font-weight="400">isDefault</text>
+<rect x="695" y="900" width="185" height="86" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="695" y1="924" x2="880" y2="924" stroke="#000000" stroke-width="1.2"/>
+<text x="787.5" y="916" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">CHỈ SỐ ĐIỆN NƯỚC</text>
+<text x="705" y="935" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="705" y="949" fill="#000000" font-size="9.6" font-weight="400">billingMonth</text>
+<text x="705" y="963" fill="#000000" font-size="9.6" font-weight="400">oldValue</text>
+<text x="705" y="977" fill="#000000" font-size="9.6" font-weight="400">newValue</text>
+<rect x="1045" y="140" width="195" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1045" y1="164" x2="1240" y2="164" stroke="#000000" stroke-width="1.2"/>
+<text x="1142.5" y="156" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">HỢP ĐỒNG</text>
+<text x="1055" y="175" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1055" y="189" fill="#000000" font-size="9.6" font-weight="400">startDate</text>
+<text x="1055" y="203" fill="#000000" font-size="9.6" font-weight="400">endDate</text>
+<text x="1055" y="217" fill="#000000" font-size="9.6" font-weight="400">deposit</text>
+<text x="1055" y="231" fill="#000000" font-size="9.6" font-weight="400">isActive</text>
+<rect x="1045" y="345" width="195" height="86" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1045" y1="369" x2="1240" y2="369" stroke="#000000" stroke-width="1.2"/>
+<text x="1142.5" y="361" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">ĐĂNG KÝ DỊCH VỤ</text>
+<text x="1055" y="380" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1055" y="394" fill="#000000" font-size="9.6" font-weight="400">billingMonth</text>
+<text x="1055" y="408" fill="#000000" font-size="9.6" font-weight="400">quantity</text>
+<text x="1055" y="422" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<rect x="1045" y="530" width="195" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1045" y1="554" x2="1240" y2="554" stroke="#000000" stroke-width="1.2"/>
+<text x="1142.5" y="546" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">HÓA ĐƠN</text>
+<text x="1055" y="565" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1055" y="579" fill="#000000" font-size="9.6" font-weight="400">billingMonth</text>
+<text x="1055" y="593" fill="#000000" font-size="9.6" font-weight="400">totalAmount</text>
+<text x="1055" y="607" fill="#000000" font-size="9.6" font-weight="400">amountPaid</text>
+<text x="1055" y="621" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<rect x="1045" y="720" width="195" height="114" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1045" y1="744" x2="1240" y2="744" stroke="#000000" stroke-width="1.2"/>
+<text x="1142.5" y="736" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">CHI TIẾT HÓA ĐƠN</text>
+<text x="1055" y="755" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1055" y="769" fill="#000000" font-size="9.6" font-weight="400">name</text>
+<text x="1055" y="783" fill="#000000" font-size="9.6" font-weight="400">quantity</text>
+<text x="1055" y="797" fill="#000000" font-size="9.6" font-weight="400">unitPrice</text>
+<text x="1055" y="811" fill="#000000" font-size="9.6" font-weight="400">total</text>
+<text x="1055" y="825" fill="#000000" font-size="9.6" font-weight="400">type</text>
+<rect x="1045" y="910" width="195" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1045" y1="934" x2="1240" y2="934" stroke="#000000" stroke-width="1.2"/>
+<text x="1142.5" y="926" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">GIAO DỊCH HÓA ĐƠN</text>
+<text x="1055" y="945" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1055" y="959" fill="#000000" font-size="9.6" font-weight="400">amount</text>
+<text x="1055" y="973" fill="#000000" font-size="9.6" font-weight="400">paymentMethod</text>
+<text x="1055" y="987" fill="#000000" font-size="9.6" font-weight="400">paymentDate</text>
+<text x="1055" y="1001" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<rect x="1410" y="230" width="195" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1410" y1="254" x2="1605" y2="254" stroke="#000000" stroke-width="1.2"/>
+<text x="1507.5" y="246" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">YÊU CẦU HỖ TRỢ</text>
+<text x="1420" y="265" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1420" y="279" fill="#000000" font-size="9.6" font-weight="400">title</text>
+<text x="1420" y="293" fill="#000000" font-size="9.6" font-weight="400">description</text>
+<text x="1420" y="307" fill="#000000" font-size="9.6" font-weight="400">status</text>
+<text x="1420" y="321" fill="#000000" font-size="9.6" font-weight="400">createdAt</text>
+<rect x="1410" y="450" width="195" height="86" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1410" y1="474" x2="1605" y2="474" stroke="#000000" stroke-width="1.2"/>
+<text x="1507.5" y="466" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">PHẢN HỒI HỖ TRỢ</text>
+<text x="1420" y="485" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1420" y="499" fill="#000000" font-size="9.6" font-weight="400">authorRole</text>
+<text x="1420" y="513" fill="#000000" font-size="9.6" font-weight="400">content</text>
+<text x="1420" y="527" fill="#000000" font-size="9.6" font-weight="400">createdAt</text>
+<rect x="1410" y="665" width="195" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1410" y1="689" x2="1605" y2="689" stroke="#000000" stroke-width="1.2"/>
+<text x="1507.5" y="681" text-anchor="middle" fill="#000000" font-size="10.8" font-weight="700">HÌNH ẢNH ĐÍNH KÈM</text>
+<text x="1420" y="700" fill="#000000" font-size="9.6" font-weight="700" text-decoration="underline">id</text>
+<text x="1420" y="714" fill="#000000" font-size="9.6" font-weight="400">url</text>
+<text x="1420" y="728" fill="#000000" font-size="9.6" font-weight="400">isMain</text>
+<text x="1420" y="742" fill="#000000" font-size="9.6" font-weight="400">targetType</text>
+<text x="1420" y="756" fill="#000000" font-size="9.6" font-weight="400">createdAt</text>
+</svg>
+  </div>
+  <script>
+    function exportPNG() {
+      const svg = document.getElementById('diagram-svg');
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svg);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = function() {
+        const scale = 2.08;
+        const canvas = document.createElement('canvas');
+        canvas.width = 1680 * scale;
+        canvas.height = 1188 * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = 'CDM_TroHub_A4.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = url;
+    }
+  </script>
+</body>
+</html>

@@ -35,6 +35,7 @@ const mapHouse = (house) => ({
   occupiedRooms: Number(house.occupiedRooms) || 0,
   maintenanceRooms: Number(house.maintenanceRooms) || 0,
   emptyRooms: Number(house.emptyRooms) || 0,
+  monthlyRevenue: Number(house.monthlyRevenue) || 0,
   createdAt: formatDate(house.createdAt) || "—",
   updatedAt: formatDate(house.updatedAt),
 });

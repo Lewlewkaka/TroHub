@@ -27,7 +27,10 @@ export default function UserManage() {
 
     const endpoint = `http://localhost:8000/admin/user/list?type=${role}`;
 
-    fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } })
+    fetch(endpoint, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
@@ -62,6 +65,7 @@ export default function UserManage() {
             phone: u.phone,
             room_number: u.houseName,
             email: u.email,
+            monthly_payment: u.monthlyPayment ?? 0,
           };
         }
         return {
@@ -96,6 +100,7 @@ export default function UserManage() {
           phone: u.phone,
           room_number: `${u.houseCount} dãy trọ`,
           email: u.email,
+          monthly_payment: u.monthlyPayment ?? 0,
         };
       }
 

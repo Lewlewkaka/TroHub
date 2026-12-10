@@ -1,7 +1,10 @@
-import { Calendar, DoorClosed, Lock, LockOpen, Phone } from "lucide-react";
+import { Calendar, DoorClosed, Lock, LockOpen, Phone, Wallet } from "lucide-react";
 
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString("vi-VN") : "—";
+
+const formatMoney = (value) =>
+  `${new Intl.NumberFormat("vi-VN").format(Math.round(Number(value) || 0))} đ`;
 
 export default function TenantCard({ tenant, onOpen, onToggleLock, canLock = false }) {
   const isLocked = tenant.status !== "ACTIVE";
@@ -76,6 +79,30 @@ export default function TenantCard({ tenant, onOpen, onToggleLock, canLock = fal
                 {formatDate(tenant.startDate)}
               </b>
             </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Wallet className="h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-neutral-500" />
+            {!tenant.hasMonthlyInvoice ? (
+              <span className="italic text-slate-500 dark:text-neutral-500">
+                Chưa có hóa đơn tháng này
+              </span>
+            ) : tenant.monthlyDue > 0 ? (
+              <span className="text-[#e06c75]">
+                {tenant.monthlyPaid > 0 && (
+                  <>Đã đóng {formatMoney(tenant.monthlyPaid)} · </>
+                )}
+                Chưa thanh toán · Nợ{" "}
+                <b>{formatMoney(tenant.monthlyDue)}</b>
+              </span>
+            ) : (
+              <span>
+                Đã đóng tháng này:{" "}
+                <b className="text-[#98c379]">
+                  {formatMoney(tenant.monthlyPaid)}
+                </b>
+              </span>
+            )}
           </div>
         </div>
       </div>

@@ -1,5 +1,8 @@
 import React from "react";
-import { Phone, Calendar, DoorClosed, CheckCircle2, XCircle } from "lucide-react";
+import { Phone, Calendar, DoorClosed, CheckCircle2, XCircle, Wallet } from "lucide-react";
+
+const formatMoney = (value) =>
+  `${new Intl.NumberFormat("vi-VN").format(Math.round(Number(value) || 0))} đ`;
 
 export default function UserInformation({ user, actionButton, onClick }) {
   if (!user) return null;
@@ -9,12 +12,12 @@ export default function UserInformation({ user, actionButton, onClick }) {
 
   const paymentStatus = isPaid
     ? {
-        label: isLandlord ? "Gói đã thanh toán" : "Đã thanh toán",
+        label: isLandlord ? "Đã đóng phí tháng này" : "Đã thanh toán",
         style: "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30 dark:border-[#98c379]/20",
         icon: CheckCircle2,
       }
     : {
-        label: isLandlord ? "Gói chưa thanh toán" : "Chưa thanh toán",
+        label: isLandlord ? "Chưa đóng phí tháng này" : "Chưa thanh toán",
         style: "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30 dark:border-[#e06c75]/20",
         icon: XCircle,
       };
@@ -77,6 +80,20 @@ export default function UserInformation({ user, actionButton, onClick }) {
             <Calendar className="w-3.5 h-3.5 text-slate-600 dark:text-neutral-500" />
             <span>Ngày tham gia: <b className="text-slate-700 dark:text-neutral-300">{user.date_in}</b></span>
           </div>
+
+          {isLandlord && (
+            <div className="flex items-center gap-2">
+              <Wallet className="w-3.5 h-3.5 text-slate-600 dark:text-neutral-500" />
+              <span>
+                Phí gói hệ thống tháng này:{" "}
+                <b className="text-slate-700 dark:text-neutral-300">
+                  {user.loaiphong === "Chưa đăng ký gói"
+                    ? "Chưa đăng ký gói"
+                    : formatMoney(user.monthly_payment)}
+                </b>
+              </span>
+            </div>
+          )}
         </div>
       </div>
 

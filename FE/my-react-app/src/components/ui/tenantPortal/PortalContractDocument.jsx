@@ -205,7 +205,7 @@ export default function PortalContractDocument({
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-6 text-center">
+      <div className="contract-signature mt-10 grid grid-cols-2 gap-6 text-center">
         <div>
           <p className="font-bold uppercase">Bên A</p>
           <p className="text-[11px] italic">(Ký, ghi rõ họ tên)</p>

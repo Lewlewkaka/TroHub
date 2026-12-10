@@ -1,6 +1,7 @@
 from sqlalchemy import select, func, and_
 from sqlalchemy.orm import Session
 from uuid import UUID
+from datetime import datetime
 
 from src.models.User import User
 from src.models.Room import Room
@@ -45,6 +46,30 @@ def _batch_paid_contract_ids(session: Session, contract_ids: list, month: str) -
     return {str(c) for c in rows}
 
 
+def _batch_tenant_monthly_billing(
+    session: Session, contract_ids: list, month: str
+) -> dict:
+    """Tổng tiền hóa đơn và tiền đã thanh toán của từng hợp đồng trong tháng."""
+    if not contract_ids:
+        return {}
+    rows = session.execute(
+        select(
+            Invoice.contractId,
+            func.coalesce(func.sum(Invoice.totalAmount), 0),
+            func.coalesce(func.sum(Invoice.amountPaid), 0),
+        )
+        .where(
+            Invoice.contractId.in_(contract_ids),
+            Invoice.billingMonth == month,
+        )
+        .group_by(Invoice.contractId)
+    ).all()
+    return {
+        str(cid): {"total": float(total or 0), "paid": float(paid or 0)}
+        for cid, total, paid in rows
+    }
+
+
 def _batch_house_counts(session: Session, landlord_ids: list) -> dict:
     if not landlord_ids:
         return {}
@@ -71,8 +96,8 @@ def _batch_package_names(session: Session, landlord_ids: list) -> dict:
 
 
 def _batch_landlord_payment_statuses(session: Session, landlord_ids: list) -> dict:
-    """Trạng thái thanh toán gói cước của chủ trọ: PAID nếu gói đang ACTIVE
-    có ít nhất 1 giao dịch COMPLETED, ngược lại UNPAID."""
+    """Trạng thái thanh toán gói cước của chủ trọ TRONG THÁNG HIỆN TẠI:
+    PAID nếu có ít nhất 1 giao dịch COMPLETED trong tháng, ngược lại UNPAID."""
     if not landlord_ids:
         return {}
     rows = session.execute(
@@ -80,8 +105,9 @@ def _batch_landlord_payment_statuses(session: Session, landlord_ids: list) -> di
         .join(SubscriptionPayment, SubscriptionPayment.subscriptionId == Subscription.id)
         .where(
             Subscription.landlordId.in_(landlord_ids),
-            Subscription.status == "ACTIVE",
             SubscriptionPayment.status == "COMPLETED",
+            func.to_char(SubscriptionPayment.paymentDate, "YYYY-MM")
+            == func.to_char(func.now(), "YYYY-MM"),
         )
         .distinct()
     ).all()
@@ -90,6 +116,25 @@ def _batch_landlord_payment_statuses(session: Session, landlord_ids: list) -> di
         str(lid): ("PAID" if str(lid) in paid_ids else "UNPAID")
         for lid in landlord_ids
     }
+
+
+def _batch_package_prices(session: Session, landlord_ids: list) -> dict:
+    """Giá gói dịch vụ đang ACTIVE của từng chủ trọ (gói mới nhất nếu có nhiều)."""
+    if not landlord_ids:
+        return {}
+    rows = session.execute(
+        select(Subscription.landlordId, Package.price)
+        .join(Package, Package.id == Subscription.packageId)
+        .where(
+            Subscription.landlordId.in_(landlord_ids),
+            Subscription.status == "ACTIVE",
+        )
+        .order_by(Subscription.startDate.desc())
+    ).all()
+    prices = {}
+    for lid, price in rows:
+        prices.setdefault(str(lid), float(price or 0))
+    return prices
 
 
 def get_all_active_users(session: Session) -> list:
@@ -148,6 +193,7 @@ def get_all_active_users(session: Session) -> list:
     house_counts = _batch_house_counts(session, landlord_ids)
     pkg_names = _batch_package_names(session, landlord_ids)
     landlord_payments = _batch_landlord_payment_statuses(session, landlord_ids)
+    package_prices = _batch_package_prices(session, landlord_ids)
 
     for u in landlords:
         uid = str(u.id)
@@ -163,6 +209,7 @@ def get_all_active_users(session: Session) -> list:
             "startDate": None,
             "createdAt": u.createdAt.isoformat() if u.createdAt else None,
             "paymentStatus": landlord_payments.get(uid, "UNPAID"),
+            "monthlyPayment": package_prices.get(uid, 0.0),
         })
 
 
@@ -238,6 +285,7 @@ def get_active_landlords(session: Session) -> list:
     house_counts = _batch_house_counts(session, landlord_ids)
     pkg_names = _batch_package_names(session, landlord_ids)
     payment_statuses = _batch_landlord_payment_statuses(session, landlord_ids)
+    package_prices = _batch_package_prices(session, landlord_ids)
     avatar_map = _batch_avatar_map(session, landlord_ids)
 
     result = []
@@ -249,6 +297,7 @@ def get_active_landlords(session: Session) -> list:
             "houseCount": house_counts.get(uid, 0),
             "packageName": pkg_names.get(uid) or "Chưa đăng ký gói",
             "paymentStatus": payment_statuses.get(uid, "UNPAID"),
+            "monthlyPayment": package_prices.get(uid, 0.0),
             "createdAt": u.createdAt.isoformat() if u.createdAt else None,
             "avatar": avatar_map.get(uid),
         })
@@ -319,6 +368,7 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
             .outerjoin(RoomCategory, RoomCategory.id == Room.categoryId)
             .join(User, User.id == House.landlord_id)
             .where(*conditions)
+            .order_by(Contract.createdAt.desc())
             .limit(1)
         ).first()
         if row:
@@ -462,6 +512,7 @@ def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> lis
             User.email,
             User.phone,
             User.status,
+            Contract.id.label("contractId"),
             Room.name.label("roomName"),
             House.name.label("houseName"),
             Contract.startDate,
@@ -472,8 +523,16 @@ def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> lis
         .join(Contract, Contract.id == ContractTenant.contractId)
         .join(Room, Room.id == Contract.roomId)
         .join(House, House.id == Room.houseId)
-        .where(House.landlord_id == landlord_id, User.role == "TENANT")
-        .order_by(User.name, Contract.isActive.desc(), Contract.startDate.desc())
+        .where(
+            House.landlord_id == landlord_id,
+            User.role == "TENANT",
+            Contract.isActive.is_(True),
+        )
+        .order_by(
+            User.name,
+            Contract.isActive.desc(),
+            Contract.createdAt.desc(),
+        )
     ).mappings().all()
 
     tenants = {}
@@ -486,15 +545,31 @@ def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> lis
             "email": row.email,
             "phone": row.phone or "Chưa có",
             "status": row.status,
-            "roomName": row.roomName,
-            "houseName": row.houseName,
-            "startDate": row.startDate.isoformat() if row.startDate else None,
+            "roomName": row.roomName if row.isActive else None,
+            "houseName": row.houseName if row.isActive else None,
+            "startDate": row.startDate.isoformat()
+            if row.isActive and row.startDate
+            else None,
             "isActive": row.isActive,
+            "contractId": row.contractId if row.isActive else None,
         }
+
+    current_month = datetime.now().strftime("%Y-%m")
+    contract_ids = [t["contractId"] for t in tenants.values() if t["contractId"]]
+    billing = _batch_tenant_monthly_billing(session, contract_ids, current_month)
 
     avatar_map = _batch_avatar_map(session, list(tenants.keys()))
     for tenant in tenants.values():
         tenant["avatar"] = avatar_map.get(tenant["id"])
+        info = billing.get(str(tenant.pop("contractId")))
+        if info is None:
+            tenant["hasMonthlyInvoice"] = False
+            tenant["monthlyPaid"] = 0.0
+            tenant["monthlyDue"] = 0.0
+        else:
+            tenant["hasMonthlyInvoice"] = True
+            tenant["monthlyPaid"] = info["paid"]
+            tenant["monthlyDue"] = max(info["total"] - info["paid"], 0.0)
 
     return list(tenants.values())
 

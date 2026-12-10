@@ -26,6 +26,7 @@ export default function HouseCard({ house, onEdit, onDelete, onViewRooms }) {
         <HouseCardMeta
           createdAt={house.createdAt}
           updatedAt={house.updatedAt}
+          monthlyRevenue={house.monthlyRevenue}
         />
       </div>
 

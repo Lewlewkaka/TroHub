@@ -1,5 +1,6 @@
 from typing import List, Optional
 from uuid import UUID
+from datetime import datetime
 
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
@@ -7,6 +8,9 @@ from sqlalchemy.orm import Session
 from src.models.User import User
 from src.models.House import House
 from src.models.Room import Room
+from src.models.Contract import Contract
+from src.models.Invoice import Invoice
+from src.models.Enum import InvoiceStatus
 from src.schema.house import HouseCreate, HouseResponse
 
 
@@ -28,6 +32,28 @@ def get_house(session: Session, house_id: UUID, landlord_id: UUID) -> Optional[H
     return HouseResponse.model_validate(house)
 
 
+def _batch_house_monthly_revenue(
+    session: Session, house_ids: list, month: str
+) -> dict:
+    """Tiền đã thu (đã thanh toán) trong tháng hiện tại, cộng theo từng dãy trọ.
+    Chỉ cộng phần đã thanh toán, bỏ qua hóa đơn chưa thanh toán."""
+    if not house_ids:
+        return {}
+    rows = session.execute(
+        select(Room.houseId, func.coalesce(func.sum(Invoice.amountPaid), 0))
+        .join(Contract, Contract.roomId == Room.id)
+        .join(Invoice, Invoice.contractId == Contract.id)
+        .where(
+            Room.houseId.in_(house_ids),
+            Invoice.billingMonth == month,
+            Invoice.status.in_([InvoiceStatus.PAID, InvoiceStatus.PARTIAL]),
+            Invoice.amountPaid > 0,
+        )
+        .group_by(Room.houseId)
+    ).all()
+    return {str(hid): float(amount or 0) for hid, amount in rows}
+
+
 def get_houses(session: Session, landlord_id: UUID) -> List[dict]:
     stmt = (
         select(
@@ -46,6 +72,9 @@ def get_houses(session: Session, landlord_id: UUID) -> List[dict]:
     )
 
     results = session.execute(stmt).all()
+    house_ids = [row.House.id for row in results]
+    current_month = datetime.now().strftime("%Y-%m")
+    monthly_revenue = _batch_house_monthly_revenue(session, house_ids, current_month)
     houses_data = []
 
     for row in results:
@@ -69,6 +98,7 @@ def get_houses(session: Session, landlord_id: UUID) -> List[dict]:
             "occupancyRate": occupancy_rate,
             "priceFrom": float(row.price_from) if row.price_from else 0,
             "priceTo": float(row.price_to) if row.price_to else 0,
+            "monthlyRevenue": monthly_revenue.get(str(house.id), 0.0),
             "status": "EMPTY_HOUSE" if room_count == 0 else "ACTIVE",
         })
     return houses_data

@@ -195,6 +195,7 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
 
     now = datetime.now(timezone.utc)
     in_30_days = now + timedelta(days=30)
+    current_month = now.strftime("%Y-%m")
 
     open_tickets = session.scalar(
         select(func.count())
@@ -216,6 +217,7 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
         .join(Room, Room.id == Contract.roomId)
         .where(
             Room.landlordId == landlord_id,
+            Invoice.billingMonth == current_month,
             Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
         )
     ) or 0
@@ -228,6 +230,7 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
         .join(Room, Room.id == Contract.roomId)
         .where(
             Room.landlordId == landlord_id,
+            Invoice.billingMonth == current_month,
             Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
         )
     ) or 0
