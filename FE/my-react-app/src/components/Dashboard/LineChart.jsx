@@ -1,20 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const FALLBACK_DATA = [
-  { month: "T1", revenue: 45, expenses: 30 },
-  { month: "T2", revenue: 52, expenses: 35 },
-  { month: "T3", revenue: 61, expenses: 40 },
-  { month: "T4", revenue: 58, expenses: 38 },
-  { month: "T5", revenue: 68, expenses: 45 },
-  { month: "T6", revenue: 72, expenses: 48 },
-  { month: "T7", revenue: 80, expenses: 52 },
-];
-
-const chartCache = new Map();
+// Chỉ gộp request đang bay, không cache lâu để số liệu luôn mới.
 const chartPromises = new Map();
 
 function fetchChart(endpoint, token) {
-  if (chartCache.has(endpoint)) return Promise.resolve(chartCache.get(endpoint));
   if (chartPromises.has(endpoint)) return chartPromises.get(endpoint);
 
   const promise = fetch(`http://localhost:8000${endpoint}`, {
@@ -25,22 +14,11 @@ function fetchChart(endpoint, token) {
       return r.json();
     })
     .then((raw) => {
-      const chartData = Array.isArray(raw)
+      return Array.isArray(raw)
         ? raw
         : raw?.chart || raw?.revenueChart || raw?.data || [];
-      chartCache.set(endpoint, chartData);
-
-      setTimeout(() => {
-        chartCache.delete(endpoint);
-        chartPromises.delete(endpoint);
-      }, 30000);
-
-      return chartData;
     })
-    .catch((err) => {
-      chartPromises.delete(endpoint);
-      throw err;
-    });
+    .finally(() => chartPromises.delete(endpoint));
 
   chartPromises.set(endpoint, promise);
   return promise;
@@ -89,7 +67,7 @@ export default function RevenueLineChart({
   data: propData,
   endpoint = "/admin/dashboard/chart",
 }) {
-  const [data, setData] = useState(propData || FALLBACK_DATA);
+  const [data, setData] = useState(propData || []);
   const [activeIndex, setActiveIndex] = useState(null);
 
   useEffect(() => {
@@ -114,16 +92,12 @@ export default function RevenueLineChart({
 
     fetchChart(endpoint, token)
       .then((d) => {
-        if (Array.isArray(d) && d.length > 0) {
-          const formattedData = d.map((item) => ({
-            month: item.month || item.thang || "N/A",
-            revenue: Number(item.revenue || item.doanh_thu || 0),
-            expenses: Number(item.expenses || item.chi_phi || 0),
-          }));
-          setData(formattedData);
-        } else {
-          setData(FALLBACK_DATA);
-        }
+        const formattedData = (Array.isArray(d) ? d : []).map((item) => ({
+          month: item.month || item.thang || "N/A",
+          revenue: Number(item.revenue || item.doanh_thu || 0),
+          expenses: Number(item.expenses || item.chi_phi || 0),
+        }));
+        setData(formattedData);
       })
       .catch((err) => {
         console.error("Lỗi load chart:", err);

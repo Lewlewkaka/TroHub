@@ -1,11 +1,10 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { PieChart as PieIcon } from "lucide-react";
 
-let chartCache = null;
+// Chỉ gộp request đang bay, không cache lâu để số liệu luôn mới.
 let chartPromise = null;
 
 function fetchRoundChart(token) {
-  if (chartCache) return Promise.resolve(chartCache);
   if (chartPromise) return chartPromise;
 
   chartPromise = fetch("http://localhost:8000/landlord/dashboard/roundchart", {
@@ -15,18 +14,8 @@ function fetchRoundChart(token) {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
     })
-    .then((data) => {
-      chartCache = data;
-      setTimeout(() => {
-        chartCache = null;
-        chartPromise = null;
-      }, 30000);
-      return data;
-    })
-    .catch((err) => {
-      chartCache = null;
+    .finally(() => {
       chartPromise = null;
-      throw err;
     });
 
   return chartPromise;

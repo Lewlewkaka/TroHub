@@ -7,12 +7,11 @@ import AdminAlertsBanner from "../Dashboard/AdminAlertsBanner";
 import AdminQuickActions from "../Dashboard/AdminQuickActions";
 import NewLandlordsTable from "../Dashboard/NewLandlordsTable";
 
-const formatCompact = (amount) => {
-  if (!amount) return "0";
-  if (amount >= 1_000_000_000) return (amount / 1_000_000_000).toFixed(1) + "B";
-  if (amount >= 1_000_000) return (amount / 1_000_000).toFixed(1) + "M";
-  if (amount >= 1_000) return (amount / 1_000).toFixed(0) + "K";
-  return String(amount);
+// Hiển thị đúng số tiền để khớp trang dòng tiền (trước đây rút gọn 19.355.000 -> 19.4M
+// nhìn như bị lệch).
+const formatMoney = (amount) => {
+  const value = Number(amount) || 0;
+  return value.toLocaleString("vi-VN") + " đ";
 };
 
 export default function AdminDashboard() {
@@ -48,7 +47,7 @@ export default function AdminDashboard() {
           field="monthlyRevenue"
           icon={Wallet}
           lineColor="bg-[#e5c07b]"
-          formatter={formatCompact}
+          formatter={formatMoney}
         />
       </div>
 

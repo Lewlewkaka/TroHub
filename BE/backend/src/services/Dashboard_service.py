@@ -15,6 +15,7 @@ from src.models.House import House
 from src.models.Package import Package
 from src.models.Contract import Contract
 from src.models.Contract_tenant import ContractTenant
+from src.models.Expense import Expense
 
 def _get_role(session: Session, user_id: UUID | None) -> str | None:
     if not user_id:
@@ -57,33 +58,58 @@ def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict | None:
     }
 
 
-MONTHLY_OPERATING_COST_MILLION = 10
-
-
 def get_revenue_chart(session: Session, admin_id: UUID) -> list | None:
+    """Doanh thu & chi phí 6 tháng gần nhất (gồm tháng hiện tại).
+
+    Doanh thu = tiền chủ trọ trả gói (giống trang dòng tiền).
+    Chi phí  = chi phí vận hành admin đang đăng nhập tự nhập (giống trang dòng tiền).
+    """
     if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
         return None
 
-    rows = session.execute(
+    now = datetime.now()
+    month_index = now.year * 12 + (now.month - 1)
+    start_index = month_index - 5
+    start_year, start_month = divmod(start_index, 12)
+    start = datetime(start_year, start_month + 1, 1, tzinfo=timezone.utc)
+
+    revenue_rows = session.execute(
         select(
             func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM').label('month'),
             func.sum(SubscriptionPayment.amount).label('revenue'),
         )
         .where(
             SubscriptionPayment.status == 'COMPLETED',
-            SubscriptionPayment.paymentDate >= func.now() - text("INTERVAL '6 months'"),
+            SubscriptionPayment.paymentDate >= start,
         )
         .group_by(func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM'))
-        .order_by(func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM'))
     ).all()
-    return [
-        {
-            "month": f"T{int(r.month.split('-')[1])}",
-            "revenue": round(float(r.revenue or 0) / 1_000_000, 1),
-            "expenses": MONTHLY_OPERATING_COST_MILLION,
-        }
-        for r in rows
-    ]
+    expense_rows = session.execute(
+        select(
+            func.to_char(Expense.expenseDate, 'YYYY-MM').label('month'),
+            func.sum(Expense.amount).label('expense'),
+        )
+        .where(
+            Expense.landlordId == admin_id,
+            Expense.expenseDate >= start,
+        )
+        .group_by(func.to_char(Expense.expenseDate, 'YYYY-MM'))
+    ).all()
+
+    revenue_by_month = {r.month: float(r.revenue or 0) for r in revenue_rows}
+    expense_by_month = {r.month: float(r.expense or 0) for r in expense_rows}
+
+    chart = []
+    for offset in range(6):
+        year, month_zero_based = divmod(start_index + offset, 12)
+        month = month_zero_based + 1
+        key = f"{year}-{month:02d}"
+        chart.append({
+            "month": f"T{month}",
+            "revenue": round(revenue_by_month.get(key, 0) / 1_000_000, 2),
+            "expenses": round(expense_by_month.get(key, 0) / 1_000_000, 2),
+        })
+    return chart
 
 
 def get_categoryChart_admin(session: Session, admin_id: UUID) -> list | None:
@@ -104,14 +130,33 @@ def get_categoryChart_admin(session: Session, admin_id: UUID) -> list | None:
         .order_by(Package.price)
     ).all()
 
-    total = sum(r.count for r in rows) or 1
+    # Chủ trọ ACTIVE nhưng chưa có gói ACTIVE -> vẫn phải hiện trong biểu đồ,
+    # nếu không tổng ở đây sẽ lệch với thẻ "Tổng chủ trọ".
+    missing_subs = session.scalar(
+        select(func.count())
+        .select_from(User)
+        .where(
+            User.role == "LANDLORD",
+            User.status == "ACTIVE",
+            ~select(Subscription.id)
+            .where(
+                Subscription.landlordId == User.id,
+                Subscription.status == "ACTIVE",
+            )
+            .exists(),
+        )
+    ) or 0
+
+    total = sum(r.count for r in rows) + missing_subs
+    total = total or 1
 
     COLORS = {
         "Gói Cơ Bản":    {"color": "#61afef", "bgClass": "bg-blue-500"},
         "Gói Pro":       {"color": "#98c379", "bgClass": "bg-emerald-500"},
         "Gói Enterprise":{"color": "#e5c07b", "bgClass": "bg-amber-500"},
+        "Chưa dùng gói": {"color": "#94a3b8", "bgClass": "bg-slate-400"},
     }
-    return [
+    chart = [
         {
             "label": r.label,
             "count": r.count,
@@ -121,6 +166,15 @@ def get_categoryChart_admin(session: Session, admin_id: UUID) -> list | None:
         }
         for r in rows
     ]
+    if missing_subs:
+        chart.append({
+            "label": "Chưa dùng gói",
+            "count": missing_subs,
+            "percent": round(missing_subs * 100 / total),
+            "color": COLORS["Chưa dùng gói"]["color"],
+            "bgClass": COLORS["Chưa dùng gói"]["bgClass"],
+        })
+    return chart
 
 
 def get_dashboard_stat(session: Session, admin_id: UUID) -> dict | None:
@@ -413,24 +467,25 @@ def get_round_chart_house_effectiveness(
     }
 
 def get_landlord_revenue(session: Session, landlord_id: UUID) -> dict | None:
+    """Doanh thu 6 tháng gần nhất của chủ trọ.
+
+    Doanh thu = tiền khách đã trả trên hoá đơn theo tháng hoá đơn
+    (khớp thẻ "Doanh thu tháng" và biểu đồ hiệu quả theo dãy).
+    Chi phí = tiền mua gói + chi phí vận hành/sửa chữa (khớp trang dòng tiền).
+    """
     if not _has_scope(session, landlord_id, {"LANDLORD"}):
         return None
 
-    now = datetime.now(timezone.utc)
-    current_month = now.strftime("%Y-%m")
-    six_months_ago = (now - timedelta(days=183)).strftime("%Y-%m")
+    vn_tz = timezone(timedelta(hours=7))
+    now = datetime.now(vn_tz)
+    month_index = now.year * 12 + (now.month - 1)
+    start_index = month_index - 5
+    start_year, start_month_zero_based = divmod(start_index, 12)
+    start_month = start_month_zero_based + 1
+    start = datetime(start_year, start_month, 1, tzinfo=vn_tz)
+    start_key = f"{start_year}-{start_month:02d}"
 
-    monthly_revenue = session.scalar(
-        select(func.coalesce(func.sum(Invoice.amountPaid), 0))
-        .join(Contract, Contract.id == Invoice.contractId)
-        .join(Room, Room.id == Contract.roomId)
-        .where(
-            Room.landlordId == landlord_id,
-            Invoice.billingMonth == current_month,
-        )
-    ) or 0
-
-    rows = session.execute(
+    revenue_rows = session.execute(
         select(
             Invoice.billingMonth.label("month"),
             func.coalesce(func.sum(Invoice.amountPaid), 0).label("revenue"),
@@ -439,21 +494,51 @@ def get_landlord_revenue(session: Session, landlord_id: UUID) -> dict | None:
         .join(Room, Room.id == Contract.roomId)
         .where(
             Room.landlordId == landlord_id,
-            Invoice.billingMonth >= six_months_ago,
+            Invoice.billingMonth >= start_key,
         )
         .group_by(Invoice.billingMonth)
-        .order_by(Invoice.billingMonth)
+    ).all()
+    expense_rows = session.execute(
+        select(
+            func.to_char(Expense.expenseDate, 'YYYY-MM').label("month"),
+            func.coalesce(func.sum(Expense.amount), 0).label("expense"),
+        )
+        .where(Expense.landlordId == landlord_id, Expense.expenseDate >= start)
+        .group_by(func.to_char(Expense.expenseDate, 'YYYY-MM'))
+    ).all()
+    subscription_rows = session.execute(
+        select(
+            func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM').label("month"),
+            func.coalesce(func.sum(SubscriptionPayment.amount), 0).label("expense"),
+        )
+        .join(Subscription, Subscription.id == SubscriptionPayment.subscriptionId)
+        .where(
+            Subscription.landlordId == landlord_id,
+            SubscriptionPayment.status == "COMPLETED",
+            SubscriptionPayment.paymentDate >= start,
+        )
+        .group_by(func.to_char(SubscriptionPayment.paymentDate, 'YYYY-MM'))
     ).all()
 
+    revenue_by_month = {r.month: float(r.revenue or 0) for r in revenue_rows}
+    expense_by_month = {r.month: float(r.expense or 0) for r in expense_rows}
+    for r in subscription_rows:
+        expense_by_month[r.month] = expense_by_month.get(r.month, 0) + float(r.expense or 0)
+
+    current_month = f"{now.year}-{now.month:02d}"
+    chart = []
+    for offset in range(6):
+        year, month_zero_based = divmod(start_index + offset, 12)
+        month = month_zero_based + 1
+        key = f"{year}-{month:02d}"
+        chart.append({
+            "month": f"T{month}",
+            "revenue": round(revenue_by_month.get(key, 0) / 1_000_000, 2),
+            "expenses": round(expense_by_month.get(key, 0) / 1_000_000, 2),
+        })
+
     return {
-        "currentMonth": float(monthly_revenue),
+        "currentMonth": round(revenue_by_month.get(current_month, 0), 2),
         "billingMonth": current_month,
-        "chart": [
-            {
-                "month": f"T{int(row.month.split('-')[1])}",
-                "revenue": round(float(row.revenue or 0) / 1_000_000, 1),
-                "expenses": 0,
-            }
-            for row in rows
-        ],
+        "chart": chart,
     }

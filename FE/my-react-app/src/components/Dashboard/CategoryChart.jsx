@@ -108,7 +108,7 @@ export default function CategoryChart({ data: propData, totalRooms: propTotal })
       <div className="flex items-center justify-between mb-2">
         <div>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Phân bố gói dịch vụ</h2>
-          <p className="text-xs text-gray-600 dark:text-gray-500">Tổng {totalRooms} chủ trọ đang dùng</p>
+          <p className="text-xs text-gray-600 dark:text-gray-500">Tổng {totalRooms} chủ trọ</p>
         </div>
         <PieIcon className="h-6 w-6 shrink-0 text-neutral-600 dark:text-neutral-300" strokeWidth={1.6} />
       </div>
