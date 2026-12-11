@@ -8,7 +8,6 @@ import {
   DEFAULT_FILTERS,
   PRICE_OPTIONS,
   AREA_OPTIONS,
-  CAPACITY_OPTIONS,
 } from "../util/roomFilters";
 
 const CAN_THO_DISTRICTS = [
@@ -47,9 +46,6 @@ function applyRoomFilters(rooms, filters) {
     PRICE_OPTIONS[0];
   const areaRule =
     AREA_OPTIONS.find((o) => o.value === filters.areaRange) || AREA_OPTIONS[0];
-  const capacityRule =
-    CAPACITY_OPTIONS.find((o) => o.value === filters.capacity) ||
-    CAPACITY_OPTIONS[0];
 
   const result = rooms.filter((room) => {
     const matchesSearch =
@@ -60,7 +56,6 @@ function applyRoomFilters(rooms, filters) {
 
     const matchesPrice = priceRule.test(room.price);
     const matchesArea = areaRule.test(room.area);
-    const matchesCapacity = capacityRule.test(Number(room.capacity) || 0);
     const matchesDistrict =
       filters.district === "all" || room.district === filters.district;
     const matchesCategory =
@@ -70,7 +65,6 @@ function applyRoomFilters(rooms, filters) {
       matchesSearch &&
       matchesPrice &&
       matchesArea &&
-      matchesCapacity &&
       matchesDistrict &&
       matchesCategory
     );
@@ -126,9 +120,6 @@ export default function TenantFindRoomPage() {
             room_number: item.name,
             price: Number(item.price) || 0,
             area: Number(item.area) || 0,
-            max_renters: item.capacity,
-            capacity: item.capacity,
-            current_renters: 0,
             status: "available",
             address,
             district: detectDistrict(address),

@@ -30,6 +30,8 @@ def list_notifications(
         if current_user.role == "LANDLORD":
             Reminder_service.check_subscription_reminder(session, current_user.id)
 
+        Reminder_service.check_overdue_invoice_reminders(session, current_user)
+
         return Notification_service.get_notifications(session, current_user.id, limit)
     except Exception as e:
         raise HTTPException(500, f"Lỗi: {str(e)}")
@@ -43,6 +45,8 @@ def unread_count(
     try:
         if current_user.role == "LANDLORD":
             Reminder_service.check_subscription_reminder(session, current_user.id)
+
+        Reminder_service.check_overdue_invoice_reminders(session, current_user)
 
         return {"count": Notification_service.get_unread_count(session, current_user.id)}
     except Exception as e:

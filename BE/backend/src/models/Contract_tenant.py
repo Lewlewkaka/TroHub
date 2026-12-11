@@ -8,7 +8,7 @@ from src.models.Enum import InvoiceStatus
 
 class ContractTenant(Base):
     __tablename__ = "ContractTenant"
-    contractId: Mapped[UUID] = mapped_column(ForeignKey("Contract.id", ondelete="CASCADE"), primary_key=True)
+    contractId: Mapped[UUID] = mapped_column(ForeignKey("Contract.id", ondelete="CASCADE"), primary_key=True, unique=True)
     tenantId: Mapped[UUID] = mapped_column(ForeignKey("User.id"), primary_key=True)
-    isMainTenant: Mapped[bool] = mapped_column(Boolean, default=False)
+    isMainTenant: Mapped[bool] = mapped_column(Boolean, default=True)
 

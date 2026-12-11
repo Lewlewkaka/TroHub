@@ -1,12 +1,19 @@
-from datetime import datetime
+from datetime import date, datetime
+from typing import Optional
 from uuid import UUID
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
+from src.models.Enum import InvoiceStatus
+from src.models.House import House
+from src.models.Invoice import Invoice
 from src.models.Notification import Notification
 from src.models.Package import Package
 from src.models.Subcription import Subscription
 from src.models.Room import Room
+from src.models.User import User
 
 REMINDER_DAYS = (7, 3, 1, 0)
 
@@ -134,3 +141,82 @@ def check_subscription_reminder(session: Session, landlord_id: UUID) -> dict:
         reminder_created = _create_reminder(session, landlord_id, title, content)
 
     return _subscription_summary(session, subscription, reminder_created)
+
+
+def _overdue_from(billing_month: str) -> Optional[date]:
+    try:
+        year, month = (int(part) for part in billing_month.split("-"))
+        if month < 1 or month > 12:
+            return None
+        if month == 12:
+            return date(year + 1, 1, 1)
+        return date(year, month + 1, 1)
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def _format_money(value) -> str:
+    return f"{value:,.0f}".replace(",", ".")
+
+
+def check_overdue_invoice_reminders(session: Session, user: User) -> int:
+    if user.role != "TENANT":
+        return 0
+
+    rows = session.execute(
+        select(
+            Invoice.billingMonth,
+            Invoice.totalAmount,
+            Invoice.amountPaid,
+            Room.name.label("roomName"),
+            House.name.label("houseName"),
+        )
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .join(ContractTenant, ContractTenant.contractId == Contract.id)
+        .where(
+            ContractTenant.tenantId == user.id,
+            Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
+        )
+    ).mappings().all()
+
+    today = date.today()
+    created = 0
+
+    for row in rows:
+        overdue_from = _overdue_from(row.billingMonth)
+        if overdue_from is None or today < overdue_from:
+            continue
+
+        label = f"{row.billingMonth[5:7]}/{row.billingMonth[:4]}"
+        title = f"Hóa đơn tháng {label} đã quá hạn"
+
+        exists = session.scalar(
+            select(Notification.id).where(
+                Notification.receiverId == user.id,
+                Notification.type == "BILLING",
+                Notification.title == title,
+            )
+        )
+        if exists is not None:
+            continue
+
+        remaining = (row.totalAmount or 0) - (row.amountPaid or 0)
+        session.add(Notification(
+            title=title,
+            content=(
+                f"Phòng {row.roomName} - {row.houseName}: hóa đơn tháng {label} "
+                f"còn {_format_money(remaining)} đ chưa thanh toán. "
+                "Vui lòng đóng tiền trọ ngay."
+            ),
+            type="BILLING",
+            receiverId=user.id,
+            isRead=False,
+        ))
+        created += 1
+
+    if created:
+        session.commit()
+
+    return created

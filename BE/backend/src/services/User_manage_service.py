@@ -637,8 +637,7 @@ def create_tenant_for_landlord(session: Session, landlord_id: UUID, payload) -> 
             landlord_id,
             ContractCreate(
                 roomId=payload.roomId,
-                tenantIds=[user.id],
-                mainTenantId=user.id,
+                tenantId=user.id,
                 startDate=payload.startDate,
                 endDate=payload.endDate,
                 deposit=payload.deposit if payload.deposit is not None else room.deposit,

@@ -22,8 +22,7 @@ export default function ContractFormModal({
   onCreated,
 }) {
   const [roomId, setRoomId] = useState("");
-  const [tenantIds, setTenantIds] = useState([]);
-  const [mainTenantId, setMainTenantId] = useState("");
+  const [tenantId, setTenantId] = useState("");
   const [startDate, setStartDate] = useState(DEFAULT_START);
   const [endDate, setEndDate] = useState(DEFAULT_END);
   const [deposit, setDeposit] = useState("");
@@ -32,9 +31,6 @@ export default function ContractFormModal({
   const [submitting, setSubmitting] = useState(false);
 
   const selectedRoom = rooms.find((room) => room.id === roomId);
-  const selectedTenants = tenants.filter((tenant) =>
-    tenantIds.includes(tenant.id),
-  );
 
   const keyword = tenantSearch.trim().toLowerCase();
   const filteredTenants = tenants.filter(
@@ -49,15 +45,8 @@ export default function ContractFormModal({
     setDeposit(room ? String(room.deposit || "") : "");
   };
 
-  const handleToggleTenant = (tenantId) => {
-    setTenantIds((prev) =>
-      prev.includes(tenantId)
-        ? prev.filter((id) => id !== tenantId)
-        : [...prev, tenantId],
-    );
-    if (mainTenantId === tenantId) {
-      setMainTenantId("");
-    }
+  const handleToggleTenant = (id) => {
+    setTenantId(id);
   };
 
   const handleSubmit = async (event) => {
@@ -68,8 +57,8 @@ export default function ContractFormModal({
       setError("Vui lòng chọn phòng");
       return;
     }
-    if (tenantIds.length === 0) {
-      setError("Vui lòng chọn ít nhất 1 khách thuê");
+    if (!tenantId) {
+      setError("Vui lòng chọn khách thuê");
       return;
     }
     if (endDate <= startDate) {
@@ -85,8 +74,7 @@ export default function ContractFormModal({
     try {
       await api.post("/contract", {
         roomId,
-        tenantIds,
-        mainTenantId: mainTenantId || tenantIds[0],
+        tenantId,
         startDate: `${startDate}T00:00:00`,
         endDate: `${endDate}T00:00:00`,
         deposit: Number(deposit),
@@ -228,7 +216,7 @@ export default function ContractFormModal({
             )}
 
             {filteredTenants.map((tenant) => {
-              const isChecked = tenantIds.includes(tenant.id);
+              const isChecked = tenantId === tenant.id;
               const isRenting = Boolean(tenant.roomName);
 
               return (
@@ -243,7 +231,8 @@ export default function ContractFormModal({
                   }`}
                 >
                   <input
-                    type="checkbox"
+                    type="radio"
+                    name="tenant"
                     checked={isChecked}
                     disabled={isRenting}
                     onChange={() => handleToggleTenant(tenant.id)}
@@ -268,25 +257,6 @@ export default function ContractFormModal({
             })}
           </div>
         </div>
-
-        {selectedTenants.length > 0 && (
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Người đại diện hợp đồng
-            </label>
-            <select
-              value={mainTenantId || selectedTenants[0]?.id || ""}
-              onChange={(event) => setMainTenantId(event.target.value)}
-              className="w-full rounded-md border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100"
-            >
-              {selectedTenants.map((tenant) => (
-                <option key={tenant.id} value={tenant.id}>
-                  {tenant.name} — {tenant.phone || "chưa có SĐT"}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
       </form>
     </Modal>
   );

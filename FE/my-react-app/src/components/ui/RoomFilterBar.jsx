@@ -4,7 +4,6 @@ import {
   Banknote,
   MapPin,
   ArrowUpDown,
-  Users,
   Maximize2,
   Tag,
   RotateCcw,
@@ -13,7 +12,6 @@ import SearchBar from "./SearchBar";
 import {
   PRICE_OPTIONS,
   AREA_OPTIONS,
-  CAPACITY_OPTIONS,
   SORT_OPTIONS,
 } from "../util/roomFilters";
 
@@ -119,19 +117,6 @@ export default function RoomFilterBar({
             onChange={(e) => onChange("areaRange", e.target.value)}
           >
             {AREA_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </FilterSelect>
-
-          <FilterSelect
-            icon={Users}
-            label="Sức chứa"
-            value={filters.capacity}
-            onChange={(e) => onChange("capacity", e.target.value)}
-          >
-            {CAPACITY_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>

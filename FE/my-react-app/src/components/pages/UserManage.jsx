@@ -79,9 +79,7 @@ export default function UserManage() {
           loaiphong: u.categoryName,
           thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
           phone: u.phone,
-          room_number: u.roomName
-            ? `${u.roomName} (${u.capacity || "?"}P)`
-            : "Chưa xếp phòng",
+          room_number: u.roomName ? u.roomName : "Chưa xếp phòng",
           email: u.email,
         };
       }

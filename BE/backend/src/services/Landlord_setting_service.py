@@ -1,12 +1,10 @@
 from uuid import UUID
 from decimal import Decimal
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.models.House import House
 from src.models.Landlord_setting import LandlordSetting
-from src.models.Service import Service
 from src.models.User import User
 from src.schema.landlord_setting import LandlordSettingUpdate
 
@@ -87,32 +85,6 @@ def save_setting(
         for field, value in data.items():
             setattr(setting, field, value)
 
-    _update_service_prices(session, landlord_id, data)
-
     session.commit()
     session.refresh(setting)
     return _to_dict(setting)
-
-
-def _update_service_prices(session: Session, landlord_id: UUID, data: dict):
-    house_ids = session.scalars(
-        select(House.id).where(House.landlord_id == landlord_id)
-    ).all()
-    if not house_ids:
-        return
-
-    electricity_price = data.get("electricityPrice")
-    if electricity_price is not None:
-        session.execute(
-            update(Service)
-            .where(Service.houseId.in_(house_ids), Service.name == "Điện")
-            .values(price=electricity_price)
-        )
-
-    water_price = data.get("waterPrice")
-    if water_price is not None:
-        session.execute(
-            update(Service)
-            .where(Service.houseId.in_(house_ids), Service.name == "Nước")
-            .values(price=water_price)
-        )

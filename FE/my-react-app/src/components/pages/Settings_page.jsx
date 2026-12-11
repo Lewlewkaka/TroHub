@@ -20,12 +20,52 @@ const EMPTY_GENERAL = {
 };
 
 const DEFAULT_PRICE = {
-  electricityPrice: 3500,
-  waterPrice: 25000,
   waterType: "cubic",
   cutoffDate: 25,
   dueDate: 5,
-  lateFeeDaily: 10000,
+};
+
+const isElectricService = (service) =>
+  service.unit === "kWh" ||
+  (service.name || "").toLowerCase().includes("điện");
+
+const isWaterService = (service) =>
+  service.unit === "m3" ||
+  (service.name || "").toLowerCase().includes("nước");
+
+const buildUtilityRows = (houses, services) =>
+  houses.map((house) => {
+    const houseServices = services.filter(
+      (service) => service.houseId === house.id,
+    );
+    const electricity = houseServices.find(isElectricService);
+    const water = houseServices.find(isWaterService);
+
+    return {
+      houseId: house.id,
+      houseName: house.name,
+      electricityId: electricity?.id || "",
+      electricityName: electricity?.name || "Điện",
+      electricityUnit: electricity?.unit || "kWh",
+      electricityMetered: electricity?.isMetered ?? true,
+      electricityDefault: electricity?.isDefault ?? true,
+      electricityPrice: electricity ? String(electricity.price) : "",
+      waterId: water?.id || "",
+      waterName: water?.name || "Nước",
+      waterUnit: water?.unit || "m3",
+      waterMetered: water?.isMetered ?? true,
+      waterDefault: water?.isDefault ?? true,
+      waterPrice: water ? String(water.price) : "",
+    };
+  });
+
+const parsePrice = (value) => {
+  if (value === "" || value === null || value === undefined) return null;
+  const price = Number(value);
+  if (!Number.isFinite(price) || price < 0) {
+    throw new Error("Đơn giá phải là số không âm.");
+  }
+  return price;
 };
 
 const EMPTY_BANK = {
@@ -45,6 +85,8 @@ export default function SettingsPage() {
 
   const [generalInfo, setGeneralInfo] = useState(EMPTY_GENERAL);
   const [priceConfig, setPriceConfig] = useState(DEFAULT_PRICE);
+  const [houses, setHouses] = useState([]);
+  const [utilityRows, setUtilityRows] = useState([]);
   const [bankInfo, setBankInfo] = useState(EMPTY_BANK);
   const [accounts, setAccounts] = useState([]);
 
@@ -66,17 +108,28 @@ export default function SettingsPage() {
           rules: setting.rules || "",
         });
         setPriceConfig({
-          electricityPrice: Number(setting.electricityPrice),
-          waterPrice: Number(setting.waterPrice),
           waterType: setting.waterType || "cubic",
           cutoffDate: setting.cutoffDate,
           dueDate: setting.dueDate,
-          lateFeeDaily: Number(setting.lateFeeDaily),
         });
         setBankInfo((prev) => ({
           ...prev,
           qrTransferPrefix: setting.qrTransferPrefix || "TIEN TRO",
         }));
+      } catch (error) {
+        if (!cancelled) setNotice({ type: "error", text: error.message });
+      }
+
+      try {
+        const [houseData, serviceData] = await Promise.all([
+          api.get("/house/all"),
+          api.get("/service"),
+        ]);
+        if (cancelled) return;
+        const houseList = Array.isArray(houseData) ? houseData : [];
+        const serviceList = Array.isArray(serviceData) ? serviceData : [];
+        setHouses(houseList);
+        setUtilityRows(buildUtilityRows(houseList, serviceList));
       } catch (error) {
         if (!cancelled) setNotice({ type: "error", text: error.message });
       }
@@ -135,20 +188,73 @@ export default function SettingsPage() {
 
   const handleSavePrices = async (event) => {
     event.preventDefault();
-    setSaving(true);
     setNotice(null);
+
+    let changes;
+    try {
+      changes = utilityRows.flatMap((row) => {
+        const list = [];
+
+        const electricityPrice = parsePrice(row.electricityPrice);
+        if (electricityPrice !== null) {
+          list.push({
+            id: row.electricityId,
+            payload: {
+              name: row.electricityName,
+              unit: row.electricityUnit,
+              price: electricityPrice,
+              isMetered: row.electricityMetered,
+              isDefault: row.electricityDefault,
+              houseId: row.houseId,
+            },
+          });
+        }
+
+        const waterPrice = parsePrice(row.waterPrice);
+        if (waterPrice !== null) {
+          list.push({
+            id: row.waterId,
+            payload: {
+              name: row.waterName,
+              unit: row.waterUnit,
+              price: waterPrice,
+              isMetered: row.waterMetered,
+              isDefault: row.waterDefault,
+              houseId: row.houseId,
+            },
+          });
+        }
+
+        return list;
+      });
+    } catch (error) {
+      setNotice({ type: "error", text: error.message });
+      return;
+    }
+
+    setSaving(true);
     try {
       await api.put("/settings/me", {
-        electricityPrice: Number(priceConfig.electricityPrice),
-        waterPrice: Number(priceConfig.waterPrice),
         waterType: priceConfig.waterType,
         cutoffDate: Number(priceConfig.cutoffDate),
         dueDate: Number(priceConfig.dueDate),
-        lateFeeDaily: Number(priceConfig.lateFeeDaily),
       });
+
+      await Promise.all(
+        changes.map((change) =>
+          change.id
+            ? api.put(`/service/${change.id}`, change.payload)
+            : api.post("/service", change.payload),
+        ),
+      );
+
+      const serviceData = await api.get("/service");
+      setUtilityRows(
+        buildUtilityRows(houses, Array.isArray(serviceData) ? serviceData : []),
+      );
       setNotice({
         type: "success",
-        text: "Đã lưu đơn giá. Giá mới áp dụng cho tất cả nhà trọ của bạn.",
+        text: "Đã lưu đơn giá điện nước theo từng dãy trọ.",
       });
     } catch (error) {
       setNotice({ type: "error", text: error.message });
@@ -224,7 +330,7 @@ export default function SettingsPage() {
             Cài đặt Hệ thống (Settings)
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Cấu hình thông tin cơ sở, đơn giá điện nước, tài khoản VietQR và tài khoản người thuê
+            Cấu hình thông tin cơ sở, đơn giá điện nước theo dãy, tài khoản VietQR và tài khoản người thuê
           </p>
         </div>
       </div>
@@ -249,7 +355,7 @@ export default function SettingsPage() {
       <Tabs
         tabs={[
           { id: "general", label: "Thông tin nhà trọ", icon: Building2 },
-          { id: "pricing", label: "Đơn giá mặc định", icon: Zap },
+          { id: "pricing", label: "Đơn giá theo dãy", icon: Zap },
           { id: "banking", label: "Ngân hàng & VietQR", icon: Landmark },
           { id: "accounts", label: "Tài khoản người thuê", icon: ShieldCheck },
         ]}
@@ -274,6 +380,8 @@ export default function SettingsPage() {
 
           {activeTab === "pricing" && (
             <PricingSettingsForm
+              utilityRows={utilityRows}
+              setUtilityRows={setUtilityRows}
               priceConfig={priceConfig}
               setPriceConfig={setPriceConfig}
               onSubmit={handleSavePrices}

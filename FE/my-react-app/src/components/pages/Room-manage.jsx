@@ -15,7 +15,6 @@ const EMPTY_ROOM = {
   price: "",
   deposit: "",
   area: "",
-  capacity: "",
   imageUrl: "",
 };
 
@@ -123,7 +122,6 @@ export default function RoomsPage() {
       price: Number(formData.price),
       deposit: Number(formData.deposit),
       area: formData.area ? Number(formData.area) : null,
-      capacity: formData.capacity ? Number(formData.capacity) : null,
       imageUrl: imageUrl || formData.imageUrl || undefined,
     };
 
@@ -402,22 +400,6 @@ export default function RoomsPage() {
                 value={formData.name}
                 onChange={(e) =>
                   setFormData({ ...formData, name: e.target.value })
-                }
-                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Sức chứa (người)
-              </label>
-              <input
-                type="number"
-                min="1"
-                placeholder="VD: 2"
-                value={formData.capacity}
-                onChange={(e) =>
-                  setFormData({ ...formData, capacity: e.target.value })
                 }
                 className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
               />

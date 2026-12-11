@@ -22,13 +22,6 @@ export const AREA_OPTIONS = [
   { value: "over30", label: "Trên 30 m²", test: (a) => a > 30 },
 ];
 
-export const CAPACITY_OPTIONS = [
-  { value: "all", label: "Tất cả sức chứa", test: () => true },
-  { value: "1", label: "1 người", test: (c) => c === 1 },
-  { value: "2", label: "2 người", test: (c) => c === 2 },
-  { value: "3to4", label: "3 – 4 người", test: (c) => c >= 3 && c <= 4 },
-];
-
 export const SORT_OPTIONS = [
   { value: "newest", label: "Mới đăng nhất" },
   { value: "priceAsc", label: "Giá: Thấp đến cao" },
@@ -40,7 +33,6 @@ export const DEFAULT_FILTERS = {
   searchTerm: "",
   priceRange: "all",
   district: "all",
-  capacity: "all",
   areaRange: "all",
   category: "all",
   sortBy: "newest",

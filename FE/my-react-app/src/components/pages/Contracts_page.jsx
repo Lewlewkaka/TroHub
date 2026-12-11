@@ -46,15 +46,14 @@ const getStatus = (contract) => {
 };
 
 const mapContract = (contract) => {
-  const tenants = contract.tenants || [];
-  const mainTenant = tenants.find((t) => t.isMainTenant) || tenants[0] || {};
+  const tenant = contract.tenants?.[0] || {};
 
   return {
     id: contract.id,
     room: contract.roomName,
     house: contract.houseName,
-    tenant: mainTenant.name || "Chưa có khách thuê",
-    phone: mainTenant.phone || "—",
+    tenant: tenant.name || "Chưa có khách thuê",
+    phone: tenant.phone || "—",
     startDate: contract.startDate ? contract.startDate.slice(0, 10) : "—",
     endDate: contract.endDate ? contract.endDate.slice(0, 10) : "—",
     deposit: Number(contract.deposit || 0),

@@ -60,8 +60,6 @@ export default function Room_Info({ user }) {
           moveInCostValue: data.price + data.deposit,
           area: data.area ? `${data.area} m²` : "Chưa rõ",
           areaValue: data.area ?? "",
-          capacity: data.capacity ? `Tối đa ${data.capacity} người` : "Chưa rõ",
-          capacityValue: data.capacity ?? "",
           roomType: data.categoryName || "Chưa phân loại",
           supportPhone: data.landlord.phone,
 
@@ -130,10 +128,6 @@ export default function Room_Info({ user }) {
         : prev.deposit,
       area: updatedData.area ? `${updatedData.area} m²` : prev.area,
       areaValue: updatedData.area ?? prev.areaValue,
-      capacity: updatedData.capacity
-        ? `Tối đa ${updatedData.capacity} người`
-        : prev.capacity,
-      capacityValue: updatedData.capacity ?? prev.capacityValue,
       depositValue: updatedData.deposit ?? prev.depositValue,
       isListing: updatedData.isListing ?? prev.isListing,
     }));
@@ -410,7 +404,6 @@ export default function Room_Info({ user }) {
       
       <RoomQuickSpecs
         area={room.area}
-        capacity={room.capacity}
         deposit={room.deposit}
         status={room.status}
       />

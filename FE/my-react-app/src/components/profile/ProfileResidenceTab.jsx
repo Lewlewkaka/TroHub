@@ -138,9 +138,8 @@ export default function ProfileResidenceTab({
       {cancelledResult && (
         <div className="rounded-md border border-[#98c379]/30 bg-[#98c379]/10 px-4 py-3 text-xs leading-relaxed text-[#3f7a3f] dark:text-[#98c379]">
           <b>
-            {cancelledResult.leftRoom
-              ? `Bạn đã rời khỏi phòng ${cancelledResult.roomName}.`
-              : `Bạn đã hủy thuê phòng ${cancelledResult.roomName} (${cancelledResult.houseName}).`}
+            Bạn đã hủy thuê phòng {cancelledResult.roomName} (
+            {cancelledResult.houseName}).
           </b>{" "}
           Chủ trọ đã được thông báo để quyết toán tiền cọc và công nợ.
         </div>

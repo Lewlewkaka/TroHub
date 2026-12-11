@@ -53,7 +53,6 @@ export default function LandlordRoomActions({
       price: room?.basePrice || "",
       deposit: room?.depositValue ?? "",
       area: room?.areaValue ?? "",
-      capacity: room?.capacityValue ?? "",
       houseId: room?.houseId || "",
     });
     setFormError(null);
@@ -79,7 +78,6 @@ export default function LandlordRoomActions({
         price: Number(formData.price),
         deposit: Number(formData.deposit) || 0,
         area: formData.area ? Number(formData.area) : null,
-        capacity: formData.capacity ? Number(formData.capacity) : null,
         houseId: formData.houseId,
       };
       const updated = await api.put(`/api/rooms/${room?.id}`, body);
@@ -294,20 +292,6 @@ export default function LandlordRoomActions({
                 placeholder="VD: 25"
                 value={formData.area || ""}
                 onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Sức chứa (người)
-              </label>
-              <input
-                type="number"
-                min="1"
-                placeholder="VD: 2"
-                value={formData.capacity || ""}
-                onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
                 className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
               />
             </div>

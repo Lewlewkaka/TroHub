@@ -111,8 +111,7 @@ export default function LandlordTenantDetail() {
         return;
       }
 
-      const mainTenant =
-        found.tenants?.find((item) => item.isMainTenant) || found.tenants?.[0];
+      const tenant = found.tenants?.[0];
 
       setContractView({
         doc: {
@@ -120,8 +119,8 @@ export default function LandlordTenantDetail() {
           room: found.roomName,
           house: found.houseName,
           houseAddress: contract.house?.address,
-          tenant: mainTenant?.name || user.name,
-          phone: mainTenant?.phone || user.phone || "—",
+          tenant: tenant?.name || user.name,
+          phone: tenant?.phone || user.phone || "—",
           startDate: found.startDate ? found.startDate.slice(0, 10) : "",
           endDate: found.endDate ? found.endDate.slice(0, 10) : "",
           deposit: Number(found.deposit || 0),

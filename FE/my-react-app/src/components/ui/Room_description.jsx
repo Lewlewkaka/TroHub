@@ -1,14 +1,11 @@
 import React from "react";
 
 const mockData = {
-    "intro": "Phòng 203 thuộc mô hình thuê theo giường, phù hợp với các bạn muốn ở ghép nhưng vẫn có không gian ngủ riêng tư.",
+    "intro": "Phòng cho thuê nguyên căn, phù hợp với một người thuê sinh sống và làm việc lâu dài.",
     "features": [
-        "Giá thuê: 2.000.000 đồng/giường/tháng",
-        "Các giường được thiết kế dạng khoang riêng, bố trí thành 2 tầng, có vách ngăn bao quanh giúp tách biệt từng vị trí ngủ",
-        "Mỗi giường có đệm, ổ cắm điện, hệ kệ/tủ để đồ ngay đầu giường; một số vị trí có quạt riêng và đèn hắt, thuận tiện sinh hoạt",
-        "Không gian phòng được bố trí nhiều giường nhưng lối đi giữa các khu vực vẫn khá thoáng",
-        "Có khu vực bàn ghế riêng để ngồi ăn uống, học tập hoặc làm việc",
-        "Phòng có điều hòa, tủ lạnh và khu bếp riêng với tủ bếp, bồn rửa, hút mùi, thuận tiện nấu ăn",
+        "Giá thuê: 2.000.000 đồng/tháng",
+        "Phòng có không gian ngủ, bàn làm việc và tủ đồ riêng",
+        "Có điều hòa, tủ lạnh và khu bếp riêng với tủ bếp, bồn rửa, hút mùi",
         "Nhà vệ sinh khép kín, có bình nóng lạnh, lavabo, gương và vòi tắm",
         "Tòa nhà có thang máy, khóa cửa vân tay và máy giặt dùng chung",
         "Điện: 4.000 đồng/số",

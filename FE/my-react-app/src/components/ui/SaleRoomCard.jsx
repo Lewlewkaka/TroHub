@@ -1,5 +1,5 @@
 import React from "react";
-import { MapPin, Maximize2, BedDouble, Heart, User, Tag } from "lucide-react";
+import { MapPin, Maximize2, Heart, User, Tag } from "lucide-react";
 import ImageGrid from "./Image_Layout";
 
 export default function SaleRoomCard({ room, actionButton }) {
@@ -35,11 +35,6 @@ export default function SaleRoomCard({ room, actionButton }) {
           <div className="flex items-center gap-3 mt-2.5 text-xs text-gray-600 dark:text-neutral-400 font-medium">
             <span className="flex items-center gap-1">
               <Maximize2 className="w-3.5 h-3.5" /> {room.area || 20} m²
-            </span>
-            <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-            <span className="flex items-center gap-1">
-              <BedDouble className="w-3.5 h-3.5" />{" "}
-              {room.capacity || room.max_renters || 2} người
             </span>
           </div>
 

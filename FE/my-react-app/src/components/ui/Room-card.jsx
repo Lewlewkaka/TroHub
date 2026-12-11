@@ -1,5 +1,5 @@
 import React from "react";
-import { DoorClosed, Users, Banknote, Building2 } from "lucide-react";
+import { DoorClosed, Banknote, Building2 } from "lucide-react";
 
 export default function RoomCard({ room, actionButton }) {
   const statusConfig = {
@@ -37,10 +37,6 @@ export default function RoomCard({ room, actionButton }) {
             <span className="font-semibold text-gray-800 dark:text-gray-200">
               {room.price?.toLocaleString("vi-VN")} đ/tháng
             </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Users className="w-3.5 h-3.5 text-gray-600 dark:text-gray-500" />
-            <span>Sức chứa: <b className="text-gray-800 dark:text-gray-200">{room.capacity || 0}</b> người</span>
           </div>
         </div>
       </div>

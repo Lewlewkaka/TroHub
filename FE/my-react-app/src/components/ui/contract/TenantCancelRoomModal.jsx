@@ -96,14 +96,11 @@ export default function TenantCancelRoomModal({
               <CheckCircle2 className="h-7 w-7 text-[#98c379]" />
             </div>
             <p className="text-base font-bold text-neutral-900 dark:text-white">
-              {result.leftRoom
-                ? "Bạn đã rời khỏi phòng"
-                : "Đã hủy thuê phòng thành công"}
+              Đã hủy thuê phòng thành công
             </p>
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
-              {result.leftRoom
-                ? `Bạn không còn là người thuê ${result.roomName} (${result.houseName}). Hợp đồng vẫn tiếp tục với những người thuê còn lại.`
-                : `Phòng ${result.roomName} (${result.houseName}) đã được trả lại. Chủ trọ đã nhận được thông báo.`}
+              Phòng {result.roomName} ({result.houseName}) đã được trả lại. Chủ
+              trọ đã nhận được thông báo.
             </p>
           </div>
           {result.unpaidCount > 0 && (
@@ -125,8 +122,8 @@ export default function TenantCancelRoomModal({
           <div className="flex items-start gap-2 rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 p-3 text-xs text-[#e06c75]">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              Sau khi xác nhận, bạn sẽ không còn là người thuê phòng này. Nếu
-              phòng còn người thuê khác, hợp đồng vẫn tiếp tục với họ.
+              Sau khi xác nhận, bạn sẽ không còn là người thuê phòng này và hợp
+              đồng sẽ kết thúc.
             </span>
           </div>
 
