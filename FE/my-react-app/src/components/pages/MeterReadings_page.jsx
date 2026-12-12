@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MeterPageHeader from "../ui/meter/MeterPageHeader";
 import MeterToolbar from "../ui/meter/MeterToolbar";
 import MeterStats from "../ui/meter/MeterStats";
@@ -41,9 +41,13 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
+  const savedValuesRef = useRef(new Map());
 
   const loadReadings = useCallback(async (month) => {
     const payload = await api.get(`/meter-reading?billing_month=${month}`);
+    savedValuesRef.current = new Map(
+      payload.rows.map((row) => [row.id, row.newValue]),
+    );
     setData(payload);
     setError("");
   }, []);
@@ -51,13 +55,8 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
   useEffect(() => {
     let cancelled = false;
 
-    api
-      .get(`/meter-reading?billing_month=${billingMonth}`)
-      .then((payload) => {
-        if (cancelled) return;
-        setData(payload);
-        setError("");
-      })
+    setLoading(true);
+    loadReadings(billingMonth)
       .catch((err) => {
         if (cancelled) return;
         setError(err.message);
@@ -70,7 +69,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
     return () => {
       cancelled = true;
     };
-  }, [billingMonth]);
+  }, [billingMonth, loadReadings]);
 
   const handleChangeMonth = (value) => {
     if (!value) return;
@@ -134,6 +133,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           price: row.price,
           isInvalid: invalid,
           isRecorded: recorded,
+          locked: Boolean(row.hasInvoice),
           consumption,
           amount: consumption * row.price,
         };
@@ -155,7 +155,9 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
     ? Math.round((totalRecorded / totalRooms) * 100)
     : 0;
   const invoiceRoomCount = new Set(
-    (data.rows || []).filter(isRecorded).map((row) => row.roomId),
+    (data.rows || [])
+      .filter((row) => !row.hasInvoice && isRecorded(row))
+      .map((row) => row.roomId),
   ).size;
   const displayedPrice = activeRows[0]?.price || 0;
   const unitLabel =
@@ -163,7 +165,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
 
   const handleSaveAll = async () => {
     const items = (data.rows || [])
-      .filter((row) => isFilled(row.newValue))
+      .filter((row) => !row.hasInvoice && isFilled(row.newValue))
       .map((row) => ({
         roomId: row.roomId,
         serviceId: row.serviceId,
@@ -201,6 +203,14 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
   };
 
   const handleCreateInvoices = () => {
+    const hasUnsaved = (data.rows || []).some(
+      (row) =>
+        (row.newValue ?? null) !== (savedValuesRef.current.get(row.id) ?? null),
+    );
+    if (hasUnsaved) {
+      setError("Vui lòng lưu chỉ số trước khi lập hoá đơn");
+      return;
+    }
     if (invoiceRoomCount === 0) {
       setError("Chưa có phòng nào được ghi chỉ số, không thể lập hoá đơn");
       return;

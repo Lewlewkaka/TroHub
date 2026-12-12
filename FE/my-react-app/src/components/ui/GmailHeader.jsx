@@ -16,6 +16,7 @@ export default function GmailHeader({
   onPrint,
   onResolve,
   onClose,
+  backLabel = "Hộp thư đến",
 }) {
   const statusCfg = STATUS_CONFIG[status] || STATUS_CONFIG.OPEN;
 
@@ -32,7 +33,7 @@ export default function GmailHeader({
           className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white pl-0.5 pr-2 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Hộp thư đến</span>
+          <span>{backLabel}</span>
         </button>
 
         <div className="flex items-center gap-2">

@@ -85,6 +85,15 @@ def get_meter_readings_for_landlord(
 
     contract_ids = [contract.id for contract in active_contract_by_room.values()]
 
+    invoiced_contract_ids = set(
+        session.scalars(
+            select(Invoice.contractId).where(
+                Invoice.contractId.in_(contract_ids),
+                Invoice.billingMonth == billing_month,
+            )
+        ).all()
+    )
+
     main_tenant_name_by_contract = {}
     for contract_id, tenant_name in session.execute(
         select(ContractTenant.contractId, User.name)
@@ -136,6 +145,7 @@ def get_meter_readings_for_landlord(
                     "price": float(service.price),
                     "oldValue": old_value,
                     "newValue": new_value,
+                    "hasInvoice": contract.id in invoiced_contract_ids,
                 }
             )
 

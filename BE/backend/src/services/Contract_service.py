@@ -417,6 +417,7 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
         "houseAddress": house.address,
         "landlord": {
             "name": landlord.name if landlord else "Chủ trọ",
+            "email": landlord.email if landlord else "",
             "phone": landlord.phone if landlord else "",
             "cccd": landlord.cccd or "Chưa cập nhật",
             "cccdIssueDate": landlord.cccdIssueDate.strftime("%d/%m/%Y") if landlord and landlord.cccdIssueDate else "—",

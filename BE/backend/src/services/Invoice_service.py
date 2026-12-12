@@ -239,10 +239,21 @@ def _collect_invoice_lines(session: Session, contract: Contract, room: Room, hou
         .order_by(Service.name)
     ).all()
 
+    reading_by_service_id = {
+        reading.serviceId: reading for reading, _ in readings
+    }
+
+    metered_services = session.scalars(
+        select(Service)
+        .where(Service.houseId == house.id, Service.isMetered.is_(True))
+        .order_by(Service.name)
+    ).all()
+
     metered_service_ids = set()
-    for reading, service in readings:
+    for service in metered_services:
         metered_service_ids.add(service.id)
-        if reading.newValue is None:
+        reading = reading_by_service_id.get(service.id)
+        if reading is None or reading.newValue is None:
             raise ValueError(f"Chưa chốt chỉ số {service.name} tháng {billing_month}")
         quantity = Decimal(reading.newValue - reading.oldValue)
         if quantity < 0:

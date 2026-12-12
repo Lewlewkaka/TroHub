@@ -13,6 +13,9 @@ export default function TicketDetail({
   ticket: initialTicket,
   onBack,
   onTicketUpdated,
+  backLabel = "Hộp thư đến",
+  className = "min-h-[calc(100vh-120px)]",
+  replyToEmail,
 }) {
   const { user } = useUser();
   const [ticket, setTicket] = useState(initialTicket);
@@ -146,7 +149,7 @@ export default function TicketDetail({
       .map((image) => image.url);
 
   return (
-    <div className="w-full min-h-[calc(100vh-120px)] bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6">
+    <div className={`w-full ${className} bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 shadow-xs space-y-6`}>
       
       {toast && (
         <div
@@ -170,6 +173,7 @@ export default function TicketDetail({
         title={ticket?.title}
         status={ticket?.status}
         onBack={onBack}
+        backLabel={backLabel}
         onResolve={canManage ? () => handleUpdateStatus("RESOLVED") : undefined}
         onClose={canManage ? () => handleUpdateStatus("CLOSED") : undefined}
       />
@@ -244,7 +248,9 @@ export default function TicketDetail({
         ) : (
           <GmailReplyComposer
             recipientEmail={
-              ticket?.senderEmail || "ducb2410663@student.ctu.edu.vn"
+              replyToEmail ||
+              ticket?.senderEmail ||
+              "ducb2410663@student.ctu.edu.vn"
             }
             senderName={user?.name || "Lam Gia Huy"}
             senderAvatar={user?.avatar}

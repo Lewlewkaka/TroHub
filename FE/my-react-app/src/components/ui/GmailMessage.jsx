@@ -64,7 +64,7 @@ export default function GmailMessage({
       
       <div className="flex items-start justify-between gap-4">
         
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
           {avatarUrl ? (
             <img
               src={avatarUrl}
@@ -84,7 +84,7 @@ export default function GmailMessage({
               <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 {senderName}
               </span>
-              <span className="text-xs text-neutral-600 dark:text-neutral-400 font-normal">
+              <span className="break-all text-xs font-normal text-neutral-600 dark:text-neutral-400">
                 &lt;{senderEmail}&gt;
               </span>
             </div>
@@ -137,7 +137,7 @@ export default function GmailMessage({
             type="button"
             onClick={() => setIsStarred(!isStarred)}
             title="Gắn dấu sao"
-            className={`p-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition ${
+            className={`hidden rounded-full p-1.5 transition hover:bg-neutral-100 sm:inline-flex dark:hover:bg-neutral-800 ${
               isStarred
                 ? "text-[#e5c07b] fill-[#e5c07b]"
                 : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-700"
@@ -149,7 +149,7 @@ export default function GmailMessage({
           <button
             type="button"
             title="Thêm phản ứng biểu tượng cảm xúc"
-            className="p-1.5 text-neutral-600 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+            className="hidden rounded-full p-1.5 text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-800 sm:inline-flex dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >
             <Smile className="w-4 h-4" />
           </button>
@@ -166,7 +166,7 @@ export default function GmailMessage({
           <button
             type="button"
             title="Khác"
-            className="p-1.5 text-neutral-600 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition"
+            className="hidden rounded-full p-1.5 text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-800 sm:inline-flex dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >
             <MoreVertical className="w-4 h-4" />
           </button>

@@ -50,18 +50,21 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
                 <div className="relative">
                   <input
                     type="number"
-                    placeholder="Nhập số mới..."
+                    placeholder={item.locked ? "Đã lập hoá đơn" : "Nhập số mới..."}
                     value={item.newVal}
+                    disabled={item.locked}
                     onChange={(e) => onInputChange(item.id, e.target.value)}
                     className={`w-full rounded-md px-3 py-1.5 text-xs font-bold outline-none transition ${
-                      item.isInvalid
-                        ? "border-2 border-[#e06c75] bg-[#e06c75]/10 text-[#e06c75]"
-                        : item.isRecorded
-                          ? "border border-[#98c379]/40 dark:border-[#98c379]/30 bg-[#98c379]/10 text-[#98c379] focus:border-[#61afef]"
-                          : "border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white focus:border-[#61afef]"
+                      item.locked
+                        ? "border border-gray-200 dark:border-neutral-700 bg-gray-100 dark:bg-neutral-800 text-gray-400 dark:text-neutral-500 cursor-not-allowed"
+                        : item.isInvalid
+                          ? "border-2 border-[#e06c75] bg-[#e06c75]/10 text-[#e06c75]"
+                          : item.isRecorded
+                            ? "border border-[#98c379]/40 dark:border-[#98c379]/30 bg-[#98c379]/10 text-[#98c379] focus:border-[#61afef]"
+                            : "border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white focus:border-[#61afef]"
                     }`}
                   />
-                  {item.isInvalid && (
+                  {item.isInvalid && !item.locked && (
                     <span className="absolute -bottom-4 left-0 text-[10px] font-semibold text-[#e06c75] flex items-center gap-0.5 whitespace-nowrap">
                       <AlertTriangle className="w-2.5 h-2.5" /> Số mới &lt; số
                       cũ!
@@ -93,7 +96,11 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
               </td>
 
               <td className="py-3 pr-4 text-right">
-                {item.isRecorded ? (
+                {item.locked ? (
+                  <Badge variant="warning" dot size="xs">
+                    Đã lập HĐ
+                  </Badge>
+                ) : item.isRecorded ? (
                   <Badge variant="success" dot size="xs">
                     Đã ghi
                   </Badge>

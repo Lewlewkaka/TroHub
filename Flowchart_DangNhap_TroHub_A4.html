@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Flowchart Đăng nhập TroHub - 1 Page A4</title>
+<style>
+  @page { size: A4 portrait; margin: 4mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #e5e5e5;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+  .toolbar {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 999;
+    display: flex;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.88);
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+  .toolbar button {
+    border: 1px solid #fff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #000;
+    background: #fff;
+  }
+  .toolbar button:hover { background: #e5e5e5; }
+  .a4-sheet {
+    width: 210mm;
+    height: 297mm;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+  .a4-sheet svg { width: 100%; height: 100%; display: block; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .a4-sheet { width: 100vw; height: 100vh; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">In / Lưu PDF (1 trang A4)</button>
+    <button onclick="exportPNG()">Tải ảnh PNG (300 DPI)</button>
+  </div>
+  <div class="a4-sheet">
+    <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1188 1680" width="1188" height="1680" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/>
+      </marker>
+    </defs>
+<ellipse cx="440" cy="75" rx="95.0" ry="27.0" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<text x="440" y="80" text-anchor="middle" fill="#000000" font-size="14" font-weight="700">Bắt đầu</text>
+<polygon points="303.0,158.0 613.0,158.0 577.0,222.0 267.0,222.0" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="440" y="195" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Nhập Email và Mật khẩu</text>
+<path d="M 440.0 102.0 L 440.0 158.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="270.0" y="281.0" width="340" height="68" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="440" y="311" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Gửi yêu cầu đăng nhập và</text>
+<text x="440" y="329" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">truy vấn tài khoản trong cơ sở dữ liệu</text>
+<path d="M 440.0 222.0 L 440.0 281.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<polygon points="440,412.5 590.0,475 440,537.5 290.0,475" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="440" y="471.0" text-anchor="middle" fill="#000000" font-size="12.5" font-weight="700">Tài khoản tồn tại và</text>
+<text x="440" y="488.0" text-anchor="middle" fill="#000000" font-size="12.5" font-weight="700">mật khẩu hợp lệ?</text>
+<path d="M 440.0 349.0 L 440.0 412.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="745.0" y="441.0" width="310" height="68" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="900" y="471" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Thông báo lỗi xác thực:</text>
+<text x="900" y="489" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Email hoặc mật khẩu không đúng</text>
+<path d="M 590.0 475.0 L 745.0 475.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="649.8" y="454.0" width="30.4" height="18" fill="#ffffff"/>
+<text x="665.0" y="467.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Sai</text>
+<polygon points="440,632.5 590.0,695 440,757.5 290.0,695" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="440" y="691.0" text-anchor="middle" fill="#000000" font-size="12.5" font-weight="700">Trạng thái tài khoản</text>
+<text x="440" y="708.0" text-anchor="middle" fill="#000000" font-size="12.5" font-weight="700">đang hoạt động?</text>
+<path d="M 440.0 537.5 L 440.0 632.5" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="447.4" y="576.0" width="37.2" height="18" fill="#ffffff"/>
+<text x="466.0" y="589.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Đúng</text>
+<rect x="735.0" y="653.0" width="330" height="84" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="900" y="691" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Thông báo lỗi quyền truy cập:</text>
+<text x="900" y="709" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Chờ duyệt / Tạm khóa / Bị cấm</text>
+<path d="M 590.0 695.0 L 735.0 695.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="638.0" y="674.0" width="44.0" height="18" fill="#ffffff"/>
+<text x="660.0" y="687.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Không</text>
+<polygon points="773.0,293.0 1063.0,293.0 1027.0,357.0 737.0,357.0" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="900" y="321" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Hiển thị thông báo lỗi</text>
+<text x="900" y="339" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">trên màn hình đăng nhập</text>
+<path d="M 900.0 441.0 L 900.0 357.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1065.0 695.0 L 1110.0 695.0 L 1110.0 325.0 L 1045.0 325.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 900.0 293.0 L 900.0 190.0 L 595.0 190.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="260.0" y="829.0" width="360" height="72" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="440" y="861" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Tạo mã phiên đăng nhập</text>
+<text x="440" y="879" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">và trả về thông tin người dùng</text>
+<path d="M 440.0 757.5 L 440.0 829.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="447.4" y="784.0" width="37.2" height="18" fill="#ffffff"/>
+<text x="466.0" y="797.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Đúng</text>
+<rect x="250.0" y="969.0" width="380" height="72" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="440" y="1001" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Lưu phiên đăng nhập trên trình duyệt</text>
+<text x="440" y="1019" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">và đồng bộ thông tin tài khoản</text>
+<path d="M 440.0 901.0 L 440.0 969.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<polygon points="440,1120.0 585.0,1180 440,1240.0 295.0,1180" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="440" y="1176.0" text-anchor="middle" fill="#000000" font-size="12.5" font-weight="700">Kiểm tra vai trò</text>
+<text x="440" y="1193.0" text-anchor="middle" fill="#000000" font-size="12.5" font-weight="700">của tài khoản</text>
+<path d="M 440.0 1041.0 L 440.0 1120.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="65.0" y="1343.0" width="310" height="74" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="220" y="1376" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Chuyển đến giao diện</text>
+<text x="220" y="1394" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Quản lý (Chủ trọ / Quản trị viên)</text>
+<path d="M 295.0 1180.0 L 220.0 1180.0 L 220.0 1343.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="201.8" y="1157.0" width="166.4" height="18" fill="#ffffff"/>
+<text x="285.0" y="1170.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Chủ trọ / Quản trị viên</text>
+<rect x="525.0" y="1343.0" width="310" height="74" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="680" y="1376" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Chuyển đến giao diện</text>
+<text x="680" y="1394" text-anchor="middle" fill="#000000" font-size="13" font-weight="500">Trang chủ Người thuê</text>
+<path d="M 585.0 1180.0 L 680.0 1180.0 L 680.0 1343.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="586.0" y="1157.0" width="78.0" height="18" fill="#ffffff"/>
+<text x="625.0" y="1170.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Người thuê</text>
+<ellipse cx="440" cy="1555" rx="95.0" ry="27.0" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<text x="440" y="1560" text-anchor="middle" fill="#000000" font-size="14" font-weight="700">Kết thúc</text>
+<path d="M 220.0 1417.0 L 220.0 1485.0 L 440.0 1485.0 L 440.0 1528.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 680.0 1417.0 L 680.0 1485.0 L 440.0 1485.0 L 440.0 1528.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+</svg>
+  </div>
+  <script>
+    function exportPNG() {
+      const svg = document.getElementById('diagram-svg');
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svg);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = function() {
+        const scale = 2.08;
+        const canvas = document.createElement('canvas');
+        canvas.width = 1188 * scale;
+        canvas.height = 1680 * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = 'Flowchart_DangNhap_TroHub_A4.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = url;
+    }
+  </script>
+</body>
+</html>

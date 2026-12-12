@@ -8,6 +8,7 @@ from src.models.Ticket import Ticket
 from src.models.TicketReply import TicketReply
 from src.models.User import User
 from src.models.Image import Image
+from src.models.Notification import Notification
 from src.models.Enum import ReplyAuthorRole
 
 
@@ -41,6 +42,25 @@ def create_reply(
         .order_by(Image.createdAt.desc())
         .limit(1)
     )
+
+    if ticket.createdBy != author.id:
+        snippet = reply.content
+        if len(snippet) > 180:
+            snippet = snippet[:177] + "..."
+        try:
+            session.add(
+                Notification(
+                    title=f"Phản hồi mới cho yêu cầu: {ticket.title}",
+                    content=f"{author.name or 'Người dùng'}: {snippet}",
+                    type="TICKET",
+                    senderId=author.id,
+                    receiverId=ticket.createdBy,
+                    isRead=False,
+                )
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
 
     return TicketReplyResponse(
         id=reply.id,

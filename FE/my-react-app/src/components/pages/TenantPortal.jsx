@@ -9,6 +9,9 @@ import PortalReviewCard from "../ui/tenantPortal/PortalReviewCard";
 import PortalActions from "../ui/tenantPortal/PortalActions";
 import PortalContractModal from "../ui/tenantPortal/PortalContractModal";
 import PortalIssueModal from "../ui/tenantPortal/PortalIssueModal";
+import PortalTicketsCard from "../ui/tenantPortal/PortalTicketsCard";
+import PortalNotificationsCard from "../ui/tenantPortal/PortalNotificationsCard";
+import PortalTicketModal from "../ui/tenantPortal/PortalTicketModal";
 import { ISSUE_TYPE_LABELS } from "../ui/tenantPortal/issueTypes";
 
 export default function TenantPortal({ user, onLogout }) {
@@ -25,6 +28,8 @@ export default function TenantPortal({ user, onLogout }) {
   const [isLoading, setIsLoading] = useState(true);
   const [contractError, setContractError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [portalRefreshKey, setPortalRefreshKey] = useState(0);
+  const [selectedTicket, setSelectedTicket] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,6 +64,28 @@ export default function TenantPortal({ user, onLogout }) {
     contract?.tenant?.name || user?.name || "Khách thuê";
   const tenantPhone = contract?.tenant?.phone || user?.phone || "—";
 
+  const handleOpenTicket = (ticket) => {
+    setSelectedTicket({
+      ...ticket,
+      senderName: contract?.tenant?.name || user?.name || "Bạn",
+      senderEmail: user?.email || "tenant@trohub.vn",
+      assigneeName: contract?.landlord?.name || "Chủ trọ",
+      assigneeEmail: contract?.landlord?.email || "Chủ trọ",
+    });
+  };
+
+  const handleCloseTicket = () => {
+    setSelectedTicket(null);
+    setPortalRefreshKey((key) => key + 1);
+  };
+
+  const handleTicketUpdated = (updatedTicket) => {
+    setSelectedTicket((prev) =>
+      prev ? { ...prev, ...updatedTicket } : prev,
+    );
+    setPortalRefreshKey((key) => key + 1);
+  };
+
   const handleSendIssue = async (e) => {
     e.preventDefault();
     if (!issueContent.trim()) return;
@@ -79,6 +106,8 @@ export default function TenantPortal({ user, onLogout }) {
       if (imageUrls.length > 0) {
         await api.post(`/api/ticket/${created.id}/images`, { imageUrls });
       }
+
+      setPortalRefreshKey((key) => key + 1);
 
       setTimeout(() => {
         setIssueSent(false);
@@ -129,6 +158,16 @@ export default function TenantPortal({ user, onLogout }) {
 
       {!isLoading && <PortalStats contract={contract} />}
 
+      {!isLoading && (
+        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
+          <PortalTicketsCard
+            refreshKey={portalRefreshKey}
+            onOpenTicket={handleOpenTicket}
+          />
+          <PortalNotificationsCard refreshKey={portalRefreshKey} />
+        </div>
+      )}
+
       {!isLoading && <PortalReviewCard enabled={user?.role === "TENANT"} />}
 
       {!isLoading && (
@@ -167,6 +206,12 @@ export default function TenantPortal({ user, onLogout }) {
         onFilesChange={setIssueFiles}
         isSent={issueSent}
         onSubmit={handleSendIssue}
+      />
+
+      <PortalTicketModal
+        ticket={selectedTicket}
+        onClose={handleCloseTicket}
+        onTicketUpdated={handleTicketUpdated}
       />
     </div>
   );

@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from src.config.database import get_session
 from src.models.Enum import ReplyAuthorRole, TicketStatus
+from src.models.Notification import Notification
 from src.models.Room import Room
 from src.models.Ticket import Ticket
 from src.models.TicketReply import TicketReply
@@ -194,9 +195,42 @@ def update_ticket(
             detail="Bạn không có quyền sửa các trường này",
         )
 
-    return Ticket_service.update_ticket(
+    previous_status = ticket.status
+    updated = Ticket_service.update_ticket(
         session, ticket_id, TicketUpdate(**filtered)
     )
+
+    if (
+        updated
+        and "status" in filtered
+        and updated.status != previous_status
+        and ticket.createdBy != current_user.id
+    ):
+        status_labels = {
+            "OPEN": "Chờ tiếp nhận",
+            "IN_PROGRESS": "Đang xử lý",
+            "RESOLVED": "Đã giải quyết",
+            "CLOSED": "Đã đóng",
+        }
+        try:
+            session.add(
+                Notification(
+                    title=f"Cập nhật yêu cầu: {ticket.title}",
+                    content=(
+                        f"Yêu cầu của bạn đã chuyển sang trạng thái: "
+                        f"{status_labels.get(updated.status.value, updated.status.value)}."
+                    ),
+                    type="TICKET",
+                    senderId=current_user.id,
+                    receiverId=ticket.createdBy,
+                    isRead=False,
+                )
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+
+    return updated
 
 
 @router.delete("/{ticket_id}")
