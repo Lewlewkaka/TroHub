@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -33,14 +34,40 @@ from src.services import Landlord_freeze_service
 
 load_dotenv()
 
+# 🔥 ĐỊNH NGHĨA LIFESPAN (Thay thế @app.on_event)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # --- CODE CHẠY KHI SERVER KHỞI ĐỘNG ---
+    print("🚀 Đang khởi động Server...")
+    try:
+        # 1. Đảm bảo Enum có đủ giá trị
+        Landlord_freeze_service.ensure_room_status_enum()
+        
+        # 2. Chạy đồng bộ đóng băng phòng
+        with SessionLocal() as session:
+            summary = Landlord_freeze_service.sync_all_landlords(session)
+            print(f"[freeze] startup sync: {summary}")
+    except Exception as e:
+        # Bọc try/except để nếu lỗi DB thì server vẫn bật lên được (chỉ in log)
+        print(f"⚠️ Cảnh báo: Lỗi khi đồng bộ đóng băng lúc khởi động: {e}")
+
+    yield # Lúc này server bắt đầu nhận request
+    
+    # --- CODE CHẠY KHI SERVER TẮT ---
+    print("🛑 Server đang tắt...")
+
+
 app = FastAPI(
     title="TroHub API",
     debug=os.getenv("DEBUG", "false").lower() == "true",
+    lifespan=lifespan, # ⬅️ Gắn lifespan vào đây
 )
 
+# Cấu hình thư mục uploads
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
+# Cấu hình CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -53,6 +80,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include Routers
 app.include_router(auth_router.router)
 app.include_router(user_router.User_router)
 app.include_router(admin_router.router)
@@ -75,15 +103,6 @@ app.include_router(Meter_reading_router.router)
 app.include_router(Landlord_setting_router.router)
 app.include_router(CashFlow_router.router)
 app.include_router(Review_router.router)
-
-
-@app.on_event("startup")
-def sync_landlord_freeze_on_startup():
-    """Đảm bảo enum mới tồn tại và đồng bộ trạng thái đóng băng khi khởi động."""
-    Landlord_freeze_service.ensure_room_status_enum()
-    with SessionLocal() as session:
-        summary = Landlord_freeze_service.sync_all_landlords(session)
-        print(f"[freeze] startup sync: {summary}")
 
 
 @app.get("/")

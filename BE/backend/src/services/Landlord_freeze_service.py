@@ -1,17 +1,8 @@
-"""Đóng băng / mở lại dữ liệu phòng khi gói dịch vụ của chủ trọ hết hạn.
-
-Quy ước:
-- Phòng đang EMPTY / RENTED / MAINTENANCE khi hết gói sẽ chuyển thành
-  EMPTY_FROZEN / RENTED_FROZEN / MAINTENANCE_FROZEN.
-- Khi chủ trọ gia hạn gói thành công, bỏ hậu tố _FROZEN để trở về trạng thái gốc.
-- Phòng đã bị đóng thủ công (FROZEN) được giữ nguyên, không tự mở lại.
-"""
-
-from datetime import datetime
+from datetime import datetime, timezone # Thêm timezone
 from typing import Optional
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import String, case, cast, func, select, update, not_
 from sqlalchemy.orm import Session
 
 from src.config.database import engine
@@ -22,129 +13,162 @@ from src.models.User import User
 
 FROZEN_SUFFIX = "_FROZEN"
 
-_FREEZE_MAP = {
-    RoomStatus.EMPTY.value: RoomStatus.EMPTY_FROZEN,
-    RoomStatus.RENTED.value: RoomStatus.RENTED_FROZEN,
-    RoomStatus.MAINTENANCE.value: RoomStatus.MAINTENANCE_FROZEN,
-}
-_THAW_MAP = {frozen.value: RoomStatus(base) for base, frozen in _FREEZE_MAP.items()}
+_BASE_STATUSES = (RoomStatus.EMPTY, RoomStatus.RENTED, RoomStatus.MAINTENANCE)
+_FROZEN_PACKAGE_STATUSES = (RoomStatus.EMPTY_FROZEN, RoomStatus.RENTED_FROZEN, RoomStatus.MAINTENANCE_FROZEN)
 
+def _build_freeze_case():
+    return case(
+        (Room.status == RoomStatus.EMPTY, RoomStatus.EMPTY_FROZEN),
+        (Room.status == RoomStatus.RENTED, RoomStatus.RENTED_FROZEN),
+        (Room.status == RoomStatus.MAINTENANCE, RoomStatus.MAINTENANCE_FROZEN),
+        else_=Room.status,
+    )
 
-def room_status_value(status) -> str:
-    """Trả về giá trị chuỗi của RoomStatus (hỗ trợ cả enum và string)."""
-    if isinstance(status, RoomStatus):
-        return status.value
-    return str(status)
-
-
-def is_frozen_status(status) -> bool:
-    value = room_status_value(status)
-    return value == RoomStatus.FROZEN.value or value.endswith(FROZEN_SUFFIX)
-
+def _build_unfreeze_case():
+    return case(
+        (Room.status == RoomStatus.EMPTY_FROZEN, RoomStatus.EMPTY),
+        (Room.status == RoomStatus.RENTED_FROZEN, RoomStatus.RENTED),
+        (Room.status == RoomStatus.MAINTENANCE_FROZEN, RoomStatus.MAINTENANCE),
+        else_=Room.status,
+    )
 
 def get_active_subscription(session: Session, landlord_id: UUID) -> Optional[Subscription]:
+    now = datetime.now(timezone.utc) # 🔥 FIX 1: Dùng UTC
     return session.scalar(
         select(Subscription)
         .where(
             Subscription.landlordId == landlord_id,
             Subscription.status == "ACTIVE",
-            Subscription.endDate >= datetime.now(),
+            Subscription.endDate >= now,
         )
         .order_by(Subscription.endDate.desc())
     )
 
-
-def has_active_subscription(session: Session, landlord_id: UUID) -> bool:
-    return get_active_subscription(session, landlord_id) is not None
-
-
 def freeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
-    """Đánh dấu tạm đóng toàn bộ phòng còn ở trạng thái gốc."""
-    rooms = session.scalars(
-        select(Room).where(Room.landlordId == landlord_id)
-    ).all()
-    changed = 0
-    for room in rooms:
-        current = room_status_value(room.status)
-        target = _FREEZE_MAP.get(current)
-        if target is not None and room.status != target:
-            room.status = target
-            changed += 1
+    result = session.execute(
+        update(Room)
+        .where(
+            Room.landlordId == landlord_id,
+            Room.status.in_(_BASE_STATUSES),
+        )
+        .values(status=_build_freeze_case())
+    )
+    changed = result.rowcount or 0
     if changed:
         session.commit()
     return changed
-
 
 def unfreeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
-    """Bỏ hậu tố _FROZEN cho toàn bộ phòng của chủ trọ."""
-    rooms = session.scalars(
-        select(Room).where(Room.landlordId == landlord_id)
-    ).all()
-    changed = 0
-    for room in rooms:
-        current = room_status_value(room.status)
-        target = _THAW_MAP.get(current)
-        if target is not None and room.status != target:
-            room.status = target
-            changed += 1
+    result = session.execute(
+        update(Room)
+        .where(
+            Room.landlordId == landlord_id,
+            Room.status.in_(_FROZEN_PACKAGE_STATUSES),
+        )
+        .values(status=_build_unfreeze_case())
+    )
+    changed = result.rowcount or 0
     if changed:
         session.commit()
     return changed
 
-
 def sync_landlord_freeze_state(session: Session, landlord_id: UUID) -> dict:
-    """Đồng bộ trạng thái đóng băng theo gói dịch vụ hiện tại.
-
-    - Có gói ACTIVE còn hạn: mở lại các phòng đang _FROZEN.
-    - Không có gói còn hạn: chuyển các gói ACTIVE quá hạn sang EXPIRED và
-      đóng băng toàn bộ phòng.
-    """
-    now = datetime.now()
+    now = datetime.now(timezone.utc) # 🔥 FIX 1: Dùng UTC
     active = get_active_subscription(session, landlord_id)
+    
     if active is not None:
         changed = unfreeze_landlord_rooms(session, landlord_id)
         return {"frozen": False, "changedRooms": changed, "expiredSubscriptions": 0}
 
-    expired = session.scalars(
-        select(Subscription).where(
+    expired_res = session.execute(
+        update(Subscription)
+        .where(
             Subscription.landlordId == landlord_id,
             Subscription.status == "ACTIVE",
             Subscription.endDate < now,
         )
-    ).all()
-    for subscription in expired:
-        subscription.status = "EXPIRED"
-    if expired:
+        .values(status="EXPIRED")
+    )
+    expired_count = expired_res.rowcount or 0
+    if expired_count:
         session.commit()
 
     changed = freeze_landlord_rooms(session, landlord_id)
     return {
         "frozen": True,
         "changedRooms": changed,
-        "expiredSubscriptions": len(expired),
+        "expiredSubscriptions": expired_count,
     }
-
 
 def sync_all_landlords(session: Session) -> dict:
-    """Quét toàn bộ chủ trọ đang ACTIVE (dùng lúc khởi động server)."""
-    landlords = session.scalars(
-        select(User).where(User.role == "LANDLORD", User.status == "ACTIVE")
-    ).all()
-    summary = {
-        "landlords": 0,
-        "frozen": 0,
-        "unfrozen": 0,
-        "changedRooms": 0,
-        "expiredSubscriptions": 0,
-    }
-    for landlord in landlords:
-        result = sync_landlord_freeze_state(session, landlord.id)
-        summary["landlords"] += 1
-        summary["changedRooms"] += result["changedRooms"]
-        summary["expiredSubscriptions"] += result["expiredSubscriptions"]
-        summary["frozen" if result["frozen"] else "unfrozen"] += 1
-    return summary
+    now = datetime.now(timezone.utc) # 🔥 FIX 1: Dùng UTC
 
+    active_user_landlords_sq = select(User.id).where(
+        User.role == "LANDLORD",
+        User.status == "ACTIVE",
+    )
+    active_sub_landlords_sq = select(Subscription.landlordId).where(
+        Subscription.status == "ACTIVE",
+        Subscription.endDate >= now,
+    )
+
+    expired_res = session.execute(
+        update(Subscription)
+        .where(
+            Subscription.status == "ACTIVE",
+            Subscription.endDate < now,
+        )
+        .values(status="EXPIRED")
+    )
+    expired_subs = expired_res.rowcount or 0
+
+    freeze_res = session.execute(
+        update(Room)
+        .where(
+            Room.landlordId.in_(active_user_landlords_sq),
+            # 🔥 FIX 2: Dùng not_(in_) thay vì not_in để tránh lỗi NULL
+            not_(Room.landlordId.in_(active_sub_landlords_sq)), 
+            Room.status.in_(_BASE_STATUSES),
+        )
+        .values(status=_build_freeze_case())
+    )
+
+    unfreeze_res = session.execute(
+        update(Room)
+        .where(
+            Room.landlordId.in_(active_user_landlords_sq),
+            Room.landlordId.in_(active_sub_landlords_sq),
+            Room.status.in_(_FROZEN_PACKAGE_STATUSES),
+        )
+        .values(status=_build_unfreeze_case())
+    )
+
+    total_landlords = (
+        session.scalar(
+            select(func.count())
+            .select_from(User)
+            .where(User.role == "LANDLORD", User.status == "ACTIVE")
+        ) or 0
+    )
+    unfrozen_landlords = (
+        session.scalar(
+            select(func.count(func.distinct(Subscription.landlordId))).where(
+                Subscription.landlordId.in_(active_user_landlords_sq),
+                Subscription.status == "ACTIVE",
+                Subscription.endDate >= now,
+            )
+        ) or 0
+    )
+
+    session.commit()
+
+    return {
+        "landlords": total_landlords,
+        "frozen": max(0, total_landlords - unfrozen_landlords),
+        "unfrozen": unfrozen_landlords,
+        "changedRooms": (freeze_res.rowcount or 0) + (unfreeze_res.rowcount or 0),
+        "expiredSubscriptions": expired_subs,
+    }
 
 def ensure_room_status_enum() -> None:
     """Thêm các nhãn mới vào PostgreSQL enum RoomStatus (idempotent)."""
