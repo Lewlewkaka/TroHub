@@ -673,7 +673,7 @@ def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
                 "payment": {
                     "id": str(payment.id) if payment else None,
                     "amount": float(payment.amount) if payment else None,
-                    "method": payment.method if payment else None,
+                    "method": payment.paymentMethod if payment else None,
                     "status": payment.status if payment else None,
                     "paymentDate": payment.paymentDate.isoformat()
                     if payment and payment.paymentDate

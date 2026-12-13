@@ -29,6 +29,10 @@ class LoginRequest(BaseModel):
     email: EmailStr
     password: str
 
+class ChangePasswordRequest(BaseModel):
+    currentPassword: str
+    newPassword: str
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
@@ -144,3 +148,23 @@ def login(data: LoginRequest, session: Session = Depends(get_session)):
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     return UserResponse.model_validate(current_user)
+
+
+@router.post("/change-password")
+def change_password(
+    data: ChangePasswordRequest,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    if not verify_password(data.currentPassword, current_user.password):
+        raise HTTPException(status_code=400, detail="Mật khẩu hiện tại không đúng")
+    if len(data.newPassword) < 6:
+        raise HTTPException(status_code=400, detail="Mật khẩu mới tối thiểu 6 ký tự")
+    if data.currentPassword == data.newPassword:
+        raise HTTPException(
+            status_code=400, detail="Mật khẩu mới phải khác mật khẩu hiện tại"
+        )
+
+    current_user.password = hash_password(data.newPassword)
+    session.commit()
+    return {"success": True, "message": "Đổi mật khẩu thành công"}
