@@ -9,15 +9,18 @@ export default function NotifyList({
   searchTerm,
   onChangeSearch,
   onSelect,
+  currentUserId,
 }) {
   const total = notifications.length;
   const unread = notifications.filter((item) => !item.isRead).length;
   const read = total - unread;
+  const sent = notifications.filter((item) => item.senderId === currentUserId).length;
 
   const tabCounts = {
     ALL: total,
     UNREAD: unread,
     READ: read,
+    SENT: sent,
   };
 
   const keyword = searchTerm.trim().toLowerCase();
@@ -25,6 +28,7 @@ export default function NotifyList({
   const filteredNotifications = notifications.filter((item) => {
     if (activeTab === "UNREAD" && item.isRead) return false;
     if (activeTab === "READ" && !item.isRead) return false;
+    if (activeTab === "SENT" && item.senderId !== currentUserId) return false;
     if (keyword === "") return true;
 
     return (

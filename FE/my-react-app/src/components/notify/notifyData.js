@@ -46,6 +46,7 @@ export const TABS = [
   { id: "ALL", label: "Tất cả" },
   { id: "UNREAD", label: "Chưa đọc" },
   { id: "READ", label: "Đã đọc" },
+  { id: "SENT", label: "Đã gửi" },
 ];
 
 export const INITIAL_FORM = {
@@ -70,6 +71,7 @@ export function mapNotification(item) {
     content: item.content,
     type: item.type || "ANNOUNCEMENT",
     isRead: item.isRead,
+    senderId: item.senderId || null,
     senderName: item.senderName || "Hệ thống",
     createdAtLabel: formatDateTime(item.createdAt),
   };

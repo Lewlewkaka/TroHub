@@ -20,11 +20,15 @@ def get_notification(session: Session, notification_id: UUID) -> Optional[Notifi
 def get_notifications(
     session: Session,
     receiver_id: Optional[UUID] = None,
+    sender_id: Optional[UUID] = None,
     is_read: Optional[bool] = None,
+    limit: int = 100,
 ) -> List[NotificationResponse]:
-    stmt = select(Notification)
+    stmt = select(Notification).order_by(Notification.createdAt.desc()).limit(limit)
     if receiver_id is not None:
         stmt = stmt.where(Notification.receiverId == receiver_id)
+    if sender_id is not None:
+        stmt = stmt.where(Notification.senderId == sender_id)
     if is_read is not None:
         stmt = stmt.where(Notification.isRead == is_read)
     notifs = session.scalars(stmt).all()

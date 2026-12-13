@@ -612,7 +612,12 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
    - `RoomCard` map đúng các giá trị API viết hoa (`EMPTY`, `RENTED`, `MAINTENANCE`) và các biến thể `*_FROZEN`.
    - Bộ lọc trạng thái phòng bổ sung 4 lựa chọn tạm đóng/đã đóng.
 
-7. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
+7. **Bổ sung tab "Đã gửi" trong trang thông báo Admin / Chủ trọ.**
+   - Thêm tab **Đã gửi** (`SENT`) vào bộ lọc thông báo, hiển thị chỉ những tin nhắn mà chính người dùng hiện tại đã gửi (`senderId === currentUserId`).
+   - Ánh xạ `senderId` từ API vào model thông báo frontend (`mapNotification`).
+   - Áp dụng cho cả trang `/notification` (Admin) và `/landlord/notifications` (Chủ trọ).
+
+8. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
 
 ---
 

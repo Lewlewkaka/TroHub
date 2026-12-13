@@ -5,6 +5,7 @@ import NotifyStats from "../notify/NotifyStats";
 import NotifyList from "../notify/NotifyList";
 import { NotifyAddModal, NotifyDetailModal } from "../notify/NotifyModals";
 import { INITIAL_FORM, mapNotification } from "../notify/notifyData";
+import { getCurrentUser } from "../util/currentUser";
 import api from "../util/api";
 
 export default function LandlordNotificationPage() {
@@ -17,13 +18,16 @@ export default function LandlordNotificationPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedNotif, setSelectedNotif] = useState(null);
 
+  const currentUser = getCurrentUser();
+  const currentUserId = currentUser?.id || null;
+
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [formError, setFormError] = useState(null);
   const [sending, setSending] = useState(false);
 
   const fetchNotifications = async () => {
     try {
-      const res = await api.get("/notifications");
+      const res = await api.get("/notifications", { params: { scope: "all" } });
       const list = Array.isArray(res) ? res : res?.data || [];
       setNotifications(list.map(mapNotification));
     } catch (err) {
@@ -33,7 +37,7 @@ export default function LandlordNotificationPage() {
 
   useEffect(() => {
     api
-      .get("/notifications")
+      .get("/notifications", { params: { scope: "all" } })
       .then((res) => {
         const list = Array.isArray(res) ? res : res?.data || [];
         setNotifications(list.map(mapNotification));
@@ -208,6 +212,7 @@ export default function LandlordNotificationPage() {
         searchTerm={searchTerm}
         onChangeSearch={setSearchTerm}
         onSelect={handleSelectNotification}
+        currentUserId={currentUserId}
       />
 
       <NotifyAddModal

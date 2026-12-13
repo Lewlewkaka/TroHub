@@ -12,6 +12,12 @@ const getToken = () => {
 async function request(endpoint, options = {}) {
   const token = getToken();
 
+  const { params, ...requestOptions } = options;
+  const query = params ? new URLSearchParams(params).toString() : "";
+  const url = query
+    ? `${BASE_URL}${endpoint}${endpoint.includes("?") ? "&" : "?"}${query}`
+    : `${BASE_URL}${endpoint}`;
+
   const headers = {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -23,7 +29,7 @@ async function request(endpoint, options = {}) {
   }
 
   const config = {
-    ...options,
+    ...requestOptions,
     headers,
   };
 
@@ -36,7 +42,7 @@ async function request(endpoint, options = {}) {
   }
 
   try {
-    const response = await fetch(`${BASE_URL}${endpoint}`, config);
+    const response = await fetch(url, config);
 
     if (response.status === 204) return null;
 

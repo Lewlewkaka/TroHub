@@ -1,19 +1,15 @@
 from uuid import UUID
 from typing import Optional
-from sqlalchemy import select, func, text, update
+from sqlalchemy import or_, select, func, text, update
 from sqlalchemy.orm import Session, aliased
 
 from src.models.Notification import Notification
 from src.models.User import User
 
 
-def get_notifications(
-    session: Session,
-    user_id: UUID,
-    limit: int = 100,
-):
+def _build_base_notif_stmt():
     Sender = aliased(User)
-
+    Receiver = aliased(User)
     stmt = (
         select(
             Notification.id,
@@ -22,18 +18,28 @@ def get_notifications(
             Notification.type,
             Notification.isRead,
             Notification.createdAt,
+            Notification.senderId,
+            Notification.receiverId,
             Sender.name.label("senderName"),
             Sender.role.label("senderRole"),
+            Receiver.name.label("receiverName"),
+            Receiver.role.label("receiverRole"),
         )
         .select_from(Notification)
         .outerjoin(Sender, Sender.id == Notification.senderId)
-        .where(Notification.receiverId == user_id)
+        .outerjoin(Receiver, Receiver.id == Notification.receiverId)
+    )
+    return stmt
+
+
+def _fetch_received(session: Session, receiver_id: UUID, limit: int = 100) -> list[dict]:
+    stmt = (
+        _build_base_notif_stmt()
+        .where(Notification.receiverId == receiver_id)
         .order_by(Notification.createdAt.desc())
         .limit(limit)
     )
-
     rows = session.execute(stmt).mappings().all()
-
     return [
         {
             "id": str(r.id),
@@ -42,11 +48,84 @@ def get_notifications(
             "type": r.type,
             "isRead": r.isRead,
             "createdAt": r.createdAt.isoformat() if r.createdAt else None,
+            "senderId": str(r.senderId) if r.senderId else None,
             "senderName": r.senderName or "Hệ thống",
             "senderRole": r.senderRole,
+            "receiverId": str(r.receiverId) if r.receiverId else None,
+            "receiverName": r.receiverName or "Người dùng",
+            "receiverRole": r.receiverRole,
         }
         for r in rows
     ]
+
+
+def _fetch_sent_grouped(session: Session, sender_id: UUID, limit: int = 100) -> list[dict]:
+    stmt = (
+        _build_base_notif_stmt()
+        .where(Notification.senderId == sender_id)
+        .order_by(Notification.createdAt.desc())
+        .limit(1000)
+    )
+    rows = session.execute(stmt).mappings().all()
+
+    grouped: dict[tuple, list] = {}
+    for r in rows:
+        time_bucket = r.createdAt.strftime("%Y-%m-%d %H:%M:%S") if r.createdAt else ""
+        key = (r.title, r.content, r.type, time_bucket)
+        grouped.setdefault(key, []).append(r)
+
+    results = []
+    for group in list(grouped.values())[:limit]:
+        first = group[0]
+        count = len(group)
+        read_count = sum(1 for item in group if item.isRead)
+        if count == 1:
+            target_label = first.receiverName or "Người dùng"
+        else:
+            target_label = f"{count} người nhận ({read_count}/{count} đã đọc)"
+
+        results.append(
+            {
+                "id": str(first.id),
+                "title": first.title,
+                "content": first.content,
+                "type": first.type,
+                "isRead": True,
+                "createdAt": first.createdAt.isoformat() if first.createdAt else None,
+                "senderId": str(first.senderId) if first.senderId else None,
+                "senderName": f"Gửi tới: {target_label}",
+                "senderRole": first.senderRole,
+                "receiverId": str(first.receiverId) if count == 1 and first.receiverId else None,
+                "receiverName": target_label,
+                "receiverRole": first.receiverRole if count == 1 else None,
+                "recipientCount": count,
+                "readCount": read_count,
+            }
+        )
+    return results
+
+
+def get_notifications(
+    session: Session,
+    user_id: Optional[UUID] = None,
+    receiver_id: Optional[UUID] = None,
+    sender_id: Optional[UUID] = None,
+    limit: int = 100,
+):
+    if sender_id is not None and receiver_id is None:
+        return _fetch_sent_grouped(session, sender_id, limit=limit)
+
+    if receiver_id is not None and sender_id is None:
+        return _fetch_received(session, receiver_id, limit=limit)
+
+    if user_id is not None:
+        received = _fetch_received(session, user_id, limit=limit)
+        sent = _fetch_sent_grouped(session, user_id, limit=limit)
+        combined = received + sent
+        combined.sort(key=lambda x: x["createdAt"] or "", reverse=True)
+        return combined[:limit]
+
+    raise ValueError("Thiếu thông tin người dùng")
 
 
 def get_unread_count(session: Session, user_id: UUID) -> int:
@@ -71,6 +150,7 @@ def mark_read(session: Session, notif_id: UUID, user_id: UUID) -> dict:
     notif.isRead = True
     session.commit()
     return {"success": True}
+
 
 def mark_all_read(session: Session, user_id: UUID) -> dict:
     result = session.execute(

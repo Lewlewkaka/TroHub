@@ -23,6 +23,7 @@ class SendNotificationRequest(BaseModel):
 @router.get("")
 def list_notifications(
     limit: int = Query(100, le=200),
+    scope: Optional[str] = Query("received"),
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ):
@@ -32,7 +33,20 @@ def list_notifications(
 
         Reminder_service.check_overdue_invoice_reminders(session, current_user)
 
-        return Notification_service.get_notifications(session, current_user.id, limit)
+        if scope == "sent":
+            notifs = Notification_service.get_notifications(
+                session, sender_id=current_user.id, limit=limit
+            )
+        elif scope == "received" or scope is None:
+            notifs = Notification_service.get_notifications(
+                session, receiver_id=current_user.id, limit=limit
+            )
+        else:
+            # scope == "all": lấy cả thông báo đã gửi và đã nhận của user hiện tại
+            notifs = Notification_service.get_notifications(
+                session, user_id=current_user.id, limit=limit
+            )
+        return notifs
     except Exception as e:
         raise HTTPException(500, f"Lỗi: {str(e)}")
 
