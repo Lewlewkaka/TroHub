@@ -157,6 +157,12 @@ COUNT_MODELS = [
 ]
 
 
+# Bảng có thể tăng do hoạt động thật của người dùng đang chạy song song
+# (broadcast thông báo, chat...). Với các bảng này ta kiểm tra riêng rằng
+# không còn bản ghi nào gắn với dữ liệu autotest_.
+VOLATILE_TABLES = {"Notification"}
+
+
 def snapshot_counts():
     counts = {}
     session = SessionLocal()
@@ -1414,12 +1420,37 @@ def main():
     diff = {
         table: (START_COUNTS.get(table, 0), end_counts.get(table, 0))
         for table in START_COUNTS
-        if START_COUNTS.get(table, 0) != end_counts.get(table, 0)
+        if table not in VOLATILE_TABLES
+        and START_COUNTS.get(table, 0) != end_counts.get(table, 0)
     }
     check(
         "Dữ liệu mẫu không thay đổi (snapshot trước/sau)",
         not diff,
         json.dumps(diff, ensure_ascii=False),
+    )
+
+    session = SessionLocal()
+    try:
+        autotest_notifications = session.scalar(
+            select(func.count())
+            .select_from(Notification)
+            .where(
+                or_(
+                    Notification.receiverId.in_(
+                        select(User.id).where(User.email.like("autotest_%"))
+                    ),
+                    Notification.senderId.in_(
+                        select(User.id).where(User.email.like("autotest_%"))
+                    ),
+                )
+            )
+        )
+    finally:
+        session.close()
+    check(
+        "Không còn thông báo gắn với dữ liệu autotest_",
+        autotest_notifications == 0,
+        f"count={autotest_notifications}",
     )
 
 

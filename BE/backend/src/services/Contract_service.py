@@ -14,6 +14,7 @@ from src.models.Notification import Notification
 from src.models.Room import Room
 from src.models.User import User
 from src.schema.contract import ContractCreate, ContractUpdate
+from src.services import Landlord_freeze_service
 
 
 def get_contracts(
@@ -183,6 +184,15 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
     if house.landlord_id != landlord_id:
         raise PermissionError("Phòng không thuộc quyền quản lý của bạn")
 
+    if not Landlord_freeze_service.has_active_subscription(session, landlord_id):
+        raise ValueError(
+            "Gói dịch vụ đã hết hạn. Vui lòng gia hạn để lập hợp đồng mới."
+        )
+    if Landlord_freeze_service.is_frozen_status(room.status):
+        raise ValueError(
+            "Phòng đang tạm đóng do gói dịch vụ đã hết hạn. Vui lòng gia hạn trước."
+        )
+
     tenant_id = payload.tenantId
 
     if _to_naive(payload.endDate) <= _to_naive(payload.startDate):
@@ -248,6 +258,10 @@ def update_contract(
     contract, room, house = _get_contract_detail(session, landlord_id, contract_id)
     if not contract.isActive:
         raise ValueError("Hợp đồng đã kết thúc, không sửa được")
+    if not Landlord_freeze_service.has_active_subscription(session, landlord_id):
+        raise ValueError(
+            "Gói dịch vụ đã hết hạn. Vui lòng gia hạn để chỉnh sửa hợp đồng."
+        )
 
     new_end_date = payload.endDate
     if new_end_date is not None:
@@ -271,7 +285,10 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
 
     contract.isActive = False
     contract.updatedAt = datetime.utcnow()
-    room.status = RoomStatus.EMPTY
+    if Landlord_freeze_service.has_active_subscription(session, landlord_id):
+        room.status = RoomStatus.EMPTY
+    else:
+        room.status = RoomStatus.EMPTY_FROZEN
 
     session.add(
         Notification(
@@ -345,7 +362,10 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
 
     contract.isActive = False
     contract.updatedAt = datetime.utcnow()
-    room.status = RoomStatus.EMPTY
+    if Landlord_freeze_service.has_active_subscription(session, house.landlord_id):
+        room.status = RoomStatus.EMPTY
+    else:
+        room.status = RoomStatus.EMPTY_FROZEN
 
     session.add(
         Notification(

@@ -73,6 +73,10 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depen
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Tài khoản đang ở trạng thái {user.status}",
         )
+    if user.role == "LANDLORD":
+        from src.services import Landlord_freeze_service
+
+        Landlord_freeze_service.sync_landlord_freeze_state(session, user.id)
     return user
 
 def require_role(*allowed_roles: str):
@@ -136,6 +140,10 @@ def login(data: LoginRequest, session: Session = Depends(get_session)):
         raise HTTPException(
             status_code=403, detail=f"Tài khoản ở trạng thái {user.status}"
         )
+    if user.role == "LANDLORD":
+        from src.services import Landlord_freeze_service
+
+        Landlord_freeze_service.sync_landlord_freeze_state(session, user.id)
     token = create_access_token(user_id=str(user.id), role=user.role)
     return {
         "success": True,

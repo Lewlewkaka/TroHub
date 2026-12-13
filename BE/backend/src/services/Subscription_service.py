@@ -2,6 +2,7 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 from src.schema.subcription import SubscriptionCreate, SubscriptionResponse
 from src.models.Subcription import Subscription
+from src.services import Landlord_freeze_service
 from uuid import UUID
 
 
@@ -43,6 +44,7 @@ def add_subscription(session, subscription_create: SubscriptionCreate):
     session.add(sub)
     session.commit()
     session.refresh(sub)
+    Landlord_freeze_service.sync_landlord_freeze_state(session, sub.landlordId)
     return SubscriptionResponse.model_validate(sub)
 
 
@@ -74,4 +76,5 @@ def update_subscription(
         setattr(sub_updated, key, value)
     session.commit()
     session.refresh(sub_updated)
+    Landlord_freeze_service.sync_landlord_freeze_state(session, sub_updated.landlordId)
     return SubscriptionResponse.model_validate(sub_updated)

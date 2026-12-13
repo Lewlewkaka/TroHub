@@ -9,8 +9,17 @@ from src.models.User import User
 from src.router.auth_router import require_role
 from src.schema.service import ServiceCreate
 from src.services import Service_service
+from src.services import Landlord_freeze_service
 
 router = APIRouter(prefix="/service", tags=["Service"])
+
+
+def _ensure_active_package(session: Session, current_user: User) -> None:
+    if not Landlord_freeze_service.has_active_subscription(session, current_user.id):
+        raise HTTPException(
+            status_code=403,
+            detail="Gói dịch vụ đã hết hạn. Vui lòng gia hạn để tiếp tục sử dụng.",
+        )
 
 
 @router.get("", response_model=List[dict])
@@ -28,6 +37,7 @@ def create_service(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("LANDLORD")),
 ):
+    _ensure_active_package(session, current_user)
     try:
         new_service = Service_service.add_service(
             session, payload, current_user.id
@@ -47,6 +57,7 @@ def update_service(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("LANDLORD")),
 ):
+    _ensure_active_package(session, current_user)
     try:
         updated_service = Service_service.update_service(
             session, service_id, payload, current_user.id
@@ -65,6 +76,7 @@ def delete_service(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("LANDLORD")),
 ):
+    _ensure_active_package(session, current_user)
     try:
         deleted_service = Service_service.delete_service(
             session, service_id, current_user.id

@@ -26,19 +26,30 @@ export default function RoomDetailHeader({
   const backPath = isLandlord ? "/rooms" : "/rooms-public";
   const backLabel = isLandlord ? "Quản lý phòng" : "Tìm phòng trọ";
 
+  const status = String(room?.status || "").toUpperCase();
+  const isFrozen = status.includes("FROZEN");
+
   const getBadgeStyle = () => {
-    if (room?.status === "occupied") {
+    if (isFrozen) {
       return "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30";
     }
-    if (room?.status === "maintenance") {
+    if (status === "RENTED") {
+      return "bg-[#e06c75]/10 text-[#e06c75] border-[#e06c75]/30";
+    }
+    if (status === "MAINTENANCE") {
       return "bg-[#e5c07b]/10 text-[#e5c07b] border-[#e5c07b]/30";
     }
     return "bg-[#98c379]/10 text-[#98c379] border-[#98c379]/30";
   };
 
   const getBadgeText = () => {
-    if (room?.status === "occupied") return "ĐÃ CHO THUÊ";
-    if (room?.status === "maintenance") return "ĐANG BẢO TRÌ";
+    if (status === "EMPTY") return "CÓ THỂ DỌN VÀO NGAY";
+    if (status === "RENTED") return "ĐÃ CHO THUÊ";
+    if (status === "MAINTENANCE") return "ĐANG BẢO TRÌ";
+    if (status === "EMPTY_FROZEN") return "TẠM ĐÓNG · TRỐNG";
+    if (status === "RENTED_FROZEN") return "TẠM ĐÓNG · ĐANG THUÊ";
+    if (status === "MAINTENANCE_FROZEN") return "TẠM ĐÓNG · BẢO TRÌ";
+    if (status === "FROZEN") return "ĐÃ ĐÓNG";
     return room?.statusBadge || "CÓ THỂ DỌN VÀO NGAY";
   };
 

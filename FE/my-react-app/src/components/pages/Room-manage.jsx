@@ -224,6 +224,10 @@ export default function RoomsPage() {
             <option value="EMPTY">Còn trống</option>
             <option value="RENTED">Đã cho thuê</option>
             <option value="MAINTENANCE">Đang bảo trì</option>
+            <option value="EMPTY_FROZEN">Tạm đóng · Trống</option>
+            <option value="RENTED_FROZEN">Tạm đóng · Đang thuê</option>
+            <option value="MAINTENANCE_FROZEN">Tạm đóng · Bảo trì</option>
+            <option value="FROZEN">Đã đóng</option>
           </select>
         </div>
       </div>

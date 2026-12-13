@@ -28,6 +28,8 @@ from src.router import (
     CashFlow_router,
     Review_router,
 )
+from src.config.database import SessionLocal
+from src.services import Landlord_freeze_service
 
 load_dotenv()
 
@@ -74,6 +76,14 @@ app.include_router(Landlord_setting_router.router)
 app.include_router(CashFlow_router.router)
 app.include_router(Review_router.router)
 
+
+@app.on_event("startup")
+def sync_landlord_freeze_on_startup():
+    """Đảm bảo enum mới tồn tại và đồng bộ trạng thái đóng băng khi khởi động."""
+    Landlord_freeze_service.ensure_room_status_enum()
+    with SessionLocal() as session:
+        summary = Landlord_freeze_service.sync_all_landlords(session)
+        print(f"[freeze] startup sync: {summary}")
 
 
 @app.get("/")

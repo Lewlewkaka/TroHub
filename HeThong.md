@@ -2,7 +2,7 @@
 
 - **Ngày kiểm thử:** 13/12/2026
 - **Phạm vi:** Backend API thật (3 vai trò `SUPER_ADMIN`, `LANDLORD`, `TENANT`) + build/lint Frontend React.
-- **Kết quả nhanh:** **162/162 kiểm tra PASS, 0 FAIL**. Dữ liệu test được dọn sạch, snapshot 27 bảng trước/sau **không thay đổi**. Frontend `npm run build` thành công, `npm run lint` **0 error** (32 warning không chặn build).
+- **Kết quả nhanh:** **163/163 kiểm tra E2E PASS, 0 FAIL** và **42/42 kiểm tra đóng băng gói dịch vụ PASS, 0 FAIL**. Dữ liệu test được dọn sạch, snapshot 27 bảng trước/sau **không thay đổi**. Frontend `npm run build` thành công, `npm run lint` **0 error** (32 warning không chặn build).
 - **Nguyên tắc an toàn dữ liệu:** mọi bản ghi tạo ra đều có tiền tố `autotest_`; không sửa/xoá dữ liệu mẫu; SystemConfig chỉ PUT lại đúng giá trị cũ; cleanup chạy cả trước và sau test, kể cả khi test lỗi giữa chừng. Snapshot 27 bảng trước/sau không lệch.
 
 ---
@@ -16,8 +16,9 @@ Hệ thống đã được kiểm thử theo đúng luồng sử dụng thật: 
 3. Chủ trọ tạo khu trọ → phòng → dịch vụ → hợp đồng → chốt chỉ số → hoá đơn → ghi nhận thanh toán/chi phí.
 4. Người thuê xem đúng hợp đồng/hoá đơn của mình, gửi sự cố, nhận thông báo, phản hồi, thanh toán và đánh giá.
 5. Các chốt chặn lỗi: trùng email, sai mật khẩu, tài khoản chờ duyệt/bị khoá, trùng phòng đang thuê, chỉ số mới nhỏ hơn chỉ số cũ, thiếu chỉ số khi xuất hoá đơn, trùng hoá đơn, sửa chỉ số sau khi đã xuất hoá đơn, truy cập chéo dữ liệu (RBAC).
+6. **Đóng băng dữ liệu khi gói dịch vụ hết hạn:** toàn bộ phòng của chủ trọ chuyển sang trạng thái `*_FROZEN`, mọi thao tác tạo mới bị chặn; khi gia hạn gói, hệ thống tự bỏ hậu tố `_FROZEN` để khôi phục trạng thái gốc.
 
-Điểm đáng chú ý: bài test đã phát hiện và sửa một lỗi thật ở API danh sách hoá đơn của người thuê (`Invoice_service` dùng nhầm thuộc tính `payment.method` thay vì `payment.paymentMethod`), đồng thời bổ sung endpoint đổi mật khẩu còn thiếu.
+Điểm đáng chú ý: bài test đã phát hiện và sửa một lỗi thật ở API danh sách hoá đơn của người thuê (`Invoice_service` dùng nhầm thuộc tính `payment.method` thay vì `payment.paymentMethod`), đồng thời bổ sung endpoint đổi mật khẩu và cơ chế đóng băng/gia hạn gói.
 
 ---
 
@@ -29,12 +30,12 @@ Hệ thống đã được kiểm thử theo đúng luồng sử dụng thật: 
 | Cơ sở dữ liệu | PostgreSQL `hethong_ql_nha_tro` |
 | Frontend | React 19 + Vite 8 + Tailwind, thư mục `FE/my-react-app` |
 | Kiểu test | E2E qua HTTP thật (không mock), kết hợp kiểm tra DB bằng SQLAlchemy |
-| Script | `BE/backend/tests/autotest_full_flow.py` |
-| Báo cáo chi tiết | `BE/backend/tests/autotest_report.md` |
+| Script | `BE/backend/tests/autotest_full_flow.py` và `BE/backend/tests/autotest_freeze_flow.py` |
+| Báo cáo chi tiết | `BE/backend/tests/autotest_report.md`, `BE/backend/tests/autotest_freeze_report.md` |
 | Log lần chạy | `BE/backend/tests/autotest_last_run.log` |
 | Tài khoản admin test | Tạo trực tiếp trong DB với email `autotest_admin_<timestamp>@example.com` |
 | Kỳ hoá đơn test | `2026-12` |
-| Lần chạy cuối | 13/12/2026 14:25:20 (162/162 PASS) |
+| Lần chạy cuối | 13/12/2026 15:35:38 (163/163 PASS E2E + 42/42 PASS đóng băng gói) |
 | Định dạng tiền | VNĐ, làm tròn 2 chữ số thập phân ở tầng `Numeric(15,2)` |
 
 ### 2.1. Cách ly dữ liệu
@@ -51,10 +52,12 @@ Script chụp số dòng của 27 bảng trước và sau khi test. Kết quả 
 
 ```text
 Cleanup lần cuối: {'User': 0, 'Package': 0, 'Amenity': 0}
-Dữ liệu mẫu không thay đổi (snapshot trước/sau): {}
+[PASS] Dữ liệu mẫu không thay đổi (snapshot trước/sau)
+[PASS] Không còn thông báo gắn với dữ liệu autotest_
+KẾT QUẢ: 163/163 PASS, 0 FAIL
 ```
 
-`{}` nghĩa là **không có bảng nào lệch số dòng** so với trước khi chạy.
+Bảng `Notification` được kiểm tra riêng thay vì so tổng số dòng, vì người dùng thật có thể đang gửi thông báo song song trong lúc chạy test. Bài test xác nhận **không còn bản ghi thông báo nào gắn với user `autotest_`** sau khi dọn dẹp.
 
 ---
 
@@ -69,8 +72,21 @@ Dữ liệu mẫu không thay đổi (snapshot trước/sau): {}
 | 3. Chủ trọ — House / Room / Service / Contract | 26 | 26 | 0 |
 | 4. Chốt chỉ số — Hoá đơn — Thanh toán — Chi phí | 25 | 25 | 0 |
 | 5. Người thuê — RBAC / Ticket / Thông báo / Đánh giá | 55 | 55 | 0 |
-| 6. Dọn dữ liệu & kiểm tra an toàn | 3 | 3 | 0 |
-| **Tổng** | **162** | **162** | **0** |
+| 6. Dọn dữ liệu & kiểm tra an toàn | 4 | 4 | 0 |
+| **Tổng E2E** | **163** | **163** | **0** |
+
+**Bộ kiểm thử đóng băng gói dịch vụ (`autotest_freeze_flow.py`):**
+
+| Nhóm | Số kiểm tra | PASS | FAIL |
+| --- | ---: | ---: | ---: |
+| 1. Chưa có gói — chặn tạo dữ liệu | 7 | 7 | 0 |
+| 2. Gia hạn gói — mở dữ liệu | 7 | 7 | 0 |
+| 3. Gói hết hạn — đóng băng toàn bộ phòng | 8 | 8 | 0 |
+| 4. Gia hạn lại — mở lại trạng thái gốc | 4 | 4 | 0 |
+| 5. Hết hạn khi đang cho thuê — tenant vẫn dùng được | 6 | 6 | 0 |
+| 6. Phòng đóng thủ công không bị mở lại | 6 | 6 | 0 |
+| 7. Dọn dữ liệu & kiểm tra an toàn | 4 | 4 | 0 |
+| **Tổng đóng băng** | **42** | **42** | **0** |
 
 ### 3.2. Bằng chứng nghiệp vụ nổi bật (giá trị thật từ lần chạy)
 
@@ -105,6 +121,14 @@ Dữ liệu mẫu không thay đổi (snapshot trước/sau): {}
 | Tenant đánh giá phòng đang thuê | `200` |
 | Đánh giá trùng phòng | `409` — chặn đúng |
 | Đánh giá phòng không thuê | `403` — chặn đúng |
+| Chưa có gói dịch vụ | Tạo khu trọ bị chặn `403` |
+| Gói hết hạn khi phòng trống | `EMPTY → EMPTY_FROZEN` |
+| Gói hết hạn khi đang thuê | `RENTED → RENTED_FROZEN`; tenant vẫn xem được hợp đồng |
+| Gói hết hạn — thao tác mới | Tạo nhà/dịch vụ `403`; lập hợp đồng `409` |
+| Gia hạn gói | `*_FROZEN →` trạng thái gốc; tạo hợp đồng lại được |
+| Thanh lý hợp đồng khi hết gói | Phòng về `EMPTY_FROZEN` (không mở khoá) |
+| Phòng đóng thủ công | `FROZEN` giữ nguyên khi hết gói và khi gia hạn |
+| Phòng tạm đóng | Không xuất hiện trong danh sách công khai |
 
 ---
 
@@ -238,6 +262,46 @@ flowchart TD
     D --> F[Tenant xem tại GET /review/me]
 ```
 
+### 4.7. Đóng băng dữ liệu khi gói dịch vụ hết hạn
+
+```mermaid
+flowchart TD
+    A[Chủ trọ đăng nhập / gọi API] --> B{Gói ACTIVE còn hạn?}
+    B -->|Có| C[Giữ nguyên dữ liệu]
+    B -->|Không| D[Đánh dấu gói ACTIVE quá hạn thành EXPIRED]
+    D --> E[Quét toàn bộ phòng của chủ trọ]
+    E --> F{Trạng thái hiện tại}
+    F -->|EMPTY| G1[EMPTY_FROZEN]
+    F -->|RENTED| G2[RENTED_FROZEN]
+    F -->|MAINTENANCE| G3[MAINTENANCE_FROZEN]
+    F -->|FROZEN| G4[Giữ nguyên FROZEN]
+    G1 --> H[Chặn tạo nhà/phòng/dịch vụ/hợp đồng mới]
+    G2 --> H
+    G3 --> H
+    H --> I[Tenant vẫn xem hợp đồng, hoá đơn, ticket của mình]
+
+    J[Chủ trọ gia hạn gói] --> K[Tạo Subscription ACTIVE + SubscriptionPayment]
+    K --> L[Bỏ hậu tố _FROZEN trên toàn bộ phòng]
+    L --> M1[EMPTY_FROZEN → EMPTY]
+    L --> M2[RENTED_FROZEN → RENTED]
+    L --> M3[MAINTENANCE_FROZEN → MAINTENANCE]
+    L --> M4[FROZEN giữ nguyên - đóng thủ công]
+    M1 --> N[Mở lại đầy đủ thao tác]
+    M2 --> N
+    M3 --> N
+```
+
+**Quy ước trạng thái:**
+
+| Trạng thái gốc | Khi gói hết hạn | Khi gia hạn |
+| --- | --- | --- |
+| `EMPTY` | `EMPTY_FROZEN` | `EMPTY` |
+| `RENTED` | `RENTED_FROZEN` | `RENTED` |
+| `MAINTENANCE` | `MAINTENANCE_FROZEN` | `MAINTENANCE` |
+| `FROZEN` (đóng thủ công) | `FROZEN` | `FROZEN` (không tự mở) |
+
+Cơ chế đồng bộ chạy ở 3 thời điểm: khi server khởi động, khi chủ trọ đăng nhập/gọi API, và khi gọi `GET /subscription/my` hoặc `POST /subscription/renew`.
+
 ---
 
 ## 5. Công thức tính toán
@@ -357,6 +421,41 @@ Nhắc hạn gói: kiểm tra các mốc còn `7`, `3`, `1`, `0` ngày; mỗi n�
 
 Nhắc hoá đơn quá hạn: hoá đơn `UNPAID`/`PARTIAL` được coi là quá hạn từ **ngày đầu tiên của tháng kế tiếp** so với `billingMonth`.
 
+### 5.6. Đóng băng & gia hạn gói
+
+**Điều kiện gói còn hiệu lực:**
+
+```text
+active = EXISTS(Subscription
+                WHERE landlordId = :id
+                  AND status = 'ACTIVE'
+                  AND endDate >= now())
+```
+
+**Ánh xạ trạng thái phòng:**
+
+```text
+freeze(EMPTY)       = EMPTY_FROZEN
+freeze(RENTED)      = RENTED_FROZEN
+freeze(MAINTENANCE) = MAINTENANCE_FROZEN
+freeze(FROZEN)      = FROZEN            # đóng thủ công, không đụng tới
+
+unfreeze(x_FROZEN)  = x                 # bỏ hậu tố _FROZEN
+unfreeze(FROZEN)    = FROZEN            # giữ nguyên
+```
+
+**Gia hạn gói:**
+
+```text
+startDate  = now()
+endDate    = now() + package.durationDays ngày
+status     = 'ACTIVE'
+autoRenew  = true
+SubscriptionPayment(amount = package.price, status = 'COMPLETED')
+```
+
+Sau khi ghi nhận gia hạn, hệ thống gọi `unfreeze` cho toàn bộ phòng của chủ trọ. Các gói `ACTIVE` cũ được đánh dấu `EXPIRED` trước khi tạo gói mới để mỗi chủ trọ chỉ có một gói hiệu lực tại một thời điểm.
+
 ---
 
 ## 6. Danh sách chốt chặn (Guard Rails)
@@ -398,6 +497,8 @@ Nhắc hoá đơn quá hạn: hoá đơn `UNPAID`/`PARTIAL` được coi là qu�
 | Phòng đang có người thuê | Đã có `Contract.isActive = true` | 409 |
 | Người thuê đang thuê nơi khác | Có hợp đồng active khác | 409 |
 | Phòng không thuộc landlord | `house.landlord_id != landlord_id` | 403 |
+| Gói đã hết hạn | Không có `Subscription ACTIVE` còn hạn | 403 |
+| Phòng đang tạm đóng | Trạng thái `*_FROZEN` | 403/409 |
 
 ### 6.4. Chỉ số & hoá đơn
 
@@ -426,6 +527,20 @@ Nhắc hoá đơn quá hạn: hoá đơn `UNPAID`/`PARTIAL` được coi là qu�
 | Đánh giá trùng | Đã có review cùng tenant + phòng | 409 |
 | Người không phải tenant đánh giá | Role khác `TENANT` | 403 |
 
+### 6.6. Đóng băng gói dịch vụ
+
+| Chốt chặn | Điều kiện | HTTP |
+| --- | --- | ---: |
+| Tạo khu trọ khi hết gói | Không có gói `ACTIVE` còn hạn | 403 |
+| Tạo/sửa/xoá phòng khi hết gói | Không có gói `ACTIVE` còn hạn | 403 |
+| Tạo/sửa/xoá dịch vụ khi hết gói | Không có gói `ACTIVE` còn hạn | 403 |
+| Lập/sửa hợp đồng khi hết gói | Không có gói `ACTIVE` còn hạn | 409 |
+| Tự đổi trạng thái phòng khi hết gói | Phòng đang `*_FROZEN` | 403 |
+| Đăng tin cho thuê phòng tạm đóng | Trạng thái `*_FROZEN` | 403 |
+| Gia hạn không hợp lệ | `packageId` không tồn tại | 404 |
+
+Các luồng **được phép** khi gói hết hạn: người thuê xem hợp đồng/hoá đơn/ticket của mình, thanh toán hoá đơn, gửi sự cố; chủ trọ thanh lý hợp đồng (phòng chuyển `EMPTY_FROZEN`, không mở khoá).
+
 ---
 
 ## 7. Kiểm thử Frontend
@@ -435,13 +550,13 @@ Nhắc hoá đơn quá hạn: hoá đơn `UNPAID`/`PARTIAL` được coi là qu�
 ```text
 > vite build
 ✓ 2301 modules transformed.
-dist/index.html                   1.77 kB │ gzip:   0.74 kB
-dist/assets/index-D6Qq54kI.css   89.25 kB │ gzip:  14.26 kB
-dist/assets/index-B6aHV85T.js   999.12 kB │ gzip: 247.01 kB
-✓ built in 1.49s
+dist/index.html                     1.77 kB │ gzip:   0.74 kB
+dist/assets/index-D6Qq54kI.css     89.25 kB │ gzip:  14.26 kB
+dist/assets/index-1PgXAdOS.js   1,001.30 kB │ gzip: 247.28 kB
+✓ built in 1.53s
 ```
 
-**Kết luận:** build thành công, không có lỗi cú pháp/import. Vite chỉ cảnh báo bundle chính lớn hơn 500 kB (999 kB trước gzip) — không chặn chạy, có thể tối ưu sau bằng code-splitting.
+**Kết luận:** build thành công, không có lỗi cú pháp/import. Vite chỉ cảnh báo bundle chính lớn hơn 500 kB (1.001 kB trước gzip) — không chặn chạy, có thể tối ưu sau bằng code-splitting.
 
 ### 7.2. Lint (oxlint)
 
@@ -479,7 +594,25 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
    - `GET /contract/me` bổ sung `landlord.email` để tenant liên hệ.
    - Modal ticket dùng lại `TicketDetail`, có ô phản hồi ngay trong cổng tenant.
 
-4. **Không thay đổi** công thức tiền, trạng thái phòng, luồng hợp đồng, luồng thanh toán hay phân quyền cốt lõi.
+4. **Đóng băng dữ liệu khi gói dịch vụ hết hạn (mới).**
+   - Thêm 3 trạng thái phòng: `EMPTY_FROZEN`, `RENTED_FROZEN`, `MAINTENANCE_FROZEN` (giữ nguyên `FROZEN` cho phòng đóng thủ công).
+   - Service mới `Landlord_freeze_service` tự động: đánh dấu gói `ACTIVE` quá hạn thành `EXPIRED`, chuyển toàn bộ phòng sang `*_FROZEN`; khi có gói còn hạn thì bỏ hậu tố `_FROZEN`.
+   - Đồng bộ chạy lúc server khởi động, khi chủ trọ đăng nhập/gọi API, và khi xem/gia hạn gói.
+   - Chặn tạo/sửa khu trọ, phòng, dịch vụ, hợp đồng khi gói hết hạn; chặn tự đổi trạng thái phòng tạm đóng.
+   - Thanh lý hợp đồng lúc hết gói trả phòng về `EMPTY_FROZEN` thay vì `EMPTY`.
+   - Luồng tenant (xem hợp đồng/hoá đơn, thanh toán, ticket) vẫn hoạt động bình thường.
+
+5. **Bổ sung luồng gia hạn gói (mới).**
+   - Endpoint `POST /subscription/renew` nhận `{ packageId, paymentMethod }`.
+   - Tạo `Subscription` mới + `SubscriptionPayment` trạng thái `COMPLETED` (hệ thống demo chưa tích hợp cổng thanh toán thật).
+   - Gói `ACTIVE` cũ được chuyển `EXPIRED`; sau đó tự mở khoá toàn bộ phòng.
+   - Frontend: tab Gói dịch vụ có nút **Gia hạn gói hiện tại** khi gói đã hết hạn.
+
+6. **Đồng bộ hiển thị trạng thái phòng ở Frontend.**
+   - `RoomCard` map đúng các giá trị API viết hoa (`EMPTY`, `RENTED`, `MAINTENANCE`) và các biến thể `*_FROZEN`.
+   - Bộ lọc trạng thái phòng bổ sung 4 lựa chọn tạm đóng/đã đóng.
+
+7. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
 
 ---
 
@@ -514,7 +647,17 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
 | 5:50–6:30 | Người thuê → Ticket | Mở card “Yêu cầu sự cố”, gửi ticket; mở ticket để xem luồng. | Landlord đổi trạng thái + phản hồi; tenant thấy thông báo và trả lời ngay trong modal. |
 | 6:30–6:45 | Chủ trọ → Dòng tiền | Mở Cash Flow: In 3.400.000, Out 750.000, Profit 2.650.000. | “Mọi con số đến từ hoá đơn và chi phí thật, không nhập tay.” |
 | 6:45–6:55 | Người thuê → Đánh giá | Gửi đánh giá 5 sao cho phòng đang thuê. | Thử đánh giá lần 2 để thấy `409`. |
-| 6:55–7:00 | Kết luận | Tóm tắt 3 vai trò + 5 nhóm chốt chặn. | “162/162 test PASS, dữ liệu mẫu không đổi.” |
+| 6:55–7:00 | Kết luận | Tóm tắt 3 vai trò + 6 nhóm chốt chặn. | “163/163 test E2E và 42/42 test đóng băng gói PASS, dữ liệu mẫu không đổi.” |
+
+### Demo nhanh cơ chế đóng băng gói (45 giây, tuỳ chọn)
+
+> Dùng khi muốn thể hiện thêm tính năng mới mà vẫn giữ luồng chính dưới 7 phút. Chỉ chạy phần này nếu tài khoản chủ trọ demo đang ở trạng thái hết gói; nếu tài khoản vẫn còn hạn, bỏ qua để không phải chỉnh dữ liệu mẫu.
+
+| Thời gian | Màn hình | Thao tác | Điểm nhấn |
+| --- | --- | --- | --- |
+| +0:00–0:15 | Chủ trọ → Gói dịch vụ | Mở tab gói, chỉ ra gói đã hết hạn và nút **Gia hạn gói hiện tại**. | “Gói hết hạn thì dữ liệu phòng bị tạm đóng, không mất dữ liệu.” |
+| +0:15–0:30 | Chủ trọ → Quản lý phòng | Mở danh sách phòng, chỉ các nhãn `Tạm đóng · Trống/Đang thuê/Bảo trì`; thử tạo phòng mới. | API trả `403`: “Gói dịch vụ đã hết hạn…” |
+| +0:30–0:45 | Chủ trọ → Gói dịch vụ | Bấm gia hạn, quay lại danh sách phòng. | Phòng trở về `EMPTY`/`RENTED`/`MAINTENANCE`; tạo phòng lại được. |
 
 ### Câu nói gợi ý khi demo các chốt chặn
 
@@ -522,6 +665,7 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
 - **Chỉ số:** “Chỉ số mới nhỏ hơn chỉ số cũ bị chặn ngay ở backend, không phụ thuộc UI.”
 - **Hoá đơn:** “Nếu chưa chốt đủ điện/nước, API trả 409 và chỉ rõ tháng/dịch vụ còn thiếu.”
 - **RBAC:** “Tenant chỉ thấy hợp đồng, hoá đơn, ticket của chính mình; gọi dữ liệu người khác trả 403.”
+- **Đóng băng gói:** “Gói hết hạn không xoá dữ liệu — phòng chỉ chuyển sang trạng thái tạm đóng. Gia hạn xong, hệ thống tự bỏ hậu tố `_FROZEN` để trả phòng về đúng trạng thái cũ.”
 - **Dữ liệu:** “Bài test dùng tiền tố `autotest_`, dọn sạch trong `finally`, snapshot 27 bảng không lệch.”
 
 ### Phương án dự phòng
@@ -541,12 +685,14 @@ cd D:\Code\NienLuan\BE\backend
 $env:PYTHONIOENCODING="utf-8"
 $env:DEBUG="False"
 python tests\autotest_full_flow.py
+python tests\autotest_freeze_flow.py
 ```
 
-Kết quả cuối file log:
+Kết quả cuối:
 
 ```text
-KẾT QUẢ: 162/162 PASS, 0 FAIL
+KẾT QUẢ: 163/163 PASS, 0 FAIL
+KẾT QUẢ: 42/42 PASS, 0 FAIL
 Cleanup lần cuối: {'User': 0, 'Package': 0, 'Amenity': 0}
 ```
 
@@ -563,4 +709,4 @@ npm run build
 - Bài test **không** dùng mật khẩu của tài khoản mẫu; admin test được tạo riêng trong DB và xoá sau khi chạy.
 - Không có bảng nào bị xoá hoặc sửa ngoài phạm vi bản ghi `autotest_`.
 - `SystemConfig` được PUT lại đúng giá trị đọc được, không đổi nội dung cấu hình.
-- Báo cáo chi tiết từng kiểm tra (162 dòng) nằm tại `BE/backend/tests/autotest_report.md`.
+- Báo cáo chi tiết từng kiểm tra (163 dòng) nằm tại `BE/backend/tests/autotest_report.md`; báo cáo đóng băng gói (42 dòng) tại `BE/backend/tests/autotest_freeze_report.md`.

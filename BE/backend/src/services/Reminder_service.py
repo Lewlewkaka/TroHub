@@ -14,6 +14,7 @@ from src.models.Package import Package
 from src.models.Subcription import Subscription
 from src.models.Room import Room
 from src.models.User import User
+from src.services import Landlord_freeze_service
 
 REMINDER_DAYS = (7, 3, 1, 0)
 
@@ -90,7 +91,9 @@ def _subscription_summary(session: Session, subscription, reminder_created: bool
 
     return {
         "hasSubscription": True,
+        "packageId": str(subscription.packageId),
         "packageName": package.name if package else "Gói dịch vụ",
+        "price": float(package.price) if package else 0,
         "startDate": subscription.startDate.isoformat() if subscription.startDate else None,
         "endDate": subscription.endDate.isoformat() if subscription.endDate else None,
         "status": subscription.status,
@@ -117,6 +120,7 @@ def check_subscription_reminder(session: Session, landlord_id: UUID) -> dict:
     subscription = _get_active_subscription(session, landlord_id)
 
     if subscription is None:
+        Landlord_freeze_service.freeze_landlord_rooms(session, landlord_id)
         latest = session.scalar(
             select(Subscription)
             .where(Subscription.landlordId == landlord_id)
@@ -136,9 +140,12 @@ def check_subscription_reminder(session: Session, landlord_id: UUID) -> dict:
         reminder_created = _create_reminder(session, landlord_id, title, content)
         subscription.status = "EXPIRED"
         session.commit()
-    elif days_left in REMINDER_DAYS:
-        title, content = _reminder_content(package_name, subscription.endDate, days_left)
-        reminder_created = _create_reminder(session, landlord_id, title, content)
+        Landlord_freeze_service.freeze_landlord_rooms(session, landlord_id)
+    else:
+        Landlord_freeze_service.unfreeze_landlord_rooms(session, landlord_id)
+        if days_left in REMINDER_DAYS:
+            title, content = _reminder_content(package_name, subscription.endDate, days_left)
+            reminder_created = _create_reminder(session, landlord_id, title, content)
 
     return _subscription_summary(session, subscription, reminder_created)
 

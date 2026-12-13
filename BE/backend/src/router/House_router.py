@@ -7,6 +7,7 @@ from src.router.auth_router import require_role
 from src.models.User import User
 from src.schema.house import HouseCreate, HouseResponse
 from src.services import House_service
+from src.services import Landlord_freeze_service
 
 router = APIRouter(prefix="/house", tags=["House"])
 
@@ -23,6 +24,16 @@ def _ensure_owner(session: Session, house_id: UUID, current_user: User) -> None:
         raise HTTPException(status_code=404, detail="Không tìm thấy dãy trọ")
 
 
+def _ensure_active_package(session: Session, current_user: User) -> None:
+    if current_user.role == "LANDLORD" and not Landlord_freeze_service.has_active_subscription(
+        session, current_user.id
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Gói dịch vụ đã hết hạn. Vui lòng gia hạn để tiếp tục sử dụng.",
+        )
+
+
 @router.get("/all", response_model=list[dict])
 def get_all_house(
     session: Session = Depends(get_session),
@@ -37,6 +48,7 @@ def create_house(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
 ):
+    _ensure_active_package(session, current_user)
     return House_service.add_house(session, payload, current_user.id)
 
 
@@ -48,6 +60,7 @@ def update_house(
     current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
 ):
     _ensure_owner(session, house_id, current_user)
+    _ensure_active_package(session, current_user)
     updated = House_service.update_house(session, house_id, payload)
     if updated is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy dãy trọ")
@@ -61,6 +74,7 @@ def delete_house(
     current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
 ):
     _ensure_owner(session, house_id, current_user)
+    _ensure_active_package(session, current_user)
     deleted = House_service.delete_house(session, house_id)
     if deleted is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy dãy trọ")

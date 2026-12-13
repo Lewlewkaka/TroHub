@@ -23,6 +23,8 @@ export default function ProfileSubscriptionTab() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [renewing, setRenewing] = useState(false);
+  const [renewError, setRenewError] = useState("");
 
   useEffect(() => {
     api
@@ -45,6 +47,23 @@ export default function ProfileSubscriptionTab() {
       setActionError(err.message || "Không cập nhật được gia hạn");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const renewPackage = async () => {
+    if (!data?.packageId) return;
+    setRenewError("");
+    setRenewing(true);
+    try {
+      const res = await api.post("/subscription/renew", {
+        packageId: data.packageId,
+        paymentMethod: "Chuyển khoản",
+      });
+      setData(res);
+    } catch (err) {
+      setRenewError(err.message || "Không gia hạn được gói dịch vụ");
+    } finally {
+      setRenewing(false);
     }
   };
 
@@ -217,13 +236,37 @@ export default function ProfileSubscriptionTab() {
           </div>
         </div>
 
-        <Link
-          to="/pricing"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
-        >
-          {expired ? "Gia hạn gói" : "Nâng cấp gói"}
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </Link>
+        {expired && data.packageId ? (
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={renewPackage}
+              disabled={renewing}
+              className="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            >
+              {renewing ? "Đang gia hạn..." : "Gia hạn gói hiện tại"}
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+            <Link
+              to="/pricing"
+              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            >
+              Xem gói khác
+            </Link>
+          </div>
+        ) : (
+          <Link
+            to="/pricing"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+          >
+            Nâng cấp gói
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
+
+        {renewError && (
+          <p className="mt-2 text-[11px] text-[#e06c75]">{renewError}</p>
+        )}
       </div>
 
       <Modal

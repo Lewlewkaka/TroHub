@@ -5,6 +5,11 @@ class RoomStatus(str, enum.Enum):
     RENTED = "RENTED"
     MAINTENANCE = "MAINTENANCE"
     FROZEN = "FROZEN"
+    # Trạng thái tạm đóng do gói dịch vụ của chủ trọ hết hạn.
+    # Khi gia hạn, chỉ cần bỏ hậu tố _FROZEN để trở về trạng thái gốc.
+    EMPTY_FROZEN = "EMPTY_FROZEN"
+    RENTED_FROZEN = "RENTED_FROZEN"
+    MAINTENANCE_FROZEN = "MAINTENANCE_FROZEN"
 
 class InvoiceStatus(str, enum.Enum):
     UNPAID = "UNPAID"

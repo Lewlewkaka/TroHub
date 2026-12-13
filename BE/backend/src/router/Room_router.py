@@ -12,7 +12,7 @@ from src.models.Image import Image
 from src.models.RoomImage import RoomImage
 from src.models.Enum import RoomStatus
 from src.router.auth_router import get_current_user, require_role
-from src.services import Room_service
+from src.services import Landlord_freeze_service, Room_service
 from src.services.Booking_service import instant_book_room, request_room_viewing
 from src.schema.room import RoomCreate, RoomDetailResponse, RoomResponse
 from src.schema.booking import BookingRequest
@@ -22,6 +22,16 @@ router = APIRouter(prefix="/api/rooms", tags=["Rooms"])
 
 class RoomStatusUpdate(BaseModel):
     status: RoomStatus
+
+
+def _ensure_active_package(session: Session, current_user: User) -> None:
+    if current_user.role == "LANDLORD" and not Landlord_freeze_service.has_active_subscription(
+        session, current_user.id
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Gói dịch vụ đã hết hạn. Vui lòng gia hạn để tiếp tục sử dụng.",
+        )
 
 
 @router.get("/listings")
@@ -85,6 +95,7 @@ def create_room(
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("LANDLORD")),
 ):
+    _ensure_active_package(session, current_user)
     try:
         return Room_service.add_room(session, payload, current_user.id)
     except ValueError as error:
@@ -121,6 +132,7 @@ def update_room(
     if room.landlordId != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
 
+    _ensure_active_package(session, current_user)
     updated = Room_service.update_room(session, room_uuid, payload)
     if not updated:
         raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
@@ -144,6 +156,7 @@ def delete_room(
         raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
     if room.landlordId != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn không có quyền xoá phòng này")
+    _ensure_active_package(session, current_user)
     if room.status != RoomStatus.EMPTY:
         raise HTTPException(status_code=400, detail="Chỉ được xoá phòng đang trống")
 
@@ -172,6 +185,12 @@ def update_room_status(
     if room.landlordId != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
 
+    _ensure_active_package(session, current_user)
+    if payload.status not in (RoomStatus.EMPTY, RoomStatus.RENTED, RoomStatus.MAINTENANCE):
+        raise HTTPException(
+            status_code=400,
+            detail="Chỉ được đặt trạng thái Còn trống, Đã thuê hoặc Bảo trì",
+        )
     room.status = payload.status
     session.commit()
     session.refresh(room)
@@ -200,6 +219,7 @@ def update_room_listing(
         raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
     if room.landlordId != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
+    _ensure_active_package(session, current_user)
     if room.status != RoomStatus.EMPTY:
         raise HTTPException(status_code=400, detail="Chỉ được đăng tin khi phòng đang trống")
 
@@ -242,6 +262,7 @@ def update_room_images(
 
     if current_user.role != "LANDLORD" or room.landlordId != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn không có quyền đổi ảnh phòng này!")
+    _ensure_active_package(session, current_user)
 
     urls = [url.strip() for url in payload.imageUrls if url and url.strip()]
     if len(urls) > MAX_ROOM_IMAGES:
@@ -303,6 +324,7 @@ def update_room_image(
 
     if current_user.role != "LANDLORD" or room.landlordId != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn không có quyền đổi ảnh phòng này!")
+    _ensure_active_package(session, current_user)
 
     existing = session.scalars(
         select(RoomImage).where(
