@@ -24,19 +24,19 @@ Hệ thống đã được kiểm thử theo đúng luồng sử dụng thật: 
 
 ## 2. Môi trường & phương pháp kiểm thử
 
-| Thành phần | Giá trị |
-| --- | --- |
-| Backend | FastAPI + SQLAlchemy, chạy tại `http://localhost:8000` |
-| Cơ sở dữ liệu | PostgreSQL `hethong_ql_nha_tro` |
-| Frontend | React 19 + Vite 8 + Tailwind, thư mục `FE/my-react-app` |
-| Kiểu test | E2E qua HTTP thật (không mock), kết hợp kiểm tra DB bằng SQLAlchemy |
-| Script | `BE/backend/tests/autotest_full_flow.py` và `BE/backend/tests/autotest_freeze_flow.py` |
-| Báo cáo chi tiết | `BE/backend/tests/autotest_report.md`, `BE/backend/tests/autotest_freeze_report.md` |
-| Log lần chạy | `BE/backend/tests/autotest_last_run.log` |
-| Tài khoản admin test | Tạo trực tiếp trong DB với email `autotest_admin_<timestamp>@example.com` |
-| Kỳ hoá đơn test | `2026-12` |
-| Lần chạy cuối | 13/12/2026 15:35:38 (163/163 PASS E2E + 42/42 PASS đóng băng gói) |
-| Định dạng tiền | VNĐ, làm tròn 2 chữ số thập phân ở tầng `Numeric(15,2)` |
+| Thành phần           | Giá trị                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| Backend              | FastAPI + SQLAlchemy, chạy tại `http://localhost:8000`                                 |
+| Cơ sở dữ liệu        | PostgreSQL `hethong_ql_nha_tro`                                                        |
+| Frontend             | React 19 + Vite 8 + Tailwind, thư mục `FE/my-react-app`                                |
+| Kiểu test            | E2E qua HTTP thật (không mock), kết hợp kiểm tra DB bằng SQLAlchemy                    |
+| Script               | `BE/backend/tests/autotest_full_flow.py` và `BE/backend/tests/autotest_freeze_flow.py` |
+| Báo cáo chi tiết     | `BE/backend/tests/autotest_report.md`, `BE/backend/tests/autotest_freeze_report.md`    |
+| Log lần chạy         | `BE/backend/tests/autotest_last_run.log`                                               |
+| Tài khoản admin test | Tạo trực tiếp trong DB với email `autotest_admin_<timestamp>@example.com`              |
+| Kỳ hoá đơn test      | `2026-12`                                                                              |
+| Lần chạy cuối        | 13/12/2026 15:35:38 (163/163 PASS E2E + 42/42 PASS đóng băng gói)                      |
+| Định dạng tiền       | VNĐ, làm tròn 2 chữ số thập phân ở tầng `Numeric(15,2)`                                |
 
 ### 2.1. Cách ly dữ liệu
 
@@ -65,70 +65,70 @@ Bảng `Notification` được kiểm tra riêng thay vì so tổng số dòng, 
 
 ### 3.1. Tổng hợp theo nhóm
 
-| Nhóm | Số kiểm tra | PASS | FAIL |
-| --- | ---: | ---: | ---: |
-| 1. Auth & Profile | 23 | 23 | 0 |
-| 2. Super Admin | 30 | 30 | 0 |
-| 3. Chủ trọ — House / Room / Service / Contract | 26 | 26 | 0 |
-| 4. Chốt chỉ số — Hoá đơn — Thanh toán — Chi phí | 25 | 25 | 0 |
-| 5. Người thuê — RBAC / Ticket / Thông báo / Đánh giá | 55 | 55 | 0 |
-| 6. Dọn dữ liệu & kiểm tra an toàn | 4 | 4 | 0 |
-| **Tổng E2E** | **163** | **163** | **0** |
+| Nhóm                                                 | Số kiểm tra |    PASS |  FAIL |
+| ---------------------------------------------------- | ----------: | ------: | ----: |
+| 1. Auth & Profile                                    |          23 |      23 |     0 |
+| 2. Super Admin                                       |          30 |      30 |     0 |
+| 3. Chủ trọ — House / Room / Service / Contract       |          26 |      26 |     0 |
+| 4. Chốt chỉ số — Hoá đơn — Thanh toán — Chi phí      |          25 |      25 |     0 |
+| 5. Người thuê — RBAC / Ticket / Thông báo / Đánh giá |          55 |      55 |     0 |
+| 6. Dọn dữ liệu & kiểm tra an toàn                    |           4 |       4 |     0 |
+| **Tổng E2E**                                         |     **163** | **163** | **0** |
 
 **Bộ kiểm thử đóng băng gói dịch vụ (`autotest_freeze_flow.py`):**
 
-| Nhóm | Số kiểm tra | PASS | FAIL |
-| --- | ---: | ---: | ---: |
-| 1. Chưa có gói — chặn tạo dữ liệu | 7 | 7 | 0 |
-| 2. Gia hạn gói — mở dữ liệu | 7 | 7 | 0 |
-| 3. Gói hết hạn — đóng băng toàn bộ phòng | 8 | 8 | 0 |
-| 4. Gia hạn lại — mở lại trạng thái gốc | 4 | 4 | 0 |
-| 5. Hết hạn khi đang cho thuê — tenant vẫn dùng được | 6 | 6 | 0 |
-| 6. Phòng đóng thủ công không bị mở lại | 6 | 6 | 0 |
-| 7. Dọn dữ liệu & kiểm tra an toàn | 4 | 4 | 0 |
-| **Tổng đóng băng** | **42** | **42** | **0** |
+| Nhóm                                                | Số kiểm tra |   PASS |  FAIL |
+| --------------------------------------------------- | ----------: | -----: | ----: |
+| 1. Chưa có gói — chặn tạo dữ liệu                   |           7 |      7 |     0 |
+| 2. Gia hạn gói — mở dữ liệu                         |           7 |      7 |     0 |
+| 3. Gói hết hạn — đóng băng toàn bộ phòng            |           8 |      8 |     0 |
+| 4. Gia hạn lại — mở lại trạng thái gốc              |           4 |      4 |     0 |
+| 5. Hết hạn khi đang cho thuê — tenant vẫn dùng được |           6 |      6 |     0 |
+| 6. Phòng đóng thủ công không bị mở lại              |           6 |      6 |     0 |
+| 7. Dọn dữ liệu & kiểm tra an toàn                   |           4 |      4 |     0 |
+| **Tổng đóng băng**                                  |      **42** | **42** | **0** |
 
 ### 3.2. Bằng chứng nghiệp vụ nổi bật (giá trị thật từ lần chạy)
 
-| Luồng | Kết quả thực tế |
-| --- | --- |
-| Đăng ký tenant | `201`, tài khoản `ACTIVE` ngay |
-| Đăng ký trùng email | `400` — chặn đúng |
-| Đăng ký landlord | `201`, trạng thái `PENDING` |
-| Login landlord khi `PENDING` | `403` — chặn đúng |
-| Admin duyệt landlord | `PATCH /admin/user/{id}/status` → `ACTIVE` |
-| Admin tạm khoá landlord | Chuyển `SUSPENDED`; login trả `403` |
-| Tạo gói dịch vụ | `200`, giá `550.000` |
-| Tạo khu trọ / phòng | `201`, phòng mới `EMPTY` |
-| Tạo dịch vụ trùng tên | `409` — chặn đúng |
-| Lập hợp đồng | `201`; phòng tự chuyển `RENTED` |
-| Lập hợp đồng trùng phòng | `409` — chặn đúng |
-| Chốt chỉ số điện + nước | `200`, lưu `2` chỉ số |
-| Chỉ số mới < chỉ số cũ | `400` — chặn đúng |
-| Xuất hoá đơn khi thiếu chỉ số | `409`, thông báo “Chưa chốt chỉ số…” |
-| Tổng tiền hoá đơn | **3.400.000 đ** (đúng công thức) |
-| Xuất trùng hoá đơn cùng kỳ | `409` — chặn đúng |
-| Sửa chỉ số sau khi có hoá đơn | `400` — khoá đúng |
-| Tenant ghi chi phí | `403` — chặn đúng |
-| Dòng tiền trước thanh toán | Tổng chi `750.000` = gói `550.000` + chi phí `200.000` |
-| Tenant xem dữ liệu người khác | `403` ở hợp đồng, hoá đơn, ticket, hồ sơ, API admin |
-| Tenant tự đổi trạng thái ticket | `403` — chặn đúng |
-| Landlord đổi trạng thái ticket | `200`; tenant nhận thông báo `senderRole = LANDLORD` |
-| Landlord phản hồi ticket | `201`; tenant nhận thông báo “Phản hồi mới” |
-| Tenant thanh toán hoá đơn | `200`, hoá đơn chuyển `PAID`, ghi `InvoicePayment` `3.400.000` |
-| Landlord nhận thông báo thanh toán | Có, `senderRole = TENANT` |
-| Dòng tiền sau thanh toán | Thu `3.400.000`; lợi nhuận `2.650.000` |
-| Tenant đánh giá phòng đang thuê | `200` |
-| Đánh giá trùng phòng | `409` — chặn đúng |
-| Đánh giá phòng không thuê | `403` — chặn đúng |
-| Chưa có gói dịch vụ | Tạo khu trọ bị chặn `403` |
-| Gói hết hạn khi phòng trống | `EMPTY → EMPTY_FROZEN` |
-| Gói hết hạn khi đang thuê | `RENTED → RENTED_FROZEN`; tenant vẫn xem được hợp đồng |
-| Gói hết hạn — thao tác mới | Tạo nhà/dịch vụ `403`; lập hợp đồng `409` |
-| Gia hạn gói | `*_FROZEN →` trạng thái gốc; tạo hợp đồng lại được |
-| Thanh lý hợp đồng khi hết gói | Phòng về `EMPTY_FROZEN` (không mở khoá) |
-| Phòng đóng thủ công | `FROZEN` giữ nguyên khi hết gói và khi gia hạn |
-| Phòng tạm đóng | Không xuất hiện trong danh sách công khai |
+| Luồng                              | Kết quả thực tế                                                |
+| ---------------------------------- | -------------------------------------------------------------- |
+| Đăng ký tenant                     | `201`, tài khoản `ACTIVE` ngay                                 |
+| Đăng ký trùng email                | `400` — chặn đúng                                              |
+| Đăng ký landlord                   | `201`, trạng thái `PENDING`                                    |
+| Login landlord khi `PENDING`       | `403` — chặn đúng                                              |
+| Admin duyệt landlord               | `PATCH /admin/user/{id}/status` → `ACTIVE`                     |
+| Admin tạm khoá landlord            | Chuyển `SUSPENDED`; login trả `403`                            |
+| Tạo gói dịch vụ                    | `200`, giá `550.000`                                           |
+| Tạo khu trọ / phòng                | `201`, phòng mới `EMPTY`                                       |
+| Tạo dịch vụ trùng tên              | `409` — chặn đúng                                              |
+| Lập hợp đồng                       | `201`; phòng tự chuyển `RENTED`                                |
+| Lập hợp đồng trùng phòng           | `409` — chặn đúng                                              |
+| Chốt chỉ số điện + nước            | `200`, lưu `2` chỉ số                                          |
+| Chỉ số mới < chỉ số cũ             | `400` — chặn đúng                                              |
+| Xuất hoá đơn khi thiếu chỉ số      | `409`, thông báo “Chưa chốt chỉ số…”                           |
+| Tổng tiền hoá đơn                  | **3.400.000 đ** (đúng công thức)                               |
+| Xuất trùng hoá đơn cùng kỳ         | `409` — chặn đúng                                              |
+| Sửa chỉ số sau khi có hoá đơn      | `400` — khoá đúng                                              |
+| Tenant ghi chi phí                 | `403` — chặn đúng                                              |
+| Dòng tiền trước thanh toán         | Tổng chi `750.000` = gói `550.000` + chi phí `200.000`         |
+| Tenant xem dữ liệu người khác      | `403` ở hợp đồng, hoá đơn, ticket, hồ sơ, API admin            |
+| Tenant tự đổi trạng thái ticket    | `403` — chặn đúng                                              |
+| Landlord đổi trạng thái ticket     | `200`; tenant nhận thông báo `senderRole = LANDLORD`           |
+| Landlord phản hồi ticket           | `201`; tenant nhận thông báo “Phản hồi mới”                    |
+| Tenant thanh toán hoá đơn          | `200`, hoá đơn chuyển `PAID`, ghi `InvoicePayment` `3.400.000` |
+| Landlord nhận thông báo thanh toán | Có, `senderRole = TENANT`                                      |
+| Dòng tiền sau thanh toán           | Thu `3.400.000`; lợi nhuận `2.650.000`                         |
+| Tenant đánh giá phòng đang thuê    | `200`                                                          |
+| Đánh giá trùng phòng               | `409` — chặn đúng                                              |
+| Đánh giá phòng không thuê          | `403` — chặn đúng                                              |
+| Chưa có gói dịch vụ                | Tạo khu trọ bị chặn `403`                                      |
+| Gói hết hạn khi phòng trống        | `EMPTY → EMPTY_FROZEN`                                         |
+| Gói hết hạn khi đang thuê          | `RENTED → RENTED_FROZEN`; tenant vẫn xem được hợp đồng         |
+| Gói hết hạn — thao tác mới         | Tạo nhà/dịch vụ `403`; lập hợp đồng `409`                      |
+| Gia hạn gói                        | `*_FROZEN →` trạng thái gốc; tạo hợp đồng lại được             |
+| Thanh lý hợp đồng khi hết gói      | Phòng về `EMPTY_FROZEN` (không mở khoá)                        |
+| Phòng đóng thủ công                | `FROZEN` giữ nguyên khi hết gói và khi gia hạn                 |
+| Phòng tạm đóng                     | Không xuất hiện trong danh sách công khai                      |
 
 ---
 
@@ -293,12 +293,12 @@ flowchart TD
 
 **Quy ước trạng thái:**
 
-| Trạng thái gốc | Khi gói hết hạn | Khi gia hạn |
-| --- | --- | --- |
-| `EMPTY` | `EMPTY_FROZEN` | `EMPTY` |
-| `RENTED` | `RENTED_FROZEN` | `RENTED` |
-| `MAINTENANCE` | `MAINTENANCE_FROZEN` | `MAINTENANCE` |
-| `FROZEN` (đóng thủ công) | `FROZEN` | `FROZEN` (không tự mở) |
+| Trạng thái gốc           | Khi gói hết hạn      | Khi gia hạn            |
+| ------------------------ | -------------------- | ---------------------- |
+| `EMPTY`                  | `EMPTY_FROZEN`       | `EMPTY`                |
+| `RENTED`                 | `RENTED_FROZEN`      | `RENTED`               |
+| `MAINTENANCE`            | `MAINTENANCE_FROZEN` | `MAINTENANCE`          |
+| `FROZEN` (đóng thủ công) | `FROZEN`             | `FROZEN` (không tự mở) |
 
 Cơ chế đồng bộ chạy ở 3 thời điểm: khi server khởi động, khi chủ trọ đăng nhập/gọi API, và khi gọi `GET /subscription/my` hoặc `POST /subscription/renew`.
 
@@ -462,82 +462,82 @@ Sau khi ghi nhận gia hạn, hệ thống gọi `unfreeze` cho toàn bộ phòn
 
 ### 6.1. Xác thực & hồ sơ
 
-| Chốt chặn | Điều kiện | HTTP | Thông báo / hành vi |
-| --- | --- | ---: | --- |
-| Trùng email | Email đã tồn tại | 400 | `Email này đã được đăng ký` |
-| Mật khẩu yếu | `< 6` ký tự | 400 | `Mật khẩu tối thiểu 6 ký tự` |
-| Landlord chờ duyệt | `status = PENDING` | 403 | Chặn đăng nhập |
-| Tài khoản bị khoá | `status = SUSPENDED/BANNED` | 403 | Chặn đăng nhập |
-| Sai role | Gọi API không đúng vai trò | 403 | `Chỉ ... mới được thực hiện` |
-| Thiếu/sai JWT | Token rỗng, hết hạn, user không tồn tại | 401 | `Thiếu token` / `Token không hợp lệ` |
-| Đổi mật khẩu sai | `currentPassword` không khớp | 400 | `Mật khẩu hiện tại không đúng` |
-| Mật khẩu mới yếu | `< 6` ký tự | 400 | `Mật khẩu mới tối thiểu 6 ký tự` |
-| Mật khẩu mới trùng cũ | `currentPassword == newPassword` | 400 | `Mật khẩu mới phải khác mật khẩu hiện tại` |
+| Chốt chặn             | Điều kiện                               | HTTP | Thông báo / hành vi                        |
+| --------------------- | --------------------------------------- | ---: | ------------------------------------------ |
+| Trùng email           | Email đã tồn tại                        |  400 | `Email này đã được đăng ký`                |
+| Mật khẩu yếu          | `< 6` ký tự                             |  400 | `Mật khẩu tối thiểu 6 ký tự`               |
+| Landlord chờ duyệt    | `status = PENDING`                      |  403 | Chặn đăng nhập                             |
+| Tài khoản bị khoá     | `status = SUSPENDED/BANNED`             |  403 | Chặn đăng nhập                             |
+| Sai role              | Gọi API không đúng vai trò              |  403 | `Chỉ ... mới được thực hiện`               |
+| Thiếu/sai JWT         | Token rỗng, hết hạn, user không tồn tại |  401 | `Thiếu token` / `Token không hợp lệ`       |
+| Đổi mật khẩu sai      | `currentPassword` không khớp            |  400 | `Mật khẩu hiện tại không đúng`             |
+| Mật khẩu mới yếu      | `< 6` ký tự                             |  400 | `Mật khẩu mới tối thiểu 6 ký tự`           |
+| Mật khẩu mới trùng cũ | `currentPassword == newPassword`        |  400 | `Mật khẩu mới phải khác mật khẩu hiện tại` |
 
 ### 6.2. Admin
 
-| Chốt chặn | Điều kiện | HTTP |
-| --- | --- | ---: |
-| Không phải admin | Role khác `SUPER_ADMIN` | 403 |
-| Tự khoá chính mình | `user.id == current_user.id` | 400 |
-| Xoá gói đang có người dùng | Còn `Subscription ACTIVE` | 400 |
-| Trạng thái không hợp lệ | Không thuộc `ACTIVE/SUSPENDED/BANNED` | 400 |
+| Chốt chặn                  | Điều kiện                             | HTTP |
+| -------------------------- | ------------------------------------- | ---: |
+| Không phải admin           | Role khác `SUPER_ADMIN`               |  403 |
+| Tự khoá chính mình         | `user.id == current_user.id`          |  400 |
+| Xoá gói đang có người dùng | Còn `Subscription ACTIVE`             |  400 |
+| Trạng thái không hợp lệ    | Không thuộc `ACTIVE/SUSPENDED/BANNED` |  400 |
 
 ### 6.3. Chủ trọ — khu trọ, phòng, dịch vụ, hợp đồng
 
-| Chốt chặn | Điều kiện | HTTP |
-| --- | --- | ---: |
-| Không sở hữu khu trọ/phòng | Khu trọ/phòng không thuộc landlord | 403/404 |
-| Hết hạn mức phòng | `usedRooms >= maxRooms` hoặc không có gói | 400 |
-| Tên phòng rỗng | Sau `strip()` không còn ký tự | 400 |
-| Dịch vụ trùng tên | Cùng khu trọ, không phân biệt hoa/thường | 409 |
-| Giá dịch vụ âm | `price < 0` | 409 |
-| Ngày hợp đồng sai | `endDate <= startDate` | 409 |
-| Người thuê không hợp lệ | Không phải `TENANT` hoặc không `ACTIVE` | 403 |
-| Phòng đang có người thuê | Đã có `Contract.isActive = true` | 409 |
-| Người thuê đang thuê nơi khác | Có hợp đồng active khác | 409 |
-| Phòng không thuộc landlord | `house.landlord_id != landlord_id` | 403 |
-| Gói đã hết hạn | Không có `Subscription ACTIVE` còn hạn | 403 |
-| Phòng đang tạm đóng | Trạng thái `*_FROZEN` | 403/409 |
+| Chốt chặn                     | Điều kiện                                 |    HTTP |
+| ----------------------------- | ----------------------------------------- | ------: |
+| Không sở hữu khu trọ/phòng    | Khu trọ/phòng không thuộc landlord        | 403/404 |
+| Hết hạn mức phòng             | `usedRooms >= maxRooms` hoặc không có gói |     400 |
+| Tên phòng rỗng                | Sau `strip()` không còn ký tự             |     400 |
+| Dịch vụ trùng tên             | Cùng khu trọ, không phân biệt hoa/thường  |     409 |
+| Giá dịch vụ âm                | `price < 0`                               |     409 |
+| Ngày hợp đồng sai             | `endDate <= startDate`                    |     409 |
+| Người thuê không hợp lệ       | Không phải `TENANT` hoặc không `ACTIVE`   |     403 |
+| Phòng đang có người thuê      | Đã có `Contract.isActive = true`          |     409 |
+| Người thuê đang thuê nơi khác | Có hợp đồng active khác                   |     409 |
+| Phòng không thuộc landlord    | `house.landlord_id != landlord_id`        |     403 |
+| Gói đã hết hạn                | Không có `Subscription ACTIVE` còn hạn    |     403 |
+| Phòng đang tạm đóng           | Trạng thái `*_FROZEN`                     | 403/409 |
 
 ### 6.4. Chỉ số & hoá đơn
 
-| Chốt chặn | Điều kiện | HTTP |
-| --- | --- | ---: |
-| Chỉ số không hợp lệ | `newValue < oldValue` | 400 |
-| Không có quyền ghi chỉ số | Phòng/dịch vụ không thuộc landlord | 403 |
-| Dịch vụ không phải metered | Ghi chỉ số cho dịch vụ cố định | 403 |
-| Kỳ sai định dạng | Không khớp `YYYY-MM` | 400 |
-| Đã có hoá đơn | Sửa chỉ số của kỳ đã xuất hoá đơn | 400 |
-| Thiếu chỉ số | Thiếu `MeterReading` của dịch vụ metered | 409 |
-| Trùng hoá đơn | Đã có hoá đơn cùng hợp đồng + kỳ | 409 |
-| Thanh toán khi chưa có hợp đồng | Tenant không có hợp đồng active | 409 |
-| Thanh toán hoá đơn đã trả | `status = PAID` | 409 |
-| Hoá đơn 0 đồng | `totalAmount <= 0` | 409 |
+| Chốt chặn                       | Điều kiện                                | HTTP |
+| ------------------------------- | ---------------------------------------- | ---: |
+| Chỉ số không hợp lệ             | `newValue < oldValue`                    |  400 |
+| Không có quyền ghi chỉ số       | Phòng/dịch vụ không thuộc landlord       |  403 |
+| Dịch vụ không phải metered      | Ghi chỉ số cho dịch vụ cố định           |  403 |
+| Kỳ sai định dạng                | Không khớp `YYYY-MM`                     |  400 |
+| Đã có hoá đơn                   | Sửa chỉ số của kỳ đã xuất hoá đơn        |  400 |
+| Thiếu chỉ số                    | Thiếu `MeterReading` của dịch vụ metered |  409 |
+| Trùng hoá đơn                   | Đã có hoá đơn cùng hợp đồng + kỳ         |  409 |
+| Thanh toán khi chưa có hợp đồng | Tenant không có hợp đồng active          |  409 |
+| Thanh toán hoá đơn đã trả       | `status = PAID`                          |  409 |
+| Hoá đơn 0 đồng                  | `totalAmount <= 0`                       |  409 |
 
 ### 6.5. Chi phí, ticket, đánh giá
 
-| Chốt chặn | Điều kiện | HTTP |
-| --- | --- | ---: |
-| Tenant ghi chi phí | Role khác `LANDLORD` | 403 |
-| Chi phí cho phòng người khác | Phòng không thuộc landlord | 400 |
-| Xem/sửa ticket người khác | Không phải creator, assignee, landlord của phòng, admin | 403 |
-| Tenant tự đổi trạng thái ticket | Tenant chỉ được sửa `title/description` | 403 |
-| Đánh giá phòng không thuê | Không có hợp đồng active với phòng | 403 |
-| Đánh giá trùng | Đã có review cùng tenant + phòng | 409 |
-| Người không phải tenant đánh giá | Role khác `TENANT` | 403 |
+| Chốt chặn                        | Điều kiện                                               | HTTP |
+| -------------------------------- | ------------------------------------------------------- | ---: |
+| Tenant ghi chi phí               | Role khác `LANDLORD`                                    |  403 |
+| Chi phí cho phòng người khác     | Phòng không thuộc landlord                              |  400 |
+| Xem/sửa ticket người khác        | Không phải creator, assignee, landlord của phòng, admin |  403 |
+| Tenant tự đổi trạng thái ticket  | Tenant chỉ được sửa `title/description`                 |  403 |
+| Đánh giá phòng không thuê        | Không có hợp đồng active với phòng                      |  403 |
+| Đánh giá trùng                   | Đã có review cùng tenant + phòng                        |  409 |
+| Người không phải tenant đánh giá | Role khác `TENANT`                                      |  403 |
 
 ### 6.6. Đóng băng gói dịch vụ
 
-| Chốt chặn | Điều kiện | HTTP |
-| --- | --- | ---: |
-| Tạo khu trọ khi hết gói | Không có gói `ACTIVE` còn hạn | 403 |
-| Tạo/sửa/xoá phòng khi hết gói | Không có gói `ACTIVE` còn hạn | 403 |
-| Tạo/sửa/xoá dịch vụ khi hết gói | Không có gói `ACTIVE` còn hạn | 403 |
-| Lập/sửa hợp đồng khi hết gói | Không có gói `ACTIVE` còn hạn | 409 |
-| Tự đổi trạng thái phòng khi hết gói | Phòng đang `*_FROZEN` | 403 |
-| Đăng tin cho thuê phòng tạm đóng | Trạng thái `*_FROZEN` | 403 |
-| Gia hạn không hợp lệ | `packageId` không tồn tại | 404 |
+| Chốt chặn                           | Điều kiện                     | HTTP |
+| ----------------------------------- | ----------------------------- | ---: |
+| Tạo khu trọ khi hết gói             | Không có gói `ACTIVE` còn hạn |  403 |
+| Tạo/sửa/xoá phòng khi hết gói       | Không có gói `ACTIVE` còn hạn |  403 |
+| Tạo/sửa/xoá dịch vụ khi hết gói     | Không có gói `ACTIVE` còn hạn |  403 |
+| Lập/sửa hợp đồng khi hết gói        | Không có gói `ACTIVE` còn hạn |  409 |
+| Tự đổi trạng thái phòng khi hết gói | Phòng đang `*_FROZEN`         |  403 |
+| Đăng tin cho thuê phòng tạm đóng    | Trạng thái `*_FROZEN`         |  403 |
+| Gia hạn không hợp lệ                | `packageId` không tồn tại     |  404 |
 
 Các luồng **được phép** khi gói hết hạn: người thuê xem hợp đồng/hoá đơn/ticket của mình, thanh toán hoá đơn, gửi sự cố; chủ trọ thanh lý hợp đồng (phòng chuyển `EMPTY_FROZEN`, không mở khoá).
 
@@ -637,32 +637,32 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
 
 ### Timeline
 
-| Thời gian | Màn hình | Thao tác | Điểm nhấn |
-| --- | --- | --- | --- |
-| 0:00–0:30 | Trang chủ | Giới thiệu TrọHub: 3 vai trò, backend FastAPI, PostgreSQL, React. | Nêu mục tiêu: quản lý phòng trọ khép kín từ hợp đồng đến hoá đơn. |
-| 0:30–1:15 | Admin → Dashboard | Đăng nhập admin, xem 4 thẻ thống kê, biểu đồ doanh thu 6 tháng, cảnh báo. | “Admin thấy toàn hệ thống, không thấy dữ liệu riêng của chủ trọ.” |
-| 1:15–1:45 | Admin → Quản lý người dùng | Mở danh sách chờ duyệt, duyệt một landlord `PENDING → ACTIVE`. | Thử đăng nhập landlord trước khi duyệt để thấy `403` (tuỳ chọn). |
-| 1:45–2:15 | Admin → Gói dịch vụ / Cấu hình | Xem gói, sửa mô tả/giá; mở cấu hình hệ thống. | Nêu guard: không xoá gói đang có người dùng. |
-| 2:15–2:45 | Chủ trọ → Khu trọ / Phòng | Đăng nhập landlord, mở danh sách khu trọ, chi tiết phòng, hạn mức gói. | “Số phòng bị giới hạn bởi gói đang active.” |
-| 2:45–3:15 | Chủ trọ → Dịch vụ | Mở dịch vụ điện/nước/internet của khu trọ. | Điện/nước là dịch vụ metered; internet là cố định. |
-| 3:15–3:50 | Chủ trọ → Hợp đồng | Tạo hợp đồng cho phòng trống + tenant. | Phòng tự chuyển `RENTED`; thử tạo trùng để thấy `409`. |
-| 3:50–4:40 | Chủ trọ → Chốt chỉ số | Nhập chỉ số điện/nước kỳ hiện tại; thử nhập `new < old`. | Bị chặn `400`; lưu đúng thì `2` chỉ số. |
-| 4:40–5:20 | Chủ trọ → Hoá đơn | Preview hoá đơn, chỉ ra 4 dòng và tổng tiền; xuất hoá đơn. | Ví dụ: 3.000.000 + 50×3.500 + 5×25.000 + 100.000 = **3.400.000 đ**. |
-| 5:20–5:50 | Người thuê → Cổng tenant | Xem hợp đồng, hoá đơn tháng này, bấm thanh toán. | Hoá đơn chuyển `PAID`; landlord nhận thông báo. |
-| 5:50–6:30 | Người thuê → Ticket | Mở card “Yêu cầu sự cố”, gửi ticket; mở ticket để xem luồng. | Landlord đổi trạng thái + phản hồi; tenant thấy thông báo và trả lời ngay trong modal. |
-| 6:30–6:45 | Chủ trọ → Dòng tiền | Mở Cash Flow: In 3.400.000, Out 750.000, Profit 2.650.000. | “Mọi con số đến từ hoá đơn và chi phí thật, không nhập tay.” |
-| 6:45–6:55 | Người thuê → Đánh giá | Gửi đánh giá 5 sao cho phòng đang thuê. | Thử đánh giá lần 2 để thấy `409`. |
-| 6:55–7:00 | Kết luận | Tóm tắt 3 vai trò + 6 nhóm chốt chặn. | “163/163 test E2E và 42/42 test đóng băng gói PASS, dữ liệu mẫu không đổi.” |
+| Thời gian | Màn hình                       | Thao tác                                                                  | Điểm nhấn                                                                              |
+| --------- | ------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 0:00–0:30 | Trang chủ                      | Giới thiệu TrọHub: 3 vai trò, backend FastAPI, PostgreSQL, React.         | Nêu mục tiêu: quản lý phòng trọ khép kín từ hợp đồng đến hoá đơn.                      |
+| 0:30–1:15 | Admin → Dashboard              | Đăng nhập admin, xem 4 thẻ thống kê, biểu đồ doanh thu 6 tháng, cảnh báo. | “Admin thấy toàn hệ thống, không thấy dữ liệu riêng của chủ trọ.”                      |
+| 1:15–1:45 | Admin → Quản lý người dùng     | Mở danh sách chờ duyệt, duyệt một landlord `PENDING → ACTIVE`.            | Thử đăng nhập landlord trước khi duyệt để thấy `403` (tuỳ chọn).                       |
+| 1:45–2:15 | Admin → Gói dịch vụ / Cấu hình | Xem gói, sửa mô tả/giá; mở cấu hình hệ thống.                             | Nêu guard: không xoá gói đang có người dùng.                                           |
+| 2:15–2:45 | Chủ trọ → Khu trọ / Phòng      | Đăng nhập landlord, mở danh sách khu trọ, chi tiết phòng, hạn mức gói.    | “Số phòng bị giới hạn bởi gói đang active.”                                            |
+| 2:45–3:15 | Chủ trọ → Dịch vụ              | Mở dịch vụ điện/nước/internet của khu trọ.                                | Điện/nước là dịch vụ metered; internet là cố định.                                     |
+| 3:15–3:50 | Chủ trọ → Hợp đồng             | Tạo hợp đồng cho phòng trống + tenant.                                    | Phòng tự chuyển `RENTED`; thử tạo trùng để thấy `409`.                                 |
+| 3:50–4:40 | Chủ trọ → Chốt chỉ số          | Nhập chỉ số điện/nước kỳ hiện tại; thử nhập `new < old`.                  | Bị chặn `400`; lưu đúng thì `2` chỉ số.                                                |
+| 4:40–5:20 | Chủ trọ → Hoá đơn              | Preview hoá đơn, chỉ ra 4 dòng và tổng tiền; xuất hoá đơn.                | Ví dụ: 3.000.000 + 50×3.500 + 5×25.000 + 100.000 = **3.400.000 đ**.                    |
+| 5:20–5:50 | Người thuê → Cổng tenant       | Xem hợp đồng, hoá đơn tháng này, bấm thanh toán.                          | Hoá đơn chuyển `PAID`; landlord nhận thông báo.                                        |
+| 5:50–6:30 | Người thuê → Ticket            | Mở card “Yêu cầu sự cố”, gửi ticket; mở ticket để xem luồng.              | Landlord đổi trạng thái + phản hồi; tenant thấy thông báo và trả lời ngay trong modal. |
+| 6:30–6:45 | Chủ trọ → Dòng tiền            | Mở Cash Flow: In 3.400.000, Out 750.000, Profit 2.650.000.                | “Mọi con số đến từ hoá đơn và chi phí thật, không nhập tay.”                           |
+| 6:45–6:55 | Người thuê → Đánh giá          | Gửi đánh giá 5 sao cho phòng đang thuê.                                   | Thử đánh giá lần 2 để thấy `409`.                                                      |
+| 6:55–7:00 | Kết luận                       | Tóm tắt 3 vai trò + 6 nhóm chốt chặn.                                     | “163/163 test E2E và 42/42 test đóng băng gói PASS, dữ liệu mẫu không đổi.”            |
 
 ### Demo nhanh cơ chế đóng băng gói (45 giây, tuỳ chọn)
 
 > Dùng khi muốn thể hiện thêm tính năng mới mà vẫn giữ luồng chính dưới 7 phút. Chỉ chạy phần này nếu tài khoản chủ trọ demo đang ở trạng thái hết gói; nếu tài khoản vẫn còn hạn, bỏ qua để không phải chỉnh dữ liệu mẫu.
 
-| Thời gian | Màn hình | Thao tác | Điểm nhấn |
-| --- | --- | --- | --- |
-| +0:00–0:15 | Chủ trọ → Gói dịch vụ | Mở tab gói, chỉ ra gói đã hết hạn và nút **Gia hạn gói hiện tại**. | “Gói hết hạn thì dữ liệu phòng bị tạm đóng, không mất dữ liệu.” |
-| +0:15–0:30 | Chủ trọ → Quản lý phòng | Mở danh sách phòng, chỉ các nhãn `Tạm đóng · Trống/Đang thuê/Bảo trì`; thử tạo phòng mới. | API trả `403`: “Gói dịch vụ đã hết hạn…” |
-| +0:30–0:45 | Chủ trọ → Gói dịch vụ | Bấm gia hạn, quay lại danh sách phòng. | Phòng trở về `EMPTY`/`RENTED`/`MAINTENANCE`; tạo phòng lại được. |
+| Thời gian  | Màn hình                | Thao tác                                                                                  | Điểm nhấn                                                        |
+| ---------- | ----------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| +0:00–0:15 | Chủ trọ → Gói dịch vụ   | Mở tab gói, chỉ ra gói đã hết hạn và nút **Gia hạn gói hiện tại**.                        | “Gói hết hạn thì dữ liệu phòng bị tạm đóng, không mất dữ liệu.”  |
+| +0:15–0:30 | Chủ trọ → Quản lý phòng | Mở danh sách phòng, chỉ các nhãn `Tạm đóng · Trống/Đang thuê/Bảo trì`; thử tạo phòng mới. | API trả `403`: “Gói dịch vụ đã hết hạn…”                         |
+| +0:30–0:45 | Chủ trọ → Gói dịch vụ   | Bấm gia hạn, quay lại danh sách phòng.                                                    | Phòng trở về `EMPTY`/`RENTED`/`MAINTENANCE`; tạo phòng lại được. |
 
 ### Câu nói gợi ý khi demo các chốt chặn
 
@@ -715,3 +715,45 @@ npm run build
 - Không có bảng nào bị xoá hoặc sửa ngoài phạm vi bản ghi `autotest_`.
 - `SystemConfig` được PUT lại đúng giá trị đọc được, không đổi nội dung cấu hình.
 - Báo cáo chi tiết từng kiểm tra (163 dòng) nằm tại `BE/backend/tests/autotest_report.md`; báo cáo đóng băng gói (42 dòng) tại `BE/backend/tests/autotest_freeze_report.md`.
+
+## 11. Tối ưu hóa hiệu năng: Xử lý lỗi N+1 Query trong cơ chế Đóng băng dữ liệu
+
+### 11.1. Lỗi trước đó là gì? (Vấn đề N+1 Query)
+
+Trong phiên bản đầu tiên của tính năng "Đóng băng dữ liệu khi hết hạn gói" (Freeze Service), cơ chế đồng bộ được viết bằng cách sử dụng vòng lặp duyệt qua từng chủ trọ (Landlord).
+Cụ thể, hệ thống sẽ:
+
+1. Lấy ra danh sách tất cả các Landlord (1 câu query).
+2. Duyệt vòng lặp `for landlord in landlords:`
+3. Với mỗi Landlord, lại thực hiện query kiểm tra Gói dịch vụ (Subscription) (N câu query).
+4. Tiếp tục query danh sách Phòng (Room) của Landlord đó để kiểm tra và cập nhật trạng thái (N câu query).
+
+👉 **Đây chính là lỗi N+1 Query kinh điển:** 1 câu query ban đầu + N câu query con phát sinh theo số lượng bản ghi. Với 51 chủ trọ trong dữ liệu test, hệ thống tốn tới hơn 100 câu query nhỏ lẻ. Nếu tương lai hệ thống có 10,000 chủ trọ, server sẽ bị treo, khởi động cực chậm hoặc sập do quá tải Database.
+
+### 11.2. Cách fix (Giải pháp tối ưu)
+
+Thay vì kéo dữ liệu lên bộ nhớ (RAM) của Python để xử lý vòng lặp, hệ thống đã được refactor để **đẩy toàn bộ logic xử lý xuống Database**.
+
+- Sử dụng **Bulk Update** (Cập nhật hàng loạt).
+- Sử dụng hàm `CASE WHEN` trong SQL: Kết hợp với truy vấn con (Subquery) để tìm ra những Landlord _không có_ gói ACTIVE, sau đó cập nhật trạng thái phòng của họ từ `EMPTY` thành `EMPTY_FROZEN` ngay trong 1 câu lệnh `UPDATE` duy nhất.
+- Với cách này, độ phức tạp giảm từ **O(N)** xuống **O(1)**. Dù có 51 hay 100,000 chủ trọ, server cũng chỉ chạy đúng **2 đến 3 câu SQL**.
+
+### 11.3. Flow hoạt động sau khi fix (O(1) Bulk Update)
+
+Sau khi fix, mỗi khi Server khởi động (Startup) hoặc khi chủ trọ gọi API kiểm tra gói, luồng chạy diễn ra vô cùng tối ưu:
+
+1. **Đồng bộ gói hết hạn (Bulk Update):** Chạy 1 câu SQL cập nhật tất cả các gói `ACTIVE` đã quá `endDate` thành `EXPIRED`.
+2. **Đóng băng phòng (Bulk Update):** Chạy 1 câu SQL `UPDATE` tìm tất cả các phòng của những Landlord _không nằm trong danh sách_ có gói ACTIVE còn hạn, và chuyển trạng thái phòng sang `*_FROZEN`.
+3. **Mở khóa phòng (Bulk Update):** Chạy 1 câu SQL tìm các phòng đang `*_FROZEN` của những Landlord _có gói ACTIVE_ (vừa gia hạn thành công) để trả về trạng thái gốc.
+   _(Chỉ mất đúng 28 mili-giây để quét và đồng bộ cho toàn bộ 51 chủ trọ)._
+
+```mermaid
+flowchart TD
+    A[Server Khởi động / Gọi API] --> B[BƯỚC 1: Bulk Update Gói hết hạn]
+    B -->|1 câu SQL| C[BƯỚC 2: Bulk Update Đóng băng phòng]
+    C -->|1 câu SQL| D[BƯỚC 3: Bulk Update Mở khóa phòng]
+    D -->|1 câu SQL| E[Hoàn tất đồng bộ trong ~30ms]
+
+    style A fill:#f9f,stroke:#333,stroke-width:2px
+    style E fill:#bbf,stroke:#333,stroke-width:2px
+```
