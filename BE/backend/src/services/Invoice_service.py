@@ -543,7 +543,9 @@ def create_invoices_for_month(session: Session, landlord: User, billing_month: s
     }
 
 
-def pay_current_invoice(session: Session, tenant_id: UUID) -> dict:
+def pay_current_invoice(
+    session: Session, tenant_id: UUID, proof_url: Optional[str] = None
+) -> dict:
     row = session.execute(
         select(Contract, Room, House)
         .select_from(Contract)
@@ -588,6 +590,7 @@ def pay_current_invoice(session: Session, tenant_id: UUID) -> dict:
 
     invoice.amountPaid = invoice.totalAmount
     invoice.status = InvoiceStatus.PAID
+    invoice.paymentProof = proof_url
     session.add(
         InvoicePayment(
             invoiceId=invoice.id,
@@ -595,6 +598,7 @@ def pay_current_invoice(session: Session, tenant_id: UUID) -> dict:
             paymentMethod="Chuyển khoản QR",
             status="COMPLETED",
             note=f"Khách thuê thanh toán hoá đơn tháng {billing_month}",
+            proofUrl=proof_url,
             createdBy=tenant_id,
         )
     )

@@ -46,7 +46,7 @@ export default function ProfileInvoicesTab({ invoices, onPay }) {
                       Tháng {inv.billingMonth}
                     </td>
                     <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
-                      {inv.room?.name || "—"}
+                      {inv.room?.name || inv.roomName || "—"}
                     </td>
                     <td className="px-4 py-3 font-bold text-neutral-900 dark:text-white">
                       {fmtMoney(inv.totalAmount)}
@@ -67,9 +67,20 @@ export default function ProfileInvoicesTab({ invoices, onPay }) {
                     </td>
                     <td className="px-4 py-3">
                       {isInvPaid ? (
-                        <span className="text-[10px] text-[#98c379] font-medium">
-                          Đã xong
-                        </span>
+                        inv.paymentProof ? (
+                          <a
+                            href={inv.paymentProof}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[10px] font-semibold text-[#61afef] underline underline-offset-2 hover:text-[#2b6cb0]"
+                          >
+                            Xem minh chứng
+                          </a>
+                        ) : (
+                          <span className="text-[10px] text-[#98c379] font-medium">
+                            Đã xong
+                          </span>
+                        )
                       ) : (
                         <button
                           type="button"

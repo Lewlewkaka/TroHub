@@ -16,6 +16,9 @@ from src.models.RoomCategory import RoomCategory
 from src.models.Review import Review
 from src.models.Package import Package
 from src.models.Subcription import Subscription
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
+from src.models.Invoice import Invoice
 
 def _get_role(session: Session, user_id: UUID | None) -> str | None:
     if not user_id:
@@ -355,3 +358,123 @@ def get_room_for_landlord(session: Session, landlord_id: UUID):
         }
         for r in rows
     ]
+
+
+def get_room_quick_view(session: Session, room_id: str, landlord_id: UUID):
+    """Thông tin nhanh của một phòng cho modal hover: người thuê, hợp đồng,
+    thống kê và lịch sử hoá đơn gần đây. Trả None nếu phòng không thuộc chủ trọ."""
+    try:
+        room_uuid = UUID(room_id)
+    except (ValueError, AttributeError, TypeError):
+        return None
+
+    row = session.execute(
+        select(Room, House)
+        .select_from(Room)
+        .join(House, House.id == Room.houseId)
+        .where(Room.id == room_uuid, House.landlord_id == landlord_id)
+    ).first()
+    if not row:
+        return None
+
+    room, house = row
+    contracts = session.scalars(
+        select(Contract)
+        .where(Contract.roomId == room.id)
+        .order_by(Contract.createdAt.desc())
+    ).all()
+    active_contract = next((item for item in contracts if item.isActive), None)
+    contract_ids = [item.id for item in contracts]
+
+    tenants = []
+    if active_contract:
+        tenant_rows = session.execute(
+            select(
+                User.id,
+                User.name,
+                User.phone,
+                User.email,
+                ContractTenant.isMainTenant,
+            )
+            .join(ContractTenant, ContractTenant.tenantId == User.id)
+            .where(ContractTenant.contractId == active_contract.id)
+            .order_by(ContractTenant.isMainTenant.desc(), User.name)
+        ).all()
+        tenants = [
+            {
+                "tenantId": str(item.id),
+                "name": item.name,
+                "phone": item.phone or "Chưa có",
+                "email": item.email,
+                "isMainTenant": item.isMainTenant,
+            }
+            for item in tenant_rows
+        ]
+
+    invoices = []
+    if contract_ids:
+        invoice_rows = session.scalars(
+            select(Invoice)
+            .where(Invoice.contractId.in_(contract_ids))
+            .order_by(Invoice.billingMonth.desc(), Invoice.createdAt.desc())
+        ).all()
+        invoices = [
+            {
+                "id": str(item.id),
+                "billingMonth": item.billingMonth,
+                "totalAmount": float(item.totalAmount or 0),
+                "amountPaid": float(item.amountPaid or 0),
+                "status": item.status.value if hasattr(item.status, "value") else item.status,
+                "paymentProof": item.paymentProof,
+                "createdAt": item.createdAt.isoformat() if item.createdAt else None,
+            }
+            for item in invoice_rows
+        ]
+
+    unpaid = [item for item in invoices if item["status"] != "PAID"]
+    latest = invoices[0] if invoices else None
+    latest_unpaid = next((item for item in invoices if item["status"] != "PAID"), None)
+
+    days_left = None
+    if active_contract and active_contract.endDate:
+        days_left = (active_contract.endDate.date() - datetime.utcnow().date()).days
+
+    return {
+        "room": {
+            "id": str(room.id),
+            "name": room.name,
+            "status": room.status.value if hasattr(room.status, "value") else room.status,
+            "price": float(room.price or 0),
+            "deposit": float(room.deposit or 0),
+            "area": room.area,
+            "capacity": room.capacity,
+            "houseName": house.name,
+            "houseId": str(house.id),
+        },
+        "contract": (
+            {
+                "id": str(active_contract.id),
+                "startDate": active_contract.startDate.isoformat()
+                if active_contract.startDate
+                else None,
+                "endDate": active_contract.endDate.isoformat()
+                if active_contract.endDate
+                else None,
+                "deposit": float(active_contract.deposit or 0),
+                "daysLeft": days_left,
+                "isExpiringSoon": days_left is not None and 0 <= days_left <= 30,
+            }
+            if active_contract
+            else None
+        ),
+        "tenants": tenants,
+        "invoices": invoices[:12],
+        "stats": {
+            "invoiceCount": len(invoices),
+            "unpaidCount": len(unpaid),
+            "unpaidAmount": float(sum(item["totalAmount"] - item["amountPaid"] for item in unpaid)),
+            "paidCount": len(invoices) - len(unpaid),
+            "latestInvoice": latest,
+            "latestUnpaid": latest_unpaid,
+        },
+    }

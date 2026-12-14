@@ -8,7 +8,6 @@ import {
   Loader2,
   Receipt,
   CreditCard,
-  ImagePlus,
 } from "lucide-react";
 import ProfileHeader from "../profile/ProfileHeader";
 import ProfileHeroSection from "../profile/ProfileHeroSection";
@@ -21,6 +20,7 @@ import ProfileInvoicesTab from "../profile/ProfileInvoicesTab";
 import ProfileSubscriptionTab from "../profile/ProfileSubscriptionTab";
 import PaymentSection from "../ui/PaymentSection";
 import api from "../util/api";
+import { uploadImages } from "../util/upload";
 import { useUser } from "../../context/UserContext";
 
 const BANK_CODES = {
@@ -218,10 +218,19 @@ export default function UserProfile() {
     }
   };
 
-  const handlePayInvoice = async () => {
+  const handlePayInvoice = async (proofFile) => {
     setPaying(true);
     try {
-      const data = await api.post("/invoice/me/pay");
+      let proofUrl = null;
+      if (proofFile) {
+        const [uploadedUrl] = await uploadImages([proofFile]);
+        proofUrl = uploadedUrl;
+      }
+
+      const data = await api.post(
+        "/invoice/me/pay",
+        proofUrl ? { proofUrl } : {},
+      );
       await loadProfile();
       showToast(data?.message || "Thanh toán thành công!");
     } catch (err) {
@@ -355,10 +364,7 @@ export default function UserProfile() {
           {activeTab === "invoices" && (
             <ProfileInvoicesTab
               invoices={invoices}
-              onPay={() => {
-                setActiveTab("payment");
-                handlePayInvoice();
-              }}
+              onPay={() => setActiveTab("payment")}
             />
           )}
 

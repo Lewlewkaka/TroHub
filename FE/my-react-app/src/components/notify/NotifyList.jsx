@@ -14,7 +14,10 @@ export default function NotifyList({
   const total = notifications.length;
   const unread = notifications.filter((item) => !item.isRead).length;
   const read = total - unread;
-  const sent = notifications.filter((item) => item.senderId === currentUserId).length;
+  const currentId = currentUserId ? String(currentUserId) : "";
+  const sent = notifications.filter(
+    (item) => item.senderId && String(item.senderId) === currentId,
+  ).length;
 
   const tabCounts = {
     ALL: total,
@@ -28,7 +31,8 @@ export default function NotifyList({
   const filteredNotifications = notifications.filter((item) => {
     if (activeTab === "UNREAD" && item.isRead) return false;
     if (activeTab === "READ" && !item.isRead) return false;
-    if (activeTab === "SENT" && item.senderId !== currentUserId) return false;
+    if (activeTab === "SENT" && String(item.senderId || "") !== currentId)
+      return false;
     if (keyword === "") return true;
 
     return (

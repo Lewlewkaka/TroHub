@@ -42,8 +42,15 @@ def update_system_config(session: Session, data: SystemConfigCreate):
 
 
 def get_payment_account(session: Session, user_id: UUID):
-    stmt = select(PaymentAccount).where(PaymentAccount.userId == user_id)
-    return session.execute(stmt).scalar_one_or_none()
+    # DB có thể chứa nhiều bản ghi trùng userId (dữ liệu cũ), ưu tiên bản đang
+    # hoạt động và mới cập nhật nhất thay vì làm API trả 500.
+    stmt = (
+        select(PaymentAccount)
+        .where(PaymentAccount.userId == user_id)
+        .order_by(PaymentAccount.isActive.desc(), PaymentAccount.updatedAt.desc())
+        .limit(1)
+    )
+    return session.execute(stmt).scalars().first()
 
 
 def upsert_payment_account(session: Session, user_id: UUID, data: PaymentAccountCreate):

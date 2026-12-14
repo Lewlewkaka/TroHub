@@ -2,6 +2,7 @@ from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from src.config.database import get_session
@@ -14,13 +15,22 @@ from src.services import Invoice_service
 router = APIRouter(prefix="/invoice", tags=["Invoice"])
 
 
+class PayInvoiceRequest(BaseModel):
+    proofUrl: Optional[str] = None
+
+
 @router.post("/me/pay")
 def pay_my_invoice(
+    payload: Optional[PayInvoiceRequest] = None,
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("TENANT")),
 ):
     try:
-        return Invoice_service.pay_current_invoice(session, current_user.id)
+        return Invoice_service.pay_current_invoice(
+            session,
+            current_user.id,
+            proof_url=payload.proofUrl if payload else None,
+        )
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error))
 

@@ -549,21 +549,21 @@ Các luồng **được phép** khi gói hết hạn: người thuê xem hợp �
 
 ```text
 > vite build
-✓ 2301 modules transformed.
-dist/index.html                     1.77 kB │ gzip:   0.74 kB
-dist/assets/index-D6Qq54kI.css     89.25 kB │ gzip:  14.26 kB
-dist/assets/index-1PgXAdOS.js   1,001.30 kB │ gzip: 247.28 kB
-✓ built in 1.53s
+✓ 2303 modules transformed.
+dist/index.html                     1.77 kB │ gzip:   0.73 kB
+dist/assets/index-BSGMcwih.css     90.59 kB │ gzip:  14.42 kB
+dist/assets/index-B6Tv2v5Q.js   1,016.91 kB │ gzip: 250.54 kB
+✓ built in 1.49s
 ```
 
-**Kết luận:** build thành công, không có lỗi cú pháp/import. Vite chỉ cảnh báo bundle chính lớn hơn 500 kB (1.001 kB trước gzip) — không chặn chạy, có thể tối ưu sau bằng code-splitting.
+**Kết luận:** build thành công, không có lỗi cú pháp/import. Vite chỉ cảnh báo bundle chính lớn hơn 500 kB (1.016 kB trước gzip) — không chặn chạy, có thể tối ưu sau bằng code-splitting.
 
 ### 7.2. Lint (oxlint)
 
 ```text
 npm run lint
 → 0 error
-→ 32 warning
+→ 31 warning
 ```
 
 Các warning chủ yếu:
@@ -617,7 +617,30 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
    - Ánh xạ `senderId` từ API vào model thông báo frontend (`mapNotification`).
    - Áp dụng cho cả trang `/notification` (Admin) và `/landlord/notifications` (Chủ trọ).
 
-8. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
+8. **Bổ sung ảnh minh chứng khi thanh toán (mới).**
+   - Trang thanh toán của người thuê có ô chọn ảnh biên lai/chuyển khoản (JPG, PNG), xem trước và có thể bỏ ảnh trước khi gửi.
+   - Ảnh được upload qua `POST /upload`, sau đó `POST /invoice/me/pay` nhận body tuỳ chọn `{ "proofUrl": "..." }`.
+   - Ảnh được lưu ở cả `InvoicePayment.proofUrl` và `Invoice.paymentProof`; lịch sử hoá đơn hiển thị liên kết **Xem minh chứng**.
+   - Ảnh minh chứng là tuỳ chọn: gọi `POST /invoice/me/pay` không có body vẫn hoạt động như cũ.
+
+9. **Modal xem nhanh phòng trong trang Quản lý phòng (mới).**
+   - Nút **Chi tiết** trên mỗi thẻ phòng mở modal xem nhanh, không điều hướng sang trang khác.
+   - Modal gọi `GET /api/rooms/{id}/quick-view` (chỉ chủ sở hữu phòng) và hiển thị: giá thuê, tiền cọc, diện tích, thời hạn hợp đồng, người thuê hiện tại (kèm liên hệ) và tối đa 12 hoá đơn gần nhất kèm trạng thái, minh chứng.
+   - Nút cũ đổi tên thành **Chế độ xem** (mở `/rooms-info/{id}`); modal cũng có lối tắt **Mở chế độ xem**.
+   - Dữ liệu lấy theo từng phòng khi bấm nút nên không phát sinh N+1 khi tải danh sách.
+
+11. **Sửa lỗi `GET /config/payment-account` trả `500` khi có tài khoản trùng (mới).**
+    - Nguyên nhân: một số `userId` có nhiều dòng `PaymentAccount` nên `scalar_one_or_none()` ném `MultipleResultsFound`.
+    - Cách sửa: sắp xếp `isActive DESC, updatedAt DESC` và lấy đúng 1 dòng mới nhất đang hoạt động, không sửa dữ liệu mẫu.
+
+12. **Nút Đăng ký / Nâng cấp gói dịch vụ trên trang Bảng giá (mới).**
+   - 3 thẻ gói (Cơ Bản, Pro, Enterprise) mỗi thẻ có nút hành động phù hợp: **"Đăng ký"** (chưa có gói), **"Nâng cấp"** (đã dùng gói khác), **"Gia hạn"** (đang dùng gói đó).
+   - Bấm nút mở modal xác nhận gói đã chọn (tên, giá, ngày hạn, hạn mức phòng), sau đó gọi `POST /subscription/renew` với `{ packageId, paymentMethod: "Chuyển khoản" }`.
+   - Chưa đăng nhập → điều hướng `/login`; không phải chủ trọ → báo lỗi; gói không tồn tại → `404`.
+   - Thành công → hiển thị modal "Đăng ký thành công" (tên gói, ngày hết hạn, số tiền, hạn mức), đồng thời nút trên thẻ đổi thành "Gia hạn" và banner "Đang dùng ..." xuất hiện ở header danh sách gói.
+   - Backend ghi nhận `Subscription` mới + `SubscriptionPayment` trạng thái `COMPLETED` và tự mở khoá toàn bộ phòng đang `*_FROZEN` qua `sync_landlord_freeze_state`. Gói `ACTIVE` cũ được chuyển `EXPIRED` trước khi tạo gói mới.
+
+13. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
 
 ---
 

@@ -89,6 +89,18 @@ def get_room_quota(
     return Room_service.get_room_quota(session, current_user.id)
 
 
+@router.get("/{id}/quick-view")
+def get_room_quick_view(
+    id: str,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    summary = Room_service.get_room_quick_view(session, id, current_user.id)
+    if not summary:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+    return summary
+
+
 @router.post("", response_model=RoomResponse, status_code=status.HTTP_201_CREATED)
 def create_room(
     payload: RoomCreate,

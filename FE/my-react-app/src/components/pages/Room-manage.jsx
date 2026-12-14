@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Filter, Loader2 } from "lucide-react";
+import { Eye, Filter, Loader2, Sparkles } from "lucide-react";
 import RoomCard from "../ui/Room-card";
+import RoomQuickViewModal from "../ui/RoomQuickViewModal";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
 import Badge from "../ui/Badge";
@@ -34,6 +35,12 @@ export default function RoomsPage() {
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+
+  const [previewRoom, setPreviewRoom] = useState(null);
+  const [previewSummary, setPreviewSummary] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(null);
+  const previewRequestRef = useRef(0);
 
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -165,6 +172,35 @@ export default function RoomsPage() {
     }
   };
 
+  const openRoomPreview = async (room) => {
+    previewRequestRef.current += 1;
+    const requestId = previewRequestRef.current;
+
+    setPreviewRoom(room);
+    setPreviewSummary(null);
+    setPreviewError(null);
+    setPreviewLoading(true);
+
+    try {
+      const data = await api.get(`/api/rooms/${room.id}/quick-view`);
+      if (requestId === previewRequestRef.current) setPreviewSummary(data);
+    } catch (err) {
+      if (requestId === previewRequestRef.current) {
+        setPreviewError(err?.message || "Không tải được thông tin phòng");
+      }
+    } finally {
+      if (requestId === previewRequestRef.current) setPreviewLoading(false);
+    }
+  };
+
+  const closeRoomPreview = () => {
+    previewRequestRef.current += 1;
+    setPreviewRoom(null);
+    setPreviewSummary(null);
+    setPreviewError(null);
+    setPreviewLoading(false);
+  };
+
   const filteredRooms = rooms.filter((room) => {
     const name = (room.name ?? room.room_number ?? "").toLowerCase();
     const houseName = (room.houseName ?? room.house_name ?? "").toLowerCase();
@@ -262,13 +298,22 @@ export default function RoomsPage() {
                 house_name: room.houseName ?? room.house_name,
               }}
               actionButton={
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                  <button
+                    type="button"
+                    onClick={() => openRoomPreview(room)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-700 transition hover:text-neutral-900 cursor-pointer dark:text-neutral-300 dark:hover:text-white"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Chi tiết</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => navigate(`/rooms-info/${room.id}`)}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#61afef] transition hover:scale-105 cursor-pointer"
                   >
-                    Chi tiết ➔
+                    <Eye className="w-3 h-3" />
+                    <span>Chế độ xem</span>
                   </button>
                   <button
                     type="button"
@@ -462,6 +507,16 @@ export default function RoomsPage() {
           </div>
         </form>
       </Modal>
+
+      {previewRoom && (
+        <RoomQuickViewModal
+          room={previewRoom}
+          summary={previewSummary}
+          loading={previewLoading}
+          error={previewError}
+          onClose={closeRoomPreview}
+        />
+      )}
     </div>
   );
 }

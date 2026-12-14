@@ -44,6 +44,18 @@ def get_active_subscription(session: Session, landlord_id: UUID) -> Optional[Sub
         .order_by(Subscription.endDate.desc())
     )
 
+
+def has_active_subscription(session: Session, landlord_id: UUID) -> bool:
+    """True nếu chủ trọ còn ít nhất một gói ACTIVE chưa hết hạn."""
+    return get_active_subscription(session, landlord_id) is not None
+
+
+def is_frozen_status(status) -> bool:
+    """True với cả phòng tạm đóng do hết gói (*_FROZEN) và phòng đóng thủ công."""
+    value = status.value if hasattr(status, "value") else str(status)
+    return value == RoomStatus.FROZEN.value or value.endswith(FROZEN_SUFFIX)
+
+
 def freeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
     result = session.execute(
         update(Room)

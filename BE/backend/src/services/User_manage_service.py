@@ -406,6 +406,7 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
                 "totalAmount": float(inv.totalAmount),
                 "amountPaid": float(inv.amountPaid),
                 "status": inv.status,
+                "paymentProof": inv.paymentProof,
                 "roomName": room.name,
                 "createdAt": inv.createdAt.isoformat() if inv.createdAt else None,
             } for inv in invoices]
