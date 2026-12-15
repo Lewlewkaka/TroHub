@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import UserInformation from "../ui/UserInfo";
 import { Users, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import api from "../util/api";
 
 const TABS = [
   { id: "TENANT", label: "Người dùng" },
@@ -16,6 +17,9 @@ export default function UserManage() {
   const [role, setRole] = useState("TENANT");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [remindingId, setRemindingId] = useState(null);
+  const [remindNotice, setRemindNotice] = useState("");
+  const [remindError, setRemindError] = useState("");
 
   useEffect(() => {
     const userStr = localStorage.getItem("trohub_user");
@@ -141,6 +145,30 @@ export default function UserManage() {
   const totalPaid = mappedUsers.filter((u) => u.thanh_toan === "yes").length;
   const totalUnpaid = mappedUsers.length - totalPaid;
 
+  const handleRemind = async (user) => {
+    if (remindingId === user.id) return;
+    setRemindingId(user.id);
+    setRemindNotice("");
+    setRemindError("");
+    try {
+      const packageInfo =
+        user.loaiphong && user.loaiphong !== "Chưa đăng ký gói"
+          ? ` (${user.loaiphong})`
+          : "";
+      await api.post("/notifications", {
+        title: "Nhắc đóng phí gói dịch vụ tháng này",
+        content: `Kính gửi ${user.name}, phí gói hệ thống tháng này${packageInfo} chưa được thanh toán. Vui lòng thanh toán sớm để tránh gián đoạn dịch vụ và đóng băng dữ liệu.`,
+        type: "BILLING",
+        receiverIds: [user.id],
+      });
+      setRemindNotice(`Đã gửi nhắc nợ cho ${user.name}.`);
+    } catch (err) {
+      setRemindError(err.message || "Gửi nhắc nợ không thành công");
+    } finally {
+      setRemindingId(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       
@@ -206,7 +234,11 @@ export default function UserManage() {
             <button
               key={tab.id}
               type="button"
-              onClick={() => setRole(tab.id)}
+              onClick={() => {
+                setRole(tab.id);
+                setRemindNotice("");
+                setRemindError("");
+              }}
               className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 cursor-pointer ${
                 role === tab.id
                   ? "bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
@@ -242,6 +274,18 @@ export default function UserManage() {
       </div>
 
       
+      {remindNotice && (
+        <div className="rounded-md border border-[#98c379]/30 bg-[#98c379]/10 px-4 py-3 text-sm text-[#98c379]">
+          {remindNotice}
+        </div>
+      )}
+
+      {remindError && (
+        <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-4 py-3 text-sm text-[#e06c75]">
+          {remindError}
+        </div>
+      )}
+
       {loading ? (
         <div className="flex flex-col items-center justify-center p-12 text-center">
           <Loader2 className="w-8 h-8 text-[#61afef] animate-spin mb-3" />
@@ -256,6 +300,12 @@ export default function UserManage() {
               onClick={() =>
                 navigate(`/admin/usersmanage/${user.id}`, { state: { user } })
               }
+              onRemind={
+                role === "LANDLORD" && user.thanh_toan !== "yes"
+                  ? handleRemind
+                  : undefined
+              }
+              reminding={remindingId === user.id}
               actionButton={
                 <button
                   type="button"

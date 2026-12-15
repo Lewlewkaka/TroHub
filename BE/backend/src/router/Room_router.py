@@ -72,10 +72,13 @@ def request_viewing(
 
 @router.get("/landlord_get_room")
 def landlord_get_rooms(
+    houseId: Optional[UUID] = None,
     session: Session = Depends(get_session),
     current_user: User = Depends(require_role("LANDLORD")),
 ):
-    rooms = Room_service.get_room_for_landlord(session, current_user.id)
+    rooms = Room_service.get_room_for_landlord(
+        session, current_user.id, house_id=houseId
+    )
     if rooms is None:
         raise HTTPException(status_code=403, detail="Không có quyền truy cập danh sách phòng")
     return rooms

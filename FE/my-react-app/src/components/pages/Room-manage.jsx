@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Eye, Filter, Loader2, Sparkles } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  Building2,
+  Eye,
+  Filter,
+  Loader2,
+  Sparkles,
+} from "lucide-react";
 import RoomCard from "../ui/Room-card";
 import RoomQuickViewModal from "../ui/RoomQuickViewModal";
 import SearchBar from "../ui/SearchBar";
@@ -21,6 +28,8 @@ const EMPTY_ROOM = {
 
 export default function RoomsPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const houseId = searchParams.get("houseId") || "";
   const [rooms, setRooms] = useState([]);
   const [houses, setHouses] = useState([]);
   const [quota, setQuota] = useState(null);
@@ -68,8 +77,11 @@ export default function RoomsPage() {
       setLoading(true);
       setError(null);
       try {
+        const roomsEndpoint = houseId
+          ? `/api/rooms/landlord_get_room?houseId=${encodeURIComponent(houseId)}`
+          : "/api/rooms/landlord_get_room";
         const [roomsRes, housesRes, quotaRes] = await Promise.all([
-          api.get("/api/rooms/landlord_get_room"),
+          api.get(roomsEndpoint),
           api.get("/house/all"),
           api.get("/api/rooms/room_quota"),
         ]);
@@ -90,10 +102,13 @@ export default function RoomsPage() {
     };
 
     fetchData();
-  }, []);
+  }, [houseId]);
 
   const openAddModal = () => {
-    setFormData({ ...EMPTY_ROOM, houseId: houses[0]?.id || "" });
+    setFormData({
+      ...EMPTY_ROOM,
+      houseId: houseId || houses[0]?.id || "",
+    });
     setFormError(null);
     setIsModalOpen(true);
 
@@ -138,7 +153,10 @@ export default function RoomsPage() {
       const created = await api.post("/api/rooms", body);
       const house = houses.find((item) => item.id === created.houseId);
 
-      setRooms((prev) => [{ ...created, houseName: house?.name }, ...prev]);
+      setRooms((prev) => {
+        if (houseId && created.houseId !== houseId) return prev;
+        return [{ ...created, houseName: house?.name }, ...prev];
+      });
       setQuota((prev) =>
         prev
           ? {
@@ -201,6 +219,10 @@ export default function RoomsPage() {
     setPreviewLoading(false);
   };
 
+  const activeHouse = houseId
+    ? houses.find((house) => house.id === houseId)
+    : null;
+
   const filteredRooms = rooms.filter((room) => {
     const name = (room.name ?? room.room_number ?? "").toLowerCase();
     const houseName = (room.houseName ?? room.house_name ?? "").toLowerCase();
@@ -231,7 +253,11 @@ export default function RoomsPage() {
             </Badge>
           </div>
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Danh sách tất cả các phòng thuộc hệ thống nhà trọ
+            {houseId
+              ? `Danh sách phòng thuộc dãy ${
+                  activeHouse?.name || "đang chọn"
+                }`
+              : "Danh sách tất cả các phòng thuộc hệ thống nhà trọ"}
             {quota?.packageName ? ` · ${quota.packageName}` : ""}
           </p>
         </div>
@@ -241,6 +267,29 @@ export default function RoomsPage() {
           disabled={quota !== null && !quota.canAdd}
         />
       </div>
+
+      {houseId && (
+        <div className="flex flex-col gap-2 rounded-md border border-[#61afef]/30 bg-[#61afef]/10 px-4 py-3 text-xs text-[#2b6cb0] dark:text-[#61afef] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2 sm:items-center">
+            <Building2 className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
+            <span>
+              Đang lọc theo dãy:{" "}
+              <span className="font-bold">
+                {activeHouse?.name || "Đang tải..."}
+              </span>
+              {activeHouse?.address ? ` · ${activeHouse.address}` : ""}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/room-types")}
+            className="inline-flex shrink-0 items-center gap-1.5 self-start font-semibold transition hover:underline sm:self-auto cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Quay lại Dãy nhà trọ
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-neutral-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
@@ -283,7 +332,9 @@ export default function RoomsPage() {
 
       {!loading && !error && filteredRooms.length === 0 && (
         <div className="rounded-md bg-neutral-50 dark:bg-neutral-800/50 p-8 text-center text-sm text-neutral-600 dark:text-neutral-400">
-          Không có phòng nào{statusFilter !== "all" ? " ở trạng thái này" : ""}.
+          Không có phòng nào
+          {houseId ? " trong dãy này" : ""}
+          {statusFilter !== "all" ? " ở trạng thái này" : ""}.
         </div>
       )}
 

@@ -8,6 +8,7 @@ export default function InvoiceDetailModal({
   invoice,
   onOpenQr,
   onMarkPaid,
+  markingPaidId,
 }) {
   return (
     <Modal
@@ -39,13 +40,16 @@ export default function InvoiceDetailModal({
               {invoice.status !== "paid" && (
                 <button
                   type="button"
-                  onClick={() => {
-                    onMarkPaid(invoice.id);
-                    onClose();
+                  onClick={async () => {
+                    const ok = await onMarkPaid(invoice);
+                    if (ok) onClose();
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-md transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
+                  disabled={markingPaidId === invoice.invoiceUuid}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-md shadow-md transition dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Xác nhận Đã thu tiền
+                  {markingPaidId === invoice.invoiceUuid
+                    ? "Đang xác nhận..."
+                    : "Xác nhận Đã thu tiền"}
                 </button>
               )}
             </div>

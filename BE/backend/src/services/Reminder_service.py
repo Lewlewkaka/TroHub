@@ -184,7 +184,7 @@ def check_overdue_invoice_reminders(session: Session, user: User) -> int:
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .where(
             ContractTenant.tenantId == user.id,
-            Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
+            Invoice.status == InvoiceStatus.UNPAID,
         )
     ).mappings().all()
 

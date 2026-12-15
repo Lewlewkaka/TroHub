@@ -305,7 +305,7 @@ def generate(session: Session, count: int, seed: int, pay_existing: bool) -> dic
     stats = {
         "landlords": 0, "houses": 0, "rooms": 0, "rented": 0, "maintenance": 0,
         "tenants": 0, "contracts": 0, "invoices": 0, "invoice_paid": 0,
-        "invoice_partial": 0, "invoice_unpaid": 0, "subscriptions": 0,
+        "invoice_unpaid": 0, "subscriptions": 0,
         "sub_payments": 0, "notifications": 0, "reviews": 0, "expenses": 0,
         "existing_paid": 0,
     }
@@ -593,28 +593,21 @@ def generate(session: Session, count: int, seed: int, pay_existing: bool) -> dic
                     })
                 total_amount = sum((l["total"] for l in lines), Decimal("0"))
 
-                # Tỷ lệ thanh toán: tháng cũ gần như trả hết, tháng 12 mới thu một phần.
+                # Tỷ lệ thanh toán: hoá đơn chỉ có PAID (trả đủ) hoặc UNPAID.
                 if month == CURRENT_MONTH:
                     r = rnd.random()
-                    if r < 0.55:
-                        pay_state = "PAID"
-                    elif r < 0.75:
-                        pay_state = "PARTIAL"
-                    else:
-                        pay_state = "UNPAID"
+                    pay_state = "PAID" if r < 0.55 else "UNPAID"
                 elif month == "2026-11":
                     r = rnd.random()
-                    pay_state = "PAID" if r < 0.82 else ("PARTIAL" if r < 0.94 else "UNPAID")
+                    pay_state = "PAID" if r < 0.82 else "UNPAID"
                 else:
                     r = rnd.random()
-                    pay_state = "PAID" if r < 0.92 else ("PARTIAL" if r < 0.97 else "UNPAID")
+                    pay_state = "PAID" if r < 0.92 else "UNPAID"
 
                 amount_paid = Decimal("0")
                 payment_row = None
                 if pay_state == "PAID":
                     amount_paid = total_amount
-                elif pay_state == "PARTIAL":
-                    amount_paid = money(total_amount * Decimal(str(round(rnd.uniform(0.3, 0.75), 2))))
                 if amount_paid > 0:
                     pay_day = min(rnd.randint(4, 12), 28)
                     if month == CURRENT_MONTH:

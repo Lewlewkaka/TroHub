@@ -324,11 +324,15 @@ def get_room_detail(session: Session, room_id: str):
         "isListing": room.isListing,
     }
 
-def get_room_for_landlord(session: Session, landlord_id: UUID):
+def get_room_for_landlord(
+    session: Session,
+    landlord_id: UUID,
+    house_id: Optional[UUID] = None,
+):
     if not _has_scope(session, landlord_id, {"LANDLORD"}):
         return None
 
-    rows = session.execute(
+    stmt = (
         select(
             Room.id, Room.name, Room.status, Room.price, Room.deposit,
             Room.area, Room.capacity,
@@ -340,7 +344,12 @@ def get_room_for_landlord(session: Session, landlord_id: UUID):
         .join(House, House.id == Room.houseId)
         .join(User, User.id == House.landlord_id)
         .where(House.landlord_id == landlord_id)
-        .order_by(Room.createdAt.desc())
+    )
+    if house_id is not None:
+        stmt = stmt.where(Room.houseId == house_id)
+
+    rows = session.execute(
+        stmt.order_by(Room.createdAt.desc())
     ).all()
 
     return [

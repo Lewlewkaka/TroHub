@@ -21,8 +21,8 @@ import { useUser } from "../../context/UserContext";
 
 const LANDLORD_ITEMS = [
   { path: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
-  { path: "/rooms", label: "Quản lý phòng", icon: DoorClosed },
   { path: "/room-types", label: "Dãy trọ", icon: Building2 },
+  { path: "/rooms", label: "Quản lý phòng", icon: DoorClosed },
   { path: "/tenants", label: "Người thuê", icon: Users },
   { path: "/contracts", label: "Hợp đồng", icon: FileSignature },
   { path: "/invoices", label: "Hóa đơn", icon: FileSpreadsheet },

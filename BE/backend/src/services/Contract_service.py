@@ -301,7 +301,7 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
     unpaid_invoices = session.scalars(
         select(Invoice).where(
             Invoice.contractId == contract.id,
-            Invoice.status.in_(["UNPAID", "PARTIAL"]),
+            Invoice.status == "UNPAID",
         )
     ).all()
     unpaid_amount = sum(float(invoice.totalAmount) - float(invoice.amountPaid) for invoice in unpaid_invoices)
@@ -335,7 +335,7 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
     unpaid_invoices = session.scalars(
         select(Invoice).where(
             Invoice.contractId == contract.id,
-            Invoice.status.in_(["UNPAID", "PARTIAL"]),
+            Invoice.status == "UNPAID",
         )
     ).all()
     unpaid_amount = sum(

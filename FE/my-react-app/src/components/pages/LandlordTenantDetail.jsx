@@ -31,7 +31,6 @@ const fmtMonth = (value) => {
 
 const INVOICE_LABELS = {
   PAID: { label: "Đã thanh toán", className: "bg-[#98c379]/10 text-[#98c379]" },
-  PARTIAL: { label: "Trả 1 phần", className: "bg-[#e5c07b]/10 text-[#e5c07b]" },
   UNPAID: { label: "Chưa thanh toán", className: "bg-[#e06c75]/10 text-[#e06c75]" },
 };
 

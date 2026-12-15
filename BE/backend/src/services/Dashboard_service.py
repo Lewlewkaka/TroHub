@@ -273,7 +273,7 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
             Room.landlordId == landlord_id,
             Contract.isActive == True,
             Invoice.billingMonth == current_month,
-            Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
+            Invoice.status == InvoiceStatus.UNPAID,
         )
     ) or 0
 
@@ -287,7 +287,7 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
             Room.landlordId == landlord_id,
             Contract.isActive == True,
             Invoice.billingMonth == current_month,
-            Invoice.status.in_([InvoiceStatus.UNPAID, InvoiceStatus.PARTIAL]),
+            Invoice.status == InvoiceStatus.UNPAID,
         )
     ) or 0
 

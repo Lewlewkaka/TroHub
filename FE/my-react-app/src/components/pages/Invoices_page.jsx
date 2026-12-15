@@ -105,8 +105,8 @@ const MOCK_INVOICES = [
     id: "6f1c2a34-0000-4000-8000-000000000085",
     billingMonth: "2026-08",
     totalAmount: 3910000,
-    amountPaid: 1500000,
-    status: "PARTIAL",
+    amountPaid: 3910000,
+    status: "PAID",
     paymentProof: null,
     contractId: "1a2b3c4d-0000-4000-8000-000000000005",
     createdAt: "2026-08-01T08:20:00",
@@ -128,7 +128,6 @@ const MOCK_INVOICES = [
 
 const STATUS_CONFIG = {
   PAID: { key: "paid", text: "Đã thanh toán", variant: "success" },
-  PARTIAL: { key: "partial", text: "Thanh toán một phần", variant: "warning" },
   UNPAID: { key: "unpaid", text: "Chưa thanh toán", variant: "danger" },
 };
 
@@ -152,6 +151,7 @@ const mapInvoice = (inv) => {
 
   return {
     id: toDisplayId(inv),
+    invoiceUuid: inv.id,
     room: inv.roomName,
     house: inv.houseName,
     tenant: inv.tenantName || "Chưa có khách thuê",
@@ -206,6 +206,9 @@ export default function InvoicesPage() {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isBatchOpen, setIsBatchOpen] = useState(false);
+  const [markingPaidId, setMarkingPaidId] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const [actionSuccess, setActionSuccess] = useState(null);
 
   const invoices = useMemo(() => rawInvoices.map(mapInvoice), [rawInvoices]);
 
@@ -246,32 +249,57 @@ export default function InvoicesPage() {
     setIsQrModalOpen(true);
   };
 
-  const handleMarkPaid = (id) => {
-    setRawInvoices((prev) =>
-      prev.map((item) =>
-        toDisplayId(item) === id
-          ? {
-              ...item,
-              status: "PAID",
-              amountPaid: item.totalAmount,
-              updatedAt: new Date().toISOString(),
-            }
-          : item,
-      ),
-    );
+  const handleMarkPaid = async (invoice) => {
+    const invoiceUuid = invoice?.invoiceUuid;
+    if (!invoiceUuid) {
+      setActionError("Không xác định được hoá đơn cần thu tiền");
+      return false;
+    }
+    if (markingPaidId) return false;
 
-    setSelectedInvoice((prev) =>
-      prev && prev.id === id
-        ? {
-            ...prev,
-            status: "paid",
-            statusText: STATUS_CONFIG.PAID.text,
-            statusVariant: STATUS_CONFIG.PAID.variant,
-            paidAmount: prev.totalAmount,
-            paidDate: todayLocal(),
-          }
-        : prev,
-    );
+    setMarkingPaidId(invoiceUuid);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await api.post(`/invoice/${invoiceUuid}/pay`, {
+        paymentMethod: "Tiền mặt",
+      });
+
+      setRawInvoices((prev) =>
+        prev.map((item) =>
+          item.id === invoiceUuid
+            ? {
+                ...item,
+                status: "PAID",
+                amountPaid: item.totalAmount,
+                updatedAt: new Date().toISOString(),
+              }
+            : item,
+        ),
+      );
+
+      setSelectedInvoice((prev) =>
+        prev && prev.invoiceUuid === invoiceUuid
+          ? {
+              ...prev,
+              status: "paid",
+              statusText: STATUS_CONFIG.PAID.text,
+              statusVariant: STATUS_CONFIG.PAID.variant,
+              paidAmount: prev.totalAmount,
+              paidDate: todayLocal(),
+            }
+          : prev,
+      );
+
+      setActionSuccess(`Đã xác nhận thu tiền hoá đơn ${invoice.id}`);
+      refreshInvoices();
+      return true;
+    } catch (err) {
+      setActionError(err?.message || "Không xác nhận được thanh toán");
+      return false;
+    } finally {
+      setMarkingPaidId(null);
+    }
   };
 
   const monthInvoices = invoices.filter((inv) => inv.month === selectedMonth);
@@ -329,6 +357,18 @@ export default function InvoicesPage() {
         </div>
       </div>
 
+      {actionError && (
+        <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-4 py-3 text-xs font-semibold text-[#e06c75]">
+          {actionError}
+        </div>
+      )}
+
+      {actionSuccess && (
+        <div className="rounded-md border border-[#98c379]/30 bg-[#98c379]/10 px-4 py-3 text-xs font-semibold text-[#2f7d32] dark:text-[#98c379]">
+          {actionSuccess}
+        </div>
+      )}
+
       <InvoiceStats
         totalExpected={totalExpected}
         totalCollected={totalCollected}
@@ -351,7 +391,6 @@ export default function InvoicesPage() {
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="paid">Đã thanh toán</option>
-            <option value="partial">Thanh toán một phần</option>
             <option value="unpaid">Chưa thanh toán</option>
           </select>
         </div>
@@ -362,6 +401,7 @@ export default function InvoicesPage() {
         onOpenDetail={handleOpenDetail}
         onOpenQr={handleOpenQr}
         onMarkPaid={handleMarkPaid}
+        markingPaidId={markingPaidId}
       />
 
       <InvoiceCreateAllModal
@@ -377,6 +417,7 @@ export default function InvoicesPage() {
         invoice={selectedInvoice}
         onOpenQr={handleOpenQr}
         onMarkPaid={handleMarkPaid}
+        markingPaidId={markingPaidId}
       />
 
       <InvoiceQrModal

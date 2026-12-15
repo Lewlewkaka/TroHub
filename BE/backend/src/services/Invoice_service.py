@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy import select, func, text, or_, case, and_
@@ -629,6 +629,102 @@ def pay_current_invoice(
         "roomName": room.name,
         "amount": float(invoice.totalAmount),
         "status": "PAID",
+    }
+
+
+def collect_invoice_payment(
+    session: Session,
+    actor_id: UUID,
+    invoice_id: UUID,
+    payment_method: Optional[str] = None,
+    is_admin: bool = False,
+) -> dict:
+    """Chủ trọ xác nhận đã thu tiền một hoá đơn UNPAID.
+
+    Ghi nhận một InvoicePayment COMPLETED bằng toàn bộ số tiền còn lại,
+    cập nhật hoá đơn sang PAID và gửi thông báo cho người thuê.
+    """
+    row = session.execute(
+        select(Invoice, Contract, Room, House)
+        .select_from(Invoice)
+        .join(Contract, Contract.id == Invoice.contractId)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(Invoice.id == invoice_id)
+        .with_for_update()
+    ).first()
+    if row is None:
+        raise LookupError("Không tìm thấy hoá đơn")
+
+    invoice, contract, room, house = row
+    if not is_admin and house.landlord_id != actor_id:
+        raise PermissionError("Bạn không có quyền thu tiền hoá đơn này")
+    if invoice.status == InvoiceStatus.PAID:
+        raise ValueError("Hoá đơn đã được thanh toán")
+
+    total_amount = Decimal(str(invoice.totalAmount))
+    if total_amount <= 0:
+        raise ValueError("Hoá đơn không có số tiền cần thanh toán")
+    paid_amount = Decimal(str(invoice.amountPaid or 0))
+    remaining = total_amount - paid_amount
+    if remaining <= 0:
+        raise ValueError("Hoá đơn đã được thanh toán")
+
+    method = (payment_method or "").strip() or "Tiền mặt"
+    now = datetime.now(timezone.utc)
+    invoice.amountPaid = total_amount
+    invoice.status = InvoiceStatus.PAID
+
+    payment = InvoicePayment(
+        invoiceId=invoice.id,
+        amount=remaining,
+        paymentMethod=method,
+        paymentDate=now,
+        status="COMPLETED",
+        note=f"Chủ trọ xác nhận thu tiền hoá đơn tháng {invoice.billingMonth}",
+        createdBy=actor_id,
+    )
+    session.add(payment)
+
+    tenants = session.scalars(
+        select(User)
+        .join(ContractTenant, ContractTenant.tenantId == User.id)
+        .where(ContractTenant.contractId == contract.id)
+    ).all()
+    month_label = f"{invoice.billingMonth[5:7]}/{invoice.billingMonth[:4]}"
+    amount_label = f"{total_amount:,.0f}".replace(",", ".")
+    for tenant in tenants:
+        session.add(
+            Notification(
+                title="Chủ trọ đã xác nhận thu tiền",
+                content=(
+                    f"Hoá đơn tháng {month_label} phòng {room.name} ({house.name}) "
+                    f"đã được chủ trọ xác nhận thanh toán: {amount_label} đ."
+                ),
+                type="BILLING",
+                senderId=actor_id,
+                receiverId=tenant.id,
+                isRead=False,
+            )
+        )
+
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+
+    return {
+        "message": "Xác nhận thu tiền thành công",
+        "invoiceId": str(invoice.id),
+        "billingMonth": invoice.billingMonth,
+        "roomName": room.name,
+        "houseName": house.name,
+        "amountPaid": float(invoice.totalAmount),
+        "status": "PAID",
+        "paymentId": str(payment.id),
+        "paymentMethod": method,
+        "paymentDate": now.isoformat(),
     }
 
 

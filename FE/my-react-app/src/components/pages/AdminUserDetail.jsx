@@ -728,16 +728,12 @@ export default function AdminUserDetail() {
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold ${
                             inv.status === "PAID"
                               ? "bg-[#98c379]/10 text-[#98c379]"
-                              : inv.status === "PARTIAL"
-                                ? "bg-[#e5c07b]/10 text-[#e5c07b]"
-                                : "bg-[#e06c75]/10 text-[#e06c75]"
+                              : "bg-[#e06c75]/10 text-[#e06c75]"
                           }`}
                         >
                           {inv.status === "PAID"
                             ? "Đã thanh toán"
-                            : inv.status === "PARTIAL"
-                              ? "Trả 1 phần"
-                              : "Chưa thanh toán"}
+                            : "Chưa thanh toán"}
                         </span>
                       </td>
                     </tr>

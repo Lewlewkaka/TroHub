@@ -47,7 +47,7 @@ def _batch_house_monthly_revenue(
             Room.houseId.in_(house_ids),
             Contract.isActive == True,
             Invoice.billingMonth == month,
-            Invoice.status.in_([InvoiceStatus.PAID, InvoiceStatus.PARTIAL]),
+            Invoice.status == InvoiceStatus.PAID,
             Invoice.amountPaid > 0,
         )
         .group_by(Room.houseId)

@@ -341,8 +341,7 @@ Tổng                   = 3.400.000 đ
 
 ```text
 UNPAID  : amountPaid = 0
-PARTIAL : 0 < amountPaid < totalAmount
-PAID    : amountPaid >= totalAmount
+PAID    : amountPaid = totalAmount
 ```
 
 Luồng thanh toán hiện tại của tenant thanh toán **toàn bộ** hoá đơn: gán `amountPaid = totalAmount`, trạng thái `PAID`, tạo một `InvoicePayment` với `status = COMPLETED`.
@@ -419,7 +418,7 @@ Nếu không có gói `ACTIVE` còn hạn → `canAdd = false`, tạo phòng b�
 
 Nhắc hạn gói: kiểm tra các mốc còn `7`, `3`, `1`, `0` ngày; mỗi nội dung nhắc chỉ tạo một lần (chống trùng theo `receiverId + type + title + content`).
 
-Nhắc hoá đơn quá hạn: hoá đơn `UNPAID`/`PARTIAL` được coi là quá hạn từ **ngày đầu tiên của tháng kế tiếp** so với `billingMonth`.
+Nhắc hoá đơn quá hạn: hoá đơn `UNPAID` được coi là quá hạn từ **ngày đầu tiên của tháng kế tiếp** so với `billingMonth`.
 
 ### 5.6. Đóng băng & gia hạn gói
 
@@ -651,7 +650,21 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
    - Nếu chọn nhầm do dữ liệu vừa thay đổi, backend vẫn chặn `409 "Khách thuê ... đang thuê phòng khác"`; phòng đang thuê cũng bị chặn `409`.
    - Sau khi tạo/thanh lý hợp đồng, danh sách phòng trống và danh sách khách thuê được tải lại ngay, tránh dữ liệu cũ trong modal.
 
-15. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
+15. **Nhắc nợ chủ trọ từ trang quản trị (mới).**
+   - Ở tab **Chủ trọ** của trang **Danh sách người dùng** (`/admin/usersmanage`), thẻ của chủ trọ chưa đóng phí gói hệ tháng này hiển thị nút **Nhắc nợ** (cùng kiểu nhỏ gọn với thẻ người thuê).
+   - Bấm nút gọi `POST /notifications` với loại `BILLING`, người gửi là admin, người nhận là chủ trọ đó, nội dung nhắc đóng phí gói hệ thống tháng này. Các tab khác (Người dùng, Đang chờ duyệt) và chủ trọ đã đóng phí không hiển thị nút này.
+
+16. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
+
+17. **Lọc phòng theo dãy trọ từ trang Dãy nhà trọ (mới).**
+    - Nút **Xem phòng** trên thẻ dãy hoặc bảng dãy điều hướng sang `/rooms?houseId=<id>`; trang Quản lý phòng gọi `GET /api/rooms/landlord_get_room?houseId=<id>` (query tuỳ chọn) nên chỉ tải và hiển thị các phòng thuộc dãy đó, giữ nguyên tìm kiếm, lọc trạng thái, thao tác phòng và các modal.
+    - Banner "Đang lọc theo dãy" có nút **Quay lại Dãy nhà trọ** đưa về `/room-types`; khi không truyền `houseId`, endpoint trả toàn bộ phòng của chủ trọ như cũ. Modal thêm phòng mặc định chọn sẵn dãy đang lọc.
+    - Sidebar chủ trọ đổi thứ tự: **Dãy trọ** đứng trước, trang **Quản lý phòng** (hiển thị full danh sách phòng) nằm ngay sau.
+
+18. **Chức năng Thu tiền trên trang Quản lý hoá đơn (mới).**
+    - Nút **Thu tiền** trên bảng hoá đơn và nút **Xác nhận Đã thu tiền** trong modal chi tiết gọi `POST /invoice/{invoiceId}/pay` (chỉ chủ sở hữu hoá đơn).
+    - Backend ghi nhận `InvoicePayment` trạng thái `COMPLETED` bằng toàn bộ số tiền, cập nhật hoá đơn sang `PAID`, gửi thông báo `BILLING` cho người thuê và chặn thu trùng (`409`).
+    - Frontend cập nhật lại danh sách/thống kê sau khi thu thành công, hiển thị trạng thái đang xử lý và thông báo lỗi nếu có.
 
 ---
 

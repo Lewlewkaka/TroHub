@@ -37,11 +37,6 @@ const INVOICE_STATUS = {
     style:
       "border-[#98c379]/30 bg-[#98c379]/10 text-[#98c379] dark:border-[#98c379]/25",
   },
-  PARTIAL: {
-    label: "Trả một phần",
-    style:
-      "border-[#e5c07b]/30 bg-[#e5c07b]/10 text-[#e5c07b] dark:border-[#e5c07b]/25",
-  },
   UNPAID: {
     label: "Chưa trả",
     style:

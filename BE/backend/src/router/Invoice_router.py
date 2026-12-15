@@ -19,6 +19,10 @@ class PayInvoiceRequest(BaseModel):
     proofUrl: Optional[str] = None
 
 
+class CollectInvoicePaymentRequest(BaseModel):
+    paymentMethod: Optional[str] = None
+
+
 @router.post("/me/pay")
 def pay_my_invoice(
     payload: Optional[PayInvoiceRequest] = None,
@@ -31,6 +35,29 @@ def pay_my_invoice(
             current_user.id,
             proof_url=payload.proofUrl if payload else None,
         )
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+@router.post("/{invoice_id}/pay")
+def collect_invoice_payment(
+    invoice_id: UUID,
+    payload: Optional[CollectInvoicePaymentRequest] = None,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD", "SUPER_ADMIN")),
+):
+    try:
+        return Invoice_service.collect_invoice_payment(
+            session,
+            current_user.id,
+            invoice_id,
+            payment_method=payload.paymentMethod if payload else None,
+            is_admin=current_user.role == "SUPER_ADMIN",
+        )
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error))
 

@@ -6,6 +6,7 @@ export default function InvoiceTable({
   onOpenDetail,
   onOpenQr,
   onMarkPaid,
+  markingPaidId,
 }) {
   return (
     <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
@@ -90,10 +91,13 @@ export default function InvoiceTable({
                   {item.status !== "paid" && (
                     <button
                       type="button"
-                      onClick={() => onMarkPaid(item.id)}
-                      className="px-2.5 py-1 text-[11px] font-semibold text-[#98c379] bg-[#98c379]/10 hover:bg-[#98c379]/20 rounded-md transition cursor-pointer"
+                      onClick={() => onMarkPaid(item)}
+                      disabled={markingPaidId === item.invoiceUuid}
+                      className="px-2.5 py-1 text-[11px] font-semibold text-[#98c379] bg-[#98c379]/10 hover:bg-[#98c379]/20 rounded-md transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Thu tiền
+                      {markingPaidId === item.invoiceUuid
+                        ? "Đang thu..."
+                        : "Thu tiền"}
                     </button>
                   )}
                 </div>

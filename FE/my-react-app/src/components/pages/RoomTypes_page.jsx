@@ -303,7 +303,9 @@ export default function HouseManagePage() {
               house={house}
               onEdit={openEditModal}
               onDelete={handleDelete}
-              onViewRooms={() => navigate("/rooms")}
+              onViewRooms={(selectedHouse) =>
+                navigate(`/rooms?houseId=${selectedHouse.id}`)
+              }
             />
           ))}
         </div>
@@ -367,7 +369,7 @@ export default function HouseManagePage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
-                          onClick={() => navigate("/rooms")}
+                          onClick={() => navigate(`/rooms?houseId=${house.id}`)}
                           className="rounded-md p-1.5 text-gray-600 dark:text-gray-400 transition hover:scale-110 hover:bg-gray-100 dark:hover:bg-neutral-800"
                           title="Xem phòng"
                         >

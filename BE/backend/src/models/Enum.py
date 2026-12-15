@@ -13,7 +13,6 @@ class RoomStatus(str, enum.Enum):
 
 class InvoiceStatus(str, enum.Enum):
     UNPAID = "UNPAID"
-    PARTIAL = "PARTIAL"
     PAID = "PAID"
 
 class TicketStatus(str, enum.Enum):
