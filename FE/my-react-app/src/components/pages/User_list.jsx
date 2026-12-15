@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, Filter, Loader2, Lock, Users } from "lucide-react";
+import { AlertCircle, Filter, Loader2, Lock, Users, Wallet } from "lucide-react";
 import AddButton from "../ui/Add_button";
 import SearchBar from "../ui/SearchBar";
 import TenantCard from "../ui/tenant/TenantCard";
@@ -44,7 +44,10 @@ export default function TenantList() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [remindingId, setRemindingId] = useState(null);
+  const [remindError, setRemindError] = useState("");
+  const [remindNotice, setRemindNotice] = useState("");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
@@ -149,8 +152,34 @@ export default function TenantList() {
     }
   };
 
+  const handleRemind = async (tenant) => {
+    if (remindingId === tenant.id) return;
+    setRemindingId(tenant.id);
+    setRemindError("");
+    try {
+      await api.post("/notifications", {
+        title: "Nhắc nhắc thanh toán tiền nhà",
+        content: `Kính gửi ${tenant.name}, phòng ${tenant.roomName || ""} ${tenant.houseName ? `(${tenant.houseName})` : ""} còn nợ tiền nhà tháng này. Vui lòng kiểm tra và thanh toán sớm tại ứng dụng TrọHub.`,
+        type: "BILLING",
+        receiverIds: [tenant.id],
+      });
+      setRemindNotice(`Đã gửi nhắc nợ cho ${tenant.name}.`);
+    } catch (err) {
+      setRemindError(err.message || "Gửi nhắc nợ không thành công");
+    } finally {
+      setRemindingId(null);
+    }
+  };
+
   const activeCount = tenants.filter((item) => item.status === "ACTIVE").length;
   const lockedCount = tenants.length - activeCount;
+
+  const unpaidCount = tenants.filter(
+    (item) => item.paymentStatus === "UNPAID"
+  ).length;
+  const overdueCount = tenants.filter(
+    (item) => item.paymentStatus === "OVERDUE"
+  ).length;
 
   const filteredTenants = tenants.filter((tenant) => {
     const keyword = searchTerm.trim().toLowerCase();
@@ -162,13 +191,11 @@ export default function TenantList() {
       (tenant.roomName || "").toLowerCase().includes(keyword) ||
       (tenant.houseName || "").toLowerCase().includes(keyword);
 
-    const isLocked = tenant.status !== "ACTIVE";
-    const matchesStatus =
-      statusFilter === "all" ||
-      (statusFilter === "active" && !isLocked) ||
-      (statusFilter === "locked" && isLocked);
+    const matchesPayment =
+      paymentFilter === "all" ||
+      tenant.paymentStatus === paymentFilter;
 
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesPayment;
   });
 
   return (
@@ -203,7 +230,19 @@ export default function TenantList() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {remindNotice && (
+        <div className="rounded-md border border-[#98c379]/30 bg-[#98c379]/10 px-4 py-3 text-sm text-[#98c379]">
+          {remindNotice}
+        </div>
+      )}
+
+      {remindError && (
+        <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-4 py-3 text-sm text-[#e06c75]">
+          {remindError}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <div className="rounded-md border border-gray-100 bg-white p-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -254,6 +293,23 @@ export default function TenantList() {
             />
           </div>
         </div>
+
+        <div className="rounded-md border border-gray-100 bg-white p-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-500">
+                Còn nợ tiền nhà
+              </span>
+              <h3 className="mt-1 text-base font-bold text-[#e06c75] dark:text-[#e06c75]">
+                {unpaidCount + overdueCount} người
+              </h3>
+            </div>
+            <Wallet
+              className="h-5 w-5 shrink-0 text-neutral-600 dark:text-neutral-300"
+              strokeWidth={1.6}
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 rounded-md border border-gray-100 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between dark:border-neutral-800 dark:bg-neutral-900">
@@ -267,13 +323,14 @@ export default function TenantList() {
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-gray-600 dark:text-gray-500" />
           <select
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
+            value={paymentFilter}
+            onChange={(event) => setPaymentFilter(event.target.value)}
             className="cursor-pointer rounded-md border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#61afef] focus:bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200 dark:focus:bg-neutral-900"
           >
-            <option value="all">Tất cả trạng thái</option>
-            <option value="active">Đang hoạt động</option>
-            <option value="locked">Đã khóa</option>
+            <option value="all">Tất cả trạng thái thanh toán</option>
+            <option value="PAID">Đã thanh toán</option>
+            <option value="UNPAID">Chưa thanh toán</option>
+            <option value="OVERDUE">Quá hạn</option>
           </select>
         </div>
       </div>
@@ -290,8 +347,10 @@ export default function TenantList() {
               key={tenant.id}
               tenant={tenant}
               canLock={canLock}
+              reminding={remindingId === tenant.id}
               onOpen={() => navigate(`/tenants/${tenant.id}`)}
               onToggleLock={handleToggleLock}
+              onRemind={handleRemind}
             />
           ))}
         </div>

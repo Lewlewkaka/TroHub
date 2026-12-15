@@ -106,12 +106,14 @@ export default function ContractsPage() {
   }, []);
 
   const refreshAll = async () => {
-    const [contractList, roomList] = await Promise.all([
+    const [contractList, roomList, tenantList] = await Promise.all([
       api.get("/contract/all"),
       api.get("/api/rooms/landlord_get_room"),
+      api.get("/contract/tenants"),
     ]);
     setContracts(contractList.map(mapContract));
     setRooms(roomList.filter((room) => room.status === "EMPTY"));
+    setTenants(tenantList);
   };
 
   const handleOpenForm = () => {

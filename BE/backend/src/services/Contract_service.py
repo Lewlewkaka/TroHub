@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 from uuid import UUID
 
-from sqlalchemy import and_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.models.Contract import Contract
@@ -91,47 +91,30 @@ def _get_tenants_map(session: Session, contract_ids: list[UUID]) -> dict:
 
 
 def get_tenants_for_contract(session: Session) -> List[dict]:
-    rows = session.execute(
-        select(
-            User.id,
-            User.name,
-            User.phone,
-            User.email,
-            Room.name.label("room_name"),
-            House.name.label("house_name"),
+    """Khách thuê có thể lập hợp đồng mới: chưa thuê phòng nào đang hoạt động."""
+    active_tenant_ids = (
+        select(ContractTenant.tenantId)
+        .join(Contract, Contract.id == ContractTenant.contractId)
+        .where(Contract.isActive.is_(True))
+    )
+    tenants = session.scalars(
+        select(User)
+        .where(
+            User.role == "TENANT",
+            User.status == "ACTIVE",
+            User.id.not_in(active_tenant_ids),
         )
-        .select_from(User)
-        .outerjoin(ContractTenant, ContractTenant.tenantId == User.id)
-        .outerjoin(
-            Contract,
-            and_(
-                Contract.id == ContractTenant.contractId,
-                Contract.isActive.is_(True),
-            ),
-        )
-        .outerjoin(Room, Room.id == Contract.roomId)
-        .outerjoin(House, House.id == Room.houseId)
-        .where(User.role == "TENANT", User.status == "ACTIVE")
         .order_by(User.name)
     ).all()
-
-    result = {}
-    for row in rows:
-        existing = result.get(row.id)
-        if existing is not None:
-            if existing["roomName"] is None and row.room_name is not None:
-                existing["roomName"] = row.room_name
-                existing["houseName"] = row.house_name
-            continue
-        result[row.id] = {
-            "id": str(row.id),
-            "name": row.name,
-            "phone": row.phone,
-            "email": row.email,
-            "roomName": row.room_name,
-            "houseName": row.house_name,
+    return [
+        {
+            "id": str(tenant.id),
+            "name": tenant.name,
+            "phone": tenant.phone,
+            "email": tenant.email,
         }
-    return list(result.values())
+        for tenant in tenants
+    ]
 
 
 def _get_contract_detail(session: Session, landlord_id: UUID, contract_id: UUID):

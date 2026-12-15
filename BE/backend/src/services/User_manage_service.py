@@ -1,7 +1,7 @@
 from sqlalchemy import select, func, and_
 from sqlalchemy.orm import Session
 from uuid import UUID
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from src.models.User import User
 from src.models.Room import Room
@@ -556,21 +556,46 @@ def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> lis
         }
 
     current_month = datetime.now().strftime("%Y-%m")
+    first_of_current = datetime.now().replace(
+        day=1, hour=0, minute=0, second=0, microsecond=0
+    )
+    previous_month = (first_of_current - timedelta(days=1)).strftime("%Y-%m")
+
     contract_ids = [t["contractId"] for t in tenants.values() if t["contractId"]]
     billing = _batch_tenant_monthly_billing(session, contract_ids, current_month)
+    prev_billing = _batch_tenant_monthly_billing(
+        session, contract_ids, previous_month
+    )
 
     avatar_map = _batch_avatar_map(session, list(tenants.keys()))
     for tenant in tenants.values():
         tenant["avatar"] = avatar_map.get(tenant["id"])
-        info = billing.get(str(tenant.pop("contractId")))
+        cid = tenant.get("contractId")
+        info = billing.get(str(cid)) if cid else None
+        prev_info = prev_billing.get(str(cid)) if cid else None
+        monthly_due_prev = max(
+            (prev_info or {}).get("total", 0) - (prev_info or {}).get("paid", 0),
+            0.0,
+        )
         if info is None:
             tenant["hasMonthlyInvoice"] = False
             tenant["monthlyPaid"] = 0.0
             tenant["monthlyDue"] = 0.0
+            tenant["monthlyDuePrev"] = monthly_due_prev
+            tenant["paymentStatus"] = (
+                "OVERDUE" if monthly_due_prev > 0 else "NO_INVOICE"
+            )
         else:
             tenant["hasMonthlyInvoice"] = True
             tenant["monthlyPaid"] = info["paid"]
             tenant["monthlyDue"] = max(info["total"] - info["paid"], 0.0)
+            tenant["monthlyDuePrev"] = monthly_due_prev
+            if tenant["monthlyDue"] == 0:
+                tenant["paymentStatus"] = "PAID"
+            elif monthly_due_prev > 0:
+                tenant["paymentStatus"] = "OVERDUE"
+            else:
+                tenant["paymentStatus"] = "UNPAID"
 
     return list(tenants.values())
 

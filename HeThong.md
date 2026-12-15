@@ -640,7 +640,18 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
    - Thành công → hiển thị modal "Đăng ký thành công" (tên gói, ngày hết hạn, số tiền, hạn mức), đồng thời nút trên thẻ đổi thành "Gia hạn" và banner "Đang dùng ..." xuất hiện ở header danh sách gói.
    - Backend ghi nhận `Subscription` mới + `SubscriptionPayment` trạng thái `COMPLETED` và tự mở khoá toàn bộ phòng đang `*_FROZEN` qua `sync_landlord_freeze_state`. Gói `ACTIVE` cũ được chuyển `EXPIRED` trước khi tạo gói mới.
 
-13. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
+13. **Lọc & nhắc nợ người thuê theo trạng thái thanh toán (mới).**
+   - Trang **Danh sách người thuê** (`/tenants`) đổi bộ lọc trạng thái tài khoản (Hoạt động/Đã khóa) thành bộ lọc **trạng thái thanh toán tiền nhà**: Tất cả / Đã thanh toán / Chưa thanh toán / Quá hạn, tính theo hoá đơn tháng hiện tại và tháng trước.
+   - Bổ sung thẻ thống kê **"Còn nợ tiền nhà"** (số người thuê còn nợ).
+   - Mỗi thẻ người thuê còn nợ (trạng thái `UNPAID` hoặc `OVERDUE`) hiển thị nút **Nhắc nợ**, gọi `POST /notifications` với loại `BILLING` để gửi thông báo nhắc nhắc thanh toán cho người thuê đó.
+   - Trạng thái hiển thị trên thẻ (`Đã đóng tháng này` / `Chưa thanh toán · Nợ …`) giữ nguyên.
+
+14. **Danh sách khách thuê khi tạo hợp đồng (mới).**
+   - `GET /contract/tenants` chỉ trả về khách thuê **chưa có hợp đồng đang hoạt động** ở bất kỳ khu trọ nào, nên modal "Tạo hợp đồng mới" không còn hiện người đang thuê phòng khác.
+   - Nếu chọn nhầm do dữ liệu vừa thay đổi, backend vẫn chặn `409 "Khách thuê ... đang thuê phòng khác"`; phòng đang thuê cũng bị chặn `409`.
+   - Sau khi tạo/thanh lý hợp đồng, danh sách phòng trống và danh sách khách thuê được tải lại ngay, tránh dữ liệu cũ trong modal.
+
+15. **Không thay đổi** công thức tiền, luồng thanh toán hay phân quyền cốt lõi.
 
 ---
 

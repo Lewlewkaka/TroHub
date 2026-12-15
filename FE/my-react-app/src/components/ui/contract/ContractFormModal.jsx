@@ -215,26 +215,29 @@ export default function ContractFormModal({
               </p>
             )}
 
+            {tenants.length === 0 && (
+              <p className="px-2 pb-2 text-center text-[11px] text-[#9a6700] dark:text-[#e5c07b]">
+                Tất cả khách thuê đều đang thuê phòng. Hãy thanh lý hợp đồng cũ
+                hoặc thêm người thuê mới.
+              </p>
+            )}
+
             {filteredTenants.map((tenant) => {
               const isChecked = tenantId === tenant.id;
-              const isRenting = Boolean(tenant.roomName);
 
               return (
                 <label
                   key={tenant.id}
                   className={`flex items-start gap-2 rounded-md border p-2 text-xs transition ${
-                    isRenting
-                      ? "cursor-not-allowed border-gray-100 opacity-50 dark:border-neutral-800"
-                      : isChecked
-                        ? "cursor-pointer border-[#61afef]/40 bg-[#61afef]/10"
-                        : "cursor-pointer border-gray-100 hover:bg-gray-50 dark:border-neutral-800 dark:hover:bg-neutral-800/60"
+                    isChecked
+                      ? "cursor-pointer border-[#61afef]/40 bg-[#61afef]/10"
+                      : "cursor-pointer border-gray-100 hover:bg-gray-50 dark:border-neutral-800 dark:hover:bg-neutral-800/60"
                   }`}
                 >
                   <input
                     type="radio"
                     name="tenant"
                     checked={isChecked}
-                    disabled={isRenting}
                     onChange={() => handleToggleTenant(tenant.id)}
                     className="mt-0.5"
                   />
@@ -244,9 +247,6 @@ export default function ContractFormModal({
                     </span>
                     <span className="block text-[11px] text-gray-500 dark:text-neutral-400">
                       {tenant.phone || "Chưa có SĐT"}
-                      {isRenting
-                        ? ` • đang thuê ${tenant.roomName} - ${tenant.houseName}`
-                        : ""}
                     </span>
                   </span>
                   {isChecked && (

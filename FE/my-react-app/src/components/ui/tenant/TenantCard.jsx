@@ -1,4 +1,4 @@
-import { Calendar, DoorClosed, Lock, LockOpen, Phone, Wallet } from "lucide-react";
+import { Bell, Calendar, DoorClosed, Lock, LockOpen, Phone, Wallet } from "lucide-react";
 
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString("vi-VN") : "—";
@@ -6,7 +6,14 @@ const formatDate = (value) =>
 const formatMoney = (value) =>
   `${new Intl.NumberFormat("vi-VN").format(Math.round(Number(value) || 0))} đ`;
 
-export default function TenantCard({ tenant, onOpen, onToggleLock, canLock = false }) {
+export default function TenantCard({
+  tenant,
+  onOpen,
+  onToggleLock,
+  canLock = false,
+  onRemind,
+  reminding = false,
+}) {
   const isLocked = tenant.status !== "ACTIVE";
   const avatar =
     tenant.avatar ||
@@ -107,7 +114,11 @@ export default function TenantCard({ tenant, onOpen, onToggleLock, canLock = fal
         </div>
       </div>
 
-      <div className={`mt-4 flex items-center border-t border-slate-100 pt-3 dark:border-neutral-800 ${canLock ? "justify-between" : "justify-end"}`}>
+      <div
+        className={`mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-neutral-800 ${
+          canLock ? "justify-between" : "justify-end"
+        }`}
+      >
         {canLock && (
           <button
             type="button"
@@ -130,9 +141,28 @@ export default function TenantCard({ tenant, onOpen, onToggleLock, canLock = fal
           </button>
         )}
 
-        <span className="text-xs font-semibold text-slate-600 transition hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-300">
-          Chi tiết ➔
-        </span>
+        <div className="flex items-center gap-1">
+          {(tenant.paymentStatus === "UNPAID" ||
+            tenant.paymentStatus === "OVERDUE") && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onRemind?.(tenant);
+              }}
+              disabled={reminding}
+              title="Gửi thông báo nhắc nợ"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-slate-500 transition hover:bg-[#e06c75]/10 hover:text-[#c0392b] disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:text-[#e06c75]"
+            >
+              <Bell className="h-3 w-3 text-[#e06c75]/70" />
+              {reminding ? "Đang gửi" : "Nhắc nợ"}
+            </button>
+          )}
+
+          <span className="text-xs font-semibold text-slate-600 transition hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-300">
+            Chi tiết ➔
+          </span>
+        </div>
       </div>
     </div>
   );
