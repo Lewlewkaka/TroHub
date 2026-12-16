@@ -23,6 +23,8 @@ def get_contracts(
     room_id: Optional[UUID] = None,
     is_active: Optional[bool] = None,
 ) -> List[dict]:
+    # Danh sách hợp đồng của chủ trọ: join Contract -> Room -> House,
+    # lọc theo House.landlord_id (+ room_id / is_active nếu có), mới nhất trước, gắn tenants theo lô.
     conditions = [
         House.landlord_id == landlord_id,
     ]
@@ -66,6 +68,8 @@ def get_contracts(
 
 
 def _get_tenants_map(session: Session, contract_ids: list[UUID]) -> dict:
+    # Lấy người thuê cho nhiều hợp đồng trong 1 query (tránh N+1):
+    # trả { contractId: [{tenantId, name, phone, isMainTenant}, ...] }
     if not contract_ids:
         return {}
     rows = session.execute(
@@ -92,6 +96,8 @@ def _get_tenants_map(session: Session, contract_ids: list[UUID]) -> dict:
 
 def get_tenants_for_contract(session: Session) -> List[dict]:
     """Khách thuê có thể lập hợp đồng mới: chưa thuê phòng nào đang hoạt động."""
+    # Tenant ACTIVE không nằm trong tập tenant của bất kỳ hợp đồng isActive=True nào.
+    # Lưu ý: danh sách này không lọc theo landlord (dùng chung toàn hệ thống).
     active_tenant_ids = (
         select(ContractTenant.tenantId)
         .join(Contract, Contract.id == ContractTenant.contractId)
@@ -118,6 +124,8 @@ def get_tenants_for_contract(session: Session) -> List[dict]:
 
 
 def _get_contract_detail(session: Session, landlord_id: UUID, contract_id: UUID):
+    # Lấy Contract + Room + House theo id; kiểm tra tồn tại (ValueError -> 409)
+    # và quyền sở hữu qua House.landlord_id (PermissionError -> 403)
     row = session.execute(
         select(Contract, Room, House)
         .select_from(Contract)
@@ -133,6 +141,8 @@ def _get_contract_detail(session: Session, landlord_id: UUID, contract_id: UUID)
 
 
 def _contract_to_dict(session: Session, contract: Contract, room: Room, house: House) -> dict:
+    # Format 1 hợp đồng thành dict trả về client (cùng cấu trúc item trong get_contracts),
+    # kèm danh sách người thuê của hợp đồng
     tenants = _get_tenants_map(session, [contract.id]).get(contract.id, [])
     return {
         "id": str(contract.id),
@@ -150,27 +160,36 @@ def _contract_to_dict(session: Session, contract: Contract, room: Room, house: H
 
 
 def _to_naive(value: datetime) -> datetime:
+    # Chuẩn hoá datetime về dạng naive (bỏ tzinfo) để so sánh/lưu khớp cột DB không có timezone
     if value.tzinfo is not None:
         return value.replace(tzinfo=None)
     return value
 
 
 def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate) -> dict:
+    # Tạo hợp đồng thuê (ghi nhận HĐ giữa landlord và 1 tenant).
+    # Hiện CHỈ landlord tạo trực tiếp, tenant không có bước gửi yêu cầu/xác nhận
+    # -> xem ghi chú HẠN CHẾ ở cuối file.
+    # Kiểm tra lần lượt: phòng thuộc landlord -> gói còn hạn -> phòng không frozen
+    # -> ngày hợp lệ -> tenant hợp lệ -> phòng chưa có HĐ active -> tenant chưa thuê phòng khác.
     row = session.execute(
         select(Room, House)
         .join(House, House.id == Room.houseId)
         .where(Room.id == payload.roomId)
     ).first()
+    # 1) Phòng tồn tại và thuộc nhà của landlord
     if row is None:
         raise ValueError("Phòng không tồn tại")
     room, house = row
     if house.landlord_id != landlord_id:
         raise PermissionError("Phòng không thuộc quyền quản lý của bạn")
 
+    # 2) Gói dịch vụ của landlord còn hạn
     if not Landlord_freeze_service.has_active_subscription(session, landlord_id):
         raise ValueError(
             "Gói dịch vụ đã hết hạn. Vui lòng gia hạn để lập hợp đồng mới."
         )
+    # 3) Phòng không bị đóng băng (FROZEN thủ công hoặc *_FROZEN do hết gói)
     if Landlord_freeze_service.is_frozen_status(room.status):
         raise ValueError(
             "Phòng đang tạm đóng do gói dịch vụ đã hết hạn. Vui lòng gia hạn trước."
@@ -178,9 +197,11 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
 
     tenant_id = payload.tenantId
 
+    # 4) Ngày kết thúc phải sau ngày bắt đầu
     if _to_naive(payload.endDate) <= _to_naive(payload.startDate):
         raise ValueError("Ngày kết thúc phải sau ngày bắt đầu")
 
+    # 5) Tenant phải tồn tại, role TENANT và đang ACTIVE
     tenant = session.scalar(
         select(User).where(
             User.id == tenant_id,
@@ -191,6 +212,7 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
     if tenant is None:
         raise PermissionError("Khách thuê không hợp lệ hoặc đã bị khoá")
 
+    # 6) Luật 1 phòng - 1 hợp đồng active
     active_contract_id = session.scalar(
         select(Contract.id).where(
             Contract.roomId == room.id,
@@ -200,6 +222,7 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
     if active_contract_id is not None:
         raise ValueError(f"Phòng {room.name} đang có người thuê")
 
+    # 7) Luật 1 khách - 1 phòng đang thuê
     renting_contract_id = session.scalar(
         select(Contract.id)
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
@@ -211,6 +234,7 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
     if renting_contract_id is not None:
         raise ValueError(f"Khách thuê {tenant.name} đang thuê phòng khác")
 
+    # Tạo Contract + gắn người thuê chính (isMainTenant=True) + chuyển phòng sang RENTED
     contract = Contract(
         startDate=_to_naive(payload.startDate),
         endDate=_to_naive(payload.endDate),
@@ -238,6 +262,8 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
 def update_contract(
     session: Session, landlord_id: UUID, contract_id: UUID, payload: ContractUpdate
 ) -> dict:
+    # Sửa hợp đồng đang active: chỉ cho sửa endDate và deposit; yêu cầu gói còn hạn.
+    # (Không cho đổi phòng/khách/startDate; không lưu lịch sử thay đổi)
     contract, room, house = _get_contract_detail(session, landlord_id, contract_id)
     if not contract.isActive:
         raise ValueError("Hợp đồng đã kết thúc, không sửa được")
@@ -262,17 +288,22 @@ def update_contract(
 
 
 def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -> dict:
+    # Chủ trọ thanh lý hợp đồng: set isActive=False, trả phòng EMPTY/EMPTY_FROZEN,
+    # gửi Notification cho landlord + tất cả tenant, thống kê hoá đơn chưa trả
+    # (không xoá / không huỷ hoá đơn, không bắt buộc trả hết mới được thanh lý).
     contract, room, house = _get_contract_detail(session, landlord_id, contract_id)
     if not contract.isActive:
         raise ValueError("Hợp đồng đã được thanh lý trước đó")
 
     contract.isActive = False
     contract.updatedAt = datetime.utcnow()
+    # Trả phòng: EMPTY nếu landlord còn gói active, EMPTY_FROZEN nếu gói đã hết hạn
     if Landlord_freeze_service.has_active_subscription(session, landlord_id):
         room.status = RoomStatus.EMPTY
     else:
         room.status = RoomStatus.EMPTY_FROZEN
 
+    # Thông báo cho landlord (senderId=None = hệ thống)
     session.add(
         Notification(
             title="Hợp đồng đã kết thúc",
@@ -283,7 +314,7 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
         )
     )
 
-    # Thông báo cho tất cả khách thuê trong hợp đồng
+    # Thông báo cho tất cả khách thuê trong hợp đồng (senderId=landlord)
     tenant_links = session.scalars(
         select(ContractTenant).where(ContractTenant.contractId == contract.id)
     ).all()
@@ -298,6 +329,7 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
             )
         )
 
+    # Thống kê hoá đơn chưa trả (chỉ đọc, không sửa dữ liệu hoá đơn)
     unpaid_invoices = session.scalars(
         select(Invoice).where(
             Invoice.contractId == contract.id,
@@ -318,6 +350,9 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
 
 
 def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
+    # Khách tự thanh lý hợp đồng active mới nhất của mình:
+    # tính hoá đơn chưa trả, set isActive=False, trả phòng EMPTY/EMPTY_FROZEN,
+    # chỉ gửi Notification cho landlord (khác bản landlord: báo cả landlord + mọi tenant).
     row = session.execute(
         select(Contract, Room, House)
         .select_from(Contract)
@@ -372,6 +407,9 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
 
 
 def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[dict]:
+    # Màn "Hợp đồng của tôi" của khách thuê: lấy hợp đồng active mới nhất
+    # + thông tin phòng/nhà/landlord/tenant + nội quy + hoá đơn mới nhất.
+    # Không có hợp đồng active -> trả None (router trả contract=None).
     row = session.execute(
         select(Contract, Room, House)
         .select_from(Contract)
@@ -399,6 +437,7 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
         .limit(1)
     ).scalar_one_or_none()
 
+    # Nội quy: ưu tiên house.rules; nếu rỗng/không phải list thì dùng 5 nội quy mặc định
     rules_text = (
         "\n".join(house.rules)
         if isinstance(house.rules, list) and house.rules
@@ -456,3 +495,38 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
             "status": latest_invoice.status.value if hasattr(latest_invoice.status, "value") else str(latest_invoice.status),
         } if latest_invoice else None,
     }
+
+
+# ================= TÓM TẮT CÁC HÀM TRONG FILE =================
+# get_contracts()                  : Danh sách hợp đồng của landlord (lọc theo nhà, room_id, is_active).
+# _get_tenants_map()               : Lấy người thuê cho nhiều hợp đồng trong 1 query (tránh N+1).
+# get_tenants_for_contract()       : Danh sách TENANT ACTIVE chưa thuê phòng nào (cho dropdown tạo HĐ).
+# _get_contract_detail()           : Lấy Contract+Room+House, kiểm tồn tại + quyền sở hữu của landlord.
+# _contract_to_dict()              : Format 1 hợp đồng thành dict trả client.
+# _to_naive()                      : Chuẩn hoá datetime bỏ timezone để so sánh/lưu DB.
+# create_contract()                : Tạo hợp đồng mới (7 bước kiểm tra) + gắn tenant chính + phòng RENTED.
+# update_contract()                : Sửa endDate/deposit của hợp đồng đang active (yêu cầu gói còn hạn).
+# terminate_contract()             : Landlord thanh lý HĐ, trả phòng, báo landlord + mọi tenant, thống kê nợ.
+# terminate_contract_by_tenant()   : Tenant tự thanh lý HĐ active mới nhất, báo landlord, thống kê nợ.
+# get_tenant_active_contract()     : View "Hợp đồng của tôi" của tenant (đầy đủ thông tin + nội quy + hoá đơn).
+#
+# LUẬT NGHIỆP VỤ CHÍNH:
+#   - 1 phòng chỉ có 1 hợp đồng isActive=True; 1 khách chỉ thuê 1 phòng đang active.
+#   - Hết gói dịch vụ / phòng *_FROZEN hoặc FROZEN -> không được tạo hợp đồng mới.
+#   - Thanh lý không xoá dữ liệu: HĐ chỉ chuyển isActive=False, hoá đơn chưa trả vẫn giữ
+#     và được trả lên response (unpaidCount/unpaidAmount).
+#   - Phòng sau thanh lý: EMPTY nếu landlord còn gói, EMPTY_FROZEN nếu gói hết hạn.
+#
+# HẠN CHẾ / HƯỚNG PHÁT TRIỂN:
+#   - Hợp đồng do landlord tạo trực tiếp và ACTIVE ngay; tenant không có bước gửi yêu cầu thuê,
+#     không phải xác nhận/đồng ý, không được thông báo khi tạo HĐ, không có file/chữ ký.
+#   - Chỉ có 2 trạng thái qua boolean isActive (không có PENDING / CANCELLED / TERMINATED),
+#     không lưu lịch sử chỉnh sửa (ai sửa gì, khi nào).
+#   - Không có bước thanh toán tiền cọc: deposit chỉ là con số trên hợp đồng, chưa gắn giao dịch.
+#   - create_contract chưa kiểm tra phòng đang MAINTENANCE hay EMPTY (chỉ chặn frozen + có HĐ active),
+#     và không khoá dòng nên 2 request đồng thời có thể cùng tạo HĐ active cho 1 phòng/khách.
+#   - get_tenants_for_contract trả khách trên toàn hệ thống, không lọc theo landlord.
+#   - /contract/all ở router truyền landlord_id=current_user.id cho cả SUPER_ADMIN -> admin thường rỗng.
+#   - Thanh lý không huỷ/không xoá hoá đơn chưa trả, không xử lý khấu trừ tiền cọc.
+#   - terminate_contract_by_tenant chỉ báo cho landlord, không báo cho các tenant khác trong HĐ.
+# ================================================================
