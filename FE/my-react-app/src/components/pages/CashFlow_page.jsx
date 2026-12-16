@@ -18,10 +18,13 @@ import api from "../util/api";
 
 const CATEGORY_LABELS = {
   MAINTENANCE: "Bảo trì / Sửa chữa",
+  REPAIR: "Sửa chữa / Cải tạo",
   UTILITY: "Điện nước / Tiện ích",
   SERVICE: "Dịch vụ",
   OPERATION: "Vận hành",
   SALARY: "Lương / Nhân sự",
+  MARKETING: "Marketing / Quảng cáo",
+  INFRASTRUCTURE: "Hạ tầng / Máy chủ",
   OTHER: "Khác",
 };
 

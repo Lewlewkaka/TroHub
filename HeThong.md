@@ -666,6 +666,12 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
     - Backend ghi nhận `InvoicePayment` trạng thái `COMPLETED` bằng toàn bộ số tiền, cập nhật hoá đơn sang `PAID`, gửi thông báo `BILLING` cho người thuê và chặn thu trùng (`409`).
     - Frontend cập nhật lại danh sách/thống kê sau khi thu thành công, hiển thị trạng thái đang xử lý và thông báo lỗi nếu có.
 
+19. **Làm phong phú dữ liệu hoạt động mẫu (mới).**
+    - Bổ sung chi phí/dòng tiền ra cho chủ trọ (sửa mái, máy bơm, sơn tường, bình nóng lạnh, PCCC, vệ sinh, quảng cáo...) và admin (thuê server, nâng cấp RAM/SSD, tên miền/SSL, CDN, SMS, văn phòng, nhân sự, marketing...).
+    - Bổ sung ticket sự cố của người thuê kèm phản hồi/ảnh, ticket hỗ trợ chủ trọ gửi admin và thông báo đa dạng (`SYSTEM`, `ANNOUNCEMENT`, `BILLING`, `TICKET`) cho các vai trò.
+    - Không thêm tài khoản mới và không thay đổi dữ liệu người dùng, khu trọ, phòng, hợp đồng, hoá đơn, thanh toán hay gói dịch vụ hiện có.
+    - Bổ sung nhãn tiếng Việt cho loại chi phí mới trên trang Dòng tiền: `REPAIR` (Sửa chữa / Cải tạo), `MARKETING` (Marketing / Quảng cáo), `INFRASTRUCTURE` (Hạ tầng / Máy chủ).
+
 ---
 
 ## 9. Kịch bản demo 5–7 phút
