@@ -14,16 +14,20 @@ from src.models.User import User
 from src.schema.meter_reading import MeterReadingSave
 
 
-def get_previous_month(billing_month: str) -> str:
+def validate_billing_month(billing_month: str) -> None:
     parts = billing_month.split("-")
     if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
         raise ValueError("Tháng phải có dạng YYYY-MM")
 
-    year = int(parts[0])
     month = int(parts[1])
     if month < 1 or month > 12:
         raise ValueError("Tháng phải có dạng YYYY-MM")
 
+
+def get_previous_month(billing_month: str) -> str:
+    validate_billing_month(billing_month)
+
+    year, month = (int(part) for part in billing_month.split("-"))
     if month == 1:
         return f"{year - 1}-12"
     return f"{year}-{month - 1:02d}"
@@ -159,7 +163,8 @@ def get_meter_readings_for_landlord(
 def save_meter_readings_for_landlord(
     session: Session, landlord_id: UUID, payload: MeterReadingSave
 ) -> dict:
-    get_previous_month(payload.billingMonth)
+    # Kiểm tra billingMonth đúng dạng YYYY-MM (sai thì ValueError, router trả 400)
+    validate_billing_month(payload.billingMonth)
     if not payload.items:
         raise ValueError("Chưa có chỉ số nào để lưu")
 
@@ -167,9 +172,10 @@ def save_meter_readings_for_landlord(
     for reading_input in payload.items:
         room = session.scalars(
             select(Room)
-            .join(House, House.id == Room.houseId)
+            .join(House, House.id == Room.houseId) # check rang buoc
             .where(Room.id == reading_input.roomId, House.landlord_id == landlord_id)
         ).first()
+
         if room is None:
             raise PermissionError("Không có quyền ghi chỉ số cho phòng này")
 

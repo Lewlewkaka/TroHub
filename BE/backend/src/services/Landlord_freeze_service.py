@@ -11,12 +11,15 @@ from src.models.Room import Room
 from src.models.Subcription import Subscription
 from src.models.User import User
 
-FROZEN_SUFFIX = "_FROZEN"
+FROZEN_SUFFIX = "_FROZEN"  # Hậu tố đánh dấu phòng tạm đóng do hết gói
 
+# 3 trạng thái bình thường có thể bị đóng băng khi hết gói
 _BASE_STATUSES = (RoomStatus.EMPTY, RoomStatus.RENTED, RoomStatus.MAINTENANCE)
+# 3 trạng thái đã đóng băng theo gói (KHÔNG gồm FROZEN đóng thủ công)
 _FROZEN_PACKAGE_STATUSES = (RoomStatus.EMPTY_FROZEN, RoomStatus.RENTED_FROZEN, RoomStatus.MAINTENANCE_FROZEN)
 
 def _build_freeze_case():
+    # Map trạng thái thường -> *_FROZEN; else giữ nguyên (FROZEN thủ công không bị đổi)
     return case(
         (Room.status == RoomStatus.EMPTY, RoomStatus.EMPTY_FROZEN),
         (Room.status == RoomStatus.RENTED, RoomStatus.RENTED_FROZEN),
@@ -25,6 +28,7 @@ def _build_freeze_case():
     )
 
 def _build_unfreeze_case():
+    # Map ngược *_FROZEN -> trạng thái gốc để gia hạn gói xong phòng trở lại đúng trạng thái cũ
     return case(
         (Room.status == RoomStatus.EMPTY_FROZEN, RoomStatus.EMPTY),
         (Room.status == RoomStatus.RENTED_FROZEN, RoomStatus.RENTED),
@@ -33,6 +37,7 @@ def _build_unfreeze_case():
     )
 
 def get_active_subscription(session: Session, landlord_id: UUID) -> Optional[Subscription]:
+    # Lấy gói ACTIVE còn hạn (endDate >= now UTC) có hạn muộn nhất của landlord
     now = datetime.now(timezone.utc) # 🔥 FIX 1: Dùng UTC
     return session.scalar(
         select(Subscription)
@@ -57,6 +62,8 @@ def is_frozen_status(status) -> bool:
 
 
 def freeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
+    # Đóng băng hàng loạt phòng của landlord bằng 1 câu UPDATE:
+    # chỉ đổi 3 trạng thái gốc -> *_FROZEN; trả về số phòng đã đổi
     result = session.execute(
         update(Room)
         .where(
@@ -71,6 +78,7 @@ def freeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
     return changed
 
 def unfreeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
+    # Rã đông hàng loạt: chỉ đổi phòng *_FROZEN -> trạng thái gốc; trả về số phòng đã đổi
     result = session.execute(
         update(Room)
         .where(
@@ -85,6 +93,9 @@ def unfreeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
     return changed
 
 def sync_landlord_freeze_state(session: Session, landlord_id: UUID) -> dict:
+    # Đồng bộ trạng thái đóng băng cho 1 landlord (gọi khi login / mua gói / cập nhật gói):
+    #   - Còn gói ACTIVE còn hạn -> rã đông phòng (trả frozen=False)
+    #   - Không còn gói còn hạn  -> chuyển gói ACTIVE quá hạn sang EXPIRED rồi đóng băng phòng
     now = datetime.now(timezone.utc) # 🔥 FIX 1: Dùng UTC
     active = get_active_subscription(session, landlord_id)
     
@@ -92,6 +103,7 @@ def sync_landlord_freeze_state(session: Session, landlord_id: UUID) -> dict:
         changed = unfreeze_landlord_rooms(session, landlord_id)
         return {"frozen": False, "changedRooms": changed, "expiredSubscriptions": 0}
 
+    # Đánh dấu các gói ACTIVE đã quá hạn thành EXPIRED
     expired_res = session.execute(
         update(Subscription)
         .where(
@@ -113,17 +125,25 @@ def sync_landlord_freeze_state(session: Session, landlord_id: UUID) -> dict:
     }
 
 def sync_all_landlords(session: Session) -> dict:
+    # Đồng bộ TOÀN BỘ landlord (chạy lúc khởi động server) để bù các gói hết hạn lúc server tắt:
+    #   Bước 1: Subscription ACTIVE quá hạn -> EXPIRED
+    #   Bước 2: đóng băng phòng của landlord active KHÔNG có gói còn hạn
+    #   Bước 3: rã đông phòng của landlord active CÓ gói còn hạn
+    #   Bước 4: đếm tổng landlord / landlord còn gói để trả báo cáo
     now = datetime.now(timezone.utc) # 🔥 FIX 1: Dùng UTC
 
+    # Tập landlord đang hoạt động
     active_user_landlords_sq = select(User.id).where(
         User.role == "LANDLORD",
         User.status == "ACTIVE",
     )
+    # Tập landlord có gói ACTIVE còn hạn
     active_sub_landlords_sq = select(Subscription.landlordId).where(
         Subscription.status == "ACTIVE",
         Subscription.endDate >= now,
     )
 
+    # Bước 1: chuyển gói ACTIVE quá hạn -> EXPIRED
     expired_res = session.execute(
         update(Subscription)
         .where(
@@ -134,6 +154,7 @@ def sync_all_landlords(session: Session) -> dict:
     )
     expired_subs = expired_res.rowcount or 0
 
+    # Bước 2: đóng băng phòng của landlord active không nằm trong tập có gói còn hạn
     freeze_res = session.execute(
         update(Room)
         .where(
@@ -145,6 +166,7 @@ def sync_all_landlords(session: Session) -> dict:
         .values(status=_build_freeze_case())
     )
 
+    # Bước 3: rã đông phòng của landlord active có gói còn hạn
     unfreeze_res = session.execute(
         update(Room)
         .where(
@@ -155,6 +177,7 @@ def sync_all_landlords(session: Session) -> dict:
         .values(status=_build_unfreeze_case())
     )
 
+    # Bước 4: đếm tổng landlord active và số landlord còn gói còn hạn (distinct)
     total_landlords = (
         session.scalar(
             select(func.count())
@@ -172,6 +195,7 @@ def sync_all_landlords(session: Session) -> dict:
         ) or 0
     )
 
+    # Lưu tất cả thay đổi (expire gói + freeze + unfreeze) trong 1 lần commit
     session.commit()
 
     return {
@@ -184,6 +208,9 @@ def sync_all_landlords(session: Session) -> dict:
 
 def ensure_room_status_enum() -> None:
     """Thêm các nhãn mới vào PostgreSQL enum RoomStatus (idempotent)."""
+    # Đảm bảo enum PostgreSQL có đủ nhãn (kể cả *_FROZEN) trước khi dùng.
+    # - Idempotent nhờ ADD VALUE IF NOT EXISTS
+    # - Phải AUTOCOMMIT vì ALTER TYPE ADD VALUE không chạy được trong transaction block
     labels = [status.value for status in RoomStatus]
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
         for label in labels:
@@ -192,3 +219,20 @@ def ensure_room_status_enum() -> None:
             connection.exec_driver_sql(
                 f'ALTER TYPE "RoomStatus" ADD VALUE IF NOT EXISTS \'{label}\''
             )
+
+
+# ================= TÓM TẮT CÁC HÀM TRONG FILE =================
+# _build_freeze_case()          : Case SQL map EMPTY/RENTED/MAINTENANCE -> *_FROZEN (giữ nguyên FROZEN thủ công).
+# _build_unfreeze_case()        : Case SQL map *_FROZEN -> trạng thái gốc tương ứng.
+# get_active_subscription()     : Lấy gói Subscription ACTIVE còn hạn (endDate >= now UTC) của landlord.
+# has_active_subscription()     : True nếu landlord còn gói ACTIVE chưa hết hạn (router/service dùng để chặn thao tác).
+# is_frozen_status()            : True với phòng FROZEN thủ công hoặc phòng *_FROZEN do hết gói.
+# freeze_landlord_rooms()       : UPDATE hàng loạt phòng của landlord sang *_FROZEN; trả số phòng đã đổi.
+# unfreeze_landlord_rooms()     : UPDATE hàng loạt phòng *_FROZEN về trạng thái gốc; trả số phòng đã đổi.
+# sync_landlord_freeze_state()  : Đồng bộ 1 landlord (login/mua gói): còn hạn -> unfreeze, hết hạn -> expire gói + freeze.
+# sync_all_landlords()          : Đồng bộ toàn bộ landlord lúc khởi động server; trả báo cáo tổng hợp.
+# ensure_room_status_enum()     : Thêm nhãn mới vào PostgreSQL enum RoomStatus (idempotent, AUTOCOMMIT).
+#
+# LUỒNG: gói hết hạn -> phòng đổi sang *_FROZEN (không xoá dữ liệu);
+#        gia hạn gói -> phòng trở lại đúng trạng thái cũ (EMPTY/RENTED/MAINTENANCE).
+# ================================================================

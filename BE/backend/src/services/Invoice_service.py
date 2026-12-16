@@ -1,14 +1,12 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
-from sqlalchemy import select, func, text, or_, case, and_
 from uuid import UUID
+from sqlalchemy import and_, select
 from sqlalchemy.exc import IntegrityError
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.schema.invoice import InvoiceCreate, InvoiceResponse
 from src.models.Invoice import Invoice
 from src.models.Invoice_detail import InvoiceDetail
 from src.models.Invoice_payment import InvoicePayment
@@ -22,78 +20,6 @@ from src.models.Service import Service
 from src.models.Service_registration import ServiceRegistration
 from src.models.User import User
 from src.models.Enum import InvoiceStatus
-
-
-def get_invoice(session: Session, invoice_id: UUID) -> Optional[InvoiceResponse]:
-    invoice = session.get(Invoice, invoice_id)
-    if invoice is None:
-        return None
-    return InvoiceResponse.model_validate(invoice)
-
-
-def get_invoices(
-    session: Session,
-    contract_id: Optional[UUID] = None,
-    billing_month: Optional[str] = None,
-) -> List[InvoiceResponse]:
-    conditions = []
-    if contract_id is not None:
-        conditions.append(Invoice.contractId == contract_id)
-    if billing_month is not None:
-        conditions.append(Invoice.billingMonth == billing_month)
-
-    stmt = select(Invoice).where(*conditions)
-    
-    invoices = session.scalars(stmt).all()
-    return [InvoiceResponse.model_validate(inv) for inv in invoices]
-
-
-def add_invoice(session: Session, invoice_create: InvoiceCreate) -> InvoiceResponse:
-    try:
-        invoice = Invoice(**invoice_create.model_dump())
-        session.add(invoice)
-        session.commit()
-        session.refresh(invoice)
-        return InvoiceResponse.model_validate(invoice)
-    except Exception as e:
-        session.rollback()
-        raise e
-
-
-def delete_invoice(session: Session, invoice_id: UUID) -> Optional[InvoiceResponse]:
-    # Dùng session.get()
-    invoice_deleted = session.get(Invoice, invoice_id)
-    if invoice_deleted is None:
-        return None
-    deleted_response = InvoiceResponse.model_validate(invoice_deleted)
-    try:
-        session.delete(invoice_deleted)
-        session.commit()
-        return deleted_response
-    except Exception as e:
-        session.rollback()
-        raise e
-
-
-def update_invoice(
-    session: Session,
-    invoice_id: UUID,
-    new_invoice: InvoiceCreate,
-) -> Optional[InvoiceResponse]:
-    # Dùng session.get()
-    invoice_updated = session.get(Invoice, invoice_id)
-    if invoice_updated is None:
-        return None
-
-    try:
-        for key, value in new_invoice.model_dump(exclude_unset=True).items():
-            setattr(invoice_updated, key, value)
-        session.commit()
-        session.refresh(invoice_updated)
-        return InvoiceResponse.model_validate(invoice_updated)
-    except Exception as e:
-        session.rollback()
-        raise e
 
 
 def get_invoice_list(
@@ -255,7 +181,7 @@ def _collect_invoice_lines(session: Session, contract: Contract, room: Room, hou
         reading = reading_by_service_id.get(service.id)
         if reading is None or reading.newValue is None:
             raise ValueError(f"Chưa chốt chỉ số {service.name} tháng {billing_month}")
-        quantity = Decimal(reading.newValue - reading.oldValue)
+        quantity = Decimal(reading.newValue - reading.oldValue) # tinh dien nuoc = so moi - so cu x gia tien
         if quantity < 0:
             raise ValueError(f"Chỉ số {service.name} tháng {billing_month} không hợp lệ")
         unit_price = Decimal(service.price)
@@ -691,8 +617,9 @@ def collect_invoice_payment(
         .join(ContractTenant, ContractTenant.tenantId == User.id)
         .where(ContractTenant.contractId == contract.id)
     ).all()
+
     month_label = f"{invoice.billingMonth[5:7]}/{invoice.billingMonth[:4]}"
-    amount_label = f"{total_amount:,.0f}".replace(",", ".")
+    amount_label = f"{total_amount:,.0f}".replace(",", ".") # bien 2500000 thanh 2.500.000
     for tenant in tenants:
         session.add(
             Notification(
@@ -736,10 +663,7 @@ def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .join(Room, Room.id == Contract.roomId)
         .join(House, House.id == Room.houseId)
-        .outerjoin(
-            InvoicePayment,
-            InvoicePayment.invoiceId == Invoice.id,
-        )
+        .outerjoin(InvoicePayment, InvoicePayment.invoiceId == Invoice.id)
         .where(
             ContractTenant.tenantId == tenant_id,
             Contract.isActive.is_(True),
@@ -757,7 +681,7 @@ def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
                 "amountPaid": float(invoice.amountPaid),
                 "status": invoice.status,
                 "paymentProof": invoice.paymentProof,
-                "createdAt": invoice.createdAt.isoformat()
+                "createdAt": invoice.createdAt.isoformat() # do JSON ko co datatype cho date
                 if invoice.createdAt
                 else None,
                 "contractId": str(invoice.contractId),
@@ -782,3 +706,11 @@ def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
             }
         )
     return result
+
+# Chủ trọ xem danh sách hoá đơn	get_invoice_list
+# Tính tiền hoá đơn (phòng + điện + nước + dịch vụ)	_collect_invoice_lines
+# Xem trước / tạo hoá đơn 1 hợp đồng	preview_invoice / create_invoice_for_contract
+# Tạo hàng loạt cho cả tháng	create_invoices_for_month
+# Tenant tự trả tiền	pay_current_invoice
+# Chủ trọ xác nhận thu tiền	collect_invoice_payment
+# Tenant xem hoá đơn của mình	get_tenant_invoices

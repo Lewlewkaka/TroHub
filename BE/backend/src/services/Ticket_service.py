@@ -43,13 +43,6 @@ def _image_map(session: Session, ticket_ids) -> dict:
     return images
 
 
-def get_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
-    ticket = session.get(Ticket, ticket_id)
-    if not ticket:
-        return None
-    return TicketResponse.model_validate(ticket)
-
-
 def get_tickets(
     session: Session,
     room_id: Optional[UUID] = None,
@@ -133,7 +126,7 @@ def get_admin_tickets_view(session: Session):
     reply_count_subq = (
         select(TicketReply.ticketId, func.count(TicketReply.id).label("replyCount"))
         .group_by(TicketReply.ticketId)
-        .subquery()
+        .subquery() # bien thanh 1 bang ao
     )
     stmt = (
         select(
@@ -143,7 +136,7 @@ def get_admin_tickets_view(session: Session):
             User.email.label("senderEmail"),
             Assignee.name.label("assigneeName"),
             Assignee.email.label("assigneeEmail"),
-            func.coalesce(reply_count_subq.c.replyCount, 0).label("replyCount"),
+            func.coalesce(reply_count_subq.c.replyCount, 0).label("replyCount"), # coalesce de khi tra ve NULL thi tu dong doi sang 0
         )
         .select_from(Ticket)
         .join(User, User.id == Ticket.createdBy)

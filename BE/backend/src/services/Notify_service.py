@@ -8,6 +8,7 @@ from src.models.User import User
 
 
 def _build_base_notif_stmt():
+    # Câu SELECT nền: lấy thông báo + thông tin người gửi/người nhận (outer join vì có thể null)
     Sender = aliased(User)
     Receiver = aliased(User)
     stmt = (
@@ -33,6 +34,7 @@ def _build_base_notif_stmt():
 
 
 def _fetch_received(session: Session, receiver_id: UUID, limit: int = 100) -> list[dict]:
+    # Hộp thư đến: thông báo gửi cho user này, mới nhất trước
     stmt = (
         _build_base_notif_stmt()
         .where(Notification.receiverId == receiver_id)
@@ -60,6 +62,8 @@ def _fetch_received(session: Session, receiver_id: UUID, limit: int = 100) -> li
 
 
 def _fetch_sent_grouped(session: Session, sender_id: UUID, limit: int = 100) -> list[dict]:
+    # Hộp thư đã gửi: gom các thông báo cùng tiêu đề + nội dung + thời điểm thành 1 dòng
+    # (gửi 1 lần cho nhiều người sẽ hiện 1 dòng "N người nhận (x/N đã đọc)")
     stmt = (
         _build_base_notif_stmt()
         .where(Notification.senderId == sender_id)
@@ -112,6 +116,7 @@ def get_notifications(
     sender_id: Optional[UUID] = None,
     limit: int = 100,
 ):
+    # Điều phối: sender_id -> đã gửi; receiver_id -> đã nhận; user_id -> gộp cả hai, mới nhất trước
     if sender_id is not None and receiver_id is None:
         return _fetch_sent_grouped(session, sender_id, limit=limit)
 
@@ -129,6 +134,7 @@ def get_notifications(
 
 
 def get_unread_count(session: Session, user_id: UUID) -> int:
+    # Đếm số thông báo chưa đọc của user
     count = session.scalar(
         select(func.count())
         .select_from(Notification)
@@ -141,6 +147,7 @@ def get_unread_count(session: Session, user_id: UUID) -> int:
 
 
 def mark_read(session: Session, notif_id: UUID, user_id: UUID) -> dict:
+    # Đánh dấu 1 thông báo đã đọc; chỉ người nhận mới được đánh dấu
     notif = session.get(Notification, notif_id)
     if not notif:
         raise ValueError("Không tìm thấy thông báo")
@@ -153,6 +160,7 @@ def mark_read(session: Session, notif_id: UUID, user_id: UUID) -> dict:
 
 
 def mark_all_read(session: Session, user_id: UUID) -> dict:
+    # Đánh dấu tất cả thông báo chưa đọc của user là đã đọc
     result = session.execute(
         update(Notification)
         .where(Notification.receiverId == user_id, Notification.isRead == False)
@@ -163,6 +171,9 @@ def mark_all_read(session: Session, user_id: UUID) -> dict:
 
 
 def get_recipients(session: Session, sender: User) -> dict:
+    # Danh sách NGƯỜI NHẬN HỢP LỆ theo role người gửi:
+    #   Admin    -> landlord đang ACTIVE
+    #   Landlord -> tenant ACTIVE, có hợp đồng active, thuộc nhà của landlord này
     if sender.role == "SUPER_ADMIN":
         landlords = session.scalars(
             select(User)
@@ -230,10 +241,15 @@ def get_recipients(session: Session, sender: User) -> dict:
 
 
 def send_notifications(session: Session, sender: User, receiver_ids: list[UUID], title: str, content: str, type: str = "ANNOUNCEMENT",) -> dict:
-    unique_ids = list(dict.fromkeys(receiver_ids))
+    # Gửi thông báo theo luật 2 tầng: Admin -> Landlord, Landlord -> Tenant thuộc nhà mình.
+    # Kiểm tra TOÀN BỘ người nhận trước khi ghi: sai 1 người là hủy cả lô (all-or-nothing).
+
+    # Bước 1: khử trùng ID và kiểm tra danh sách không rỗng
+    unique_ids = list(dict.fromkeys(receiver_ids)) # lam cho no ko trung id
     if not unique_ids:
         raise ValueError("Danh sách người nhận trống")
 
+    # Bước 2: lấy receiver từ DB, đảm bảo mọi ID đều tồn tại
     receivers = session.scalars(
         select(User).where(User.id.in_(unique_ids))
     ).all()
@@ -241,6 +257,7 @@ def send_notifications(session: Session, sender: User, receiver_ids: list[UUID],
     if len(receivers) != len(unique_ids):
         raise ValueError("Có người nhận không tồn tại")
 
+    # Bước 3: kiểm tra role người gửi + dựng danh sách trắng (whitelist) người được gửi
     allowed_ids = None
     if sender.role == "SUPER_ADMIN":
         allowed_ids = None
@@ -251,6 +268,8 @@ def send_notifications(session: Session, sender: User, receiver_ids: list[UUID],
     else:
         raise PermissionError("Bạn không có quyền gửi thông báo")
 
+    # Bước 4: đối chiếu từng người nhận client gửi lên với whitelist ở Bước 3
+    # (receiver_ids do client gửi nên phải chặn kiểu đoán UUID người ngoài nhà)
     for r in receivers:
         if sender.role == "SUPER_ADMIN":
             if r.role != "LANDLORD":
@@ -261,6 +280,7 @@ def send_notifications(session: Session, sender: User, receiver_ids: list[UUID],
             if str(r.id) not in allowed_ids:
                 raise PermissionError("Chỉ được gửi cho tenant thuộc nhà của bạn")
 
+    # Bước 5: mọi thứ hợp lệ -> ghi tất cả rồi commit 1 lần
     for rid in unique_ids:
         session.add(Notification(
             title=title.strip(),
@@ -277,3 +297,22 @@ def send_notifications(session: Session, sender: User, receiver_ids: list[UUID],
         "message": f"Đã gửi cho {len(unique_ids)} người",
         "count": len(unique_ids),
     }
+
+
+# ================= TÓM TẮT CÁC HÀM TRONG FILE =================
+# _build_base_notif_stmt()  : Tạo câu SELECT nền cho Notification, join thêm tên/role người gửi & người nhận.
+# _fetch_received()         : Lấy danh sách thông báo user ĐÃ NHẬN (mới nhất trước, giới hạn limit).
+# _fetch_sent_grouped()     : Lấy thông báo user ĐÃ GỬI, gom các bản ghi cùng tiêu đề/nội dung/thời điểm
+#                             thành 1 dòng (hiện "N người nhận (x/N đã đọc)").
+# get_notifications()       : API đọc thông báo: sender_id -> đã gửi; receiver_id -> đã nhận;
+#                             user_id -> gộp cả hai, sắp xếp mới nhất trước.
+# get_unread_count()        : Đếm số thông báo chưa đọc của user (badge chuông).
+# mark_read()               : Đánh dấu 1 thông báo là đã đọc; chặn nếu không phải người nhận.
+# mark_all_read()           : Đánh dấu TẤT CẢ thông báo chưa đọc của user là đã đọc.
+# get_recipients()          : Trả danh sách người nhận hợp lệ theo role người gửi
+#                             (Admin -> landlord ACTIVE; Landlord -> tenant ACTIVE thuộc nhà mình)
+#                             kèm thông tin nhà/phòng để hiển thị UI chọn người nhận.
+# send_notifications()      : Gửi thông báo cho danh sách receiver_ids theo luật 2 tầng:
+#                             kiểm tra role người gửi, kiểm tra từng người nhận có trong whitelist,
+#                             hợp lệ hết mới ghi tất cả vào DB rồi commit (all-or-nothing).
+# ================================================================

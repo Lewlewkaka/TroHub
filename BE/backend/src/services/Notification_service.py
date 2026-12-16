@@ -1,12 +1,9 @@
 from typing import List, Optional
 from uuid import UUID
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
 from src.schema.notification import NotificationCreate, NotificationResponse
 from src.models.Notification import Notification
-
 
 
 def get_notification(session: Session, notification_id: UUID) -> Optional[NotificationResponse]:
@@ -14,7 +11,6 @@ def get_notification(session: Session, notification_id: UUID) -> Optional[Notifi
     if notif is None:
         return None
     return NotificationResponse.model_validate(notif)
-
 
 
 def get_notifications(
@@ -35,7 +31,6 @@ def get_notifications(
     return [NotificationResponse.model_validate(n) for n in notifs]
 
 
-
 def add_notification(
     session: Session,
     notification_create: NotificationCreate,
@@ -48,19 +43,16 @@ def add_notification(
     return NotificationResponse.model_validate(notif)
 
 
-
 def delete_notification(session: Session, notification_id: UUID) -> Optional[NotificationResponse]:
     notif_deleted = session.get(Notification, notification_id)
     if notif_deleted is None:
         return None
-
 
     deleted = NotificationResponse.model_validate(notif_deleted)
 
     session.delete(notif_deleted)
     session.commit()
     return deleted
-
 
 
 def update_notification(

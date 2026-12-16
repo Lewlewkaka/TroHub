@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
+from src.config.database import SessionLocal
+from src.services import Landlord_freeze_service
 
 from src.router import Payment_account_router
 from src.router import Room_router 
@@ -29,8 +31,7 @@ from src.router import (
     CashFlow_router,
     Review_router,
 )
-from src.config.database import SessionLocal
-from src.services import Landlord_freeze_service
+
 
 load_dotenv()
 
