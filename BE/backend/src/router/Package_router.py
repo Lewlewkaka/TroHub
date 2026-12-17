@@ -19,6 +19,18 @@ def get_all_package (session: Session = Depends(get_session)):
     except Exception as e:
             raise HTTPException(500, f"Lỗi: {str(e)}")
 
+@router.get("/{package_id}/subscribers")
+def get_package_subscribers(
+    package_id: UUID,
+    session: Session = Depends(get_session),
+    _admin = Depends(require_role("SUPER_ADMIN")),
+):
+    data = Package_service.get_package_subscribers(session, package_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy gói dịch vụ")
+    return data
+
+
 @router.post("/add", response_model=PackageResponse)
 def add_a_package (
     package: PackageCreate,

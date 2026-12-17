@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional
 from uuid import UUID
 from sqlalchemy import select, func
@@ -7,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from src.schema.package import PackageCreate, PackageResponse, PackageUpdate
 from src.models.Package import Package
 from src.models.Subcription import Subscription
+from src.models.User import User
 from fastapi import HTTPException
 
 
@@ -26,6 +28,56 @@ def get_packages(session: Session) -> List[PackageResponse]:
     stmt = select(Package).order_by(Package.price.asc())
     packages = session.scalars(stmt).all()
     return [PackageResponse.model_validate(p) for p in packages]
+
+
+# Endpoint: GET /package/{package_id}/subscribers — Package_router.get_package_subscribers
+# Việc làm: Chi tiết gói + danh sách chủ trọ đang dùng gói (subscription ACTIVE).
+def get_package_subscribers(session: Session, package_id: UUID) -> Optional[dict]:
+    pkg = session.get(Package, package_id)
+    if not pkg:
+        return None
+
+    rows = session.execute(
+        select(Subscription, User)
+        .join(User, User.id == Subscription.landlordId)
+        .where(
+            Subscription.packageId == package_id,
+            Subscription.status == "ACTIVE",
+        )
+        .order_by(Subscription.endDate.asc())
+    ).all()
+
+    subscribers = []
+    for subscription, user in rows:
+        end_date = subscription.endDate
+        now = datetime.now(end_date.tzinfo) if end_date.tzinfo else datetime.now()
+        subscribers.append(
+            {
+                "landlordId": user.id,
+                "name": user.name,
+                "email": user.email,
+                "phone": user.phone,
+                "userStatus": user.status,
+                "startDate": subscription.startDate,
+                "endDate": end_date,
+                "daysLeft": max((end_date - now).days, 0),
+                "autoRenew": subscription.autoRenew,
+            }
+        )
+
+    return {
+        "package": {
+            "id": pkg.id,
+            "name": pkg.name,
+            "price": pkg.price,
+            "durationDays": pkg.durationDays,
+            "maxHouses": pkg.maxHouses,
+            "maxRooms": pkg.maxRooms,
+            "description": pkg.description,
+        },
+        "total": len(subscribers),
+        "subscribers": subscribers,
+    }
 
 
 # Endpoint: POST /package/add — Package_router.add_a_package

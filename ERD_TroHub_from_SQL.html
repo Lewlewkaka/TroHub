@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>ERD TroHub (Crow's Foot chuẩn - từ trohub.sql) - 1 Page A4</title>
+<style>
+  @page { size: A4 landscape; margin: 4mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #e5e5e5;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+  .toolbar {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 999;
+    display: flex;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.88);
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+  .toolbar button {
+    border: 1px solid #ffffff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #000;
+    background: #fff;
+  }
+  .toolbar button:hover { background: #e5e5e5; }
+  .a4-sheet {
+    width: 297mm;
+    height: 210mm;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .a4-sheet svg { width: 100%; height: 100%; display: block; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .a4-sheet { width: 100vw; height: 100vh; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">In / Lưu PDF (1 trang A4)</button>
+    <button onclick="exportPNG()">Tải ảnh PNG (300 DPI)</button>
+  </div>
+  <div class="a4-sheet">
+    <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1870 1322" width="1870" height="1322" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+      <path d="M 1495.0 580.5 L 1511.0 580.5 L 1511.0 402.5 L 1495.0 402.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1502" y1="576.0" x2="1502" y2="585.0" stroke="#000000" stroke-width="1.2"/><line x1="1502" y1="398.0" x2="1502" y2="407.0" stroke="#000000" stroke-width="1.2"/><path d="M 1305.0 596.0 L 1201.0 596.0 L 1201.0 14.0 L 891.0 14.0 L 891.0 317.5 L 875.0 317.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1305" y1="596.0" x2="1295" y2="596.0" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="591.5" x2="1295" y2="596.0" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="600.5" x2="1295" y2="596.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="313.0" x2="882" y2="322.0" stroke="#000000" stroke-width="1.2"/><path d="M 1305.0 480.0 L 1208.0 480.0 L 1208.0 286.5 L 1185.0 286.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1305" y1="480.0" x2="1295" y2="480.0" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="475.5" x2="1295" y2="480.0" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="484.5" x2="1295" y2="480.0" stroke="#000000" stroke-width="1.15"/><line x1="1192" y1="282.0" x2="1192" y2="291.0" stroke="#000000" stroke-width="1.2"/><path d="M 255.0 573.0 L 271.0 573.0 L 271.0 20.5 L 581.0 20.5 L 581.0 317.5 L 685.0 317.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="255" y1="573.0" x2="265" y2="573.0" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="568.5" x2="265" y2="573.0" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="577.5" x2="265" y2="573.0" stroke="#000000" stroke-width="1.15"/><line x1="678" y1="313.0" x2="678" y2="322.0" stroke="#000000" stroke-width="1.2"/><path d="M 255.0 681.5 L 278.0 681.5 L 278.0 27.0 L 898.0 27.0 L 898.0 286.5 L 995.0 286.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="255" y1="681.5" x2="265" y2="681.5" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="677.0" x2="265" y2="681.5" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="686.0" x2="265" y2="681.5" stroke="#000000" stroke-width="1.15"/><line x1="988" y1="282.0" x2="988" y2="291.0" stroke="#000000" stroke-width="1.2"/><path d="M 995.0 186.0 L 905.0 186.0 L 905.0 315.0 L 875.0 315.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="995" y1="186.0" x2="985" y2="186.0" stroke="#000000" stroke-width="1.15"/><line x1="995" y1="181.5" x2="985" y2="186.0" stroke="#000000" stroke-width="1.15"/><line x1="995" y1="190.5" x2="985" y2="186.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="310.5" x2="882" y2="319.5" stroke="#000000" stroke-width="1.2"/><path d="M 255.0 155.0 L 285.0 155.0 L 285.0 33.5 L 588.0 33.5 L 588.0 315.0 L 685.0 315.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="255" y1="155.0" x2="265" y2="155.0" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="150.5" x2="265" y2="155.0" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="159.5" x2="265" y2="155.0" stroke="#000000" stroke-width="1.15"/><line x1="678" y1="310.5" x2="678" y2="319.5" stroke="#000000" stroke-width="1.2"/><path d="M 1805.0 898.0 L 1821.0 898.0 L 1821.0 611.5 L 1805.0 611.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1805" y1="898.0" x2="1815" y2="898.0" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="893.5" x2="1815" y2="898.0" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="902.5" x2="1815" y2="898.0" stroke="#000000" stroke-width="1.15"/><line x1="1812" y1="607.0" x2="1812" y2="616.0" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 913.5 L 1518.0 913.5 L 1518.0 240.0 L 1495.0 240.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="913.5" x2="1605" y2="913.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="909.0" x2="1605" y2="913.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="918.0" x2="1605" y2="913.5" stroke="#000000" stroke-width="1.15"/><line x1="1502" y1="235.5" x2="1502" y2="244.5" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 1107.0 L 1525.0 1107.0 L 1525.0 1107.0 L 912.0 1107.0 L 912.0 320.0 L 875.0 320.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="1107.0" x2="1605" y2="1107.0" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="1102.5" x2="1605" y2="1107.0" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="1111.5" x2="1605" y2="1107.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="315.5" x2="882" y2="324.5" stroke="#000000" stroke-width="1.2"/><path d="M 1805.0 998.5 L 1828.0 998.5 L 1828.0 609.0 L 1805.0 609.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1805" y1="998.5" x2="1815" y2="998.5" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="994.0" x2="1815" y2="998.5" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="1003.0" x2="1815" y2="998.5" stroke="#000000" stroke-width="1.15"/><line x1="1812" y1="604.5" x2="1812" y2="613.5" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 704.5 L 1532.0 704.5 L 1532.0 400.0 L 1495.0 400.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="704.5" x2="1605" y2="704.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="700.0" x2="1605" y2="704.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="709.0" x2="1605" y2="704.5" stroke="#000000" stroke-width="1.15"/><line x1="1502" y1="395.5" x2="1502" y2="404.5" stroke="#000000" stroke-width="1.2"/><path d="M 255.0 255.5 L 292.0 255.5 L 292.0 255.5 L 595.0 255.5 L 595.0 320.0 L 685.0 320.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="262" y1="251.0" x2="262" y2="260.0" stroke="#000000" stroke-width="1.2"/><line x1="678" y1="315.5" x2="678" y2="324.5" stroke="#000000" stroke-width="1.2"/><path d="M 1185.0 751.0 L 1215.0 751.0 L 1215.0 284.0 L 1185.0 284.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1185" y1="751.0" x2="1195" y2="751.0" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="746.5" x2="1195" y2="751.0" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="755.5" x2="1195" y2="751.0" stroke="#000000" stroke-width="1.15"/><line x1="1192" y1="279.5" x2="1192" y2="288.5" stroke="#000000" stroke-width="1.2"/><path d="M 1185.0 766.5 L 1222.0 766.5 L 1222.0 240.0 L 1305.0 240.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1185" y1="766.5" x2="1195" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="762.0" x2="1195" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="771.0" x2="1195" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="1298" y1="235.5" x2="1298" y2="244.5" stroke="#000000" stroke-width="1.2"/><path d="M 565.0 782.0 L 602.0 782.0 L 602.0 312.5 L 685.0 312.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="565" y1="782.0" x2="575" y2="782.0" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="777.5" x2="575" y2="782.0" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="786.5" x2="575" y2="782.0" stroke="#000000" stroke-width="1.15"/><line x1="678" y1="308.0" x2="678" y2="317.0" stroke="#000000" stroke-width="1.2"/><path d="M 565.0 766.5 L 609.0 766.5 L 609.0 322.5 L 685.0 322.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="565" y1="766.5" x2="575" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="762.0" x2="575" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="771.0" x2="575" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="678" y1="318.0" x2="678" y2="327.0" stroke="#000000" stroke-width="1.2"/><path d="M 565.0 619.5 L 616.0 619.5 L 616.0 316.3 L 685.0 316.3" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="565" y1="619.5" x2="575" y2="619.5" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="615.0" x2="575" y2="619.5" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="624.0" x2="575" y2="619.5" stroke="#000000" stroke-width="1.15"/><line x1="678" y1="311.8" x2="678" y2="320.8" stroke="#000000" stroke-width="1.2"/><path d="M 875.0 697.0 L 919.0 697.0 L 919.0 124.0 L 995.0 124.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="875" y1="697.0" x2="885" y2="697.0" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="692.5" x2="885" y2="697.0" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="701.5" x2="885" y2="697.0" stroke="#000000" stroke-width="1.15"/><line x1="988" y1="119.5" x2="988" y2="128.5" stroke="#000000" stroke-width="1.2"/><path d="M 875.0 681.5 L 926.0 681.5 L 926.0 284.0 L 995.0 284.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="875" y1="681.5" x2="885" y2="681.5" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="677.0" x2="885" y2="681.5" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="686.0" x2="885" y2="681.5" stroke="#000000" stroke-width="1.15"/><line x1="988" y1="279.5" x2="988" y2="288.5" stroke="#000000" stroke-width="1.2"/><path d="M 875.0 666.0 L 933.0 666.0 L 933.0 312.5 L 875.0 312.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="875" y1="666.0" x2="885" y2="666.0" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="661.5" x2="885" y2="666.0" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="670.5" x2="885" y2="666.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="308.0" x2="882" y2="317.0" stroke="#000000" stroke-width="1.2"/><path d="M 875.0 898.0 L 940.0 898.0 L 940.0 782.0 L 875.0 782.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="875" y1="898.0" x2="885" y2="898.0" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="893.5" x2="885" y2="898.0" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="902.5" x2="885" y2="898.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="777.5" x2="882" y2="786.5" stroke="#000000" stroke-width="1.2"/><path d="M 875.0 882.5 L 947.0 882.5 L 947.0 289.0 L 995.0 289.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="875" y1="882.5" x2="885" y2="882.5" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="878.0" x2="885" y2="882.5" stroke="#000000" stroke-width="1.15"/><line x1="875" y1="887.0" x2="885" y2="882.5" stroke="#000000" stroke-width="1.15"/><line x1="988" y1="284.5" x2="988" y2="293.5" stroke="#000000" stroke-width="1.2"/><path d="M 1305.0 170.5 L 1229.0 170.5 L 1229.0 40.0 L 954.0 40.0 L 954.0 322.5 L 875.0 322.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1305" y1="170.5" x2="1295" y2="170.5" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="166.0" x2="1295" y2="170.5" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="175.0" x2="1295" y2="170.5" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="318.0" x2="882" y2="327.0" stroke="#000000" stroke-width="1.2"/><path d="M 1185.0 604.0 L 1236.0 604.0 L 1236.0 289.0 L 1185.0 289.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1185" y1="604.0" x2="1195" y2="604.0" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="599.5" x2="1195" y2="604.0" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="608.5" x2="1195" y2="604.0" stroke="#000000" stroke-width="1.15"/><line x1="1192" y1="284.5" x2="1192" y2="293.5" stroke="#000000" stroke-width="1.2"/><path d="M 1185.0 426.0 L 1243.0 426.0 L 1243.0 124.0 L 1305.0 124.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1185" y1="426.0" x2="1195" y2="426.0" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="421.5" x2="1195" y2="426.0" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="430.5" x2="1195" y2="426.0" stroke="#000000" stroke-width="1.15"/><line x1="1298" y1="119.5" x2="1298" y2="128.5" stroke="#000000" stroke-width="1.2"/><path d="M 1185.0 410.5 L 1250.0 410.5 L 1250.0 124.0 L 1185.0 124.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1185" y1="410.5" x2="1195" y2="410.5" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="406.0" x2="1195" y2="410.5" stroke="#000000" stroke-width="1.15"/><line x1="1185" y1="415.0" x2="1195" y2="410.5" stroke="#000000" stroke-width="1.15"/><line x1="1192" y1="119.5" x2="1192" y2="128.5" stroke="#000000" stroke-width="1.2"/><path d="M 995.0 441.5 L 961.0 441.5 L 961.0 316.3 L 875.0 316.3" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="995" y1="441.5" x2="985" y2="441.5" stroke="#000000" stroke-width="1.15"/><line x1="995" y1="437.0" x2="985" y2="441.5" stroke="#000000" stroke-width="1.15"/><line x1="995" y1="446.0" x2="985" y2="441.5" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="311.8" x2="882" y2="320.8" stroke="#000000" stroke-width="1.2"/><path d="M 1495.0 696.5 L 1539.0 696.5 L 1539.0 405.0 L 1495.0 405.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1495" y1="696.5" x2="1505" y2="696.5" stroke="#000000" stroke-width="1.15"/><line x1="1495" y1="692.0" x2="1505" y2="696.5" stroke="#000000" stroke-width="1.15"/><line x1="1495" y1="701.0" x2="1505" y2="696.5" stroke="#000000" stroke-width="1.15"/><line x1="1502" y1="400.5" x2="1502" y2="409.5" stroke="#000000" stroke-width="1.2"/><path d="M 1305.0 774.0 L 1257.0 774.0 L 1257.0 46.5 L 968.0 46.5 L 968.0 318.7 L 875.0 318.7" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1305" y1="774.0" x2="1295" y2="774.0" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="769.5" x2="1295" y2="774.0" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="778.5" x2="1295" y2="774.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="314.2" x2="882" y2="323.2" stroke="#000000" stroke-width="1.2"/><path d="M 1495.0 712.0 L 1546.0 712.0 L 1546.0 237.5 L 1495.0 237.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1495" y1="712.0" x2="1505" y2="712.0" stroke="#000000" stroke-width="1.15"/><line x1="1495" y1="707.5" x2="1505" y2="712.0" stroke="#000000" stroke-width="1.15"/><line x1="1495" y1="716.5" x2="1505" y2="712.0" stroke="#000000" stroke-width="1.15"/><line x1="1502" y1="233.0" x2="1502" y2="242.0" stroke="#000000" stroke-width="1.2"/><path d="M 1305.0 317.5 L 1264.0 317.5 L 1264.0 121.5 L 1185.0 121.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1305" y1="317.5" x2="1295" y2="317.5" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="313.0" x2="1295" y2="317.5" stroke="#000000" stroke-width="1.15"/><line x1="1305" y1="322.0" x2="1295" y2="317.5" stroke="#000000" stroke-width="1.15"/><line x1="1192" y1="117.0" x2="1192" y2="126.0" stroke="#000000" stroke-width="1.2"/><path d="M 255.0 766.5 L 299.0 766.5 L 299.0 302.0 L 375.0 302.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="255" y1="766.5" x2="265" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="762.0" x2="265" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="255" y1="771.0" x2="265" y2="766.5" stroke="#000000" stroke-width="1.15"/><line x1="368" y1="297.5" x2="368" y2="306.5" stroke="#000000" stroke-width="1.2"/><path d="M 565.0 317.5 L 623.0 317.5 L 623.0 318.7 L 685.0 318.7" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="565" y1="317.5" x2="575" y2="317.5" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="313.0" x2="575" y2="317.5" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="322.0" x2="575" y2="317.5" stroke="#000000" stroke-width="1.15"/><line x1="678" y1="314.2" x2="678" y2="323.2" stroke="#000000" stroke-width="1.2"/><path d="M 565.0 333.0 L 630.0 333.0 L 630.0 124.0 L 565.0 124.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="565" y1="333.0" x2="575" y2="333.0" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="328.5" x2="575" y2="333.0" stroke="#000000" stroke-width="1.15"/><line x1="565" y1="337.5" x2="575" y2="333.0" stroke="#000000" stroke-width="1.15"/><line x1="572" y1="119.5" x2="572" y2="128.5" stroke="#000000" stroke-width="1.2"/><path d="M 1805.0 495.5 L 1835.0 495.5 L 1835.0 317.5 L 1805.0 317.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1805" y1="495.5" x2="1815" y2="495.5" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="491.0" x2="1815" y2="495.5" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="500.0" x2="1815" y2="495.5" stroke="#000000" stroke-width="1.15"/><line x1="1812" y1="313.0" x2="1812" y2="322.0" stroke="#000000" stroke-width="1.2"/><path d="M 1805.0 480.0 L 1842.0 480.0 L 1842.0 124.0 L 1805.0 124.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1805" y1="480.0" x2="1815" y2="480.0" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="475.5" x2="1815" y2="480.0" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="484.5" x2="1815" y2="480.0" stroke="#000000" stroke-width="1.15"/><line x1="1812" y1="119.5" x2="1812" y2="128.5" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 526.5 L 1553.0 526.5 L 1553.0 53.0 L 975.0 53.0 L 975.0 313.7 L 875.0 313.7" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="526.5" x2="1605" y2="526.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="522.0" x2="1605" y2="526.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="531.0" x2="1605" y2="526.5" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="309.2" x2="882" y2="318.2" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 348.5 L 1560.0 348.5 L 1560.0 59.5 L 891.0 59.5 L 891.0 321.3 L 875.0 321.3" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="348.5" x2="1605" y2="348.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="344.0" x2="1605" y2="348.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="353.0" x2="1605" y2="348.5" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="316.8" x2="882" y2="325.8" stroke="#000000" stroke-width="1.2"/><path d="M 1805.0 333.0 L 1849.0 333.0 L 1849.0 121.5 L 1805.0 121.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1805" y1="333.0" x2="1815" y2="333.0" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="328.5" x2="1815" y2="333.0" stroke="#000000" stroke-width="1.15"/><line x1="1805" y1="337.5" x2="1815" y2="333.0" stroke="#000000" stroke-width="1.15"/><line x1="1812" y1="117.0" x2="1812" y2="126.0" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 217.0 L 1567.0 217.0 L 1567.0 66.0 L 898.0 66.0 L 898.0 317.5 L 875.0 317.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="217.0" x2="1605" y2="217.0" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="212.5" x2="1605" y2="217.0" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="221.5" x2="1605" y2="217.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="313.0" x2="882" y2="322.0" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 186.0 L 1574.0 186.0 L 1574.0 72.5 L 905.0 72.5 L 905.0 315.0 L 875.0 315.0" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="186.0" x2="1605" y2="186.0" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="181.5" x2="1605" y2="186.0" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="190.5" x2="1605" y2="186.0" stroke="#000000" stroke-width="1.15"/><line x1="882" y1="310.5" x2="882" y2="319.5" stroke="#000000" stroke-width="1.2"/><path d="M 1615.0 201.5 L 1581.0 201.5 L 1581.0 201.5 L 1271.0 201.5 L 1271.0 281.5 L 1185.0 281.5" fill="none" stroke="#000000" stroke-width="1.05" stroke-opacity="0.85"/><line x1="1615" y1="201.5" x2="1605" y2="201.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="197.0" x2="1605" y2="201.5" stroke="#000000" stroke-width="1.15"/><line x1="1615" y1="206.0" x2="1605" y2="201.5" stroke="#000000" stroke-width="1.15"/><line x1="1192" y1="277.0" x2="1192" y2="286.0" stroke="#000000" stroke-width="1.2"/>
+      <rect x="65" y="90" width="190" height="92.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="65" y1="114" x2="255" y2="114" stroke="#000000" stroke-width="1.2"/>
+<text x="160.0" y="106.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Image</text>
+<text x="75" y="127.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="75" y="143.0" fill="#000000" font-size="10.2" font-weight="400">url</text>
+<text x="75" y="158.5" fill="#000000" font-size="10.2" font-weight="400">userId</text>
+<text x="75" y="174.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text><rect x="65" y="206.0" width="190" height="293.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="65" y1="230.0" x2="255" y2="230.0" stroke="#000000" stroke-width="1.2"/>
+<text x="160.0" y="222.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">LandlordSetting</text>
+<text x="75" y="243.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="75" y="259.0" fill="#000000" font-size="10.2" font-weight="400">landlordId</text>
+<text x="75" y="274.5" fill="#000000" font-size="10.2" font-weight="400">systemName</text>
+<text x="75" y="290.0" fill="#000000" font-size="10.2" font-weight="400">hostName</text>
+<text x="75" y="305.5" fill="#000000" font-size="10.2" font-weight="400">hotline</text>
+<text x="75" y="321.0" fill="#000000" font-size="10.2" font-weight="400">email</text>
+<text x="75" y="336.5" fill="#000000" font-size="10.2" font-weight="400">address</text>
+<text x="75" y="352.0" fill="#000000" font-size="10.2" font-weight="400">curfewTime</text>
+<text x="75" y="367.5" fill="#000000" font-size="10.2" font-weight="400">rules</text>
+<text x="75" y="383.0" fill="#000000" font-size="10.2" font-weight="400">electricityPrice</text>
+<text x="75" y="398.5" fill="#000000" font-size="10.2" font-weight="400">waterPrice</text>
+<text x="75" y="414.0" fill="#000000" font-size="10.2" font-weight="400">waterType</text>
+<text x="75" y="429.5" fill="#000000" font-size="10.2" font-weight="400">cutoffDate</text>
+<text x="75" y="445.0" fill="#000000" font-size="10.2" font-weight="400">dueDate</text>
+<text x="75" y="460.5" fill="#000000" font-size="10.2" font-weight="400">lateFeeDaily</text>
+<text x="75" y="476.0" fill="#000000" font-size="10.2" font-weight="400">qrTransferPrefix</text>
+<text x="75" y="491.5" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text><rect x="65" y="523.5" width="190" height="169.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="65" y1="547.5" x2="255" y2="547.5" stroke="#000000" stroke-width="1.2"/>
+<text x="160.0" y="540.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Expense</text>
+<text x="75" y="561.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="75" y="576.5" fill="#000000" font-size="10.2" font-weight="400">landlordId</text>
+<text x="75" y="592.0" fill="#000000" font-size="10.2" font-weight="400">title</text>
+<text x="75" y="607.5" fill="#000000" font-size="10.2" font-weight="400">amount</text>
+<text x="75" y="623.0" fill="#000000" font-size="10.2" font-weight="400">category</text>
+<text x="75" y="638.5" fill="#000000" font-size="10.2" font-weight="400">expenseDate</text>
+<text x="75" y="654.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="75" y="669.5" fill="#000000" font-size="10.2" font-weight="400">payeeName</text>
+<text x="75" y="685.0" fill="#000000" font-size="10.2" font-weight="400">roomId</text><rect x="65" y="717.0" width="190" height="123.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="65" y1="741.0" x2="255" y2="741.0" stroke="#000000" stroke-width="1.2"/>
+<text x="160.0" y="733.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">SubscriptionPayment</text>
+<text x="75" y="754.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="75" y="770.0" fill="#000000" font-size="10.2" font-weight="400">subscriptionId</text>
+<text x="75" y="785.5" fill="#000000" font-size="10.2" font-weight="400">amount</text>
+<text x="75" y="801.0" fill="#000000" font-size="10.2" font-weight="400">paymentMethod</text>
+<text x="75" y="816.5" fill="#000000" font-size="10.2" font-weight="400">paymentDate</text>
+<text x="75" y="832.0" fill="#000000" font-size="10.2" font-weight="400">status</text><rect x="375" y="90" width="190" height="154.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="375" y1="114" x2="565" y2="114" stroke="#000000" stroke-width="1.2"/>
+<text x="470.0" y="106.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Package</text>
+<text x="385" y="127.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="385" y="143.0" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="385" y="158.5" fill="#000000" font-size="10.2" font-weight="400">price</text>
+<text x="385" y="174.0" fill="#000000" font-size="10.2" font-weight="400">durationDays</text>
+<text x="385" y="189.5" fill="#000000" font-size="10.2" font-weight="400">maxHouses</text>
+<text x="385" y="205.0" fill="#000000" font-size="10.2" font-weight="400">maxRooms</text>
+<text x="385" y="220.5" fill="#000000" font-size="10.2" font-weight="400">description</text>
+<text x="385" y="236.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text><rect x="375" y="268.0" width="190" height="154.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="375" y1="292.0" x2="565" y2="292.0" stroke="#000000" stroke-width="1.2"/>
+<text x="470.0" y="284.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Subscription</text>
+<text x="385" y="305.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="385" y="321.0" fill="#000000" font-size="10.2" font-weight="400">landlordId</text>
+<text x="385" y="336.5" fill="#000000" font-size="10.2" font-weight="400">packageId</text>
+<text x="385" y="352.0" fill="#000000" font-size="10.2" font-weight="400">startDate</text>
+<text x="385" y="367.5" fill="#000000" font-size="10.2" font-weight="400">endDate</text>
+<text x="385" y="383.0" fill="#000000" font-size="10.2" font-weight="400">status</text>
+<text x="385" y="398.5" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="385" y="414.0" fill="#000000" font-size="10.2" font-weight="400">autoRenew</text><rect x="375" y="446.0" width="190" height="185.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="375" y1="470.0" x2="565" y2="470.0" stroke="#000000" stroke-width="1.2"/>
+<text x="470.0" y="462.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">PaymentAccount</text>
+<text x="385" y="483.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="385" y="499.0" fill="#000000" font-size="10.2" font-weight="400">bankName</text>
+<text x="385" y="514.5" fill="#000000" font-size="10.2" font-weight="400">accountNumber</text>
+<text x="385" y="530.0" fill="#000000" font-size="10.2" font-weight="400">accountName</text>
+<text x="385" y="545.5" fill="#000000" font-size="10.2" font-weight="400">branch</text>
+<text x="385" y="561.0" fill="#000000" font-size="10.2" font-weight="400">qrCodeUrl</text>
+<text x="385" y="576.5" fill="#000000" font-size="10.2" font-weight="400">isActive</text>
+<text x="385" y="592.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="385" y="607.5" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text>
+<text x="385" y="623.0" fill="#000000" font-size="10.2" font-weight="400">userId</text><rect x="375" y="655.0" width="190" height="154.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="375" y1="679.0" x2="565" y2="679.0" stroke="#000000" stroke-width="1.2"/>
+<text x="470.0" y="671.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Notification</text>
+<text x="385" y="692.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="385" y="708.0" fill="#000000" font-size="10.2" font-weight="400">title</text>
+<text x="385" y="723.5" fill="#000000" font-size="10.2" font-weight="400">content</text>
+<text x="385" y="739.0" fill="#000000" font-size="10.2" font-weight="400">type</text>
+<text x="385" y="754.5" fill="#000000" font-size="10.2" font-weight="400">isRead</text>
+<text x="385" y="770.0" fill="#000000" font-size="10.2" font-weight="400">senderId</text>
+<text x="385" y="785.5" fill="#000000" font-size="10.2" font-weight="400">receiverId</text>
+<text x="385" y="801.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text><rect x="685" y="90" width="190" height="169.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="685" y1="114" x2="875" y2="114" stroke="#000000" stroke-width="1.2"/>
+<text x="780.0" y="106.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">SystemConfig</text>
+<text x="695" y="127.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="695" y="143.0" fill="#000000" font-size="10.2" font-weight="400">systemName</text>
+<text x="695" y="158.5" fill="#000000" font-size="10.2" font-weight="400">companyName</text>
+<text x="695" y="174.0" fill="#000000" font-size="10.2" font-weight="400">hotline</text>
+<text x="695" y="189.5" fill="#000000" font-size="10.2" font-weight="400">email</text>
+<text x="695" y="205.0" fill="#000000" font-size="10.2" font-weight="400">website</text>
+<text x="695" y="220.5" fill="#000000" font-size="10.2" font-weight="400">address</text>
+<text x="695" y="236.0" fill="#000000" font-size="10.2" font-weight="400">fanpage</text>
+<text x="695" y="251.5" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text><rect x="685" y="283.5" width="190" height="278.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="685" y1="307.5" x2="875" y2="307.5" stroke="#000000" stroke-width="1.2"/>
+<text x="780.0" y="300.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">User</text>
+<text x="695" y="321.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="695" y="336.5" fill="#000000" font-size="10.2" font-weight="400">email</text>
+<text x="695" y="352.0" fill="#000000" font-size="10.2" font-weight="400">password</text>
+<text x="695" y="367.5" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="695" y="383.0" fill="#000000" font-size="10.2" font-weight="400">phone</text>
+<text x="695" y="398.5" fill="#000000" font-size="10.2" font-weight="400">role</text>
+<text x="695" y="414.0" fill="#000000" font-size="10.2" font-weight="400">status</text>
+<text x="695" y="429.5" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="695" y="445.0" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text>
+<text x="695" y="460.5" fill="#000000" font-size="10.2" font-weight="400">cccd</text>
+<text x="695" y="476.0" fill="#000000" font-size="10.2" font-weight="400">cccdIssueDate</text>
+<text x="695" y="491.5" fill="#000000" font-size="10.2" font-weight="400">cccdIssuePlace</text>
+<text x="695" y="507.0" fill="#000000" font-size="10.2" font-weight="400">dob</text>
+<text x="695" y="522.5" fill="#000000" font-size="10.2" font-weight="400">gender</text>
+<text x="695" y="538.0" fill="#000000" font-size="10.2" font-weight="400">address</text>
+<text x="695" y="553.5" fill="#000000" font-size="10.2" font-weight="400">bio</text><rect x="685" y="585.5" width="190" height="138.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="685" y1="609.5" x2="875" y2="609.5" stroke="#000000" stroke-width="1.2"/>
+<text x="780.0" y="602.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Review</text>
+<text x="695" y="623.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="695" y="638.5" fill="#000000" font-size="10.2" font-weight="400">rating</text>
+<text x="695" y="654.0" fill="#000000" font-size="10.2" font-weight="400">comment</text>
+<text x="695" y="669.5" fill="#000000" font-size="10.2" font-weight="400">tenantId</text>
+<text x="695" y="685.0" fill="#000000" font-size="10.2" font-weight="400">roomId</text>
+<text x="695" y="700.5" fill="#000000" font-size="10.2" font-weight="400">houseId</text>
+<text x="695" y="716.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text><rect x="685" y="748.0" width="190" height="76.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="685" y1="772.0" x2="875" y2="772.0" stroke="#000000" stroke-width="1.2"/>
+<text x="780.0" y="764.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Amenity</text>
+<text x="695" y="785.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="695" y="801.0" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="695" y="816.5" fill="#000000" font-size="10.2" font-weight="400">iconName</text><rect x="685" y="848.5" width="190" height="61.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="685" y1="872.5" x2="875" y2="872.5" stroke="#000000" stroke-width="1.2"/>
+<text x="780.0" y="865.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">RoomAmenity</text>
+<text x="695" y="886.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">roomId</text>
+<text x="695" y="901.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">amenityId</text><rect x="995" y="90" width="190" height="138.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="995" y1="114" x2="1185" y2="114" stroke="#000000" stroke-width="1.2"/>
+<text x="1090.0" y="106.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">House</text>
+<text x="1005" y="127.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1005" y="143.0" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="1005" y="158.5" fill="#000000" font-size="10.2" font-weight="400">address</text>
+<text x="1005" y="174.0" fill="#000000" font-size="10.2" font-weight="400">rules</text>
+<text x="1005" y="189.5" fill="#000000" font-size="10.2" font-weight="400">landlord_id</text>
+<text x="1005" y="205.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="1005" y="220.5" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text><rect x="995" y="252.5" width="190" height="247.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="995" y1="276.5" x2="1185" y2="276.5" stroke="#000000" stroke-width="1.2"/>
+<text x="1090.0" y="269.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Room</text>
+<text x="1005" y="290.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1005" y="305.5" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="1005" y="321.0" fill="#000000" font-size="10.2" font-weight="400">status</text>
+<text x="1005" y="336.5" fill="#000000" font-size="10.2" font-weight="400">price</text>
+<text x="1005" y="352.0" fill="#000000" font-size="10.2" font-weight="400">deposit</text>
+<text x="1005" y="367.5" fill="#000000" font-size="10.2" font-weight="400">area</text>
+<text x="1005" y="383.0" fill="#000000" font-size="10.2" font-weight="400">capacity</text>
+<text x="1005" y="398.5" fill="#000000" font-size="10.2" font-weight="400">description</text>
+<text x="1005" y="414.0" fill="#000000" font-size="10.2" font-weight="400">houseId</text>
+<text x="1005" y="429.5" fill="#000000" font-size="10.2" font-weight="400">categoryId</text>
+<text x="1005" y="445.0" fill="#000000" font-size="10.2" font-weight="400">landlordId</text>
+<text x="1005" y="460.5" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="1005" y="476.0" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text>
+<text x="1005" y="491.5" fill="#000000" font-size="10.2" font-weight="400">isListing</text><rect x="995" y="523.5" width="190" height="107.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="995" y1="547.5" x2="1185" y2="547.5" stroke="#000000" stroke-width="1.2"/>
+<text x="1090.0" y="540.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">RoomImage</text>
+<text x="1005" y="561.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1005" y="576.5" fill="#000000" font-size="10.2" font-weight="400">url</text>
+<text x="1005" y="592.0" fill="#000000" font-size="10.2" font-weight="400">isMain</text>
+<text x="1005" y="607.5" fill="#000000" font-size="10.2" font-weight="400">roomId</text>
+<text x="1005" y="623.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text><rect x="995" y="655.0" width="190" height="123.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="995" y1="679.0" x2="1185" y2="679.0" stroke="#000000" stroke-width="1.2"/>
+<text x="1090.0" y="671.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">MeterReading</text>
+<text x="1005" y="692.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1005" y="708.0" fill="#000000" font-size="10.2" font-weight="400">billingMonth</text>
+<text x="1005" y="723.5" fill="#000000" font-size="10.2" font-weight="400">oldValue</text>
+<text x="1005" y="739.0" fill="#000000" font-size="10.2" font-weight="400">newValue</text>
+<text x="1005" y="754.5" fill="#000000" font-size="10.2" font-weight="400">roomId</text>
+<text x="1005" y="770.0" fill="#000000" font-size="10.2" font-weight="400">serviceId</text><rect x="1305" y="90" width="190" height="92.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1305" y1="114" x2="1495" y2="114" stroke="#000000" stroke-width="1.2"/>
+<text x="1400.0" y="106.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">RoomCategory</text>
+<text x="1315" y="127.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1315" y="143.0" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="1315" y="158.5" fill="#000000" font-size="10.2" font-weight="400">descript</text>
+<text x="1315" y="174.0" fill="#000000" font-size="10.2" font-weight="400">landlord_id</text><rect x="1305" y="206.0" width="190" height="138.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1305" y1="230.0" x2="1495" y2="230.0" stroke="#000000" stroke-width="1.2"/>
+<text x="1400.0" y="222.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Service</text>
+<text x="1315" y="243.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1315" y="259.0" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="1315" y="274.5" fill="#000000" font-size="10.2" font-weight="400">unit</text>
+<text x="1315" y="290.0" fill="#000000" font-size="10.2" font-weight="400">price</text>
+<text x="1315" y="305.5" fill="#000000" font-size="10.2" font-weight="400">isMetered</text>
+<text x="1315" y="321.0" fill="#000000" font-size="10.2" font-weight="400">houseId</text>
+<text x="1315" y="336.5" fill="#000000" font-size="10.2" font-weight="400">isDefault</text><rect x="1305" y="368.5" width="190" height="154.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1305" y1="392.5" x2="1495" y2="392.5" stroke="#000000" stroke-width="1.2"/>
+<text x="1400.0" y="385.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Contract</text>
+<text x="1315" y="406.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1315" y="421.5" fill="#000000" font-size="10.2" font-weight="400">startDate</text>
+<text x="1315" y="437.0" fill="#000000" font-size="10.2" font-weight="400">endDate</text>
+<text x="1315" y="452.5" fill="#000000" font-size="10.2" font-weight="400">deposit</text>
+<text x="1315" y="468.0" fill="#000000" font-size="10.2" font-weight="400">isActive</text>
+<text x="1315" y="483.5" fill="#000000" font-size="10.2" font-weight="400">roomId</text>
+<text x="1315" y="499.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="1315" y="514.5" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text><rect x="1305" y="546.5" width="190" height="76.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1305" y1="570.5" x2="1495" y2="570.5" stroke="#000000" stroke-width="1.2"/>
+<text x="1400.0" y="563.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">ContractTenant</text>
+<text x="1315" y="584.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">contractId</text>
+<text x="1315" y="599.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">tenantId</text>
+<text x="1315" y="615.0" fill="#000000" font-size="10.2" font-weight="400">isMainTenant</text><rect x="1305" y="647.0" width="190" height="169.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1305" y1="671.0" x2="1495" y2="671.0" stroke="#000000" stroke-width="1.2"/>
+<text x="1400.0" y="663.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">ServiceRegistration</text>
+<text x="1315" y="684.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1315" y="700.0" fill="#000000" font-size="10.2" font-weight="400">contractId</text>
+<text x="1315" y="715.5" fill="#000000" font-size="10.2" font-weight="400">serviceId</text>
+<text x="1315" y="731.0" fill="#000000" font-size="10.2" font-weight="400">billingMonth</text>
+<text x="1315" y="746.5" fill="#000000" font-size="10.2" font-weight="400">quantity</text>
+<text x="1315" y="762.0" fill="#000000" font-size="10.2" font-weight="400">status</text>
+<text x="1315" y="777.5" fill="#000000" font-size="10.2" font-weight="400">requestedBy</text>
+<text x="1315" y="793.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="1315" y="808.5" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text><rect x="1615" y="90" width="190" height="169.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1615" y1="114" x2="1805" y2="114" stroke="#000000" stroke-width="1.2"/>
+<text x="1710.0" y="106.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Ticket</text>
+<text x="1625" y="127.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1625" y="143.0" fill="#000000" font-size="10.2" font-weight="400">title</text>
+<text x="1625" y="158.5" fill="#000000" font-size="10.2" font-weight="400">description</text>
+<text x="1625" y="174.0" fill="#000000" font-size="10.2" font-weight="400">status</text>
+<text x="1625" y="189.5" fill="#000000" font-size="10.2" font-weight="400">createdBy</text>
+<text x="1625" y="205.0" fill="#000000" font-size="10.2" font-weight="400">roomId</text>
+<text x="1625" y="220.5" fill="#000000" font-size="10.2" font-weight="400">assignedTo</text>
+<text x="1625" y="236.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="1625" y="251.5" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text><rect x="1615" y="283.5" width="190" height="123.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1615" y1="307.5" x2="1805" y2="307.5" stroke="#000000" stroke-width="1.2"/>
+<text x="1710.0" y="300.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">TicketReply</text>
+<text x="1625" y="321.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1625" y="336.5" fill="#000000" font-size="10.2" font-weight="400">ticketId</text>
+<text x="1625" y="352.0" fill="#000000" font-size="10.2" font-weight="400">authorId</text>
+<text x="1625" y="367.5" fill="#000000" font-size="10.2" font-weight="400">authorRole</text>
+<text x="1625" y="383.0" fill="#000000" font-size="10.2" font-weight="400">content</text>
+<text x="1625" y="398.5" fill="#000000" font-size="10.2" font-weight="400">createdAt</text><rect x="1615" y="430.5" width="190" height="123.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1615" y1="454.5" x2="1805" y2="454.5" stroke="#000000" stroke-width="1.2"/>
+<text x="1710.0" y="447.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">TicketImage</text>
+<text x="1625" y="468.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1625" y="483.5" fill="#000000" font-size="10.2" font-weight="400">ticketId</text>
+<text x="1625" y="499.0" fill="#000000" font-size="10.2" font-weight="400">replyId</text>
+<text x="1625" y="514.5" fill="#000000" font-size="10.2" font-weight="400">url</text>
+<text x="1625" y="530.0" fill="#000000" font-size="10.2" font-weight="400">uploadedBy</text>
+<text x="1625" y="545.5" fill="#000000" font-size="10.2" font-weight="400">createdAt</text><rect x="1615" y="577.5" width="190" height="169.5" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1615" y1="601.5" x2="1805" y2="601.5" stroke="#000000" stroke-width="1.2"/>
+<text x="1710.0" y="594.0" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">Invoice</text>
+<text x="1625" y="615.0" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1625" y="630.5" fill="#000000" font-size="10.2" font-weight="400">billingMonth</text>
+<text x="1625" y="646.0" fill="#000000" font-size="10.2" font-weight="400">totalAmount</text>
+<text x="1625" y="661.5" fill="#000000" font-size="10.2" font-weight="400">amountPaid</text>
+<text x="1625" y="677.0" fill="#000000" font-size="10.2" font-weight="400">status</text>
+<text x="1625" y="692.5" fill="#000000" font-size="10.2" font-weight="400">paymentProof</text>
+<text x="1625" y="708.0" fill="#000000" font-size="10.2" font-weight="400">contractId</text>
+<text x="1625" y="723.5" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+<text x="1625" y="739.0" fill="#000000" font-size="10.2" font-weight="400">updatedAt</text><rect x="1615" y="771.0" width="190" height="154.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1615" y1="795.0" x2="1805" y2="795.0" stroke="#000000" stroke-width="1.2"/>
+<text x="1710.0" y="787.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">InvoiceDetail</text>
+<text x="1625" y="808.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1625" y="824.0" fill="#000000" font-size="10.2" font-weight="400">name</text>
+<text x="1625" y="839.5" fill="#000000" font-size="10.2" font-weight="400">quantity</text>
+<text x="1625" y="855.0" fill="#000000" font-size="10.2" font-weight="400">unitPrice</text>
+<text x="1625" y="870.5" fill="#000000" font-size="10.2" font-weight="400">total</text>
+<text x="1625" y="886.0" fill="#000000" font-size="10.2" font-weight="400">type</text>
+<text x="1625" y="901.5" fill="#000000" font-size="10.2" font-weight="400">invoiceId</text>
+<text x="1625" y="917.0" fill="#000000" font-size="10.2" font-weight="400">serviceId</text><rect x="1615" y="949.0" width="190" height="185.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="1615" y1="973.0" x2="1805" y2="973.0" stroke="#000000" stroke-width="1.2"/>
+<text x="1710.0" y="965.5" text-anchor="middle" fill="#000000" font-size="11.5" font-weight="700">InvoicePayment</text>
+<text x="1625" y="986.5" fill="#000000" font-size="10.2" font-weight="700" text-decoration="underline">id</text>
+<text x="1625" y="1002.0" fill="#000000" font-size="10.2" font-weight="400">invoiceId</text>
+<text x="1625" y="1017.5" fill="#000000" font-size="10.2" font-weight="400">amount</text>
+<text x="1625" y="1033.0" fill="#000000" font-size="10.2" font-weight="400">paymentMethod</text>
+<text x="1625" y="1048.5" fill="#000000" font-size="10.2" font-weight="400">paymentDate</text>
+<text x="1625" y="1064.0" fill="#000000" font-size="10.2" font-weight="400">status</text>
+<text x="1625" y="1079.5" fill="#000000" font-size="10.2" font-weight="400">note</text>
+<text x="1625" y="1095.0" fill="#000000" font-size="10.2" font-weight="400">proofUrl</text>
+<text x="1625" y="1110.5" fill="#000000" font-size="10.2" font-weight="400">createdBy</text>
+<text x="1625" y="1126.0" fill="#000000" font-size="10.2" font-weight="400">createdAt</text>
+    </svg>
+  </div>
+  <script>
+    function exportPNG() {
+      const svg = document.getElementById('diagram-svg');
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svg);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = function() {
+        const scale = 2.08;
+        const canvas = document.createElement('canvas');
+        canvas.width = 1870 * scale;
+        canvas.height = 1322 * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = 'ERD_TroHub_from_SQL.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = url;
+    }
+  </script>
+</body>
+</html>

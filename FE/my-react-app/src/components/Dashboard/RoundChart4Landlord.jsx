@@ -36,6 +36,10 @@ function formatMonth(month) {
   return `${m}/${year}`;
 }
 
+const TOP_HOUSES = 6;
+const DONUT_COLORS = ["#61afef", "#98c379", "#e5c07b", "#c678dd", "#56b6c2", "#e06c75"];
+const OTHER_COLOR = "#94a3b8";
+
 function calculateSegments(data, circumference) {
   let accumulated = 0;
   return data.map((item) => {
@@ -53,6 +57,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
   const [billingMonth, setBillingMonth] = useState("");
   const [message, setMessage] = useState("");
   const [activeItem, setActiveItem] = useState(null);
+  const [hoveredRow, setHoveredRow] = useState(null);
 
   useEffect(() => {
     if (propData) {
@@ -95,9 +100,72 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
 
   const radius = 60;
   const circumference = 2 * Math.PI * radius;
+
+  const positiveSlices = useMemo(
+    () => (slices || []).filter((item) => Number(item.value) > 0),
+    [slices],
+  );
+
+  const donutSlices = useMemo(() => {
+    const total = positiveSlices.reduce(
+      (sum, item) => sum + Number(item.value || 0),
+      0,
+    );
+
+    if (positiveSlices.length <= TOP_HOUSES) {
+      return positiveSlices.map((item, index) => ({
+        ...item,
+        key: item.houseId || item.label,
+        color: DONUT_COLORS[index % DONUT_COLORS.length],
+      }));
+    }
+
+    const top = positiveSlices.slice(0, TOP_HOUSES).map((item, index) => ({
+      ...item,
+      key: item.houseId || item.label,
+      color: DONUT_COLORS[index],
+    }));
+
+    const rest = positiveSlices.slice(TOP_HOUSES);
+    const restValue = rest.reduce(
+      (sum, item) => sum + Number(item.value || 0),
+      0,
+    );
+
+    return [
+      ...top,
+      {
+        key: "__other__",
+        houseId: "__other__",
+        label: "Khác",
+        value: restValue,
+        percent:
+          total > 0 ? Math.round((restValue * 10000) / total) / 100 : 0,
+        color: OTHER_COLOR,
+        isOther: true,
+        childCount: rest.length,
+      },
+    ];
+  }, [positiveSlices]);
+
+  const hasOtherSlice = positiveSlices.length > TOP_HOUSES;
+  const otherSliceIndex = hasOtherSlice ? TOP_HOUSES : -1;
+
+  const groupIndexForRow = (idx, item) => {
+    if (Number(item.value) > 0 && idx < TOP_HOUSES) return idx;
+    return hasOtherSlice ? otherSliceIndex : null;
+  };
+
+  const rowColor = (idx, item) => {
+    if (Number(item.value) > 0 && idx < TOP_HOUSES) {
+      return DONUT_COLORS[idx % DONUT_COLORS.length];
+    }
+    return OTHER_COLOR;
+  };
+
   const segments = useMemo(
-    () => calculateSegments(slices || [], circumference),
-    [slices, circumference],
+    () => calculateSegments(donutSlices, circumference),
+    [donutSlices, circumference],
   );
 
   if (slices === null) {
@@ -126,7 +194,12 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
     );
   }
 
-  const activeSlice = activeItem !== null ? slices[activeItem] : slices[0];
+  const activeSlice =
+    hoveredRow !== null
+      ? slices[hoveredRow]
+      : activeItem !== null
+        ? donutSlices[activeItem]
+        : donutSlices[0];
 
   return (
     <div className="flex h-full flex-col justify-between rounded-md border border-gray-100 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
@@ -162,7 +235,7 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
             const isHovered = activeItem === index;
             return (
               <circle
-                key={item.houseId || item.label}
+                key={item.key}
                 cx="80"
                 cy="80"
                 r={radius}
@@ -170,10 +243,13 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
                 strokeWidth={isHovered ? "20" : "14"}
                 strokeDasharray={item.strokeDasharray}
                 strokeDashoffset={item.strokeDashoffset}
-                strokeLinecap="round"
+                strokeLinecap="butt"
                 fill="transparent"
                 className="cursor-pointer transition-all duration-300"
-                onMouseEnter={() => setActiveItem(index)}
+                onMouseEnter={() => {
+                  setActiveItem(index);
+                  setHoveredRow(null);
+                }}
                 onMouseLeave={() => setActiveItem(null)}
               />
             );
@@ -196,51 +272,70 @@ export default function RoundChart({ data: propData, totalRevenue: propTotal }) 
       <div className="mt-2 space-y-1.5 border-t border-gray-50 pt-3 dark:border-neutral-800">
         {slices.map((item, idx) => {
           const isEmptyHouse = !item.totalRooms && !item.value;
+          const isRowActive =
+            hoveredRow === idx ||
+            (hoveredRow === null &&
+              activeItem === idx &&
+              idx < TOP_HOUSES &&
+              Number(item.value) > 0);
+
           return (
-            <div
-              key={item.houseId || item.label}
-              className={`flex cursor-pointer items-center justify-between rounded p-2 text-xs transition ${
-                activeItem === idx
-                  ? "bg-gray-50 font-semibold dark:bg-gray-800"
-                  : "hover:bg-gray-50/60 dark:hover:bg-gray-800/50"
-              }`}
-              onMouseEnter={() => setActiveItem(idx)}
-              onMouseLeave={() => setActiveItem(null)}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <span
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                    isEmptyHouse ? "opacity-40" : ""
-                  }`}
-                  style={{ backgroundColor: item.color }}
-                />
-                <span
-                  className={`truncate ${
-                    isEmptyHouse
-                      ? "text-gray-600 dark:text-gray-500"
-                      : "text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {isEmptyHouse ? (
-                  <span className="text-[11px] font-medium text-gray-600 dark:text-gray-500">
-                    Chưa có phòng
+            <React.Fragment key={item.houseId || item.label}>
+              {hasOtherSlice && idx === TOP_HOUSES && (
+                <p className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-neutral-500">
+                  Nhóm Khác · {slices.length - TOP_HOUSES} nhà trọ còn lại
+                </p>
+              )}
+              <div
+                className={`flex cursor-pointer items-center justify-between rounded p-2 text-xs transition ${
+                  isRowActive
+                    ? "bg-gray-50 font-semibold dark:bg-gray-800"
+                    : "hover:bg-gray-50/60 dark:hover:bg-gray-800/50"
+                }`}
+                onMouseEnter={() => {
+                  setHoveredRow(idx);
+                  setActiveItem(groupIndexForRow(idx, item));
+                }}
+                onMouseLeave={() => {
+                  setHoveredRow(null);
+                  setActiveItem(null);
+                }}
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                      isEmptyHouse ? "opacity-40" : ""
+                    }`}
+                    style={{ backgroundColor: rowColor(idx, item) }}
+                  />
+                  <span
+                    className={`truncate ${
+                      isEmptyHouse
+                        ? "text-gray-600 dark:text-gray-500"
+                        : "text-gray-700 dark:text-gray-300"
+                    }`}
+                  >
+                    {item.label}
                   </span>
-                ) : (
-                  <>
-                    <span className="font-bold text-gray-900 dark:text-white">
-                      {formatMoneyShort(item.value)}đ
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {isEmptyHouse ? (
+                    <span className="text-[11px] font-medium text-gray-600 dark:text-gray-500">
+                      Chưa có phòng
                     </span>
-                    <span className="text-gray-600 dark:text-gray-500">
-                      ({item.percent}%)
-                    </span>
-                  </>
-                )}
+                  ) : (
+                    <>
+                      <span className="font-bold text-gray-900 dark:text-white">
+                        {formatMoneyShort(item.value)}đ
+                      </span>
+                      <span className="text-gray-600 dark:text-gray-500">
+                        ({item.percent}%)
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
+            </React.Fragment>
           );
         })}
       </div>

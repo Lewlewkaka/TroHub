@@ -5,8 +5,8 @@ import { Users, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import api from "../util/api";
 
 const TABS = [
-  { id: "TENANT", label: "Người dùng" },
   { id: "LANDLORD", label: "Chủ trọ" },
+  { id: "TENANT", label: "Người dùng" },
   { id: "PENDING", label: "Đang chờ duyệt" },
 ];
 
@@ -14,7 +14,7 @@ export default function UserManage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [role, setRole] = useState("TENANT");
+  const [role, setRole] = useState("LANDLORD");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [remindingId, setRemindingId] = useState(null);

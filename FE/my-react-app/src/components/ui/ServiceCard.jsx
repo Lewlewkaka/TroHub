@@ -1,5 +1,5 @@
 import React from "react";
-import { Wrench, Edit2, Trash2 } from "lucide-react";
+import { Wrench, Eye, Trash2 } from "lucide-react";
 import Badge from "./Badge";
 
 const UNIT_MAP = {
@@ -11,7 +11,7 @@ const UNIT_MAP = {
 export default function ServiceCard({
   item,
   onToggleStatus,
-  onEdit,
+  onView,
   onDelete,
 }) {
   const IconComponent = item.icon || Wrench;
@@ -86,11 +86,11 @@ export default function ServiceCard({
       <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-neutral-800">
         <button
           type="button"
-          onClick={() => onEdit && onEdit(item)}
+          onClick={() => onView && onView(item)}
           className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-[#61afef]/20 hover:text-[#61afef]/80 cursor-pointer dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-[#61afef]/10"
         >
-          <Edit2 className="h-3.5 w-3.5" />
-          Sửa
+          <Eye className="h-3.5 w-3.5" />
+          Chi tiết
         </button>
         <button
           type="button"
