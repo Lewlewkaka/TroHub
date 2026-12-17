@@ -52,6 +52,10 @@ const STATUS_CONFIG = {
   CLOSED: { label: "Đã đóng", variant: "neutral" },
 };
 
+// Ticket "Hệ thống": do chủ trọ gửi lên và đang giao cho admin (SUPER_ADMIN) xử lý
+const isSystemTicket = (t) =>
+  t.senderRole === "LANDLORD" && t.assigneeRole === "SUPER_ADMIN";
+
 const ROLE_CONFIG = {
   LANDLORD: {
     label: "Chủ trọ",
@@ -77,7 +81,7 @@ export default function Tickets() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("OPEN");
-  const [sourceFilter, setSourceFilter] = useState("ALL");
+  const [sourceFilter, setSourceFilter] = useState("SYSTEM");
 
   useEffect(() => {
     const fetchTickets = async () => {
@@ -146,8 +150,7 @@ export default function Tickets() {
     const c = { OPEN: 0, IN_PROGRESS: 0, RESOLVED: 0, CLOSED: 0 };
 
     tickets.forEach((t) => {
-      const matchSource =
-        sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN";
+      const matchSource = sourceFilter === "ALL" || isSystemTicket(t);
 
       if (matchSource) {
         c[t.status] = (c[t.status] || 0) + 1;
@@ -159,8 +162,7 @@ export default function Tickets() {
 
   const filteredTickets = useMemo(() => {
     return tickets.filter((t) => {
-      const matchSource =
-        sourceFilter === "ALL" || t.senderRole === "SUPER_ADMIN";
+      const matchSource = sourceFilter === "ALL" || isSystemTicket(t);
 
       const matchStatus = t.status === statusFilter;
 

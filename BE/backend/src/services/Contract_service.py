@@ -333,6 +333,7 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
     tenant_links = session.scalars(
         select(ContractTenant).where(ContractTenant.contractId == contract.id)
     ).all()
+    
     for link in tenant_links:
         session.add(
             Notification(

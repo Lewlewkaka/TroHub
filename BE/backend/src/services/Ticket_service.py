@@ -150,6 +150,7 @@ def get_admin_tickets_view(session: Session):
             User.email.label("senderEmail"),
             Assignee.name.label("assigneeName"),
             Assignee.email.label("assigneeEmail"),
+            Assignee.role.label("assigneeRole"),
             func.coalesce(reply_count_subq.c.replyCount, 0).label("replyCount"), # coalesce de khi tra ve NULL thi tu dong doi sang 0
         )
         .select_from(Ticket)
@@ -181,11 +182,12 @@ def get_admin_tickets_view(session: Session):
             "senderAvatar": avatars.get(t.createdBy),
             "assigneeName": assignee_name,
             "assigneeEmail": assignee_email,
+            "assigneeRole": assignee_role,
             "assigneeAvatar": avatars.get(t.assignedTo) if t.assignedTo else None,
             "replyCount": reply_count,
             "images": images.get(t.id, []),
         }
-        for t, sender_name, sender_role, sender_email, assignee_name, assignee_email, reply_count in results
+        for t, sender_name, sender_role, sender_email, assignee_name, assignee_email, assignee_role, reply_count in results
     ]
 
 
