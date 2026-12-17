@@ -12,6 +12,8 @@ from src.models.Subcription_payment import SubscriptionPayment
 from src.models.Subcription import Subscription
 from src.models.Expense import Expense
 
+# Endpoint: GET /expenses/cashflow — CashFlow_router.get_cashflow_data
+# Việc làm: Tổng hợp dòng tiền theo khoảng thời gian: thu từ hoá đơn/thanh toán, chi từ Expense, gộp bằng union_all.
 def get_cashflow(session: Session, user_id: UUID, role: str):
     # ═══════════════════════════════════════════════════
     # KỊCH BẢN 1: LANDLORD XEM DÒNG TIỀN CỦA MÌNH

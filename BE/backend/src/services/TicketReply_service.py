@@ -12,6 +12,8 @@ from src.models.Notification import Notification
 from src.models.Enum import ReplyAuthorRole
 
 
+# Endpoint: POST /api/ticket/{ticket_id}/replies — Ticket_router.create_reply
+# Việc làm: Tạo phản hồi cho ticket (lưu DB) và kiểm tra quyền/vai trò.
 def create_reply(
     session: Session,
     reply_in: TicketReplyCreate,
@@ -75,6 +77,8 @@ def create_reply(
     )
 
 
+# Endpoint: GET /api/ticket/{ticket_id}/replies — Ticket_router.get_replies
+# Việc làm: Danh sách phản hồi của ticket kèm tên/email người trả lời.
 def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReplyResponse]:
     stmt = (
         select(TicketReply, User.name, User.email)
@@ -111,6 +115,8 @@ def get_replies_by_ticket(session: Session, ticket_id: UUID) -> List[TicketReply
     return result
 
 
+# Endpoint: DELETE /api/ticket/replies/{reply_id} — Ticket_router.delete_reply
+# Việc làm: Xoá phản hồi (tác giả hoặc SUPER_ADMIN).
 def delete_reply(session: Session, reply_id: UUID, user: User) -> bool:
     reply = session.get(TicketReply, reply_id)
     if not reply:

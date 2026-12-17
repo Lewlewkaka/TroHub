@@ -22,6 +22,8 @@ from src.models.User import User
 from src.models.Enum import InvoiceStatus
 
 
+# Endpoint: GET /invoice/all — Invoice_router.list_invoices
+# Việc làm: Danh sách hoá đơn của landlord (lọc theo billing_month/status/house).
 def get_invoice_list(
     session: Session,
     landlord_id: UUID,
@@ -287,11 +289,15 @@ def _build_invoice_data(session: Session, landlord_id: UUID, contract_id: UUID, 
     return info, lines
 
 
+# Endpoint: GET /invoice/preview — Invoice_router.preview_invoice
+# Việc làm: Tính trước hoá đơn 1 hợp đồng trong tháng, KHÔNG lưu DB.
 def preview_invoice(session: Session, landlord_id: UUID, contract_id: UUID, billing_month: str) -> dict:
     info, _ = _build_invoice_data(session, landlord_id, contract_id, billing_month)
     return info
 
 
+# Endpoint: POST /invoice — Invoice_router.create_invoice
+# Việc làm: Tạo hoá đơn cho 1 hợp đồng theo tháng (chặn trùng tháng).
 def create_invoice_for_contract(session: Session, landlord_id: UUID, contract_id: UUID, billing_month: str) -> dict:
     data, lines = _build_invoice_data(session, landlord_id, contract_id, billing_month)
 
@@ -411,6 +417,8 @@ def _notify_tenants(session: Session, landlord: User, invoice_data: dict) -> int
     return len(tenants)
 
 
+# Endpoint: POST /invoice/generate-all — Invoice_router.generate_all_invoices
+# Việc làm: Xuất hoá đơn cả loạt cho mọi hợp đồng active trong tháng; phòng lỗi vào failed[] nhưng cả lô vẫn chạy.
 def create_invoices_for_month(session: Session, landlord: User, billing_month: str) -> dict:
     candidates = get_invoice_candidates(session, landlord.id, billing_month)
 
@@ -469,6 +477,8 @@ def create_invoices_for_month(session: Session, landlord: User, billing_month: s
     }
 
 
+# Endpoint: POST /invoice/me/pay — Invoice_router.pay_my_invoice
+# Việc làm: Khách thuê tự ghi nhận thanh toán hoá đơn tháng hiện tại (tạo InvoicePayment, đánh dấu PAID, báo chủ trọ).
 def pay_current_invoice(
     session: Session, tenant_id: UUID, proof_url: Optional[str] = None
 ) -> dict:
@@ -558,6 +568,8 @@ def pay_current_invoice(
     }
 
 
+# Endpoint: POST /invoice/{invoice_id}/pay — Invoice_router.collect_invoice_payment
+# Việc làm: Chủ trọ/admin thu tiền hoá đơn: ghi InvoicePayment, cập nhật amountPaid/PAID, chặn thu lần 2.
 def collect_invoice_payment(
     session: Session,
     actor_id: UUID,
@@ -655,6 +667,8 @@ def collect_invoice_payment(
     }
 
 
+# Endpoint: GET /invoice/my — Invoice_router.get_my_invoices
+# Việc làm: Danh sách hoá đơn của khách thuê đang đăng nhập.
 def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
     rows = session.execute(
         select(Invoice, Room, House, InvoicePayment)

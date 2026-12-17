@@ -15,12 +15,28 @@ from src.models.User import User
 from src.schema.booking import BookingRequest
 
 
+# Endpoint: POST /api/rooms/{room_id}/book — Room_router.book_room
+# Việc làm: Khách TENANT đặt phòng tức thì: tạo Contract active + ContractTenant, phòng RENTED, báo chủ trọ, trả contractId.
 def instant_book_room(
     session: Session,
     tenant_id: UUID,
     room_id: UUID,
     data: BookingRequest,
 ) -> dict:
+    # ĐƯỜNG KHÁCH THUÊ TỰ ĐẶT PHÒNG TỨC THÌ (chỉ TENANT, gọi qua POST /api/rooms/{room_id}/book).
+    # Khác với Contract_service.create_contract (chủ trọ lập thủ công):
+    #   1. Khoá dòng phòng (with_for_update) để 2 khách không đặt cùng lúc.
+    #   2. Phòng phải tồn tại, status = EMPTY và isListing = True.
+    #   3. Tài khoản khách phải ACTIVE.
+    #   4. Khách chưa có hợp đồng nào isActive = True (luật 1 khách - 1 phòng).
+    #   5. Tự tạo Contract: startDate = now, endDate = now + 180 ngày,
+    #      deposit = room.price, isActive = True + ContractTenant chính.
+    #   6. Chuyển phòng sang RENTED và gửi Notification cho chủ trọ
+    #      (fullName/phone/note trong BookingRequest chỉ dùng cho nội dung thông báo).
+    #   7. Trả về contractId để FE hiện xác nhận đặt phòng thành công.
+    # HẠN CHẾ: không có bước chủ trọ duyệt; mặc định 180 ngày/cọc = giá phòng;
+    # không kiểm tra gói dịch vụ của chủ trọ trực tiếp (dựa vào trạng thái phòng);
+    # chưa có giao dịch cọc hay file/chữ ký hợp đồng.
     try:
         # Khóa phòng để 2 khách không thể đặt cùng lúc
         room = session.scalar(
@@ -118,6 +134,8 @@ def instant_book_room(
         raise HTTPException(status_code=500, detail=f"Đặt phòng thất bại: {error}")
 
 
+# Endpoint: POST /api/rooms/{room_id}/viewing-request — Room_router.request_viewing
+# Việc làm: Khách gửi yêu cầu xem phòng: chỉ tạo Notification cho chủ trọ, không tạo hợp đồng.
 def request_room_viewing(
     session: Session,
     room_id: UUID,

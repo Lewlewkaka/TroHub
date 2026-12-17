@@ -23,6 +23,8 @@ def _validate_room_ownership(session: Session, room_id: UUID | None, landlord_id
         )
 
 
+# Endpoint: POST /expenses/ — CashFlow_router.create_new_expense
+# Việc làm: Thêm chi phí (khoản OUT) cho phòng thuộc landlord.
 def add_expense(
     session: Session, 
     expense_create: ExpenseCreate, 
@@ -45,6 +47,8 @@ def add_expense(
         raise e
 
 
+# Endpoint: PUT /expenses/{expense_id} — CashFlow_router.update_existing_expense
+# Việc làm: Cập nhật khoản chi phí đã ghi.
 def update_expense(
     session: Session, 
     expense_id: UUID, 

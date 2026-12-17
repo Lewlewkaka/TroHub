@@ -45,6 +45,8 @@ def _to_dict(setting: LandlordSetting) -> dict:
     }
 
 
+# Endpoint: GET /settings/me — Landlord_setting_router.get_my_setting
+# Việc làm: Lấy cấu hình chủ trọ (giá điện/nước, hạn chốt, hạn trả, phí trễ...), trả default nếu chưa có.
 def get_setting(session: Session, landlord_id: UUID) -> dict:
     user = session.get(User, landlord_id)
     if user is None:
@@ -65,6 +67,8 @@ def get_setting(session: Session, landlord_id: UUID) -> dict:
     return _to_dict(setting)
 
 
+# Endpoint: PUT /settings/me — Landlord_setting_router.update_my_setting
+# Việc làm: Lưu/cập nhật cấu hình chủ trọ, validate số không âm.
 def save_setting(
     session: Session, landlord_id: UUID, payload: LandlordSettingUpdate
 ) -> dict:

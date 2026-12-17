@@ -485,7 +485,13 @@ elif user.role != "LANDLORD" or house.landlord_id != user.id:
 
 ### 5.1 `Contract_service.py` — vòng đời hợp đồng
 
-#### a) `create_contract` (dòng 158) — 7 bước kiểm tra
+> **Có 2 đường tạo hợp đồng trong hệ thống** — nhớ cả hai khi bảo vệ:
+> 1. **Chủ trọ lập thủ công** — `Contract_service.create_contract`, endpoint `POST /contract` (mục a bên dưới). Phù hợp khách quen/đến trực tiếp; cho phép chọn `startDate`/`endDate`/`deposit`.
+> 2. **Khách tự đặt phòng tức thì** — `Booking_service.instant_book_room`, endpoint `POST /api/rooms/{room_id}/book` (chi tiết ở mục 9.1). Hệ thống **tự sinh hợp đồng** `Contract` active + `ContractTenant` + chuyển phòng sang `RENTED` + báo chủ trọ, mặc định 180 ngày và cọc = giá phòng.
+>
+> Cả 2 đường đều tuân theo luật: 1 phòng chỉ có 1 hợp đồng active, 1 khách chỉ thuê 1 phòng active.
+
+#### a) `create_contract` (dòng 170) — 7 bước kiểm tra
 
 Đọc theo thứ tự raise:
 
@@ -721,9 +727,9 @@ WHERE "Room"."landlordId" = :id AND status IN ('EMPTY','RENTED','MAINTENANCE')
 
 → **1 câu UPDATE cho N phòng** thay vì load N object rồi sửa từng cái. Đây là "bulk update".
 
-#### b) `sync_all_landlords` (dòng 115) — quét toàn hệ thống
+#### b) `sync_all_landlords` (dòng 132) — quét toàn hệ thống
 
-Chạy lúc server start (`main.py:48`). Logic:
+Chạy lúc server start (`main.py:49`). Logic:
 
 ```python
 active_user_landlords_sq = select(User.id).where(User.role == "LANDLORD", User.status == "ACTIVE")
@@ -756,7 +762,7 @@ not_(Room.landlordId.in_(subquery))    # ✅ đúng
 
 `NOT IN (SELECT ... có NULL)`: nếu subquery có một dòng `NULL`, biểu thức `x NOT IN (1, 2, NULL)` trả **`NULL`** (không phải `TRUE`) → mọi dòng bị loại → **không phòng nào bị đóng băng**. SQLAlchemy có `not_(...in_(...))` để sinh `NOT (x IN (...))`, xử lý NULL an toàn hơn. Comment trong code ghi rõ "FIX 2" — tức là đã từng bị bug này.
 
-#### c) `ensure_room_status_enum` (dòng 185) — vì sao cần AUTOCOMMIT
+#### c) `ensure_room_status_enum` (dòng 214) — vì sao cần AUTOCOMMIT
 
 ```python
 labels = [status.value for status in RoomStatus]
@@ -773,8 +779,8 @@ Postgres **không cho** `ALTER TYPE ... ADD VALUE` chạy trong transaction có 
 
 | Nơi | Khi nào |
 |---|---|
-| `main.py:44-48` (lifespan) | Server start → `sync_all_landlords` |
-| `auth_router.py:143` (login) + `:76` (mỗi request) | User LANDLORD đăng nhập / gọi API |
+| `main.py:45,49` (lifespan) | Server start → `ensure_room_status_enum` + `sync_all_landlords` |
+| `auth_router.py:146` (login) + `:79` (mỗi request) | User LANDLORD đăng nhập / gọi API |
 | `Subscription_router.py:87` (renew) | Gia hạn xong → mở băng ngay |
 
 → Hệ thống "tự lành": không cần cron job. Mỗi lần chủ trọ tương tác là trạng thái được đồng bộ lại.
@@ -792,7 +798,7 @@ session.add(sub); session.commit()
 Landlord_freeze_service.sync_landlord_freeze_state(session, sub.landlordId)   # mở băng ngay
 ```
 
-Cùng logic nằm trong `Subscription_router.renew` (dòng 57-87) — nơi thực tế được dùng, kèm tạo `SubscriptionPayment`. Docstring ở đó nói thẳng: *"Hệ thống demo chưa tích hợp cổng thanh toán, nên giao dịch được ghi nhận ngay với trạng thái COMPLETED. Khi tích hợp cổng thật, chỉ cần thay phần tạo SubscriptionPayment bằng callback xác nhận thanh toán."* → Câu này nên học thuộc, thầy sẽ hỏi "thanh toán thật chưa?".
+Cùng logic nằm trong `Subscription_router.renew` (dòng 41-88) — nơi thực tế được dùng, kèm tạo `SubscriptionPayment`. Docstring ở đó nói thẳng: *"Hệ thống demo chưa tích hợp cổng thanh toán, nên giao dịch được ghi nhận ngay với trạng thái COMPLETED. Khi tích hợp cổng thật, chỉ cần thay phần tạo SubscriptionPayment bằng callback xác nhận thanh toán."* → Câu này nên học thuộc, thầy sẽ hỏi "thanh toán thật chưa?".
 
 `Subscription_payment_service.py` chỉ là CRUD trên bảng đó — bảng này là **nguồn doanh thu của admin** (xem `Dashboard_service.get_dashboard_stat`).
 
@@ -808,7 +814,7 @@ CRUD gói: `price`, `durationDays`, `maxHouses`, `maxRooms`. Hạn mức đọc 
 REMINDER_DAYS = (7, 3, 1, 0)      # nhắc trước 7 ngày, 3 ngày, 1 ngày, và đúng hôm hết hạn
 ```
 
-`check_subscription_reminder` (dòng 119):
+`check_subscription_reminder` (dòng 126):
 
 ```python
 if days_left < 0:
@@ -833,7 +839,7 @@ if exists is not None:
 
 Vì `content` có chứa số ngày (`"sẽ hết hạn sau 3 ngày (20/12/2026)"`), nên mỗi mốc 7/3/1/0 tạo ra content khác nhau → không trùng. Cách này đơn giản nhưng **giòn**: đổi câu chữ là mất tính idempotent. Cách chuẩn hơn là thêm cột `dedupeKey` + unique index. Biết cả 2 để nói.
 
-`check_overdue_invoice_reminders` (dòng 169) — nhắc nợ:
+`check_overdue_invoice_reminders` (dòng 179) — nhắc nợ:
 
 ```python
 def _overdue_from(billing_month):        # "2026-11" → date(2026, 12, 1)
@@ -844,6 +850,86 @@ def _overdue_from(billing_month):        # "2026-11" → date(2026, 12, 1)
 → Hoá đơn tháng 11 quá hạn từ 1/12. Dedupe theo `title` (`"Hóa đơn tháng 11/2026 đã quá hạn"`) — lần này chỉ so title, khác với hàm trên. Không nhất quán, nhớ để nói nếu bị hỏi.
 
 Chỉ chạy cho `TENANT` (`if user.role != "TENANT": return 0`).
+
+### 6.5 Cơ chế "tự động" — toàn bộ nằm ở đâu?
+
+**Chốt trước cho khỏi nhầm:** project **không có cron, APScheduler, Celery hay `BackgroundTasks`**. Không có tiến trình nào chạy khi không có request. Mọi thứ được gọi là "tự động" đều là **lazy-check** — chạy ké vào API call của chính user đó, hoặc chạy đúng 1 lần lúc server khởi động.
+
+#### a) Bảng tra nhanh
+
+| Cơ chế | Hàm | Ai kích hoạt (endpoint) | Làm gì |
+|---|---|---|---|
+| Nhắc hoá đơn quá hạn (tenant) | `Reminder_service.check_overdue_invoice_reminders` (dòng 179) | `GET /notifications`, `GET /notifications/unread-count` (`Notify_router.py:34, 63`) — chỉ chạy nếu role `TENANT` | Tìm hoá đơn `UNPAID` đã qua tháng billing, tạo **1** notification `BILLING` "Hóa đơn tháng MM/YYYY đã quá hạn" |
+| Nhắc gói sắp hết hạn / hết hạn (landlord) | `Reminder_service.check_subscription_reminder` (dòng 126) | `GET /notifications`, `GET /notifications/unread-count` nếu role `LANDLORD` (`Notify_router.py:32, 61`); `GET /subscription/my` (`Subscription_router.py:35`); `POST /subscription/renew` (`Subscription_router.py:88`) | Còn hạn → rã đông phòng + nhắc ở mốc 7/3/1/0 ngày; hết hạn → gói `EXPIRED`, nhắc, đóng băng phòng; không còn gói → đóng băng phòng |
+| Đóng băng / rã đông phòng | `Landlord_freeze_service.sync_landlord_freeze_state` (dòng 100) | **Mọi request authenticated của LANDLORD** (`auth_router.py:79` trong `get_current_user`); `POST /auth/login` (`auth_router.py:146`); `POST /subscription/renew` (`Subscription_router.py:87`) | Còn gói còn hạn → mở băng `*_FROZEN`; hết hạn → chuyển gói ACTIVE quá hạn sang `EXPIRED` + đóng băng phòng |
+| Đồng bộ toàn hệ thống lúc start | `Landlord_freeze_service.sync_all_landlords` (dòng 132) + `ensure_room_status_enum` (dòng 214) | `main.py:45, 49` trong `lifespan` | Thêm enum `RoomStatus` mới nếu thiếu (AUTOCOMMIT) + quét 1 lần toàn bộ landlord: expire gói quá hạn, đóng/mở băng phòng |
+| Bật/tắt "tự động gia hạn" | `Reminder_service.set_auto_renew` (dòng 111) | `PATCH /subscription/auto-renew` (`Subscription_router.py:101`) | **Chỉ lưu cờ `Subscription.autoRenew`** — không có worker nào đọc cờ này để tự trừ tiền/gia hạn |
+
+#### b) Nhắc hoá đơn quá hạn — code làm gì
+
+```python
+if user.role != "TENANT":
+    return 0
+rows = select(Invoice.billingMonth, Invoice.totalAmount, Invoice.amountPaid,
+              Room.name, House.name)
+       .join(Contract -> Room -> House -> ContractTenant)
+       .where(ContractTenant.tenantId == user.id, Invoice.status == "UNPAID")
+```
+
+- Với mỗi hoá đơn: `_overdue_from("2026-11")` → `date(2026, 12, 1)`. Hôm nay `<` ngày đó thì chưa nhắc; `>=` thì quá hạn.
+- Chống trùng: `receiverId == user.id AND type == "BILLING" AND title == "Hóa đơn tháng MM/YYYY đã quá hạn"` → **mỗi tháng chỉ nhắc đúng 1 lần** (không lặp 7/3/1/0 ngày như gói dịch vụ).
+- Nội dung ghi rõ phòng, dãy trọ, số tiền còn lại `= totalAmount - amountPaid`.
+- **Không** đổi `Invoice.status`, **không** tạo phí trễ, **không** đọc cấu hình hạn đóng tiền trong `Landlord_setting` — hạn quá hạn luôn là mùng 1 tháng kế tiếp.
+- Chỉ tạo cho chính tenant đang gọi API. Tenant không đăng nhập → không có nhắc nào được sinh.
+
+#### c) Nhắc gói & đóng băng phòng — code làm gì
+
+```python
+subscription = _get_active_subscription(session, landlord_id)   # status "ACTIVE", endDate desc
+if subscription is None:
+    freeze_landlord_rooms(session, landlord_id); return ...     # không còn gói → đóng băng
+days_left = (subscription.endDate.date() - today).days
+if days_left < 0:
+    tạo nhắc "đã hết hạn"; subscription.status = "EXPIRED"; freeze_landlord_rooms()
+else:
+    unfreeze_landlord_rooms(session, landlord_id)
+    if days_left in (7, 3, 1, 0):
+        tạo nhắc "sắp hết hạn sau N ngày" / "hết hạn hôm nay"
+```
+
+- Dedupe so cả `title` + `content` (vì content chứa số ngày nên mỗi mốc tạo ra content khác nhau → không trùng).
+- Nội dung nhắc có ngày hết hạn `dd/mm/yyyy` và lời nhắc gia hạn.
+- `autoRenew` hiện chỉ là cờ hiển thị: `POST /subscription/renew` vẫn là bấm tay và ghi `SubscriptionPayment(status="COMPLETED")` ngay (demo chưa có cổng thanh toán). Gói mới tạo trong `renew` luôn set `autoRenew=True` bất kể cờ cũ.
+
+#### d) Thông báo theo sự kiện (không ngầm, nhưng tự sinh trong cùng transaction)
+
+| Sự kiện | Người nhận | Nơi tạo |
+|---|---|---|
+| Khách đặt phòng tức thì | Chủ trọ | `Booking_service.instant_book_room` |
+| Khách xin xem phòng | Chủ trọ | `Booking_service.request_room_viewing` |
+| Chủ trọ thanh lý hợp đồng | Chủ trọ (hệ thống) + tất cả khách thuê | `Contract_service.terminate_contract` |
+| Khách tự thanh lý hợp đồng | Chủ trọ | `Contract_service.terminate_contract_by_tenant` |
+| Xuất hoá đơn 1 hợp đồng / cả loạt | Khách thuê + chủ trọ (tổng kết lô) | `Invoice_service._notify_tenants`, `create_invoices_for_month` |
+| Khách tự thanh toán hoá đơn | Chủ trọ | `Invoice_service.pay_current_invoice` |
+| Chủ trọ xác nhận thu tiền | Khách thuê | `Invoice_service.collect_invoice_payment` |
+| Ticket đổi trạng thái | Người tạo ticket (nếu không phải người đổi) | `Ticket_router.update_ticket` |
+| Có phản hồi mới cho ticket | Người tạo ticket | `TicketReply_service.create_reply` |
+| Khách đăng ký dịch vụ | Chủ trọ | `Service_registration_service.create_registration` |
+| Gửi tay | Người nhận được chọn | `POST /notifications` → `Notify_service.send_notifications` |
+
+#### e) Những gì **chưa** tự động (nói thẳng khi bị hỏi)
+
+- **Không có tiến trình nền**: nhắc chỉ sinh khi user mở chuông/gọi `/notifications` hoặc `/subscription/my`. Không gửi email/SMS/push/websocket; thông báo chỉ nằm trong bảng `Notification`, FE đọc ra khi poll `unread-count`.
+- **Không tự xuất hoá đơn hằng tháng**: chủ trọ phải gọi `POST /invoice/generate-all`.
+- **Không tự đóng hợp đồng khi quá `endDate`**: `isActive` chỉ chuyển `False` khi bấm thanh lý. Không tự tính phí trễ.
+- **`autoRenew` chưa được thực thi**: không có job nào tự trừ tiền/gia hạn; renewal vẫn là `POST /subscription/renew`.
+- **Chống trùng bằng so chuỗi** `title`/`content` khá giòn: sửa câu chữ là mất idempotent. Chuẩn hơn là thêm cột `dedupeKey` + unique index.
+- Nhắc nợ chỉ 1 lần/tháng, không lặp theo mốc ngày; hạn quá hạn không theo cấu hình `Landlord_setting`.
+- Hướng phát triển: cron job / Celery Beat chạy độc lập để nhắc cả khi user không đăng nhập + email/push + webhook cổng thanh toán cho auto-renew.
+
+#### f) Câu trả lời mẫu khi bảo vệ
+
+> *"Phần nhắc nhở bên em hiện là lazy-check: khi người dùng mở thông báo, backend mới quét và sinh nhắc hoá đơn quá hạn / gói sắp hết hạn, đồng thời đồng bộ trạng thái đóng băng phòng. Lúc khởi động server có đồng bộ một lần cho toàn bộ chủ trọ. Hướng phát triển là tách thành cron job hoặc Celery Beat chạy độc lập để nhắc cả khi người dùng không đăng nhập, kèm gửi email/push."*
 
 ---
 
@@ -1014,6 +1100,27 @@ if existing: raise HTTPException(409, "Bạn đã có hợp đồng thuê phòng
 **`with_for_update()` lần nữa** — đây là chỗ nguy hiểm nhất: 2 khách bấm "Đặt ngay" cùng lúc. Không khoá → cả 2 thấy `EMPTY` → tạo 2 hợp đồng cho 1 phòng.
 
 Hợp đồng tạo tự động **180 ngày**, `deposit = room.price`. Đây là quyết định demo, không phải nghiệp vụ thật (hợp đồng thật do 2 bên ký). Nói được điều này là hiểu code.
+
+Cụ thể hàm ghi những gì trong 1 transaction:
+
+```python
+contract = Contract(startDate=now, endDate=now + 180 ngày,
+                    deposit=room.price, isActive=True, roomId=room.id)
+session.add(ContractTenant(contractId=contract.id, tenantId=tenant_id, isMainTenant=True))
+room.status = RoomStatus.RENTED
+session.add(Notification(title="Có khách đặt phòng tức thì", ... receiverId=house.landlord_id))
+session.commit()
+return {"message": "Đặt phòng thành công", "contractId": str(contract.id), "status": "RENTED", ...}
+```
+
+Vài điểm cần nói đúng khi bảo vệ:
+
+- `fullName`/`phone`/`note` trong `BookingRequest` **chỉ** dùng để soạn nội dung thông báo; hợp đồng gắn với tài khoản `TENANT` đang đăng nhập.
+- **Không có bước chủ trọ duyệt**: đặt là hợp đồng active ngay (instant booking). Đây là hạn chế/hướng phát triển nếu muốn mô hình "khách gửi yêu cầu → chủ trọ duyệt".
+- Không kiểm tra gói dịch vụ của chủ trọ trực tiếp như `create_contract`; phòng `EMPTY_FROZEN` bị chặn ở bước `status != EMPTY`.
+- Chưa tạo giao dịch cọc, chưa sinh file/chữ ký điện tử.
+- **Frontend**: nút đặt phòng trong `Room_info.jsx` (`handleInstantBook`, dòng 233) gọi `POST /api/rooms/{room_id}/book`; còn form "Bạn muốn ghé xem phòng?" (`Booking.jsx`) gọi `/viewing-request` — chỉ gửi thông báo, **không** tạo hợp đồng.
+- **Thử Swagger**: `tenant.test@gmail.com` đang có hợp đồng TG-01 nên gọi `/book` sẽ nhận **409 "Bạn đã có hợp đồng thuê phòng"**. Cần tài khoản TENANT chưa có hợp đồng active (đăng ký mới qua `POST /api/auth/register`) rồi lấy phòng trống từ `GET /api/rooms/listings`.
 
 `request_room_viewing` chỉ tạo notification cho chủ trọ, không ghi bảng khác — "hẹn xem phòng" là thông tin mềm.
 

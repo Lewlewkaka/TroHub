@@ -109,6 +109,8 @@ def _fetch_sent_grouped(session: Session, sender_id: UUID, limit: int = 100) -> 
     return results
 
 
+# Endpoint: GET /notifications — Notify_router.list_notifications
+# Việc làm: Lấy thông báo đã nhận/đã gửi (hoặc gộp cả hai) theo filter.
 def get_notifications(
     session: Session,
     user_id: Optional[UUID] = None,
@@ -133,6 +135,8 @@ def get_notifications(
     raise ValueError("Thiếu thông tin người dùng")
 
 
+# Endpoint: GET /notifications/unread-count — Notify_router.unread_count
+# Việc làm: Đếm số thông báo chưa đọc của user.
 def get_unread_count(session: Session, user_id: UUID) -> int:
     # Đếm số thông báo chưa đọc của user
     count = session.scalar(
@@ -146,6 +150,8 @@ def get_unread_count(session: Session, user_id: UUID) -> int:
     return count or 0
 
 
+# Endpoint: PATCH /notifications/{notif_id}/read — Notify_router.mark_read
+# Việc làm: Đánh dấu 1 thông báo đã đọc (chỉ người nhận).
 def mark_read(session: Session, notif_id: UUID, user_id: UUID) -> dict:
     # Đánh dấu 1 thông báo đã đọc; chỉ người nhận mới được đánh dấu
     notif = session.get(Notification, notif_id)
@@ -159,6 +165,8 @@ def mark_read(session: Session, notif_id: UUID, user_id: UUID) -> dict:
     return {"success": True}
 
 
+# Endpoint: PATCH /notifications/read-all — Notify_router.mark_all_read
+# Việc làm: Đánh dấu tất cả thông báo chưa đọc của user là đã đọc.
 def mark_all_read(session: Session, user_id: UUID) -> dict:
     # Đánh dấu tất cả thông báo chưa đọc của user là đã đọc
     result = session.execute(
@@ -170,6 +178,8 @@ def mark_all_read(session: Session, user_id: UUID) -> dict:
     return {"success": True, "updatedCount": result.rowcount}
 
 
+# Endpoint: GET /notifications/recipients — Notify_router.get_recipients
+# Việc làm: Danh sách người nhận hợp lệ theo vai trò người gửi (admin→landlord, landlord→tenant thuộc nhà).
 def get_recipients(session: Session, sender: User) -> dict:
     # Danh sách NGƯỜI NHẬN HỢP LỆ theo role người gửi:
     #   Admin    -> landlord đang ACTIVE
@@ -240,6 +250,8 @@ def get_recipients(session: Session, sender: User) -> dict:
     raise PermissionError("Chỉ Admin và Landlord mới gửi thông báo")
 
 
+# Endpoint: POST /notifications — Notify_router.send_notification
+# Việc làm: Gửi thông báo cho danh sách người nhận; kiểm tra toàn bộ trước khi ghi (all-or-nothing).
 def send_notifications(session: Session, sender: User, receiver_ids: list[UUID], title: str, content: str, type: str = "ANNOUNCEMENT",) -> dict:
     # Gửi thông báo theo luật 2 tầng: Admin -> Landlord, Landlord -> Tenant thuộc nhà mình.
     # Kiểm tra TOÀN BỘ người nhận trước khi ghi: sai 1 người là hủy cả lô (all-or-nothing).

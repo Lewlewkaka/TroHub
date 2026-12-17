@@ -137,6 +137,8 @@ def _batch_package_prices(session: Session, landlord_ids: list) -> dict:
     return prices
 
 
+# Endpoint: GET /admin/user/list?type=TENANT — user_manage_router.list_users
+# Việc làm: Danh sách toàn bộ tenant active cho admin kèm phòng/hợp đồng/gói/thanh toán (batch query).
 def get_all_active_users(session: Session) -> list:
     current_month = func.to_char(func.now(), 'YYYY-MM')
 
@@ -219,6 +221,8 @@ def get_all_active_users(session: Session) -> list:
 
     return result
 
+# Endpoint: GET /api/user/get4landlord/{landlord_id} — user_router.get_tenant_for_landlord
+# Việc làm: Danh sách tenant active của 1 landlord (theo nhà của landlord đó).
 def landlord_get_all_active_users(session: Session, landlord_id: UUID) -> list:
     current_month = func.to_char(func.now(), 'YYYY-MM')
 
@@ -273,6 +277,8 @@ def landlord_get_all_active_users(session: Session, landlord_id: UUID) -> list:
     return result
 
 
+# Endpoint: GET /admin/user/list?type=LANDLORD — user_manage_router.list_users
+# Việc làm: Danh sách chủ trọ ACTIVE kèm số nhà/gói/thanh toán.
 def get_active_landlords(session: Session) -> list:
     landlords = session.scalars(
         select(User)
@@ -304,6 +310,8 @@ def get_active_landlords(session: Session) -> list:
     return result
 
 
+# Endpoint: GET /admin/user/list?type=PENDING — user_manage_router.list_users
+# Việc làm: Danh sách user đang chờ duyệt (PENDING).
 def get_pending_users(session: Session) -> list:
     users = session.scalars(
         select(User)
@@ -321,6 +329,9 @@ def get_pending_users(session: Session) -> list:
     } for u in users]
 
 
+# Endpoint: GET /admin/user/{user_id} — user_manage_router.get_user_detail_endpoint
+# Endpoint: GET /api/user/me — user_router.get_my_profile
+# Việc làm: Chi tiết user (vai trò, ảnh, nhà/gói...); dùng cho admin xem user và user xem hồ sơ mình.
 def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
     user = session.get(User, user_id)
     if user is None:
@@ -505,6 +516,8 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
     return detail
 
 
+# Endpoint: GET /api/user/tenant-accounts — user_router.list_tenant_accounts
+# Việc làm: Danh sách tài khoản khách thuê của landlord kèm hợp đồng/phòng.
 def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> list:
     rows = session.execute(
         select(
@@ -615,12 +628,16 @@ def landlord_owns_tenant(session: Session, landlord_id: UUID, tenant_id: UUID) -
     return owned_id is not None
 
 
+# Endpoint: GET /api/user/tenant-accounts/{tenant_id} — user_router.get_tenant_account
+# Việc làm: Chi tiết 1 khách thuê của landlord (kiểm tra landlord sở hữu khách).
 def get_tenant_detail_for_landlord(session: Session, landlord_id: UUID, tenant_id: UUID):
     if not landlord_owns_tenant(session, landlord_id, tenant_id):
         return None
     return get_user_detail(session, tenant_id, landlord_id)
 
 
+# Endpoint: POST /api/user/tenant-accounts — user_router.create_tenant_account
+# Việc làm: Landlord tạo tài khoản khách thuê + lập hợp đồng trong cùng transaction.
 def create_tenant_for_landlord(session: Session, landlord_id: UUID, payload) -> dict:
     from src.auth.security import hash_password
     from src.models.Enum import RoomStatus
@@ -676,6 +693,8 @@ def create_tenant_for_landlord(session: Session, landlord_id: UUID, payload) -> 
     return {"id": str(user.id), "name": user.name, "email": user.email}
 
 
+# Endpoint: PATCH /api/user/tenant-accounts/{tenant_id}/status — user_router.update_tenant_account_status
+# Việc làm: Admin khoá/mở khoá tài khoản tenant (ACTIVE/SUSPENDED/BANNED).
 def set_tenant_account_status(
     session: Session, actor_id: UUID, tenant_id: UUID, new_status: str
 ) -> dict:

@@ -11,6 +11,8 @@ from src.models.Room import Room
 from src.models.User import User
 from src.schema.review import ReviewCreate
 
+# Endpoint: POST /review/ — Review_router.post_review
+# Việc làm: Khách đánh giá phòng: chỉ người đang thuê, 1 lần/phòng, chặn review trùng.
 def create_review(session: Session, tenant_id: UUID, data: ReviewCreate):
     # 1. Check xem Tenant có Hợp đồng active với phòng này không?
     is_renting = session.scalar(
@@ -54,6 +56,8 @@ def create_review(session: Session, tenant_id: UUID, data: ReviewCreate):
     session.refresh(new_review)
     return new_review
 
+# Endpoint: GET /review/room/{room_id} — Review_router.get_reviews
+# Việc làm: Danh sách đánh giá của 1 phòng kèm tên người đánh giá.
 def get_room_reviews(session: Session, room_id: UUID):
     # Lấy danh sách review kèm tên người đánh giá
     stmt = (
@@ -74,6 +78,8 @@ def get_room_reviews(session: Session, room_id: UUID):
         } for r in results
     ]
 
+# Endpoint: GET /review/me — Review_router.get_my_reviews
+# Việc làm: Danh sách đánh giá do chính khách thuê viết.
 def get_tenant_reviews(session: Session, tenant_id: UUID):
     stmt = (
         select(

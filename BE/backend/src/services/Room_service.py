@@ -63,6 +63,8 @@ def get_rooms(session, house_id=None, landlord_id=None):
     return [RoomResponse.model_validate(room) for room in rooms]
 
 
+# Endpoint: POST /api/rooms — Room_router.create_room
+# Việc làm: Tạo phòng mới trong dãy trọ của landlord.
 def add_room(session: Session, room_create: RoomCreate, landlord_id: UUID) -> RoomResponse:
     house = session.scalar(
         select(House).where(
@@ -105,6 +107,8 @@ def add_room(session: Session, room_create: RoomCreate, landlord_id: UUID) -> Ro
     return RoomResponse.model_validate(room)
 
 
+# Endpoint: GET /api/rooms/room_quota — Room_router.get_room_quota
+# Việc làm: Trả quota phòng theo gói dịch vụ hiện tại của landlord.
 def get_room_quota(session: Session, landlord_id: UUID) -> dict:
     subscription = session.scalar(
         select(Subscription)
@@ -149,6 +153,8 @@ def delete_room(session: Session, room_id: UUID) -> Optional[RoomResponse]:
     return RoomResponse.model_validate(room_deleted)
 
 
+# Endpoint: PUT /api/rooms/{id} — Room_router.update_room
+# Việc làm: Cập nhật thông tin phòng (kèm cập nhật ảnh chính nếu có imageUrl).
 def update_room(session: Session, room_id: UUID, new_room: RoomCreate) -> Optional[RoomResponse]:
     stmt = session.query(Room).where(Room.id == room_id)
     room_updated = session.scalars(stmt).one_or_none()
@@ -181,6 +187,8 @@ def update_room(session: Session, room_id: UUID, new_room: RoomCreate) -> Option
     return RoomResponse.model_validate(room_updated)
 
 
+# Endpoint: GET /api/rooms/listings — Room_router.get_room_listings
+# Việc làm: Danh sách phòng trống đang đăng tin cho trang công khai.
 def get_room_listings(session: Session):
     rooms = session.execute(
         select(Room, House, User, RoomCategory)
@@ -236,6 +244,8 @@ def get_room_listings(session: Session):
 
 
 
+# Endpoint: GET /api/rooms/{id} — Room_router.get_room_detail
+# Việc làm: Chi tiết phòng công khai (ảnh, tiện ích, đánh giá, chủ trọ...) — trả None nếu không đang đăng tin.
 def get_room_detail(session: Session, room_id: str):
     from uuid import UUID as _UUID
     try:
@@ -324,6 +334,8 @@ def get_room_detail(session: Session, room_id: str):
         "isListing": room.isListing,
     }
 
+# Endpoint: GET /api/rooms/landlord_get_room — Room_router.landlord_get_rooms
+# Việc làm: Danh sách phòng của landlord (lọc theo houseId), kiểm tra quyền LANDLORD.
 def get_room_for_landlord(
     session: Session,
     landlord_id: UUID,
@@ -369,6 +381,8 @@ def get_room_for_landlord(
     ]
 
 
+# Endpoint: GET /api/rooms/{id}/quick-view — Room_router.get_room_quick_view
+# Việc làm: Thông tin nhanh của phòng cho modal hover: khách, HĐ, thống kê, hoá đơn gần đây.
 def get_room_quick_view(session: Session, room_id: str, landlord_id: UUID):
     """Thông tin nhanh của một phòng cho modal hover: người thuê, hợp đồng,
     thống kê và lịch sử hoá đơn gần đây. Trả None nếu phòng không thuộc chủ trọ."""

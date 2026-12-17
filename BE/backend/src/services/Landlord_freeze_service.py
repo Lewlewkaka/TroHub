@@ -50,6 +50,8 @@ def get_active_subscription(session: Session, landlord_id: UUID) -> Optional[Sub
     )
 
 
+# Endpoint: (không trực tiếp) — router gọi qua _ensure_active_package (Room/House/Service...) và các service kiểm tra gói
+# Việc làm: Kiểm tra landlord còn ít nhất 1 gói ACTIVE chưa hết hạn.
 def has_active_subscription(session: Session, landlord_id: UUID) -> bool:
     """True nếu chủ trọ còn ít nhất một gói ACTIVE chưa hết hạn."""
     return get_active_subscription(session, landlord_id) is not None
@@ -92,6 +94,9 @@ def unfreeze_landlord_rooms(session: Session, landlord_id: UUID) -> int:
         session.commit()
     return changed
 
+# Endpoint: POST /auth/login — auth_router.login
+# Endpoint: POST /subscription/renew — Subscription_router.renew_subscription
+# Việc làm: Đồng bộ đóng/mở băng phòng của 1 landlord theo hạn gói (rã đông khi còn gói, đóng băng + EXPIRED khi hết).
 def sync_landlord_freeze_state(session: Session, landlord_id: UUID) -> dict:
     # Đồng bộ trạng thái đóng băng cho 1 landlord (gọi khi login / mua gói / cập nhật gói):
     #   - Còn gói ACTIVE còn hạn -> rã đông phòng (trả frozen=False)

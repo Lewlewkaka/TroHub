@@ -27,6 +27,8 @@ def _has_scope(session: Session, user_id: UUID | None, allowed_roles: set[str]) 
     return _get_role(session, user_id) in allowed_roles
 
 
+# Endpoint: GET /admin/dashboard/alerts — admin_router.get_alerts
+# Việc làm: Dashboard admin: các cảnh báo cần xử lý (chủ trọ chờ duyệt, gói sắp hết...).
 def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict | None:
     if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
         return None
@@ -58,6 +60,8 @@ def get_dashboard_alerts(session: Session, admin_id: UUID) -> dict | None:
     }
 
 
+# Endpoint: GET /admin/dashboard/chart — admin_router.get_chart
+# Việc làm: Dashboard admin: doanh thu & chi phí 6 tháng gần nhất.
 def get_revenue_chart(session: Session, admin_id: UUID) -> list | None:
     """Doanh thu & chi phí 6 tháng gần nhất (gồm tháng hiện tại).
 
@@ -112,6 +116,8 @@ def get_revenue_chart(session: Session, admin_id: UUID) -> list | None:
     return chart
 
 
+# Endpoint: GET /admin/dashboard/categorychart — admin_router.get_chart
+# Việc làm: Dashboard admin: biểu đồ số gói dịch vụ theo từng gói.
 def get_categoryChart_admin(session: Session, admin_id: UUID) -> list | None:
     if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
         return None
@@ -177,6 +183,8 @@ def get_categoryChart_admin(session: Session, admin_id: UUID) -> list | None:
     return chart
 
 
+# Endpoint: GET /admin/dashboard/stats — admin_router.get_stats
+# Việc làm: Dashboard admin: số liệu tổng quan (chủ trọ, khách thuê, doanh thu...).
 def get_dashboard_stat(session: Session, admin_id: UUID) -> dict | None:
     if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
         return None
@@ -212,6 +220,8 @@ def get_dashboard_stat(session: Session, admin_id: UUID) -> dict | None:
         "monthlyRevenue": float(monthly_revenue),
     }
 
+# Endpoint: GET /admin/dashboard/pending-landlords — admin_router.get_chart
+# Việc làm: Dashboard admin: danh sách chủ trọ đang chờ duyệt.
 def get_PendingLandlord(session: Session, admin_id: UUID) -> dict | None:
     if not _has_scope(session, admin_id, {"SUPER_ADMIN"}):
         return None
@@ -243,6 +253,8 @@ def get_PendingLandlord(session: Session, admin_id: UUID) -> dict | None:
     }
 
 
+# Endpoint: GET /landlord/dashboard/alerts — landlord_router.get_alerts
+# Việc làm: Dashboard chủ trọ: cảnh báo (ticket mở, hoá đơn quá hạn, gói sắp hết...).
 def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
     if not _has_scope(session, landlord_id, {"LANDLORD"}):
         return None
@@ -311,6 +323,8 @@ def get_landlord_alerts(session: Session, landlord_id: UUID) -> dict | None:
     }
 
 
+# Endpoint: GET /landlord/dashboard/stats — landlord_router.get_stats
+# Việc làm: Dashboard chủ trọ: thống kê tổng quan (nhà, phòng, khách thuê, doanh thu...).
 def get_landlord_stats(session: Session, landlord_id: UUID) -> dict | None:
     if not _has_scope(session, landlord_id, {"LANDLORD"}):
         return None
@@ -372,6 +386,8 @@ _PALETTE = [
 ]
 
 
+# Endpoint: GET /landlord/dashboard/roundchart — landlord_router.get_round_chart
+# Việc làm: Dashboard chủ trọ: biểu đồ tròn hiệu suất theo từng dãy trọ.
 def get_round_chart_house_effectiveness(
     session: Session,
     landlord_id: UUID,
@@ -478,6 +494,8 @@ def get_round_chart_house_effectiveness(
         "slices": slices,
     }
 
+# Endpoint: GET /landlord/dashboard/revenue — landlord_router.get_revenue
+# Việc làm: Dashboard chủ trọ: doanh thu 6 tháng gần nhất theo tháng hoá đơn.
 def get_landlord_revenue(session: Session, landlord_id: UUID) -> dict | None:
     """Doanh thu 6 tháng gần nhất của chủ trọ.
 

@@ -43,6 +43,8 @@ def _image_map(session: Session, ticket_ids) -> dict:
     return images
 
 
+# Endpoint: GET /api/ticket — Ticket_router.get_tickets
+# Việc làm: Danh sách ticket có lọc theo room_id/created_by/status/landlord_id.
 def get_tickets(
     session: Session,
     room_id: Optional[UUID] = None,
@@ -68,6 +70,8 @@ def get_tickets(
     return [TicketResponse.model_validate(t) for t in tickets]
 
 
+# Endpoint: POST /api/ticket — Ticket_router.create_ticket
+# Việc làm: Tạo ticket mới (sự cố) cho người dùng.
 def add_ticket(
     session: Session, ticket_create: TicketCreate, created_by: UUID
 ) -> TicketResponse:
@@ -78,6 +82,8 @@ def add_ticket(
     return TicketResponse.model_validate(ticket)
 
 
+# Endpoint: DELETE /api/ticket/{ticket_id} — Ticket_router.delete_ticket
+# Việc làm: Xoá ticket.
 def delete_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]:
     ticket_deleted = session.get(Ticket, ticket_id)
     if not ticket_deleted:
@@ -88,6 +94,8 @@ def delete_ticket(session: Session, ticket_id: UUID) -> Optional[TicketResponse]
     return deleted
 
 
+# Endpoint: PUT /api/ticket/{ticket_id} — Ticket_router.update_ticket
+# Việc làm: Cập nhật ticket (trạng thái, người xử lý, nội dung...).
 def update_ticket(
     session: Session,
     ticket_id: UUID,
@@ -107,12 +115,16 @@ def update_ticket(
         raise e
 
 
+# Endpoint: (được gọi trong) PUT /api/ticket/{ticket_id} — Ticket_router.update_ticket
+# Việc làm: Tìm landlord của phòng gắn với ticket.
 def get_landlord_id_of_ticket(session: Session, ticket: Ticket) -> Optional[UUID]:
     if not ticket.roomId:
         return None
     return session.scalar(select(Room.landlordId).where(Room.id == ticket.roomId))
 
 
+# Endpoint: (được gọi trong) các endpoint /api/ticket/{ticket_id}... — Ticket_router._ensure_can_access
+# Việc làm: Kiểm tra user có quyền xem/xử lý ticket (admin, người tạo, người được gán, landlord sở hữu phòng).
 def user_can_access_ticket(session: Session, ticket: Ticket, user: User) -> bool:
     if user.role == "SUPER_ADMIN":
         return True
@@ -121,6 +133,8 @@ def user_can_access_ticket(session: Session, ticket: Ticket, user: User) -> bool
     return get_landlord_id_of_ticket(session, ticket) == user.id
 
 
+# Endpoint: GET /api/ticket/all — Ticket_router.get_all_ticket
+# Việc làm: Danh sách ticket cho admin kèm tên người tạo/người xử lý/số phản hồi.
 def get_admin_tickets_view(session: Session):
     Assignee = aliased(User)
     reply_count_subq = (
@@ -175,6 +189,9 @@ def get_admin_tickets_view(session: Session):
     ]
 
 
+# Endpoint: GET /api/ticket/landlord/me — Ticket_router.get_my_landlord_tickets
+# Endpoint: GET /api/ticket/landlord/{landlord_id} — Ticket_router.get_landlord_tickets
+# Việc làm: Danh sách ticket thuộc phòng của landlord kèm người tạo/xử lý/số phản hồi.
 def get_landlord_tickets_view(landlord_id: UUID, session: Session):
     Assignee = aliased(User)
     reply_count_subq = (

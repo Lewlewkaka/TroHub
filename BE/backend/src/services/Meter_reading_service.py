@@ -49,6 +49,8 @@ def _get_readings_by_room_and_service(
     return readings_by_key
 
 
+# Endpoint: GET /meter-reading — Meter_reading_router.get_meter_readings
+# Việc làm: Lấy chỉ số điện/nước các phòng của landlord theo tháng (kèm chỉ số kỳ trước).
 def get_meter_readings_for_landlord(
     session: Session, landlord_id: UUID, billing_month: str
 ) -> dict:
@@ -160,6 +162,8 @@ def get_meter_readings_for_landlord(
     }
 
 
+# Endpoint: PUT /meter-reading — Meter_reading_router.save_meter_readings
+# Việc làm: Lưu chỉ số điện/nước theo tháng; chặn sửa nếu tháng đó đã xuất hoá đơn.
 def save_meter_readings_for_landlord(
     session: Session, landlord_id: UUID, payload: MeterReadingSave
 ) -> dict:

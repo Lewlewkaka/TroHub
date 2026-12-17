@@ -23,6 +23,8 @@ def _service_to_dict(service: Service, house_name: Optional[str]) -> dict:
     }
 
 
+# Endpoint: GET /service — Service_router.get_all_service
+# Việc làm: Danh sách dịch vụ của landlord (lọc theo houseId).
 def get_services(
     session: Session,
     landlord_id: UUID,
@@ -44,6 +46,8 @@ def get_services(
     ]
 
 
+# Endpoint: POST /service — Service_router.create_service
+# Việc làm: Thêm dịch vụ mới cho dãy trọ.
 def add_service(
     session: Session,
     service_data: ServiceCreate,
@@ -81,6 +85,8 @@ def add_service(
     return _service_to_dict(new_service, house.name)
 
 
+# Endpoint: PUT /service/{service_id} — Service_router.update_service
+# Việc làm: Cập nhật dịch vụ (kiểm tra dịch vụ thuộc landlord).
 def update_service(
     session: Session,
     service_id: UUID,
@@ -132,6 +138,8 @@ def update_service(
     return _service_to_dict(service, new_house.name)
 
 
+# Endpoint: DELETE /service/{service_id} — Service_router.delete_service
+# Việc làm: Xoá dịch vụ (kiểm tra dịch vụ thuộc landlord).
 def delete_service(
     session: Session,
     service_id: UUID,

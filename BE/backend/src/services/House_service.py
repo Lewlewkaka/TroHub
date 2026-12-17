@@ -55,6 +55,8 @@ def _batch_house_monthly_revenue(
     return {str(hid): float(amount or 0) for hid, amount in rows}
 
 
+# Endpoint: GET /house/all — House_router.get_all_house
+# Việc làm: Danh sách dãy trọ của landlord kèm thống kê phòng/doanh thu.
 def get_houses(session: Session, landlord_id: UUID) -> List[dict]:
     stmt = (
         select(
@@ -105,6 +107,8 @@ def get_houses(session: Session, landlord_id: UUID) -> List[dict]:
     return houses_data
 
 
+# Endpoint: POST /house — House_router.create_house
+# Việc làm: Tạo dãy trọ mới cho landlord.
 def add_house(session: Session, house_create: HouseCreate, landlord_id: UUID) -> HouseResponse:
     house = House(**house_create.model_dump(), landlord_id=landlord_id)
     session.add(house)
@@ -113,6 +117,8 @@ def add_house(session: Session, house_create: HouseCreate, landlord_id: UUID) ->
     return HouseResponse.model_validate(house)
 
 
+# Endpoint: DELETE /house/{house_id} — House_router.delete_house
+# Việc làm: Xoá dãy trọ.
 def delete_house(session: Session, house_id: UUID) -> Optional[HouseResponse]:
     house_deleted = session.get(House, house_id)
     if house_deleted is None:
@@ -124,6 +130,8 @@ def delete_house(session: Session, house_id: UUID) -> Optional[HouseResponse]:
     return deleted
 
 
+# Endpoint: PUT /house/{house_id} — House_router.update_house
+# Việc làm: Cập nhật thông tin dãy trọ.
 def update_house(session: Session, house_id: UUID, new_house: HouseCreate) -> Optional[HouseResponse]:
     house_updated = session.get(House, house_id)
     if house_updated is None:

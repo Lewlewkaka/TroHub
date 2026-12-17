@@ -94,6 +94,8 @@ def _base_query():
     )
 
 
+# Endpoint: GET /service-registration/my — Service_registration_router.get_my_registrations
+# Việc làm: Danh sách đăng ký dịch vụ của khách thuê (lọc theo billing_month).
 def get_registrations_for_tenant(session: Session, tenant_id: UUID, billing_month: Optional[str] = None) -> list[dict]:
     conditions = [ContractTenant.tenantId == tenant_id]
     if billing_month is not None:
@@ -109,6 +111,8 @@ def get_registrations_for_tenant(session: Session, tenant_id: UUID, billing_mont
     return [_serialize(session, reg, service, room, house) for reg, service, room, house in rows]
 
 
+# Endpoint: GET /service-registration/all — Service_registration_router.get_landlord_registrations
+# Việc làm: Danh sách đăng ký dịch vụ thuộc nhà của landlord (lọc tháng/trạng thái).
 def get_registrations_for_landlord(
     session: Session,
     landlord_id: UUID,
@@ -146,6 +150,8 @@ def get_registrations_for_landlord(
     return result
 
 
+# Endpoint: GET /service-registration/overview — Service_registration_router.get_registration_overview
+# Việc làm: Tổng quan đăng ký dịch vụ cho khách thuê: HĐ active, dịch vụ đã đăng ký, tháng...
 def get_tenant_overview(session: Session, tenant_id: UUID) -> dict:
     contracts = session.execute(
         select(Contract, Room, House)
@@ -219,6 +225,8 @@ def get_tenant_overview(session: Session, tenant_id: UUID) -> dict:
     }
 
 
+# Endpoint: POST /service-registration — Service_registration_router.create_registration
+# Việc làm: Khách đăng ký dịch vụ theo tháng: kiểm tra HĐ của mình, chưa xuất hoá đơn tháng đó...
 def create_registration(session: Session, tenant: User, payload: ServiceRegistrationCreate) -> dict:
     if payload.billingMonth not in _allowed_months():
         raise ValueError("Chỉ được đăng ký từ tháng hiện tại đến 12 tháng tiếp theo")
@@ -293,6 +301,8 @@ def create_registration(session: Session, tenant: User, payload: ServiceRegistra
     return _serialize(session, registration, service, room, house)
 
 
+# Endpoint: DELETE /service-registration/{registration_id} — Service_registration_router.cancel_registration
+# Việc làm: Huỷ đăng ký dịch vụ (kiểm tra quyền sở hữu và trạng thái).
 def cancel_registration(session: Session, user: User, registration_id: UUID) -> dict:
     registration = session.get(ServiceRegistration, registration_id)
     if registration is None:

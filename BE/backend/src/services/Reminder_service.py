@@ -106,6 +106,8 @@ def _subscription_summary(session: Session, subscription, reminder_created: bool
     }
 
 
+# Endpoint: PATCH /subscription/auto-renew — Subscription_router.update_auto_renew
+# Việc làm: Bật/tắt tự động gia hạn gói của landlord.
 def set_auto_renew(session: Session, landlord_id: UUID, enabled: bool) -> dict:
     subscription = _get_active_subscription(session, landlord_id)
     if subscription is None:
@@ -116,6 +118,11 @@ def set_auto_renew(session: Session, landlord_id: UUID, enabled: bool) -> dict:
     return _subscription_summary(session, subscription)
 
 
+# Endpoint: GET /notifications — Notify_router.list_notifications
+# Endpoint: GET /notifications/unread-count — Notify_router.unread_count
+# Endpoint: GET /subscription/my — Subscription_router.get_my_subscription
+# Endpoint: POST /subscription/renew — Subscription_router.renew_subscription
+# Việc làm: Tóm tắt gói hiện tại + nhắc gói sắp hết hạn; tự đóng băng phòng nếu không còn gói.
 def check_subscription_reminder(session: Session, landlord_id: UUID) -> dict:
     subscription = _get_active_subscription(session, landlord_id)
 
@@ -166,6 +173,9 @@ def _format_money(value) -> str:
     return f"{value:,.0f}".replace(",", ".")
 
 
+# Endpoint: GET /notifications — Notify_router.list_notifications
+# Endpoint: GET /notifications/unread-count — Notify_router.unread_count
+# Việc làm: Tạo thông báo nhắc hoá đơn quá hạn cho tenant (gọi mỗi lần xem/đếm thông báo).
 def check_overdue_invoice_reminders(session: Session, user: User) -> int:
     if user.role != "TENANT":
         return 0

@@ -17,6 +17,8 @@ from src.schema.contract import ContractCreate, ContractUpdate
 from src.services import Landlord_freeze_service
 
 
+# Endpoint: GET /contract/all — Contract_router.list_contracts
+# Việc làm: Danh sách hợp đồng của landlord, lọc theo room_id / is_active.
 def get_contracts(
     session: Session,
     landlord_id: UUID,
@@ -49,6 +51,7 @@ def get_contracts(
     rows = session.execute(stmt).all()
     contract_ids = [row.Contract.id for row in rows]
     tenants_map = _get_tenants_map(session, contract_ids)
+    
     return [
         {
             "id": str(row.Contract.id),
@@ -94,6 +97,8 @@ def _get_tenants_map(session: Session, contract_ids: list[UUID]) -> dict:
     return result
 
 
+# Endpoint: GET /contract/tenants — Contract_router.list_tenants_for_contract
+# Việc làm: Danh sách khách TENANT ACTIVE chưa có hợp đồng active (dropdown tạo hợp đồng).
 def get_tenants_for_contract(session: Session) -> List[dict]:
     """Khách thuê có thể lập hợp đồng mới: chưa thuê phòng nào đang hoạt động."""
     # Tenant ACTIVE không nằm trong tập tenant của bất kỳ hợp đồng isActive=True nào.
@@ -166,9 +171,15 @@ def _to_naive(value: datetime) -> datetime:
     return value
 
 
+# Endpoint: POST /contract — Contract_router.create_contract
+# Việc làm: Chủ trọ lập hợp đồng thủ công: 7 bước kiểm tra, tạo Contract + ContractTenant, phòng RENTED.
 def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate) -> dict:
     # Tạo hợp đồng thuê (ghi nhận HĐ giữa landlord và 1 tenant).
-    # Hiện CHỈ landlord tạo trực tiếp, tenant không có bước gửi yêu cầu/xác nhận
+    # Đây là đường CHỦ TRỌ LẬP THỦ CÔNG, hiệu lực ngay, không có bước khách xác nhận.
+    # Lưu ý: hệ thống còn đường thứ hai là KHÁCH TỰ ĐẶT PHÒNG TỨC THÌ
+    # (Booking_service.instant_book_room, gọi qua POST /api/rooms/{room_id}/book):
+    # đường đó cũng tự tạo Contract + ContractTenant + chuyển phòng sang RENTED,
+    # nhưng không qua duyệt của chủ trọ và mặc định 180 ngày, cọc = giá phòng.
     # -> xem ghi chú HẠN CHẾ ở cuối file.
     # Kiểm tra lần lượt: phòng thuộc landlord -> gói còn hạn -> phòng không frozen
     # -> ngày hợp lệ -> tenant hợp lệ -> phòng chưa có HĐ active -> tenant chưa thuê phòng khác.
@@ -259,6 +270,8 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
     return _contract_to_dict(session, contract, room, house)
 
 
+# Endpoint: PUT /contract/{contract_id} — Contract_router.update_contract
+# Việc làm: Sửa endDate/deposit của hợp đồng đang active (yêu cầu gói còn hạn).
 def update_contract(
     session: Session, landlord_id: UUID, contract_id: UUID, payload: ContractUpdate
 ) -> dict:
@@ -287,6 +300,8 @@ def update_contract(
     return _contract_to_dict(session, contract, room, house)
 
 
+# Endpoint: PATCH /contract/{contract_id}/terminate — Contract_router.terminate_contract
+# Việc làm: Chủ trọ thanh lý hợp đồng: isActive=False, trả phòng EMPTY/EMPTY_FROZEN, báo các bên, thống kê nợ.
 def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -> dict:
     # Chủ trọ thanh lý hợp đồng: set isActive=False, trả phòng EMPTY/EMPTY_FROZEN,
     # gửi Notification cho landlord + tất cả tenant, thống kê hoá đơn chưa trả
@@ -349,6 +364,8 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
     }
 
 
+# Endpoint: PATCH /contract/me/terminate — Contract_router.terminate_my_contract
+# Việc làm: Khách tự thanh lý hợp đồng active mới nhất của mình, báo chủ trọ, thống kê nợ.
 def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
     # Khách tự thanh lý hợp đồng active mới nhất của mình:
     # tính hoá đơn chưa trả, set isActive=False, trả phòng EMPTY/EMPTY_FROZEN,
@@ -406,6 +423,8 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
     }
 
 
+# Endpoint: GET /contract/me — Contract_router.get_my_active_contract
+# Việc làm: Màn 'Hợp đồng của tôi' của tenant: HĐ active mới nhất + nội quy + hoá đơn.
 def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[dict]:
     # Màn "Hợp đồng của tôi" của khách thuê: lấy hợp đồng active mới nhất
     # + thông tin phòng/nhà/landlord/tenant + nội quy + hoá đơn mới nhất.
@@ -505,6 +524,7 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
 # _contract_to_dict()              : Format 1 hợp đồng thành dict trả client.
 # _to_naive()                      : Chuẩn hoá datetime bỏ timezone để so sánh/lưu DB.
 # create_contract()                : Tạo hợp đồng mới (7 bước kiểm tra) + gắn tenant chính + phòng RENTED.
+#                                    (Đường chủ trọ lập thủ công; khách tự đặt phòng xem Booking_service.)
 # update_contract()                : Sửa endDate/deposit của hợp đồng đang active (yêu cầu gói còn hạn).
 # terminate_contract()             : Landlord thanh lý HĐ, trả phòng, báo landlord + mọi tenant, thống kê nợ.
 # terminate_contract_by_tenant()   : Tenant tự thanh lý HĐ active mới nhất, báo landlord, thống kê nợ.
@@ -518,8 +538,11 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
 #   - Phòng sau thanh lý: EMPTY nếu landlord còn gói, EMPTY_FROZEN nếu gói hết hạn.
 #
 # HẠN CHẾ / HƯỚNG PHÁT TRIỂN:
-#   - Hợp đồng do landlord tạo trực tiếp và ACTIVE ngay; tenant không có bước gửi yêu cầu thuê,
-#     không phải xác nhận/đồng ý, không được thông báo khi tạo HĐ, không có file/chữ ký.
+#   - Có 2 đường tạo HĐ đều ACTIVE ngay, không có trạng thái chờ duyệt:
+#     (1) chủ trọ lập thủ công (create_contract) — khách không phải xác nhận, không được thông báo;
+#     (2) khách tự đặt phòng tức thì (Booking_service.instant_book_room) — chủ trọ không phải duyệt,
+#         HĐ mặc định 180 ngày, cọc = giá phòng, có báo cho chủ trọ.
+#     Cả hai chưa có file HĐ/chữ ký điện tử.
 #   - Chỉ có 2 trạng thái qua boolean isActive (không có PENDING / CANCELLED / TERMINATED),
 #     không lưu lịch sử chỉnh sửa (ai sửa gì, khi nào).
 #   - Không có bước thanh toán tiền cọc: deposit chỉ là con số trên hợp đồng, chưa gắn giao dịch.
