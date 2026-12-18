@@ -72,6 +72,7 @@ export default function AdminUserDetail() {
   const isPending = user.status === "PENDING";
   const isLocked = user.status === "SUSPENDED" || user.status === "BANNED";
   const isPaid = detail?.paymentStatus === "PAID";
+  const hasNoRoom = !isLandlord && detail?.paymentStatus === "NO_ROOM";
 
   const statusLabel = isPending
     ? "Chờ duyệt"
@@ -253,7 +254,7 @@ export default function AdminUserDetail() {
               {statusLabel}
             </span>
 
-            {!isLandlord && (
+            {!isLandlord && !hasNoRoom && (
               <span
                 className={`rounded-md px-2.5 py-1 text-xs font-bold border ${
                   isPaid
@@ -315,7 +316,7 @@ export default function AdminUserDetail() {
               </span>
             </div>
 
-            {!isLandlord && (
+            {!isLandlord && !hasNoRoom && (
               <div className="p-3.5 sm:p-4 rounded-md bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800/80 text-center sm:text-left transition hover:bg-neutral-100/70 dark:hover:bg-neutral-800">
                 <span className="text-[11px] sm:text-xs font-medium text-neutral-600 dark:text-neutral-400 block">
                   Tình trạng hóa đơn

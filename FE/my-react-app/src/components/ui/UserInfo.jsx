@@ -9,6 +9,8 @@ export default function UserInformation({ user, actionButton, onClick, onRemind,
 
   const isLandlord = user.role === "LANDLORD";
   const isPaid = user.thanh_toan === "yes" || user.thanh_toan === true || user.thanh_toan === "paid";
+  const hasNoPackage =
+    user.thanh_toan === "none" || user.thanh_toan === "no_package" || user.thanh_toan === "NO_PACKAGE";
 
   const paymentStatus = isPaid
     ? {
@@ -51,12 +53,14 @@ export default function UserInformation({ user, actionButton, onClick, onRemind,
             </div>
           </div>
 
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border ${paymentStatus.style}`}
-          >
-            <PaymentIcon className="w-3.5 h-3.5" />
-            {paymentStatus.label}
-          </span>
+          {!hasNoPackage && (
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border ${paymentStatus.style}`}
+            >
+              <PaymentIcon className="w-3.5 h-3.5" />
+              {paymentStatus.label}
+            </span>
+          )}
         </div>
 
         

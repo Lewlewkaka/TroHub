@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import UserInformation from "../ui/UserInfo";
-import { Users, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Users, CheckCircle2, AlertCircle, Bell, Loader2 } from "lucide-react";
 import api from "../util/api";
 
 const TABS = [
@@ -9,6 +9,9 @@ const TABS = [
   { id: "TENANT", label: "Người dùng" },
   { id: "PENDING", label: "Đang chờ duyệt" },
 ];
+
+const toPaymentState = (status) =>
+  status === "PAID" ? "yes" : status === "UNPAID" ? "no" : "none";
 
 export default function UserManage() {
   const navigate = useNavigate();
@@ -18,6 +21,7 @@ export default function UserManage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [remindingId, setRemindingId] = useState(null);
+  const [remindingAll, setRemindingAll] = useState(false);
   const [remindNotice, setRemindNotice] = useState("");
   const [remindError, setRemindError] = useState("");
 
@@ -65,7 +69,7 @@ export default function UserManage() {
               ? new Date(u.createdAt).toLocaleDateString("vi-VN")
               : "—",
             loaiphong: u.categoryName,
-            thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
+            thanh_toan: toPaymentState(u.paymentStatus),
             phone: u.phone,
             room_number: u.houseName,
             email: u.email,
@@ -81,7 +85,7 @@ export default function UserManage() {
             ? new Date(u.startDate).toLocaleDateString("vi-VN")
             : "—",
           loaiphong: u.categoryName,
-          thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
+          thanh_toan: toPaymentState(u.paymentStatus),
           phone: u.phone,
           room_number: u.roomName ? u.roomName : "Chưa xếp phòng",
           email: u.email,
@@ -98,7 +102,7 @@ export default function UserManage() {
             ? new Date(u.createdAt).toLocaleDateString("vi-VN")
             : "—",
           loaiphong: u.packageName,
-          thanh_toan: u.paymentStatus === "PAID" ? "yes" : "no",
+          thanh_toan: toPaymentState(u.paymentStatus),
           phone: u.phone,
           room_number: `${u.houseCount} dãy trọ`,
           email: u.email,
@@ -115,7 +119,7 @@ export default function UserManage() {
           ? new Date(u.createdAt).toLocaleDateString("vi-VN")
           : "—",
         loaiphong: u.role,
-        thanh_toan: "no",
+        thanh_toan: "none",
         phone: u.phone,
         room_number: `Đăng ký ${u.role}`,
         email: u.email,
@@ -133,17 +137,18 @@ export default function UserManage() {
         (user.room_number && user.room_number.toLowerCase().includes(q));
 
       const isPaid = user.thanh_toan === "yes";
+      const isUnpaid = user.thanh_toan === "no";
       const matchesStatus =
         statusFilter === "all" ||
         (statusFilter === "paid" && isPaid) ||
-        (statusFilter === "unpaid" && !isPaid);
+        (statusFilter === "unpaid" && isUnpaid);
 
       return matchesSearch && matchesStatus;
     });
   }, [mappedUsers, searchTerm, statusFilter]);
 
   const totalPaid = mappedUsers.filter((u) => u.thanh_toan === "yes").length;
-  const totalUnpaid = mappedUsers.length - totalPaid;
+  const totalUnpaid = mappedUsers.filter((u) => u.thanh_toan === "no").length;
 
   const handleRemind = async (user) => {
     if (remindingId === user.id) return;
@@ -169,6 +174,29 @@ export default function UserManage() {
     }
   };
 
+  const handleRemindAll = async () => {
+    if (remindingAll || role !== "LANDLORD") return;
+    setRemindingAll(true);
+    setRemindNotice("");
+    setRemindError("");
+    try {
+      const result = await api.post("/notifications/remind-unpaid", {});
+      if (result?.count > 0) {
+        setRemindNotice(
+          `Đã gửi nhắc nợ cho ${result.count} chủ trọ chưa thanh toán.`
+        );
+      } else {
+        setRemindNotice(
+          result?.message || "Không có chủ trọ nào cần nhắc"
+        );
+      }
+    } catch (err) {
+      setRemindError(err.message || "Gửi nhắc nợ không thành công");
+    } finally {
+      setRemindingAll(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       
@@ -186,6 +214,23 @@ export default function UserManage() {
             Quản lý thông tin cá nhân, phòng ở và tình trạng thanh toán
           </p>
         </div>
+
+        {role === "LANDLORD" && (
+          <button
+            type="button"
+            onClick={handleRemindAll}
+            disabled={remindingAll || loading}
+            title="Gửi thông báo nhắc nợ đến tất cả chủ trọ chưa thanh toán"
+            className="inline-flex items-center gap-2 self-start rounded-md border border-[#e06c75]/30 bg-[#e06c75]/5 px-4 py-2.5 text-sm font-semibold text-[#c0392b] shadow-sm transition hover:bg-[#e06c75]/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 sm:self-auto dark:border-[#e06c75]/30 dark:bg-[#e06c75]/10 dark:text-[#e06c75] dark:hover:bg-[#e06c75]/20"
+          >
+            {remindingAll ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Bell className="h-4 w-4" />
+            )}
+            {remindingAll ? "Đang gửi..." : "Nhắc tất cả"}
+          </button>
+        )}
       </div>
 
       
@@ -301,7 +346,7 @@ export default function UserManage() {
                 navigate(`/admin/usersmanage/${user.id}`, { state: { user } })
               }
               onRemind={
-                role === "LANDLORD" && user.thanh_toan !== "yes"
+                role === "LANDLORD" && user.thanh_toan === "no"
                   ? handleRemind
                   : undefined
               }

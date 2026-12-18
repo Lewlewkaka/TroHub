@@ -128,3 +128,31 @@ def send_notification(
         raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(500, f"Lỗi: {str(e)}")
+
+@router.post("/remind-unpaid")
+def remind_unpaid_landlords_endpoint(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("SUPER_ADMIN")),
+):
+    try:
+        return Reminder_service.notify_all_unpaid_landlord(session, current_user)
+    except PermissionError as e:
+        raise HTTPException(403, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(500, f"Lỗi: {str(e)}")
+
+@router.post("/remind-unpaid-tenants")
+def remind_unpaid_tenants_endpoint(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Reminder_service.notify_all_unpaid_tenant(session, current_user)
+    except PermissionError as e:
+        raise HTTPException(403, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(500, f"Lỗi: {str(e)}")

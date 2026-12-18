@@ -122,6 +122,7 @@ export default function UserProfile() {
   const isSuperAdmin = user.role === "SUPER_ADMIN";
   const isLocked = user.status === "SUSPENDED" || user.status === "BANNED";
   const isPaid = detail?.paymentStatus === "PAID";
+  const hasNoRoom = !isLandlord && detail?.paymentStatus === "NO_ROOM";
 
   const unpaidInvoice = invoices.find((inv) => inv.status !== "PAID");
   const paymentAmount = unpaidInvoice?.totalAmount ?? contract?.room?.price;
@@ -130,7 +131,13 @@ export default function UserProfile() {
     : contract?.room?.name
       ? `Phòng ${contract.room.name}`
       : null;
-  const paymentStatus = unpaidInvoice ? "UNPAID" : isPaid ? "PAID" : "UNPAID";
+  const paymentStatus = hasNoRoom
+    ? "NO_ROOM"
+    : unpaidInvoice
+      ? "UNPAID"
+      : isPaid
+        ? "PAID"
+        : "UNPAID";
 
   const paymentAccount = detail?.paymentAccount;
   const qrUrl =
@@ -268,7 +275,7 @@ export default function UserProfile() {
           icon: Receipt,
           count: invoices.length,
         },
-        ...(isSuperAdmin
+        ...(isSuperAdmin || hasNoRoom
           ? []
           : [{ id: "payment", label: "Đóng tiền", icon: CreditCard }]),
       ];
@@ -323,6 +330,7 @@ export default function UserProfile() {
           isSuperAdmin={isSuperAdmin}
           isLocked={isLocked}
           isPaid={isPaid}
+          hasNoRoom={hasNoRoom}
           contract={contract}
           roomDisplay={roomDisplay}
           totalRooms={totalRooms}

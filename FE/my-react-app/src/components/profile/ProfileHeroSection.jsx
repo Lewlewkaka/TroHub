@@ -13,6 +13,7 @@ export default function ProfileHeroSection({
   isSuperAdmin,
   isLocked,
   isPaid,
+  hasNoRoom = false,
   contract,
   roomDisplay,
   totalRooms,
@@ -59,7 +60,7 @@ export default function ProfileHeroSection({
           >
             {isLocked ? "Tạm khóa" : "Đang hoạt động"}
           </span>
-          {!isLandlord && !isSuperAdmin && (
+          {!isLandlord && !isSuperAdmin && !hasNoRoom && (
             <span
               className={`rounded border px-2.5 py-1 text-xs font-bold ${
                 isPaid
@@ -102,7 +103,7 @@ export default function ProfileHeroSection({
                 {totalRooms} Phòng
               </span>
             </div>
-          ) : (
+          ) : hasNoRoom ? null : (
             <div className="rounded-md border border-neutral-100 bg-neutral-50 p-3.5 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-800/60">
               <span className="block text-[11px] font-medium text-neutral-600 sm:text-xs dark:text-neutral-400">
                 Tiền phòng tháng này

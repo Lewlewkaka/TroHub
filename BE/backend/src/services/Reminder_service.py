@@ -12,9 +12,10 @@ from src.models.Invoice import Invoice
 from src.models.Notification import Notification
 from src.models.Package import Package
 from src.models.Subcription import Subscription
+from src.models.Subcription_payment import SubscriptionPayment
 from src.models.Room import Room
 from src.models.User import User
-from src.services import Landlord_freeze_service
+from src.services import Landlord_freeze_service, Notify_service
 
 REMINDER_DAYS = (7, 3, 1, 0)
 
@@ -237,3 +238,88 @@ def check_overdue_invoice_reminders(session: Session, user: User) -> int:
         session.commit()
 
     return created
+
+def unpaid_landlord(session: Session) -> Optional[list[UUID]]:
+    active_subscription_exists = (
+        select(Subscription.id)
+        .where(
+            Subscription.landlordId == User.id,
+            Subscription.status == "ACTIVE",
+        )
+        .exists()
+    )
+    paid_exists = (
+        select(SubscriptionPayment.id)
+        .join(Subscription, Subscription.id == SubscriptionPayment.subscriptionId)
+        .where(
+            Subscription.landlordId == User.id,
+            Subscription.status == "ACTIVE",
+            SubscriptionPayment.status == "COMPLETED",
+            func.to_char(SubscriptionPayment.paymentDate, "YYYY-MM") == func.to_char(func.now(), "YYYY-MM"), # co thanh toan trong thang nay hay chua???
+        )
+        .exists()
+    )
+
+    stmt = select(User.id).where(
+        User.role == "LANDLORD",
+        User.status == "ACTIVE",
+        active_subscription_exists,
+        ~paid_exists,
+    )
+    return list(session.scalars(stmt).all())
+
+def notify_all_unpaid_landlord (session: Session, current_admin: User):
+    ids = unpaid_landlord(session)
+    if not ids:
+        return {
+            "success": False,
+            "message": "Không có chủ trọ nào cần nhắc",
+            "count": 0,
+        }
+    return Notify_service.send_notifications(session,
+                                            sender=current_admin,
+                                            receiver_ids=ids,title="Nhắc thanh toán phí gói dịch vụ",
+                                            content="Gói của quý khách hàng đã quá hạn, vui lòng thanh toán để sử dụng tiếp tục dịch vụ của chúng tôi. Cảm ơn quý khách hàng",
+                                            type="BILLING",)
+
+def unpaid_tenant(session: Session, landlord_id: UUID) -> list[UUID]:
+    now = datetime.now()
+    current_month = now.strftime("%Y-%m")
+    stmt = (
+        select(User.id)
+        .join(ContractTenant, ContractTenant.tenantId == User.id)
+        .join(Contract, Contract.id == ContractTenant.contractId)
+        .join(Invoice, Invoice.contractId == Contract.id)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(House.landlord_id == landlord_id,
+                Contract.isActive.is_(True),
+                User.role == "TENANT",
+                User.status == "ACTIVE",
+                Invoice.status == InvoiceStatus.UNPAID,
+                Invoice.billingMonth <= current_month,
+        )
+        .distinct()
+    )
+    return list(session.scalars(stmt).all())
+
+def notify_all_unpaid_tenant(session: Session, current_landlord: User):
+    ids = unpaid_tenant(session, current_landlord.id)
+    if not ids:
+        return {
+            "success": False,
+            "message": "Không có người thuê nào cần nhắc",
+            "count": 0,
+        }
+
+    return Notify_service.send_notifications(
+        session,
+        sender=current_landlord,
+        receiver_ids=ids,
+        title="Nhắc thanh toán tiền nhà",
+        content=(
+            "Kính gửi quý khách, hệ thống ghi nhận quý khách còn hoá đơn tiền nhà chưa thanh toán. "
+            "Vui lòng kiểm tra và thanh toán sớm tại ứng dụng TrọHub. Cảm ơn quý khách."
+        ),
+        type="BILLING",
+    )

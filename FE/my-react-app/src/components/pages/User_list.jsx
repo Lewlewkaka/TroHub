@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, Filter, Loader2, Lock, Users, Wallet } from "lucide-react";
+import { AlertCircle, Bell, Filter, Loader2, Lock, Users, Wallet } from "lucide-react";
 import AddButton from "../ui/Add_button";
 import SearchBar from "../ui/SearchBar";
 import TenantCard from "../ui/tenant/TenantCard";
@@ -46,6 +46,7 @@ export default function TenantList() {
   const [searchTerm, setSearchTerm] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [remindingId, setRemindingId] = useState(null);
+  const [remindingAll, setRemindingAll] = useState(false);
   const [remindError, setRemindError] = useState("");
   const [remindNotice, setRemindNotice] = useState("");
 
@@ -171,6 +172,29 @@ export default function TenantList() {
     }
   };
 
+  const handleRemindAll = async () => {
+    if (remindingAll) return;
+    setRemindingAll(true);
+    setRemindError("");
+    setRemindNotice("");
+    try {
+      const result = await api.post("/notifications/remind-unpaid-tenants", {});
+      if (result?.count > 0) {
+        setRemindNotice(
+          `Đã gửi nhắc nợ cho ${result.count} người thuê chưa thanh toán.`
+        );
+      } else {
+        setRemindNotice(
+          result?.message || "Không có người thuê nào cần nhắc"
+        );
+      }
+    } catch (err) {
+      setRemindError(err.message || "Gửi nhắc nợ không thành công");
+    } finally {
+      setRemindingAll(false);
+    }
+  };
+
   const activeCount = tenants.filter((item) => item.status === "ACTIVE").length;
   const lockedCount = tenants.length - activeCount;
 
@@ -215,7 +239,23 @@ export default function TenantList() {
           </p>
         </div>
 
-        <AddButton onClick={openModal}>Thêm người thuê</AddButton>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleRemindAll}
+            disabled={remindingAll || loading}
+            title="Gửi thông báo nhắc nợ đến tất cả người thuê chưa thanh toán"
+            className="inline-flex items-center gap-2 rounded-md border border-[#e06c75]/30 bg-[#e06c75]/5 px-4 py-2.5 text-sm font-semibold text-[#c0392b] shadow-sm transition hover:bg-[#e06c75]/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 dark:border-[#e06c75]/30 dark:bg-[#e06c75]/10 dark:text-[#e06c75] dark:hover:bg-[#e06c75]/20"
+          >
+            {remindingAll ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Bell className="h-4 w-4" />
+            )}
+            {remindingAll ? "Đang gửi..." : "Nhắc tất cả"}
+          </button>
+          <AddButton onClick={openModal}>Thêm người thuê</AddButton>
+        </div>
       </div>
 
       {notice && (
