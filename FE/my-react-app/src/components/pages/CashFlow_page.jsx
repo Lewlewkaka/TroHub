@@ -69,9 +69,11 @@ export default function CashFlowPage() {
   const [filterType, setFilterType] = useState("ALL");
   const [filterMonth, setFilterMonth] = useState("ALL");
   const [filterYear, setFilterYear] = useState("ALL");
+  const [filterHouse, setFilterHouse] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
 
   const [transactions, setTransactions] = useState([]);
+  const [houses, setHouses] = useState([]);
   const [summary, setSummary] = useState({ totalIn: 0, totalOut: 0, profit: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -91,13 +93,45 @@ export default function CashFlowPage() {
   });
 
   useEffect(() => {
+    if (isAdmin) {
+      setHouses([]);
+      return;
+    }
+    let cancelled = false;
+
+    const loadHouses = async () => {
+      try {
+        const data = await api.get("/house/all");
+        if (cancelled) return;
+        const list = Array.isArray(data) ? data : [];
+        setHouses(
+          list.map((house) => ({
+            id: String(house.id),
+            name: house.name || "Dãy trọ",
+          }))
+        );
+      } catch {
+        if (!cancelled) setHouses([]);
+      }
+    };
+
+    loadHouses();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin]);
+
+  useEffect(() => {
     let cancelled = false;
 
     const loadCashFlow = async () => {
       setLoading(true);
       setError("");
       try {
-        const data = await api.get("/expenses/cashflow");
+        const data = await api.get(
+          "/expenses/cashflow",
+          filterHouse === "ALL" ? undefined : { params: { house_id: filterHouse } }
+        );
         if (cancelled) return;
 
         const rows = Array.isArray(data?.transactions) ? data.transactions : [];
@@ -124,7 +158,7 @@ export default function CashFlowPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, filterHouse]);
 
   const availableYears = useMemo(() => {
     const years = transactions
@@ -464,6 +498,21 @@ export default function CashFlowPage() {
               </div>
 
               <div className="flex items-center gap-2">
+                {!isAdmin && (
+                  <select
+                    value={filterHouse}
+                    onChange={(e) => setFilterHouse(e.target.value)}
+                    className="rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 outline-none transition focus:border-[#61afef] dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+                  >
+                    <option value="ALL">Tất cả dãy nhà</option>
+                    {houses.map((house) => (
+                      <option key={house.id} value={house.id}>
+                        {house.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
                 <select
                   value={filterMonth}
                   onChange={(e) => setFilterMonth(e.target.value)}
@@ -502,6 +551,12 @@ export default function CashFlowPage() {
                 />
               </div>
             </div>
+
+            {filterHouse !== "ALL" && (
+              <p className="border-b border-gray-100 bg-gray-50/80 px-4 py-2 text-[11px] text-gray-600 dark:border-neutral-800 dark:bg-neutral-800/40 dark:text-gray-400">
+                Đang lọc theo một dãy nhà: chưa gồm chi phí chung và phí gói dịch vụ.
+              </p>
+            )}
 
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs sm:text-sm">

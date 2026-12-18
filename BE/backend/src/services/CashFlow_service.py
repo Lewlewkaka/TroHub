@@ -1,4 +1,4 @@
-from sqlalchemy import select, union_all, literal
+from sqlalchemy import select, union_all, literal, null
 from sqlalchemy.orm import Session
 from uuid import UUID
 
@@ -14,12 +14,13 @@ from src.models.Expense import Expense
 
 # Endpoint: GET /expenses/cashflow — CashFlow_router.get_cashflow_data
 # Việc làm: Tổng hợp dòng tiền theo khoảng thời gian: thu từ hoá đơn/thanh toán, chi từ Expense, gộp bằng union_all.
-def get_cashflow(session: Session, user_id: UUID, role: str):
+# Mỗi nhánh đều có cột house_id (dãy nhà) để lọc theo dãy; nhánh không thuộc dãy nào thì ghi null() (NULL).
+def get_cashflow(session: Session, user_id: UUID, role: str, house_id: UUID | None = None):
     # ═══════════════════════════════════════════════════
     # KỊCH BẢN 1: LANDLORD XEM DÒNG TIỀN CỦA MÌNH
     # ═══════════════════════════════════════════════════
     if role == "LANDLORD":
-        # 1. Nhánh TIỀN VÀO (Thu tiền phòng)
+        # 1. Nhánh TIỀN VÀO (Thu tiền phòng) — có Room nên lấy được dãy
         inflow = (
             select(
                 InvoicePayment.id,
@@ -30,7 +31,8 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
                 InvoicePayment.note.label("description"),
                 User.name.label("partner_name"),
                 literal("Khách thuê").label("partner_role"),
-                Room.name.label("room_name")
+                Room.name.label("room_name"),
+                Room.houseId.label("house_id"),
             )
             .join(Invoice, Invoice.id == InvoicePayment.invoiceId)
             .join(Contract, Contract.id == Invoice.contractId)
@@ -44,7 +46,7 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
             )
         )
 
-        # 2. Nhánh TIỀN RA 1 (Mua gói)
+        # 2. Nhánh TIỀN RA 1 (Mua gói) — không thuộc dãy nào nên house_id = NULL
         outflow_sub = (
             select(
                 SubscriptionPayment.id,
@@ -55,13 +57,14 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
                 literal("Thanh toán gói dịch vụ").label("description"),
                 literal("Hệ thống").label("partner_name"),
                 literal("Mua gói").label("partner_role"),
-                literal("").label("room_name")
+                literal("").label("room_name"),
+                null().label("house_id"),
             )
             .join(Subscription, Subscription.id == SubscriptionPayment.subscriptionId)
             .where(Subscription.landlordId == user_id, SubscriptionPayment.status == "COMPLETED")
         )
 
-        # 3. Nhánh TIỀN RA 2 (Chi phí sửa chữa)
+        # 3. Nhánh TIỀN RA 2 (Chi phí sửa chữa) — không chọn phòng thì house_id = NULL
         outflow_exp = (
             select(
                 Expense.id,
@@ -72,7 +75,8 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
                 Expense.title.label("description"),
                 Expense.payeeName.label("partner_name"),
                 Expense.category.label("partner_role"),
-                Room.name.label("room_name")
+                Room.name.label("room_name"),
+                Room.houseId.label("house_id"),
             )
             .outerjoin(Room, Room.id == Expense.roomId)
             .where(Expense.landlordId == user_id)
@@ -96,7 +100,8 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
                 literal("Thu tiền bán gói dịch vụ").label("description"),
                 User.name.label("partner_name"), # Tên chủ trọ
                 literal("Chủ trọ").label("partner_role"),
-                literal("").label("room_name")
+                literal("").label("room_name"),
+                null().label("house_id"),
             )
             .join(Subscription, Subscription.id == SubscriptionPayment.subscriptionId)
             .join(User, User.id == Subscription.landlordId)
@@ -114,7 +119,8 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
                 Expense.title.label("description"),
                 Expense.payeeName.label("partner_name"),
                 Expense.category.label("partner_role"),
-                literal("").label("room_name")
+                literal("").label("room_name"),
+                null().label("house_id"),
             )
             .where(Expense.landlordId == user_id) # Admin tự nhập chi phí
         )
@@ -122,9 +128,14 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
         combined = union_all(inflow, outflow).alias("cashflow")
 
     # ═══════════════════════════════════════════════════
-    # PHẦN CHUNG: SORT VÀ TÍNH TỔNG
+    # PHẦN CHUNG: LỌC THEO DÃY, SORT VÀ TÍNH TỔNG
     # ═══════════════════════════════════════════════════
     stmt = select(combined).order_by(combined.c.paymentDate.desc())
+
+    # Lọc theo dãy: dòng có house_id = NULL (mua gói, chi phí chung) tự bị loại
+    if house_id is not None and role == "LANDLORD":
+        stmt = stmt.where(combined.c.house_id == house_id)
+
     results = session.execute(stmt).all()
 
     total_in = sum(float(r.amount) for r in results if r.type == "IN")
@@ -146,7 +157,8 @@ def get_cashflow(session: Session, user_id: UUID, role: str):
                 "description": r.description,
                 "partnerName": r.partner_name or "Không xác định",
                 "partnerRole": r.partner_role,
-                "roomName": r.room_name if r.room_name else ""
+                "roomName": r.room_name if r.room_name else "",
+                "houseId": str(r.house_id) if r.house_id else None
             }
             for r in results
         ]

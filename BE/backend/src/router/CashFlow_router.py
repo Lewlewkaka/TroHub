@@ -59,6 +59,7 @@ def update_existing_expense(
 
 @router.get("/cashflow")
 def get_cashflow_data(
+    house_id: UUID | None = None,
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
@@ -66,6 +67,7 @@ def get_cashflow_data(
     Lấy dữ liệu dòng tiền. 
     - Nếu là Landlord: Xem Thu (tiền phòng) và Chi (mua gói + sửa chữa).
     - Nếu là Admin: Xem Thu (tiền bán gói) và Chi (chi phí vận hành).
+    - **house_id**: (Optional) Lọc theo dãy nhà (chỉ áp dụng cho Landlord).
     """
     if current_user.role not in ["LANDLORD", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Không có quyền truy cập")
@@ -73,5 +75,6 @@ def get_cashflow_data(
     return CashFlow_service.get_cashflow(
         session=session, 
         user_id=current_user.id, 
-        role=current_user.role
+        role=current_user.role,
+        house_id=house_id
     )
