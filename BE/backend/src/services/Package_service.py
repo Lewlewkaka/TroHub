@@ -12,9 +12,6 @@ from src.models.User import User
 from fastapi import HTTPException
 
 
-
-
-
 def get_package(session: Session, package_id: UUID) -> Optional[PackageResponse]:
     pkg = session.get(Package, package_id)
     if not pkg:
@@ -50,7 +47,7 @@ def get_package_subscribers(session: Session, package_id: UUID) -> Optional[dict
     subscribers = []
     for subscription, user in rows:
         end_date = subscription.endDate
-        now = datetime.now(end_date.tzinfo) if end_date.tzinfo else datetime.now()
+        now = datetime.now(end_date.tzinfo) if end_date.tzinfo else datetime.now() # now cùng loại múi giờ với end_date (aware/naive) để phép trừ bên dưới hợp lệ
         subscribers.append(
             {
                 "landlordId": user.id,
@@ -64,7 +61,6 @@ def get_package_subscribers(session: Session, package_id: UUID) -> Optional[dict
                 "autoRenew": subscription.autoRenew,
             }
         )
-
     return {
         "package": {
             "id": pkg.id,

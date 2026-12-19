@@ -8,10 +8,11 @@ from uuid import UUID
 from src.config.database import get_session
 from src.models.User import User
 from src.models.Room import Room
+from src.models.Contract import Contract
 from src.models.Image import Image
 from src.models.RoomImage import RoomImage
 from src.models.Enum import RoomStatus
-from src.router.auth_router import get_current_user, require_role
+from src.router.auth_router import get_current_user, get_optional_current_user, require_role
 from src.services import Landlord_freeze_service, Room_service
 from src.services.Booking_service import instant_book_room, request_room_viewing
 from src.schema.room import RoomCreate, RoomDetailResponse, RoomResponse
@@ -121,8 +122,9 @@ def create_room(
 def get_room_detail(
     id: str,
     session: Session = Depends(get_session),
+    current_user: Optional[User] = Depends(get_optional_current_user),
 ):
-    detail = Room_service.get_room_detail(session, id)
+    detail = Room_service.get_room_detail(session, id, current_user)
     if not detail:
         raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
     return detail
@@ -201,10 +203,36 @@ def update_room_status(
         raise HTTPException(status_code=403, detail="Bạn không có quyền sửa phòng này")
 
     _ensure_active_package(session, current_user)
-    if payload.status not in (RoomStatus.EMPTY, RoomStatus.RENTED, RoomStatus.MAINTENANCE):
+    if room.status in (
+        RoomStatus.FROZEN,
+        RoomStatus.EMPTY_FROZEN,
+        RoomStatus.RENTED_FROZEN,
+        RoomStatus.MAINTENANCE_FROZEN,
+    ):
         raise HTTPException(
             status_code=400,
-            detail="Chỉ được đặt trạng thái Còn trống, Đã thuê hoặc Bảo trì",
+            detail="Phòng đang tạm đóng do gói dịch vụ đã hết hạn. Vui lòng gia hạn trước khi đổi trạng thái.",
+        )
+    active_contract_id = session.scalar(
+        select(Contract.id).where(
+            Contract.roomId == room.id,
+            Contract.isActive.is_(True),
+        )
+    )
+    if active_contract_id is not None:
+        raise HTTPException(
+            status_code=400,
+            detail="Phòng đang có hợp đồng thuê. Vui lòng thanh lý hợp đồng trước khi đổi trạng thái.",
+        )
+    if payload.status == RoomStatus.RENTED:
+        raise HTTPException(
+            status_code=400,
+            detail="Trạng thái Đã cho thuê được cập nhật tự động khi lập hợp đồng",
+        )
+    if payload.status not in (RoomStatus.EMPTY, RoomStatus.MAINTENANCE):
+        raise HTTPException(
+            status_code=400,
+            detail="Chỉ được đặt trạng thái Còn trống hoặc Bảo trì",
         )
     room.status = payload.status
     session.commit()

@@ -16,6 +16,15 @@ const mockData = {
 export default function Description({ description = mockData }) {
     if (!description) return null;
 
+    const features = Array.isArray(description.features)
+        ? description.features
+        : typeof description.features === "string"
+            ? description.features
+                .split(/[,\n;]+/)
+                .map((item) => item.trim())
+                .filter(Boolean)
+            : [];
+
     return (
         <div className="mb-8">
             <h3 className="text-xs font-bold text-[#d19a66] uppercase tracking-wider mb-2">
@@ -31,9 +40,9 @@ export default function Description({ description = mockData }) {
                 </p>
             )}
 
-            {description.features && description.features.length > 0 && (
+            {features.length > 0 && (
                 <ul className="space-y-3">
-                    {description.features.map((item, index) => (
+                    {features.map((item, index) => (
                         <li key={index} className="flex items-start text-sm text-slate-600 dark:text-slate-400">
                             
                             <span className="mr-3 mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"></span>

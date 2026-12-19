@@ -14,16 +14,19 @@ import useRoomShare from "./useRoomShare";
 import Modal from "../Modal";
 import api from "../../util/api";
 
-const STATUS_CYCLE = {
-  available: { next: "RENTED", nextLocal: "occupied", label: "Còn trống" },
-  occupied: { next: "MAINTENANCE", nextLocal: "maintenance", label: "Đã cho thuê" },
-  maintenance: { next: "EMPTY", nextLocal: "available", label: "Bảo trì" },
+const STATUS_ACTIONS = {
+  empty: { next: "MAINTENANCE", nextLocal: "maintenance", label: "Còn trống" },
+  maintenance: { next: "EMPTY", nextLocal: "empty", label: "Bảo trì" },
 };
 
 const STATUS_LABELS = {
-  available: "Còn trống",
-  occupied: "Đã cho thuê",
+  empty: "Còn trống",
+  rented: "Đã cho thuê",
   maintenance: "Bảo trì",
+  empty_frozen: "Tạm đóng · trống",
+  rented_frozen: "Tạm đóng · đang thuê",
+  maintenance_frozen: "Tạm đóng · bảo trì",
+  frozen: "Đã đóng",
 };
 
 export default function LandlordRoomActions({
@@ -90,13 +93,26 @@ export default function LandlordRoomActions({
     }
   };
 
+  const normalizedStatus = String(currentStatus || room?.status || "empty").toLowerCase();
+  const statusAction = STATUS_ACTIONS[normalizedStatus];
+  const statusLabel = STATUS_LABELS[normalizedStatus] || "Không xác định";
+  const canCreateContract = normalizedStatus === "empty";
+  const statusDisabledReason = statusAction
+    ? ""
+    : normalizedStatus.startsWith("rented")
+      ? "Phòng đang có hợp đồng thuê, trạng thái cập nhật theo hợp đồng"
+      : normalizedStatus.includes("frozen") || normalizedStatus === "frozen"
+        ? "Phòng đang tạm đóng do gói dịch vụ"
+        : "Không thể đổi trạng thái phòng này";
+
   const handleCycleStatus = async () => {
-    const info = STATUS_CYCLE[currentStatus] || STATUS_CYCLE.available;
+    if (!statusAction || statusUpdating) return;
     setStatusUpdating(true);
     try {
-      await api.patch(`/api/rooms/${room?.id}/status`, { status: info.next });
-      onCycleStatus(); // cập nhật local state
+      await api.patch(`/api/rooms/${room?.id}/status`, { status: statusAction.next });
+      onCycleStatus(statusAction.nextLocal); // cập nhật local state theo trạng thái mới
     } catch (err) {
+      alert(err?.message || "Đổi trạng thái thất bại");
       console.error("Đổi trạng thái thất bại:", err?.message);
     } finally {
       setStatusUpdating(false);
@@ -104,7 +120,7 @@ export default function LandlordRoomActions({
   };
 
   const handleToggleListing = async () => {
-    if (room?.status !== "empty" || listingUpdating) return;
+    if (normalizedStatus !== "empty" || listingUpdating) return;
     setListingUpdating(true);
     try {
       const next = !(room?.isListing ?? true);
@@ -135,9 +151,9 @@ export default function LandlordRoomActions({
       <button
         type="button"
         onClick={handleToggleListing}
-        disabled={listingUpdating || room?.status !== "empty"}
+        disabled={listingUpdating || normalizedStatus !== "empty"}
         title={
-          room?.status !== "empty"
+          normalizedStatus !== "empty"
             ? "Chỉ đăng tin khi phòng đang trống"
             : "Bật/tắt đăng tin phòng"
         }
@@ -162,9 +178,9 @@ export default function LandlordRoomActions({
       <button
         type="button"
         onClick={handleCycleStatus}
-        disabled={statusUpdating}
+        disabled={!statusAction || statusUpdating}
         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700 transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-        title="Nhấp để đổi trạng thái"
+        title={statusAction ? "Nhấp để đổi trạng thái" : statusDisabledReason}
       >
         {statusUpdating ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -174,7 +190,7 @@ export default function LandlordRoomActions({
         <span>
           Trạng thái:{" "}
           <b className="font-semibold text-gray-900 dark:text-white">
-            {STATUS_LABELS[currentStatus] || "Còn trống"}
+            {statusLabel}
           </b>
         </span>
       </button>
@@ -182,8 +198,14 @@ export default function LandlordRoomActions({
       {/* ── Nút Lập hợp đồng ── */}
       <button
         type="button"
-        onClick={() => navigate("/contracts")}
-        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border border-[#98c379]/30 dark:border-[#98c379]/25 bg-[#98c379]/10 text-[#98c379] hover:bg-[#98c379]/20 transition cursor-pointer"
+        onClick={() => canCreateContract && navigate("/contracts")}
+        disabled={!canCreateContract}
+        title={
+          canCreateContract
+            ? "Lập hợp đồng cho phòng đang trống"
+            : "Chỉ lập hợp đồng cho phòng đang trống"
+        }
+        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border border-[#98c379]/30 dark:border-[#98c379]/25 bg-[#98c379]/10 text-[#98c379] hover:bg-[#98c379]/20 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         <FileText className="w-4 h-4" />
         <span>Lập hợp đồng</span>

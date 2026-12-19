@@ -22,6 +22,19 @@ const formatPrice = (price) => {
   return new Intl.NumberFormat("vi-VN").format(price) + " đ";
 };
 
+const normalizeFeatures = (features) => {
+  if (Array.isArray(features)) {
+    return features.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof features === "string") {
+    return features
+      .split(/[,\n;]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
+};
+
 export default function Room_Info({ user }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -41,6 +54,7 @@ export default function Room_Info({ user }) {
       try {
         const data = await api.get(`/api/rooms/${id}`);
 
+        const features = normalizeFeatures(data.description?.features);
         const mappedRoom = {
           id: data.id,
           name: `Phòng ${data.name} - ${data.house.name}`,
@@ -74,7 +88,7 @@ export default function Room_Info({ user }) {
             caption: `Hình ảnh phòng ${index + 1}`,
           })),
 
-          rules: data.description?.features || [
+          rules: features.length > 0 ? features : [
             `Giá thuê: ${formatPrice(data.price)}/tháng`,
             `Tiền cọc: ${formatPrice(data.deposit)}`,
             `Điện, nước tính theo giá nhà nước`,

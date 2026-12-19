@@ -246,7 +246,7 @@ def get_room_listings(session: Session):
 
 # Endpoint: GET /api/rooms/{id} — Room_router.get_room_detail
 # Việc làm: Chi tiết phòng công khai (ảnh, tiện ích, đánh giá, chủ trọ...) — trả None nếu không đang đăng tin.
-def get_room_detail(session: Session, room_id: str):
+def get_room_detail(session: Session, room_id: str, viewer: Optional[User] = None):
     from uuid import UUID as _UUID
     try:
         room_uuid = _UUID(room_id)
@@ -267,7 +267,14 @@ def get_room_detail(session: Session, room_id: str):
 
     room, house, landlord, category = row
 
-    if not room.isListing:
+    can_view_unlisted = bool(
+        viewer
+        and (
+            viewer.role == "SUPER_ADMIN"
+            or (viewer.role == "LANDLORD" and house.landlord_id == viewer.id)
+        )
+    )
+    if not room.isListing and not can_view_unlisted:
         return None
 
 

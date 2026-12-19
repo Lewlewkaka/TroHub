@@ -233,6 +233,12 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
     if active_contract_id is not None:
         raise ValueError(f"Phòng {room.name} đang có người thuê")
 
+    # 6b) Chỉ lập hợp đồng cho phòng đang trống (không lập cho phòng bảo trì / đã thuê thủ công)
+    if room.status != RoomStatus.EMPTY:
+        raise ValueError(
+            f"Phòng {room.name} không ở trạng thái trống nên không thể lập hợp đồng"
+        )
+
     # 7) Luật 1 khách - 1 phòng đang thuê
     renting_contract_id = session.scalar(
         select(Contract.id)
@@ -547,8 +553,7 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
 #   - Chỉ có 2 trạng thái qua boolean isActive (không có PENDING / CANCELLED / TERMINATED),
 #     không lưu lịch sử chỉnh sửa (ai sửa gì, khi nào).
 #   - Không có bước thanh toán tiền cọc: deposit chỉ là con số trên hợp đồng, chưa gắn giao dịch.
-#   - create_contract chưa kiểm tra phòng đang MAINTENANCE hay EMPTY (chỉ chặn frozen + có HĐ active),
-#     và không khoá dòng nên 2 request đồng thời có thể cùng tạo HĐ active cho 1 phòng/khách.
+#   - create_contract không khoá dòng nên 2 request đồng thời có thể cùng tạo HĐ active cho 1 phòng/khách.
 #   - get_tenants_for_contract trả khách trên toàn hệ thống, không lọc theo landlord.
 #   - /contract/all ở router truyền landlord_id=current_user.id cho cả SUPER_ADMIN -> admin thường rỗng.
 #   - Thanh lý không huỷ/không xoá hoá đơn chưa trả, không xử lý khấu trừ tiền cọc.

@@ -15,6 +15,8 @@ from src.auth.security import (
 from src.config.database import get_session
 from src.models.User import User
 
+# Trong token như đã định nghĩa có sub: str(id), role và exp
+
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 class RegisterRequest(BaseModel):
@@ -78,6 +80,30 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depen
 
         Landlord_freeze_service.sync_landlord_freeze_state(session, user.id)
     return user
+
+
+def get_optional_current_user(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    session: Session = Depends(get_session),
+) -> Optional[User]:
+    """Trả về User nếu token hợp lệ và tài khoản ACTIVE; ngược lại trả None (coi như khách)."""
+    if not credentials:
+        return None
+    payload = decode_token(credentials.credentials)
+    if not payload:
+        return None
+    user_id = payload.get("sub") # la id cua user
+    if not user_id:
+        return None
+    try:
+        user_uuid = UUID(user_id)
+    except (ValueError, TypeError):
+        return None
+    user = session.get(User, user_uuid)
+    if not user or user.status != "ACTIVE":
+        return None
+    return user
+
 
 def require_role(*allowed_roles: str):
     def checker(user: User = Depends(get_current_user)) -> User:

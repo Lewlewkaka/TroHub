@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { getCurrentUser } from "../util/currentUser";
 import LandlordRoomActions from "./roomActions/LandlordRoomActions";
 import AdminRoomActions from "./roomActions/AdminRoomActions";
@@ -14,18 +14,9 @@ export default function RoomActionButtons({
   const currentUser = getCurrentUser(propUser);
   const role = currentUser?.role || "GUEST";
 
-  const [currentStatus, setCurrentStatus] = useState(
-    room?.status || "available",
-  );
+  const currentStatus = String(room?.status || "empty").toLowerCase();
 
-  const handleCycleStatus = () => {
-    const nextStatus =
-      currentStatus === "available"
-        ? "occupied"
-        : currentStatus === "occupied"
-        ? "maintenance"
-        : "available";
-    setCurrentStatus(nextStatus);
+  const handleStatusUpdated = (nextStatus) => {
     if (onStatusChange) onStatusChange(nextStatus);
   };
 
@@ -37,7 +28,7 @@ export default function RoomActionButtons({
         <LandlordRoomActions
           room={room}
           currentStatus={currentStatus}
-          onCycleStatus={handleCycleStatus}
+          onCycleStatus={handleStatusUpdated}
           onRoomUpdated={onRoomUpdated}
         />
       )}
