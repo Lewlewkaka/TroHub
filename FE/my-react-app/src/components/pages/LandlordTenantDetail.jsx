@@ -14,6 +14,7 @@ import ProfileHero from "../ui/ProfileHero";
 import IdentityInfoCard from "../ui/IdentityInfoCard";
 import DocumentViewer from "../ui/document/DocumentViewer";
 import ContractDocument from "../ui/document/ContractDocument";
+import PaymentProofButton from "../ui/PaymentProofButton";
 import api from "../util/api";
 import { getCurrentUser } from "../util/currentUser";
 
@@ -436,6 +437,7 @@ export default function LandlordTenantDetail() {
                   <th className="px-4 py-3">Tổng tiền</th>
                   <th className="px-4 py-3">Đã trả</th>
                   <th className="px-4 py-3">Trạng thái</th>
+                  <th className="px-4 py-3">Minh chứng</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
@@ -465,6 +467,15 @@ export default function LandlordTenantDetail() {
                         >
                           {status.label}
                         </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        {invoice.paymentProof ? (
+                          <PaymentProofButton url={invoice.paymentProof} />
+                        ) : (
+                          <span className="text-neutral-400 dark:text-neutral-600">
+                            —
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );

@@ -70,7 +70,7 @@ export default function PaymentSection({
           </h3>
           <p className="text-xs text-neutral-600 dark:text-neutral-400">
             {isLandlord
-              ? "Gia hạn gói dịch vụ TrọHub Pro bằng cách quét mã QR bên dưới."
+              ? "Gia hạn gói dịch vụ TrọHub bằng cách quét mã QR bên dưới."
               : "Quét mã QR để thanh toán tiền phòng và các khoản phí phát sinh."}
           </p>
         </div>
@@ -162,7 +162,7 @@ export default function PaymentSection({
             </div>
           </div>
 
-          {!isLandlord && !isPaid && (
+          {!isPaid && onPay && (
             <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-600 dark:text-neutral-500">
                 <ImagePlus className="h-3.5 w-3.5" />

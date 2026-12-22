@@ -798,7 +798,7 @@ session.add(sub); session.commit()
 Landlord_freeze_service.sync_landlord_freeze_state(session, sub.landlordId)   # mở băng ngay
 ```
 
-Cùng logic nằm trong `Subscription_router.renew` (dòng 41-88) — nơi thực tế được dùng, kèm tạo `SubscriptionPayment`. Docstring ở đó nói thẳng: *"Hệ thống demo chưa tích hợp cổng thanh toán, nên giao dịch được ghi nhận ngay với trạng thái COMPLETED. Khi tích hợp cổng thật, chỉ cần thay phần tạo SubscriptionPayment bằng callback xác nhận thanh toán."* → Câu này nên học thuộc, thầy sẽ hỏi "thanh toán thật chưa?".
+Cùng logic nằm trong `Subscription_router.renew` — nơi thực tế được dùng, kèm tạo `SubscriptionPayment`. Riêng khi **gia hạn đúng gói hiện tại**, hệ thống tạo `Subscription` mới bắt đầu từ `endDate` của gói cũ và cộng thêm `180 ngày` (6 tháng); khi **đổi/nâng gói khác**, gói mới có hiệu lực từ hôm nay theo `package.durationDays`. Gói `ACTIVE` cũ luôn chuyển `EXPIRED`. Docstring ở đó nói thẳng: *"Hệ thống demo chưa tích hợp cổng thanh toán, nên giao dịch được ghi nhận ngay với trạng thái COMPLETED. Khi tích hợp cổng thật, chỉ cần thay phần tạo SubscriptionPayment bằng callback xác nhận thanh toán."* → Câu này nên học thuộc, thầy sẽ hỏi "thanh toán thật chưa?".
 
 `Subscription_payment_service.py` chỉ là CRUD trên bảng đó — bảng này là **nguồn doanh thu của admin** (xem `Dashboard_service.get_dashboard_stat`).
 
@@ -863,7 +863,7 @@ Chỉ chạy cho `TENANT` (`if user.role != "TENANT": return 0`).
 | Nhắc gói sắp hết hạn / hết hạn (landlord) | `Reminder_service.check_subscription_reminder` (dòng 126) | `GET /notifications`, `GET /notifications/unread-count` nếu role `LANDLORD` (`Notify_router.py:32, 61`); `GET /subscription/my` (`Subscription_router.py:35`); `POST /subscription/renew` (`Subscription_router.py:88`) | Còn hạn → rã đông phòng + nhắc ở mốc 7/3/1/0 ngày; hết hạn → gói `EXPIRED`, nhắc, đóng băng phòng; không còn gói → đóng băng phòng |
 | Đóng băng / rã đông phòng | `Landlord_freeze_service.sync_landlord_freeze_state` (dòng 100) | **Mọi request authenticated của LANDLORD** (`auth_router.py:79` trong `get_current_user`); `POST /auth/login` (`auth_router.py:146`); `POST /subscription/renew` (`Subscription_router.py:87`) | Còn gói còn hạn → mở băng `*_FROZEN`; hết hạn → chuyển gói ACTIVE quá hạn sang `EXPIRED` + đóng băng phòng |
 | Đồng bộ toàn hệ thống lúc start | `Landlord_freeze_service.sync_all_landlords` (dòng 132) + `ensure_room_status_enum` (dòng 214) | `main.py:45, 49` trong `lifespan` | Thêm enum `RoomStatus` mới nếu thiếu (AUTOCOMMIT) + quét 1 lần toàn bộ landlord: expire gói quá hạn, đóng/mở băng phòng |
-| Bật/tắt "tự động gia hạn" | `Reminder_service.set_auto_renew` (dòng 111) | `PATCH /subscription/auto-renew` (`Subscription_router.py:101`) | **Chỉ lưu cờ `Subscription.autoRenew`** — không có worker nào đọc cờ này để tự trừ tiền/gia hạn |
+| ~~Bật/tắt "tự động gia hạn"~~ | *(đã bỏ)* | *(đã bỏ endpoint)* | Giao diện và API bật/tắt đã được gỡ vì hệ thống **không có** tiến trình tự động gia hạn; cột `Subscription.autoRenew` chỉ còn là cờ dự phòng trong DB |
 
 #### b) Nhắc hoá đơn quá hạn — code làm gì
 
@@ -899,7 +899,7 @@ else:
 
 - Dedupe so cả `title` + `content` (vì content chứa số ngày nên mỗi mốc tạo ra content khác nhau → không trùng).
 - Nội dung nhắc có ngày hết hạn `dd/mm/yyyy` và lời nhắc gia hạn.
-- `autoRenew` hiện chỉ là cờ hiển thị: `POST /subscription/renew` vẫn là bấm tay và ghi `SubscriptionPayment(status="COMPLETED")` ngay (demo chưa có cổng thanh toán). Gói mới tạo trong `renew` luôn set `autoRenew=True` bất kể cờ cũ.
+- `autoRenew` hiện chỉ là cờ dự phòng trong DB (không còn hiển thị trên giao diện hay API bật/tắt): `POST /subscription/renew` vẫn là bấm tay và ghi `SubscriptionPayment(status="COMPLETED")` ngay (demo chưa có cổng thanh toán). Gói mới tạo trong `renew` luôn set `autoRenew=True` theo mặc định cột.
 
 #### d) Thông báo theo sự kiện (không ngầm, nhưng tự sinh trong cùng transaction)
 

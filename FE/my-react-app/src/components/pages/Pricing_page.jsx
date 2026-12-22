@@ -363,7 +363,7 @@ export default function PricingPage() {
 
             <p className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
               {isCurrentPlan(selectedPlan)
-                ? "Gia hạn gói hiện tại: thời hạn mới được tính lại từ hôm nay."
+                ? "Gia hạn gói hiện tại: tạo gói mới, cộng thêm 6 tháng (180 ngày) tính từ ngày hết hạn hiện tại."
                 : hasSubscription
                   ? `Gói ${currentPlanName} hiện tại sẽ được thay bằng gói mới, có hiệu lực ngay sau khi xác nhận.`
                   : "Gói sẽ có hiệu lực ngay sau khi xác nhận."}

@@ -446,11 +446,16 @@ unfreeze(FROZEN)    = FROZEN            # giữ nguyên
 **Gia hạn gói:**
 
 ```text
-startDate  = now()
-endDate    = now() + package.durationDays ngày
+# Gia hạn cùng gói hiện tại (tạo bản ghi mới, cộng 6 tháng từ ngày hết hạn cũ)
+startDate  = max(previous.endDate, ...)   # ưu tiên endDate của gói cũ
+endDate    = startDate + 180 ngày
 status     = 'ACTIVE'
 autoRenew  = true
 SubscriptionPayment(amount = package.price, status = 'COMPLETED')
+
+# Đổi/nâng gói khác: hiệu lực từ hôm nay theo package.durationDays
+startDate  = now()
+endDate    = now() + package.durationDays ngày
 ```
 
 Sau khi ghi nhận gia hạn, hệ thống gọi `unfreeze` cho toàn bộ phòng của chủ trọ. Các gói `ACTIVE` cũ được đánh dấu `EXPIRED` trước khi tạo gói mới để mỗi chủ trọ chỉ có một gói hiệu lực tại một thời điểm.
@@ -605,7 +610,8 @@ Không có warning nào là lỗi chặn build hoặc lỗi logic nghiệp vụ.
    - Endpoint `POST /subscription/renew` nhận `{ packageId, paymentMethod }`.
    - Tạo `Subscription` mới + `SubscriptionPayment` trạng thái `COMPLETED` (hệ thống demo chưa tích hợp cổng thanh toán thật).
    - Gói `ACTIVE` cũ được chuyển `EXPIRED`; sau đó tự mở khoá toàn bộ phòng.
-   - Frontend: tab Gói dịch vụ có nút **Gia hạn gói hiện tại** khi gói đã hết hạn.
+   - Gia hạn cùng gói: tạo `Subscription` mới bắt đầu từ ngày hết hạn của gói cũ và cộng thêm 180 ngày (6 tháng).
+   - Frontend: tab Gói cước SaaS có nút **Gia hạn gói hiện tại** (cả khi đang hoạt động hoặc đã hết hạn).
 
 6. **Đồng bộ hiển thị trạng thái phòng ở Frontend.**
    - `RoomCard` map đúng các giá trị API viết hoa (`EMPTY`, `RENTED`, `MAINTENANCE`) và các biến thể `*_FROZEN`.

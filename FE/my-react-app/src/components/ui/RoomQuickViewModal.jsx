@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { ROOM_STATUS_CONFIG } from "./roomStatus";
+import PaymentProofButton from "./PaymentProofButton";
 
 const fmtMoney = (value) =>
   `${Number(value || 0).toLocaleString("vi-VN")} đ`;
@@ -350,14 +351,7 @@ export default function RoomQuickViewModal({
                               </td>
                               <td className="whitespace-nowrap px-3 py-2">
                                 {invoice.paymentProof ? (
-                                  <a
-                                    href={invoice.paymentProof}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="font-semibold text-[#61afef] underline underline-offset-2 hover:text-[#2b6cb0]"
-                                  >
-                                    Xem
-                                  </a>
+                                  <PaymentProofButton url={invoice.paymentProof} />
                                 ) : (
                                   <span className="text-neutral-400 dark:text-neutral-600">
                                     —

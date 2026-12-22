@@ -43,6 +43,7 @@ async def lifespan(app: FastAPI):
     try:
         # 1. Đảm bảo Enum có đủ giá trị
         Landlord_freeze_service.ensure_room_status_enum()
+        Subscription_router.ensure_subscription_payment_proof_column()
         
         # 2. Chạy đồng bộ đóng băng phòng
         with SessionLocal() as session:

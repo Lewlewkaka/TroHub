@@ -173,6 +173,7 @@ const mapInvoice = (inv) => {
     })),
     totalAmount: Number(inv.totalAmount),
     paidAmount: Number(inv.amountPaid),
+    paymentProof: inv.paymentProof || null,
     hasDetails: inv.details.length > 0,
     status: status.key,
     statusText: status.text,

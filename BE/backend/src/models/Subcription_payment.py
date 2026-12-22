@@ -13,3 +13,4 @@ class SubscriptionPayment(Base):
     paymentMethod: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     paymentDate: Mapped[datetime] = mapped_column(default=datetime.utcnow)
     status: Mapped[str] = mapped_column(Text, default="COMPLETED")
+    proofUrl: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

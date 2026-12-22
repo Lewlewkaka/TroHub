@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import ProfileHero from "../ui/ProfileHero";
 import IdentityInfoCard from "../ui/IdentityInfoCard";
+import PaymentProofButton from "../ui/PaymentProofButton";
 
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString("vi-VN") : "—";
@@ -643,6 +644,7 @@ export default function AdminUserDetail() {
                       <th className="py-3 px-4">Gói cước</th>
                       <th className="py-3 px-4">Số tiền</th>
                       <th className="py-3 px-4">Phương thức</th>
+                      <th className="py-3 px-4">Minh chứng</th>
                       <th className="py-3 px-4">Trạng thái</th>
                     </tr>
                   </thead>
@@ -666,6 +668,15 @@ export default function AdminUserDetail() {
                         </td>
                         <td className="py-3.5 px-4 text-neutral-600 dark:text-neutral-300">
                           {payment.paymentMethod || "—"}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          {payment.proofUrl ? (
+                            <PaymentProofButton url={payment.proofUrl} />
+                          ) : (
+                            <span className="text-neutral-400 dark:text-neutral-600">
+                              —
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4">
                           <span
@@ -704,6 +715,7 @@ export default function AdminUserDetail() {
                     <th className="py-3 px-4">Tổng tiền</th>
                     <th className="py-3 px-4">Đã trả</th>
                     <th className="py-3 px-4">Trạng thái</th>
+                    <th className="py-3 px-4">Minh chứng</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
@@ -736,6 +748,15 @@ export default function AdminUserDetail() {
                             ? "Đã thanh toán"
                             : "Chưa thanh toán"}
                         </span>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {inv.paymentProof ? (
+                          <PaymentProofButton url={inv.paymentProof} />
+                        ) : (
+                          <span className="text-neutral-400 dark:text-neutral-600">
+                            —
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}

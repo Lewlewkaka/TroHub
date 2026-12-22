@@ -1,5 +1,6 @@
 import { Eye, QrCode } from "lucide-react";
 import Badge from "../Badge";
+import PaymentProofButton from "../PaymentProofButton";
 
 export default function InvoiceTable({
   invoices,
@@ -70,6 +71,10 @@ export default function InvoiceTable({
 
               <td className="py-3.5 pr-4 text-right">
                 <div className="flex items-center justify-end gap-1.5">
+                  {item.paymentProof && (
+                    <PaymentProofButton url={item.paymentProof} />
+                  )}
+
                   <button
                     type="button"
                     onClick={() => onOpenDetail(item)}

@@ -1,4 +1,5 @@
 import React from "react";
+import PaymentProofButton from "../ui/PaymentProofButton";
 import { fmtMoney } from "./profileFormat";
 
 export default function ProfileInvoicesTab({ invoices, onPay }) {
@@ -68,14 +69,7 @@ export default function ProfileInvoicesTab({ invoices, onPay }) {
                     <td className="px-4 py-3">
                       {isInvPaid ? (
                         inv.paymentProof ? (
-                          <a
-                            href={inv.paymentProof}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[10px] font-semibold text-[#61afef] underline underline-offset-2 hover:text-[#2b6cb0]"
-                          >
-                            Xem minh chứng
-                          </a>
+                          <PaymentProofButton url={inv.paymentProof} />
                         ) : (
                           <span className="text-[10px] text-[#98c379] font-medium">
                             Đã xong

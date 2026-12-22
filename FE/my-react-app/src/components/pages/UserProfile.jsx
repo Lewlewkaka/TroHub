@@ -124,13 +124,18 @@ export default function UserProfile() {
   const isPaid = detail?.paymentStatus === "PAID";
   const hasNoRoom = !isLandlord && detail?.paymentStatus === "NO_ROOM";
 
+  const subscription = detail?.subscription;
   const unpaidInvoice = invoices.find((inv) => inv.status !== "PAID");
-  const paymentAmount = unpaidInvoice?.totalAmount ?? contract?.room?.price;
-  const paymentPeriod = unpaidInvoice?.billingMonth
-    ? `Tháng ${unpaidInvoice.billingMonth}`
-    : contract?.room?.name
-      ? `Phòng ${contract.room.name}`
-      : null;
+  const paymentAmount = isLandlord
+    ? subscription?.price
+    : (unpaidInvoice?.totalAmount ?? contract?.room?.price);
+  const paymentPeriod = isLandlord
+    ? subscription?.packageName || null
+    : unpaidInvoice?.billingMonth
+      ? `Tháng ${unpaidInvoice.billingMonth}`
+      : contract?.room?.name
+        ? `Phòng ${contract.room.name}`
+        : null;
   const paymentStatus = hasNoRoom
     ? "NO_ROOM"
     : unpaidInvoice
@@ -140,9 +145,13 @@ export default function UserProfile() {
         : "UNPAID";
 
   const paymentAccount = detail?.paymentAccount;
+  const canBuildQr =
+    !isLandlord || (paymentAmount != null && paymentAmount > 0);
   const qrUrl =
     paymentAccount?.qrCodeUrl ||
-    (paymentAccount?.bankName && paymentAccount?.accountNumber
+    (canBuildQr &&
+    paymentAccount?.bankName &&
+    paymentAccount?.accountNumber
       ? `https://img.vietqr.io/image/${
           BANK_CODES[paymentAccount.bankName] || paymentAccount.bankName
         }-${paymentAccount.accountNumber}-compact2.png?amount=${
@@ -242,6 +251,37 @@ export default function UserProfile() {
       showToast(data?.message || "Thanh toán thành công!");
     } catch (err) {
       alert(err.message);
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  const handlePaySubscription = async (proofFile) => {
+    if (!subscription?.packageId) {
+      alert("Bạn chưa có gói dịch vụ để gia hạn.");
+      return;
+    }
+    setPaying(true);
+    try {
+      let proofUrl = null;
+      if (proofFile) {
+        const [uploadedUrl] = await uploadImages([proofFile]);
+        proofUrl = uploadedUrl;
+      }
+
+      await api.post("/subscription/renew", {
+        packageId: subscription.packageId,
+        paymentMethod: "Chuyển khoản",
+        ...(proofUrl ? { proofUrl } : {}),
+      });
+      await loadProfile();
+      showToast(
+        proofUrl
+          ? "Đã gửi ảnh minh chứng và gia hạn gói thành công!"
+          : "Gia hạn gói dịch vụ thành công!",
+      );
+    } catch (err) {
+      alert(err.message || "Không thanh toán được gói dịch vụ");
     } finally {
       setPaying(false);
     }
@@ -379,14 +419,20 @@ export default function UserProfile() {
           {activeTab === "payment" && !isSuperAdmin && (
             <PaymentSection
               role={user.role}
-              amount={isLandlord ? undefined : paymentAmount}
-              period={isLandlord ? undefined : paymentPeriod}
+              amount={paymentAmount}
+              period={paymentPeriod}
               status={isLandlord ? "UNPAID" : paymentStatus}
               bankName={paymentAccount?.bankName}
               bankAccount={paymentAccount?.accountNumber}
               bankOwner={paymentAccount?.accountName}
               qrUrl={qrUrl}
-              onPay={isLandlord ? undefined : handlePayInvoice}
+              onPay={
+                isLandlord
+                  ? subscription?.packageId
+                    ? handlePaySubscription
+                    : undefined
+                  : handlePayInvoice
+              }
               paying={paying}
             />
           )}

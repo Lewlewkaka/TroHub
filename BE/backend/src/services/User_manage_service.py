@@ -678,6 +678,7 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
             subscription, package = active_sub
             detail["subscription"] = {
                 "id": str(subscription.id),
+                "packageId": str(package.id),
                 "packageName": package.name,
                 "price": float(package.price),
                 "startDate": (
@@ -709,6 +710,7 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
                     "amount": float(payment.amount),
                     "status": payment.status,
                     "paymentMethod": payment.paymentMethod,
+                    "proofUrl": payment.proofUrl,
                     "paymentDate": (
                         payment.paymentDate.isoformat()
                         if payment.paymentDate
@@ -720,6 +722,25 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
 
         payment_statuses = _batch_landlord_payment_statuses(session, [user.id])
         detail["paymentStatus"] = payment_statuses.get(str(user.id), "NO_PACKAGE")
+
+        # Tài khoản nhận tiền mua/gia hạn gói SaaS do SUPER_ADMIN cấu hình.
+        saas_account = session.scalars(
+            select(PaymentAccount)
+            .join(User, User.id == PaymentAccount.userId)
+            .where(
+                User.role == "SUPER_ADMIN",
+                PaymentAccount.isActive.is_(True),
+            )
+            .order_by(PaymentAccount.updatedAt.desc())
+            .limit(1)
+        ).first()
+        if saas_account:
+            detail["paymentAccount"] = {
+                "bankName": saas_account.bankName,
+                "accountNumber": saas_account.accountNumber,
+                "accountName": saas_account.accountName,
+                "qrCodeUrl": saas_account.qrCodeUrl or None,
+            }
 
     return detail
 

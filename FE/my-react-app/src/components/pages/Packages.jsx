@@ -517,7 +517,6 @@ export default function PackagesPage() {
                           </p>
                           <p className="text-[11px] font-semibold text-[#98c379]">
                             Còn {subscriber.daysLeft} ngày
-                            {subscriber.autoRenew ? " • Tự gia hạn" : ""}
                           </p>
                         </div>
                       </div>

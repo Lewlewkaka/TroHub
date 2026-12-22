@@ -1,6 +1,7 @@
 import { Printer, QrCode } from "lucide-react";
 import Modal from "../Modal";
 import Badge from "../Badge";
+import PaymentProofButton from "../PaymentProofButton";
 
 export default function InvoiceDetailModal({
   isOpen,
@@ -85,6 +86,24 @@ export default function InvoiceDetailModal({
               </Badge>
             </div>
           </div>
+
+          {invoice.paymentProof && (
+            <div className="flex items-center justify-between gap-3 rounded-md border border-[#61afef]/25 bg-[#61afef]/5 p-3">
+              <div>
+                <span className="block text-xs font-bold text-gray-900 dark:text-white">
+                  Ảnh minh chứng thanh toán
+                </span>
+                <span className="text-[11px] text-gray-600 dark:text-gray-400">
+                  Khách thuê gửi kèm khi thanh toán
+                </span>
+              </div>
+              <PaymentProofButton
+                url={invoice.paymentProof}
+                label="Xem ảnh minh chứng"
+                showText
+              />
+            </div>
+          )}
 
           <div className="space-y-2">
             <span className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider block">
