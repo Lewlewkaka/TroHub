@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Clock, DollarSign, Eye, FileCheck, Filter, Printer } from "lucide-react";
 import DocumentViewer from "../ui/document/DocumentViewer";
 import ContractDocument from "../ui/document/ContractDocument";
@@ -62,6 +63,32 @@ const mapContract = (contract) => {
     ...getStatus(contract),
   };
 };
+
+const PRINT_STYLES = `
+  @media screen {
+    #contract-print-root { display: none; }
+  }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    html, body {
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+    }
+    body > *:not(#contract-print-root) { display: none !important; }
+    #contract-print-root {
+      display: block !important;
+      color: #171717 !important;
+      background: #fff !important;
+    }
+    #contract-print-root > div {
+      padding: 0 !important;
+      background: #fff !important;
+    }
+    #contract-print-root p { break-inside: avoid; }
+    #contract-print-root .contract-signature { break-inside: avoid; }
+  }
+`;
 
 export default function ContractsPage() {
   const [contracts, setContracts] = useState([]);
@@ -399,9 +426,10 @@ export default function ContractsPage() {
         actions={
           <button
             type="button"
-            onClick={() =>
-              alert("Chức năng in hợp đồng sẽ được hoàn thiện sau.")
-            }
+            onClick={() => {
+              if (!viewingContract) return;
+              window.print();
+            }}
             className="inline-flex items-center gap-1.5 rounded bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
@@ -411,6 +439,15 @@ export default function ContractsPage() {
       >
         {viewingContract && <ContractDocument contract={viewingContract} />}
       </DocumentViewer>
+
+      {viewingContract &&
+        createPortal(
+          <div id="contract-print-root" aria-hidden="true">
+            <style>{PRINT_STYLES}</style>
+            <ContractDocument contract={viewingContract} />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
