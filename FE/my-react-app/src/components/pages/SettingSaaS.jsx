@@ -5,10 +5,13 @@ import Badge from "../ui/Badge";
 import Modal from "../ui/Modal";
 import AddButton from "../ui/Add_button";
 
-const getToken = () => {
+const getStoredUser = () => {
   const u = localStorage.getItem("trohub_user");
-  return u ? JSON.parse(u)?.access_token : null;
+  return u ? JSON.parse(u) : null;
 };
+
+const getToken = () => getStoredUser()?.access_token ?? null;
+const getCurrentUserId = () => getStoredUser()?.user?.id ?? null;
 
 const API = "http://localhost:8000";
 
@@ -35,31 +38,16 @@ export default function SettingsSystem() {
     isActive: true,
   });
 
-  const [accounts, setAccounts] = useState([
-    {
-      id: 1,
-      name: "Nguyễn Quản Trị",
-      email: "admin@trohub.vn",
-      role: "admin",
-      roleName: "Admin",
-      scope: "Toàn hệ thống",
-    },
-    {
-      id: 2,
-      name: "Lê Thị Hỗ Trợ",
-      email: "support@trohub.vn",
-      role: "staff",
-      roleName: "Nhân viên hỗ trợ",
-      scope: "Xử lý ticket",
-    },
-  ]);
+  const [accounts, setAccounts] = useState([]);
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
+  const [savingAccount, setSavingAccount] = useState(false);
+  const [accountError, setAccountError] = useState("");
   const [newAccForm, setNewAccForm] = useState({
     name: "",
     email: "",
-    role: "staff",
-    scope: "Xử lý ticket",
+    password: "",
   });
+  const currentUserId = getCurrentUserId();
 
   useEffect(() => {
     const token = getToken();
@@ -83,8 +71,9 @@ export default function SettingsSystem() {
     Promise.all([
       safeFetch(`${API}/admin/config/system`),
       safeFetch(`${API}/config/payment-account`),
+      safeFetch(`${API}/admin/user/admins`),
     ])
-      .then(([systemData, bankData]) => {
+      .then(([systemData, bankData, adminList]) => {
         if (systemData) {
           setGeneralInfo({
             systemName: systemData.systemName || "",
@@ -105,6 +94,9 @@ export default function SettingsSystem() {
             qrCodeUrl: bankData.qrCodeUrl || "",
             isActive: bankData.isActive ?? true,
           });
+        }
+        if (Array.isArray(adminList)) {
+          setAccounts(adminList);
         }
       })
       .finally(() => setLoading(false));
@@ -169,23 +161,76 @@ export default function SettingsSystem() {
     }
   };
 
-  const handleAddAccount = (e) => {
-    e.preventDefault();
-    if (!newAccForm.name.trim() || !newAccForm.email.trim()) return;
-    setAccounts([
-      ...accounts,
-      {
-        id: Date.now(),
-        ...newAccForm,
-        roleName: newAccForm.role === "admin" ? "Admin" : "Nhân viên",
-      },
-    ]);
-    setIsAddAccountOpen(false);
+  const handleAddAccount = async (e) => {
+    e?.preventDefault?.();
+    setAccountError("");
+
+    const name = newAccForm.name.trim();
+    const email = newAccForm.email.trim();
+    const password = newAccForm.password;
+
+    if (!name || !email) {
+      setAccountError("Vui lòng nhập đầy đủ họ tên và email.");
+      return;
+    }
+    if (!password || password.length < 6) {
+      setAccountError("Mật khẩu phải có ít nhất 6 ký tự.");
+      return;
+    }
+
+    const token = getToken();
+    setSavingAccount(true);
+    try {
+      const res = await fetch(`${API}/admin/user/admins`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg =
+          typeof data?.detail === "string"
+            ? data.detail
+            : "Không thể tạo tài khoản admin.";
+        setAccountError(msg);
+        return;
+      }
+      setAccounts((prev) => [...prev, data]);
+      setNewAccForm({ name: "", email: "", password: "" });
+      setIsAddAccountOpen(false);
+    } catch (err) {
+      console.error(err);
+      setAccountError("Lỗi kết nối server. Vui lòng thử lại.");
+    } finally {
+      setSavingAccount(false);
+    }
   };
 
-  const handleDeleteAccount = (id) => {
-    if (window.confirm("Xóa tài khoản này?"))
-      setAccounts(accounts.filter((a) => a.id !== id));
+  const handleDeleteAccount = async (id) => {
+    if (!window.confirm("Xóa tài khoản admin này?")) return;
+    const token = getToken();
+    try {
+      const res = await fetch(`${API}/admin/user/admins/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(
+          typeof data?.detail === "string"
+            ? data.detail
+            : "Không thể xóa tài khoản admin."
+        );
+        return;
+      }
+      setAccounts((prev) => prev.filter((a) => a.id !== id));
+    } catch (err) {
+      console.error(err);
+      alert("Lỗi khi xóa tài khoản admin!");
+    }
   };
 
   if (loading) {
@@ -454,7 +499,6 @@ export default function SettingsSystem() {
         </form>
       )}
 
-      
       {activeTab === "accounts" && (
         <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-neutral-800 pb-4">
@@ -463,10 +507,16 @@ export default function SettingsSystem() {
                 Phân quyền quản trị
               </h3>
               <p className="text-xs text-gray-600 dark:text-gray-400">
-                Quản lý tài khoản admin và nhân viên
+                Quản lý tài khoản quản trị viên (SUPER_ADMIN) trong hệ thống
               </p>
             </div>
-            <AddButton onClick={() => setIsAddAccountOpen(true)}>
+            <AddButton
+              onClick={() => {
+                setAccountError("");
+                setNewAccForm({ name: "", email: "", password: "" });
+                setIsAddAccountOpen(true);
+              }}
+            >
               Thêm tài khoản
             </AddButton>
           </div>
@@ -483,78 +533,131 @@ export default function SettingsSystem() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                {accounts.map((acc) => (
-                  <tr key={acc.id}>
-                    <td className="py-3.5 px-4 font-bold">{acc.name}</td>
-                    <td className="py-3.5 px-3 font-mono">{acc.email}</td>
-                    <td className="py-3.5 px-3">
-                      <Badge
-                        variant={acc.role === "admin" ? "purple" : "info"}
-                        size="xs"
-                      >
-                        {acc.roleName}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 px-3">{acc.scope}</td>
-                    <td className="py-3.5 pr-4 text-right">
-                      {acc.role !== "admin" && (
-                        <button
-                          onClick={() => handleDeleteAccount(acc.id)}
-                          className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#e06c75]/80"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
+                {accounts.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="py-6 text-center text-gray-500 dark:text-gray-400"
+                    >
+                      Chưa có tài khoản quản trị nào
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  accounts.map((acc) => (
+                    <tr key={acc.id}>
+                      <td className="py-3.5 px-4 font-bold">{acc.name}</td>
+                      <td className="py-3.5 px-3 font-mono">{acc.email}</td>
+                      <td className="py-3.5 px-3">
+                        <Badge variant="purple" size="xs">
+                          {acc.roleName || "Admin"}
+                        </Badge>
+                      </td>
+                      <td className="py-3.5 px-3">
+                        {acc.scope || "Toàn hệ thống"}
+                      </td>
+                      <td className="py-3.5 pr-4 text-right">
+                        {String(acc.id) !== String(currentUserId) && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAccount(acc.id)}
+                            className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-[#e06c75]/80 cursor-pointer"
+                            title="Xóa tài khoản admin"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
           <Modal
             isOpen={isAddAccountOpen}
-            onClose={() => setIsAddAccountOpen(false)}
-            title="Thêm Tài khoản"
+            onClose={() => {
+              if (!savingAccount) setIsAddAccountOpen(false);
+            }}
+            title="Thêm Tài khoản Admin"
             maxWidth="max-w-md"
             footer={
               <>
                 <button
+                  type="button"
+                  disabled={savingAccount}
                   onClick={() => setIsAddAccountOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold"
+                  className="px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Hủy
                 </button>
                 <button
-                  onClick={handleAddAccount}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 rounded-md"
+                  type="submit"
+                  form="add-admin-form"
+                  disabled={savingAccount}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 rounded-md cursor-pointer disabled:opacity-50"
                 >
-                  Tạo
+                  {savingAccount ? "Đang tạo..." : "Tạo"}
                 </button>
               </>
             }
           >
-            <form onSubmit={handleAddAccount} className="space-y-4">
-              <input
-                type="text"
-                required
-                placeholder="Họ tên"
-                value={newAccForm.name}
-                onChange={(e) =>
-                  setNewAccForm({ ...newAccForm, name: e.target.value })
-                }
-                className="w-full rounded-md border px-3 py-2 text-xs"
-              />
-              <input
-                type="email"
-                required
-                placeholder="Email"
-                value={newAccForm.email}
-                onChange={(e) =>
-                  setNewAccForm({ ...newAccForm, email: e.target.value })
-                }
-                className="w-full rounded-md border px-3 py-2 text-xs"
-              />
+            <form
+              id="add-admin-form"
+              onSubmit={handleAddAccount}
+              className="space-y-4"
+            >
+              {accountError && (
+                <div className="rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+                  {accountError}
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Họ tên
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Nhập họ tên"
+                  value={newAccForm.name}
+                  onChange={(e) =>
+                    setNewAccForm({ ...newAccForm, name: e.target.value })
+                  }
+                  className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="admin2@trohub.vn"
+                  value={newAccForm.email}
+                  onChange={(e) =>
+                    setNewAccForm({ ...newAccForm, email: e.target.value })
+                  }
+                  className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Mật khẩu (tối thiểu 6 ký tự)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  placeholder="Nhập mật khẩu"
+                  value={newAccForm.password}
+                  onChange={(e) =>
+                    setNewAccForm({ ...newAccForm, password: e.target.value })
+                  }
+                  className="w-full rounded-md border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 px-3 py-2 text-xs"
+                />
+              </div>
             </form>
           </Modal>
         </div>

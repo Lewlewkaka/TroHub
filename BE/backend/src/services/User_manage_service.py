@@ -953,3 +953,82 @@ def set_tenant_account_status(
     user.status = new_status
     session.commit()
     return {"id": str(user.id), "status": user.status}
+
+
+# Endpoint: GET /admin/user/admins — user_manage_router.list_admin_accounts
+# Việc làm: Danh sách tài khoản SUPER_ADMIN trong hệ thống (không trả password).
+def get_admin_accounts(session: Session) -> list:
+    admins = session.scalars(
+        select(User)
+        .where(User.role == "SUPER_ADMIN")
+        .order_by(User.createdAt.asc())
+    ).all()
+
+    return [
+        {
+            "id": str(admin.id),
+            "name": admin.name,
+            "email": admin.email,
+            "role": admin.role,
+            "roleName": "Admin",
+            "status": admin.status,
+            "scope": "Toàn hệ thống",
+            "createdAt": admin.createdAt.isoformat() if admin.createdAt else None,
+        }
+        for admin in admins
+    ]
+
+
+# Endpoint: POST /admin/user/admins — user_manage_router.create_admin_account_endpoint
+# Việc làm: SUPER_ADMIN tạo thêm tài khoản quản trị (hash bcrypt, lưu DB thật).
+def create_admin_account(session: Session, name: str, email: str, password: str) -> dict:
+    clean_name = (name or "").strip()
+    clean_email = (email or "").lower().strip()
+
+    if not clean_name:
+        raise ValueError("Họ tên không được để trống")
+    if not clean_email or "@" not in clean_email:
+        raise ValueError("Email không hợp lệ")
+    if not password or len(password) < 6:
+        raise ValueError("Mật khẩu phải có ít nhất 6 ký tự")
+
+    existing_user = session.scalar(select(User.id).where(User.email == clean_email))
+    if existing_user is not None:
+        raise ValueError("Email này đã được đăng ký")
+
+    admin = User(
+        name=clean_name,
+        email=clean_email,
+        password=hash_password(password),
+        role="SUPER_ADMIN",
+        status="ACTIVE",
+    )
+    session.add(admin)
+    session.commit()
+    session.refresh(admin)
+
+    return {
+        "id": str(admin.id),
+        "name": admin.name,
+        "email": admin.email,
+        "role": admin.role,
+        "roleName": "Admin",
+        "status": admin.status,
+        "scope": "Toàn hệ thống",
+        "createdAt": admin.createdAt.isoformat() if admin.createdAt else None,
+    }
+
+
+# Endpoint: DELETE /admin/user/admins/{admin_id} — user_manage_router.delete_admin_account_endpoint
+# Việc làm: Xóa tài khoản SUPER_ADMIN khác (không cho tự xóa chính mình).
+def delete_admin_account(session: Session, actor_id: UUID, admin_id: UUID) -> dict:
+    if str(actor_id) == str(admin_id):
+        raise ValueError("Không thể tự xóa chính tài khoản đang đăng nhập")
+
+    admin = session.get(User, admin_id)
+    if admin is None or admin.role != "SUPER_ADMIN":
+        raise LookupError("Không tìm thấy tài khoản admin")
+
+    session.delete(admin)
+    session.commit()
+    return {"id": str(admin_id), "deleted": True}
