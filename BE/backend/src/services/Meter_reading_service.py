@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from src.models.Contract import Contract
 from src.models.Contract_tenant import ContractTenant
+from src.models.Enum import InvoiceStatus
 from src.models.House import House
 from src.models.Invoice import Invoice
 from src.models.Meter_reading import MeterReading
@@ -12,6 +13,7 @@ from src.models.Room import Room
 from src.models.Service import Service
 from src.models.User import User
 from src.schema.meter_reading import MeterReadingSave
+from src.services.Invoice_service import sync_unpaid_invoices
 
 
 def validate_billing_month(billing_month: str) -> None:
@@ -31,6 +33,16 @@ def get_previous_month(billing_month: str) -> str:
     if month == 1:
         return f"{year - 1}-12"
     return f"{year}-{month - 1:02d}"
+
+
+def get_next_month(billing_month: str) -> str:
+    """Chỉ số tháng này được dùng để tính hoá đơn tháng sau."""
+    validate_billing_month(billing_month)
+
+    year, month = (int(part) for part in billing_month.split("-"))
+    if month == 12:
+        return f"{year + 1}-01"
+    return f"{year}-{month + 1:02d}"
 
 
 def _get_readings_by_room_and_service(
@@ -55,6 +67,7 @@ def get_meter_readings_for_landlord(
     session: Session, landlord_id: UUID, billing_month: str
 ) -> dict:
     previous_month = get_previous_month(billing_month)
+    next_month = get_next_month(billing_month)
 
     houses = session.scalars(
         select(House).where(House.landlord_id == landlord_id).order_by(House.name)
@@ -91,14 +104,17 @@ def get_meter_readings_for_landlord(
 
     contract_ids = [contract.id for contract in active_contract_by_room.values()]
 
-    invoiced_contract_ids = set(
-        session.scalars(
-            select(Invoice.contractId).where(
+    # Chỉ số tháng billing_month được dùng cho hoá đơn tháng kế tiếp.
+    # Chỉ khoá sửa khi hoá đơn tháng kế tiếp đã thanh toán (PAID).
+    next_invoice_by_contract = {
+        invoice.contractId: invoice
+        for invoice in session.scalars(
+            select(Invoice).where(
                 Invoice.contractId.in_(contract_ids),
-                Invoice.billingMonth == billing_month,
+                Invoice.billingMonth == next_month,
             )
         ).all()
-    )
+    }
 
     main_tenant_name_by_contract = {}
     for contract_id, tenant_name in session.execute(
@@ -137,6 +153,12 @@ def get_meter_readings_for_landlord(
                     old_value = 0
                 new_value = None
 
+            next_invoice = next_invoice_by_contract.get(contract.id)
+            locked = (
+                next_invoice is not None
+                and next_invoice.status == InvoiceStatus.PAID
+            )
+
             result_rows.append(
                 {
                     "id": f"{room.id}:{service.id}",
@@ -151,19 +173,26 @@ def get_meter_readings_for_landlord(
                     "price": float(service.price),
                     "oldValue": old_value,
                     "newValue": new_value,
-                    "hasInvoice": contract.id in invoiced_contract_ids,
+                    "hasInvoice": locked,
+                    "locked": locked,
+                    "nextBillingMonth": next_month,
+                    "nextInvoiceStatus": (
+                        next_invoice.status.value if next_invoice is not None else None
+                    ),
                 }
             )
 
     return {
         "billingMonth": billing_month,
+        "nextBillingMonth": next_month,
         "houses": [{"id": str(house.id), "name": house.name} for house in houses],
         "rows": result_rows,
     }
 
 
 # Endpoint: PUT /meter-reading — Meter_reading_router.save_meter_readings
-# Việc làm: Lưu chỉ số điện/nước theo tháng; chặn sửa nếu tháng đó đã xuất hoá đơn.
+# Việc làm: Lưu chỉ số điện/nước tháng M; chỉ số này sẽ cộng vào hoá đơn tháng M+1.
+# Chỉ chặn sửa khi hoá đơn tháng M+1 đã PAID; nếu hoá đơn tháng M+1 còn UNPAID thì tự tính lại.
 def save_meter_readings_for_landlord(
     session: Session, landlord_id: UUID, payload: MeterReadingSave
 ) -> dict:
@@ -172,7 +201,10 @@ def save_meter_readings_for_landlord(
     if not payload.items:
         raise ValueError("Chưa có chỉ số nào để lưu")
 
+    invoice_month = get_next_month(payload.billingMonth)
     saved_count = 0
+    affected_contract_ids: list[UUID] = []
+
     for reading_input in payload.items:
         room = session.scalars(
             select(Room)
@@ -197,17 +229,19 @@ def save_meter_readings_for_landlord(
             )
         ).first()
         if contract is not None:
-            invoice_id = session.scalar(
-                select(Invoice.id).where(
+            next_invoice = session.scalar(
+                select(Invoice).where(
                     Invoice.contractId == contract.id,
-                    Invoice.billingMonth == payload.billingMonth,
+                    Invoice.billingMonth == invoice_month,
                 )
             )
-            if invoice_id is not None:
+            if next_invoice is not None and next_invoice.status == InvoiceStatus.PAID:
                 raise ValueError(
-                    f"Phòng {room.name} đã có hoá đơn tháng {payload.billingMonth}, "
-                    "không sửa chỉ số được nữa"
+                    f"Phòng {room.name} đã thanh toán hoá đơn tháng {invoice_month}, "
+                    f"không sửa được chỉ số tháng {payload.billingMonth}"
                 )
+            if contract.id not in affected_contract_ids:
+                affected_contract_ids.append(contract.id)
 
         existing_reading = session.scalars(
             select(MeterReading).where(
@@ -233,5 +267,13 @@ def save_meter_readings_for_landlord(
 
         saved_count += 1
 
+    # autoflush=False nên phải flush để bản ghi chỉ số mới hiện ra khi tính lại hoá đơn
+    session.flush()
+    updated_invoices = sync_unpaid_invoices(session, affected_contract_ids, invoice_month)
     session.commit()
-    return {"billingMonth": payload.billingMonth, "saved": saved_count}
+    return {
+        "billingMonth": payload.billingMonth,
+        "invoiceMonth": invoice_month,
+        "saved": saved_count,
+        "updatedInvoices": updated_invoices,
+    }

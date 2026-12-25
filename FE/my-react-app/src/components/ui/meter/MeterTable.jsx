@@ -1,7 +1,12 @@
 import { AlertTriangle } from "lucide-react";
 import Badge from "../Badge";
 
-export default function MeterTable({ records, unitLabel, onInputChange }) {
+export default function MeterTable({
+  records,
+  unitLabel,
+  invoiceMonthLabel = "",
+  onInputChange,
+}) {
   return (
     <div className="rounded-md bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-sm overflow-x-auto">
       <table className="w-full text-left text-xs text-gray-600 dark:text-gray-400">
@@ -50,9 +55,18 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
                 <div className="relative">
                   <input
                     type="number"
-                    placeholder={item.locked ? "Đã lập hoá đơn" : "Nhập số mới..."}
+                    placeholder={
+                      item.locked
+                        ? "HĐ tháng sau đã thu"
+                        : "Nhập số mới..."
+                    }
                     value={item.newVal}
                     disabled={item.locked}
+                    title={
+                      item.locked
+                        ? `Hóa đơn tháng ${invoiceMonthLabel} đã thanh toán, không sửa được chỉ số`
+                        : ""
+                    }
                     onChange={(e) => onInputChange(item.id, e.target.value)}
                     className={`w-full rounded-md px-3 py-1.5 text-xs font-bold outline-none transition ${
                       item.locked
@@ -98,7 +112,7 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
               <td className="py-3 pr-4 text-right">
                 {item.locked ? (
                   <Badge variant="warning" dot size="xs">
-                    Đã lập HĐ
+                    Đã thu HĐ sau
                   </Badge>
                 ) : item.isRecorded ? (
                   <Badge variant="success" dot size="xs">
@@ -108,6 +122,11 @@ export default function MeterTable({ records, unitLabel, onInputChange }) {
                   <Badge variant="neutral" size="xs">
                     Chưa ghi
                   </Badge>
+                )}
+                {!item.locked && item.nextInvoiceStatus === "UNPAID" && (
+                  <span className="mt-1 block text-[10px] font-medium text-[#61afef]">
+                    HĐ {invoiceMonthLabel} chưa thu
+                  </span>
                 )}
               </td>
             </tr>

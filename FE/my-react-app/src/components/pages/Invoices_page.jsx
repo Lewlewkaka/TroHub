@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Filter } from "lucide-react";
 import Badge from "../ui/Badge";
 import SearchBar from "../ui/SearchBar";
@@ -10,125 +10,20 @@ import InvoiceDetailModal from "../ui/invoice/InvoiceDetailModal";
 import InvoiceCreateAllModal from "../ui/invoice/InvoiceCreateAllModal";
 import InvoiceQrModal from "../ui/invoice/InvoiceQrModal";
 
-const MOCK_INVOICES = [
-  {
-    id: "6f1c2a34-0000-4000-8000-000000000081",
-    billingMonth: "2026-08",
-    totalAmount: 3067500,
-    amountPaid: 3067500,
-    status: "PAID",
-    paymentProof: null,
-    contractId: "1a2b3c4d-0000-4000-8000-000000000001",
-    createdAt: "2026-08-01T08:00:00",
-    updatedAt: "2026-08-26T09:30:00",
-    roomName: "P.101",
-    houseName: "Ninh Kiều 1",
-    tenantName: "Nguyễn Văn Mười",
-    tenantPhone: "0912 345 678",
-    details: [
-      { id: "d1-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2500000, total: 2500000 },
-      { id: "d1-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 75, unitPrice: 3500, total: 262500 },
-      { id: "d1-03", name: "Nước sinh hoạt", type: "WATER", quantity: 7, unitPrice: 25000, total: 175000 },
-      { id: "d1-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-      { id: "d1-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
-    ],
-  },
-  {
-    id: "6f1c2a34-0000-4000-8000-000000000082",
-    billingMonth: "2026-08",
-    totalAmount: 3107500,
-    amountPaid: 0,
-    status: "UNPAID",
-    paymentProof: null,
-    contractId: "1a2b3c4d-0000-4000-8000-000000000002",
-    createdAt: "2026-08-01T08:05:00",
-    updatedAt: "2026-08-01T08:05:00",
-    roomName: "P.102",
-    houseName: "Ninh Kiều 1",
-    tenantName: "Nguyễn Kiều Anh",
-    tenantPhone: "0987 654 321",
-    details: [
-      { id: "d2-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2500000, total: 2500000 },
-      { id: "d2-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 65, unitPrice: 3500, total: 227500 },
-      { id: "d2-03", name: "Nước sinh hoạt", type: "WATER", quantity: 6, unitPrice: 25000, total: 150000 },
-      { id: "d2-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-      { id: "d2-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
-      { id: "d2-06", name: "Gửi xe máy (1 chiếc)", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-    ],
-  },
-  {
-    id: "6f1c2a34-0000-4000-8000-000000000083",
-    billingMonth: "2026-08",
-    totalAmount: 3545000,
-    amountPaid: 3545000,
-    status: "PAID",
-    paymentProof: null,
-    contractId: "1a2b3c4d-0000-4000-8000-000000000003",
-    createdAt: "2026-08-01T08:10:00",
-    updatedAt: "2026-08-25T14:00:00",
-    roomName: "P.201",
-    houseName: "Ninh Kiều 1",
-    tenantName: "Lâm Văn Hùng",
-    tenantPhone: "0977 889 900",
-    details: [
-      { id: "d3-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2800000, total: 2800000 },
-      { id: "d3-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 90, unitPrice: 3500, total: 315000 },
-      { id: "d3-03", name: "Nước sinh hoạt", type: "WATER", quantity: 8, unitPrice: 25000, total: 200000 },
-      { id: "d3-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-      { id: "d3-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
-      { id: "d3-06", name: "Gửi xe máy (1 chiếc)", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-    ],
-  },
-  {
-    id: "6f1c2a34-0000-4000-8000-000000000084",
-    billingMonth: "2026-08",
-    totalAmount: 3485000,
-    amountPaid: 0,
-    status: "UNPAID",
-    paymentProof: null,
-    contractId: "1a2b3c4d-0000-4000-8000-000000000004",
-    createdAt: "2026-08-01T08:15:00",
-    updatedAt: "2026-08-01T08:15:00",
-    roomName: "P.301",
-    houseName: "Ninh Kiều 2",
-    tenantName: "Phạm Thu Hằng",
-    tenantPhone: "0966 554 433",
-    details: [
-      { id: "d4-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 2900000, total: 2900000 },
-      { id: "d4-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 80, unitPrice: 3500, total: 280000 },
-      { id: "d4-03", name: "Nước sinh hoạt", type: "WATER", quantity: 7, unitPrice: 25000, total: 175000 },
-      { id: "d4-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-      { id: "d4-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
-    ],
-  },
-  {
-    id: "6f1c2a34-0000-4000-8000-000000000085",
-    billingMonth: "2026-08",
-    totalAmount: 3910000,
-    amountPaid: 3910000,
-    status: "PAID",
-    paymentProof: null,
-    contractId: "1a2b3c4d-0000-4000-8000-000000000005",
-    createdAt: "2026-08-01T08:20:00",
-    updatedAt: "2026-08-20T10:00:00",
-    roomName: "P.101",
-    houseName: "Nam Long",
-    tenantName: "Võ Hoàng Yến",
-    tenantPhone: "0911 223 344",
-    details: [
-      { id: "d5-01", name: "Tiền thuê phòng", type: "RENT", quantity: 1, unitPrice: 3200000, total: 3200000 },
-      { id: "d5-02", name: "Điện sinh hoạt", type: "ELECTRICITY", quantity: 80, unitPrice: 3500, total: 280000 },
-      { id: "d5-03", name: "Nước sinh hoạt", type: "WATER", quantity: 8, unitPrice: 25000, total: 200000 },
-      { id: "d5-04", name: "Wifi cáp quang", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-      { id: "d5-05", name: "Tiền rác vệ sinh", type: "SERVICE", quantity: 1, unitPrice: 30000, total: 30000 },
-      { id: "d5-06", name: "Gửi xe máy (1 chiếc)", type: "SERVICE", quantity: 1, unitPrice: 100000, total: 100000 },
-    ],
-  },
-];
-
 const STATUS_CONFIG = {
   PAID: { key: "paid", text: "Đã thanh toán", variant: "success" },
   UNPAID: { key: "unpaid", text: "Chưa thanh toán", variant: "danger" },
+  DRAFT: { key: "draft", text: "Chưa lập hóa đơn", variant: "warning" },
+};
+
+const ROOM_STATUS_LABELS = {
+  EMPTY: "Phòng trống",
+  EMPTY_FROZEN: "Phòng trống (tạm đóng)",
+  MAINTENANCE: "Đang bảo trì",
+  MAINTENANCE_FROZEN: "Bảo trì (tạm đóng)",
+  FROZEN: "Tạm đóng",
+  RENTED: "Chưa có hợp đồng",
+  RENTED_FROZEN: "Chưa có hợp đồng",
 };
 
 const bankConfig = {
@@ -138,25 +33,66 @@ const bankConfig = {
   accountName: "NGUYEN VAN QUAN LY",
 };
 
-const toDisplayId = (inv) =>
-  `INV-${inv.billingMonth.replace("-", "")}-${inv.id.slice(-4).toUpperCase()}`;
+const monthLabel = (value) => {
+  const [year, month] = String(value || "").split("-");
+  if (!year || !month) return "—";
+  return `${month}/${year}`;
+};
 
-const mapInvoice = (inv) => {
-  const findDetail = (type) => inv.details.find((d) => d.type === type) || {};
-  const services = inv.details.filter((d) => d.type === "SERVICE");
+const toDisplayId = (billingMonth, invoiceId) =>
+  `INV-${String(billingMonth || "").replace("-", "")}-${String(invoiceId || "")
+    .slice(-4)
+    .toUpperCase()}`;
+
+const mapBoardItem = (item) => {
+  const details = Array.isArray(item.details) ? item.details : [];
+  const findDetail = (type) => details.find((d) => d.type === type) || {};
+  const services = details.filter((d) => d.type === "SERVICE");
   const rent = findDetail("RENT");
   const elec = findDetail("ELECTRICITY");
   const water = findDetail("WATER");
-  const status = STATUS_CONFIG[inv.status] || STATUS_CONFIG.UNPAID;
+  const pending = Array.isArray(item.pending) ? item.pending : [];
+  const hasInvoice = Boolean(item.hasInvoice);
+  const canCreate = Boolean(item.canCreate);
+  const hasContract = Boolean(item.hasContract);
+  const isDraft = !hasInvoice && canCreate;
+  const roomStatus = item.roomStatus || "";
+  const isMaintenance = roomStatus.startsWith("MAINTENANCE");
+
+  const status = hasInvoice || canCreate
+    ? STATUS_CONFIG[item.status] || STATUS_CONFIG.UNPAID
+    : {
+        key: "empty",
+        text: ROOM_STATUS_LABELS[roomStatus] || "Chưa có hợp đồng",
+        variant: isMaintenance ? "warning" : "neutral",
+      };
 
   return {
-    id: toDisplayId(inv),
-    invoiceUuid: inv.id,
-    room: inv.roomName,
-    house: inv.houseName,
-    tenant: inv.tenantName || "Chưa có khách thuê",
-    phone: inv.tenantPhone || "—",
-    month: inv.billingMonth,
+    rowKey: item.invoiceId
+      ? `invoice-${item.invoiceId}`
+      : `room-${item.roomId}`,
+    id: hasInvoice
+      ? toDisplayId(item.billingMonth, item.invoiceId)
+      : "—",
+    invoiceUuid: hasInvoice ? item.invoiceId : null,
+    contractId: item.contractId,
+    roomId: item.roomId,
+    isDraft,
+    hasInvoice,
+    hasContract,
+    canCreate,
+    roomStatus,
+    room: item.roomName,
+    house: item.houseName,
+    tenant:
+      item.tenantName ||
+      (hasContract ? "Chưa có khách thuê" : "Chưa có người thuê"),
+    phone: item.tenantPhone || "—",
+    month: monthLabel(item.billingMonth),
+    details,
+    pending,
+    readingMonth: item.readingMonth || null,
+    hasPending: pending.length > 0,
     roomRent: Number(rent.total || 0),
     elecUnits: Number(elec.quantity || 0),
     elecPrice: Number(elec.unitPrice || 0),
@@ -171,14 +107,17 @@ const mapInvoice = (inv) => {
       unitPrice: Number(d.unitPrice),
       amount: Number(d.total),
     })),
-    totalAmount: Number(inv.totalAmount),
-    paidAmount: Number(inv.amountPaid),
-    paymentProof: inv.paymentProof || null,
-    hasDetails: inv.details.length > 0,
+    totalAmount: Number(item.totalAmount || 0),
+    paidAmount: Number(item.amountPaid || 0),
+    paymentProof: item.paymentProof || null,
+    hasDetails: details.length > 0,
     status: status.key,
     statusText: status.text,
     statusVariant: status.variant,
-    paidDate: inv.status === "PAID" ? inv.updatedAt.slice(0, 10) : null,
+    paidDate:
+      item.status === "PAID" && item.updatedAt
+        ? item.updatedAt.slice(0, 10)
+        : null,
   };
 };
 
@@ -196,7 +135,6 @@ const todayLocal = () => {
 };
 
 export default function InvoicesPage() {
-  const [rawInvoices, setRawInvoices] = useState(MOCK_INVOICES);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedMonth, setSelectedMonth] = useState(
@@ -208,50 +146,80 @@ export default function InvoicesPage() {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isBatchOpen, setIsBatchOpen] = useState(false);
   const [markingPaidId, setMarkingPaidId] = useState(null);
+  const [creatingContractId, setCreatingContractId] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [actionSuccess, setActionSuccess] = useState(null);
+  const [board, setBoard] = useState(null);
+  const [boardLoading, setBoardLoading] = useState(true);
+  const [boardError, setBoardError] = useState(null);
 
-  const invoices = useMemo(() => rawInvoices.map(mapInvoice), [rawInvoices]);
+  const requestRef = useRef(0);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    api
-      .get("/invoice/all")
-      .then((data) => {
-        if (cancelled || !Array.isArray(data) || data.length === 0) return;
-        setRawInvoices(data);
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
+  const loadBoard = useCallback(async (month) => {
+    if (!month) return;
+    const requestId = ++requestRef.current;
+    setBoardLoading(true);
+    setBoardError(null);
+    try {
+      const data = await api.get(`/invoice/board?billing_month=${month}`);
+      if (requestId !== requestRef.current) return;
+      setBoard(data);
+    } catch (err) {
+      if (requestId !== requestRef.current) return;
+      setBoard(null);
+      setBoardError(err?.message || "Không tải được danh sách phòng");
+    } finally {
+      if (requestId === requestRef.current) setBoardLoading(false);
+    }
   }, []);
 
-  const refreshInvoices = async (month) => {
-    try {
-      const data = await api.get("/invoice/all");
-      if (!Array.isArray(data)) return;
-      setRawInvoices(data);
-      if (month) setSelectedMonth(month);
-    } catch {
-      /* giữ nguyên dữ liệu hiện tại */
-    }
-  };
+  useEffect(() => {
+    loadBoard(selectedMonth);
+  }, [selectedMonth, loadBoard]);
 
-  const handleOpenDetail = (inv) => {
-    setSelectedInvoice(inv);
+  const boardReady = Boolean(board && board.billingMonth === selectedMonth);
+  const summary = boardReady ? board.summary || {} : {};
+
+  const rows = useMemo(() => {
+    if (!boardReady) return [];
+    return (board.items || []).map(mapBoardItem);
+  }, [board, boardReady]);
+
+  const keyword = searchTerm.trim().toLowerCase();
+  const filteredRows = rows.filter((row) => {
+    const matchesSearch =
+      !keyword ||
+      row.id.toLowerCase().includes(keyword) ||
+      row.room.toLowerCase().includes(keyword) ||
+      row.house.toLowerCase().includes(keyword) ||
+      row.tenant.toLowerCase().includes(keyword) ||
+      (row.phone || "").toLowerCase().includes(keyword);
+    const matchesStatus =
+      statusFilter === "all" || row.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const totalExpected =
+    Number(summary.paidTotal || 0) + Number(summary.unpaidTotal || 0);
+  const totalCollected = Number(summary.paidTotal || 0);
+  const totalRemaining = Number(summary.unpaidTotal || 0);
+  const showLoading =
+    boardLoading || (!boardError && !boardReady);
+
+  const handleOpenDetail = (row) => {
+    if (!row?.hasInvoice && !row?.canCreate) return;
+    setSelectedInvoice(row);
     setIsDetailModalOpen(true);
   };
 
-  const handleOpenQr = (inv) => {
-    setSelectedInvoice(inv);
+  const handleOpenQr = (row) => {
+    if (!row?.hasInvoice) return;
+    setSelectedInvoice(row);
     setIsQrModalOpen(true);
   };
 
-  const handleMarkPaid = async (invoice) => {
-    const invoiceUuid = invoice?.invoiceUuid;
+  const handleMarkPaid = async (row) => {
+    const invoiceUuid = row?.invoiceUuid;
     if (!invoiceUuid) {
       setActionError("Không xác định được hoá đơn cần thu tiền");
       return false;
@@ -265,35 +233,8 @@ export default function InvoicesPage() {
       await api.post(`/invoice/${invoiceUuid}/pay`, {
         paymentMethod: "Tiền mặt",
       });
-
-      setRawInvoices((prev) =>
-        prev.map((item) =>
-          item.id === invoiceUuid
-            ? {
-                ...item,
-                status: "PAID",
-                amountPaid: item.totalAmount,
-                updatedAt: new Date().toISOString(),
-              }
-            : item,
-        ),
-      );
-
-      setSelectedInvoice((prev) =>
-        prev && prev.invoiceUuid === invoiceUuid
-          ? {
-              ...prev,
-              status: "paid",
-              statusText: STATUS_CONFIG.PAID.text,
-              statusVariant: STATUS_CONFIG.PAID.variant,
-              paidAmount: prev.totalAmount,
-              paidDate: todayLocal(),
-            }
-          : prev,
-      );
-
-      setActionSuccess(`Đã xác nhận thu tiền hoá đơn ${invoice.id}`);
-      refreshInvoices();
+      setActionSuccess(`Đã xác nhận thu tiền hoá đơn ${row.id}`);
+      await loadBoard(selectedMonth);
       return true;
     } catch (err) {
       setActionError(err?.message || "Không xác nhận được thanh toán");
@@ -303,29 +244,31 @@ export default function InvoicesPage() {
     }
   };
 
-  const monthInvoices = invoices.filter((inv) => inv.month === selectedMonth);
-
-  const filteredInvoices = invoices.filter((inv) => {
-    const matchesSearch =
-      inv.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      inv.tenant.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      inv.room.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesStatus = statusFilter === "all" || inv.status === statusFilter;
-    const matchesMonth = inv.month === selectedMonth;
-
-    return matchesSearch && matchesStatus && matchesMonth;
-  });
-
-  const totalExpected = monthInvoices.reduce(
-    (acc, curr) => acc + curr.totalAmount,
-    0,
-  );
-  const totalCollected = monthInvoices.reduce(
-    (acc, curr) => acc + curr.paidAmount,
-    0,
-  );
-  const totalRemaining = totalExpected - totalCollected;
+  const handleExportDraft = async (row) => {
+    if (!row?.canCreate || !row?.contractId) {
+      setActionError("Phòng này không thể lập hóa đơn");
+      return;
+    }
+    if (creatingContractId) return;
+    setCreatingContractId(row.contractId);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await api.post("/invoice", {
+        contractId: row.contractId,
+        billingMonth: selectedMonth,
+      });
+      setActionSuccess(
+        `Đã xuất hóa đơn phòng ${row.room} tháng ${monthLabel(selectedMonth)}`,
+      );
+      setIsDetailModalOpen(false);
+      await loadBoard(selectedMonth);
+    } catch (err) {
+      setActionError(err?.message || "Không xuất được hóa đơn");
+    } finally {
+      setCreatingContractId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -333,10 +276,10 @@ export default function InvoicesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Quản lý Hóa đơn & Thu tiền
+              Quản lý Hóa đơn &amp; Thu tiền
             </h1>
             <Badge variant="info" size="xs">
-              Tháng {selectedMonth}
+              Tháng {monthLabel(selectedMonth)}
             </Badge>
           </div>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -349,7 +292,9 @@ export default function InvoicesPage() {
           <input
             type="month"
             value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
+            onChange={(e) => {
+              if (e.target.value) setSelectedMonth(e.target.value);
+            }}
             className="rounded-md border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 outline-none shadow-sm"
           />
           <AddButton onClick={() => setIsBatchOpen(true)}>
@@ -376,9 +321,42 @@ export default function InvoicesPage() {
         totalRemaining={totalRemaining}
       />
 
+      {boardReady && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-gray-100 bg-white p-3 text-xs text-gray-600 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+          <Badge variant="info" size="xs">
+            Tổng {summary.roomCount ?? rows.length} phòng
+          </Badge>
+          <Badge variant="success" size="xs">
+            Đã lập {summary.invoicedCount ?? 0} hóa đơn
+          </Badge>
+          <Badge variant="warning" size="xs">
+            Chưa lập {summary.draftCount ?? 0} phòng
+          </Badge>
+          {Number(summary.emptyRoomCount || 0) > 0 && (
+            <Badge variant="neutral" size="xs">
+              Chưa có hợp đồng {summary.emptyRoomCount} phòng
+            </Badge>
+          )}
+          {Number(summary.pendingRoomCount || 0) > 0 && (
+            <Badge variant="warning" size="xs">
+              Thiếu chỉ số {summary.pendingRoomCount} phòng
+            </Badge>
+          )}
+          <span className="sm:ml-auto">
+            Tạm tính giỏ:{" "}
+            <b className="text-[#61afef]">
+              {Number(summary.draftTotal || 0).toLocaleString("vi-VN")} đ
+            </b>
+            {" · "}
+            Điện/nước lấy theo chỉ số tháng{" "}
+            <b>{monthLabel(board.readingMonth)}</b>
+          </span>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between rounded-md bg-white dark:bg-neutral-900 p-4 border border-gray-100 dark:border-neutral-800 shadow-sm">
         <SearchBar
-          placeholder="Tìm theo mã HĐ, tên khách thuê, số phòng..."
+          placeholder="Tìm theo mã hóa đơn, tên khách thuê, số phòng, tòa nhà..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -393,23 +371,39 @@ export default function InvoicesPage() {
             <option value="all">Tất cả trạng thái</option>
             <option value="paid">Đã thanh toán</option>
             <option value="unpaid">Chưa thanh toán</option>
+            <option value="draft">Chưa lập hóa đơn</option>
+            <option value="empty">Phòng trống / chưa có hợp đồng</option>
           </select>
         </div>
       </div>
 
-      <InvoiceTable
-        invoices={filteredInvoices}
-        onOpenDetail={handleOpenDetail}
-        onOpenQr={handleOpenQr}
-        onMarkPaid={handleMarkPaid}
-        markingPaidId={markingPaidId}
-      />
+      {boardError && (
+        <div className="rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 px-4 py-3 text-xs text-[#e06c75]">
+          {boardError}
+        </div>
+      )}
+
+      {showLoading && !boardError ? (
+        <div className="rounded-md border border-gray-100 bg-white p-6 text-center text-xs text-gray-600 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+          Đang tải danh sách phòng tháng {monthLabel(selectedMonth)}...
+        </div>
+      ) : (
+        <InvoiceTable
+          rows={filteredRows}
+          onOpenDetail={handleOpenDetail}
+          onOpenQr={handleOpenQr}
+          onMarkPaid={handleMarkPaid}
+          onCreateInvoice={handleExportDraft}
+          markingPaidId={markingPaidId}
+          creatingContractId={creatingContractId}
+        />
+      )}
 
       <InvoiceCreateAllModal
         isOpen={isBatchOpen}
         onClose={() => setIsBatchOpen(false)}
         month={selectedMonth}
-        onCreated={refreshInvoices}
+        onCreated={(month) => loadBoard(month)}
       />
 
       <InvoiceDetailModal
@@ -419,6 +413,8 @@ export default function InvoicesPage() {
         onOpenQr={handleOpenQr}
         onMarkPaid={handleMarkPaid}
         markingPaidId={markingPaidId}
+        onExportDraft={handleExportDraft}
+        exportingDraft={creatingContractId === selectedInvoice?.contractId}
       />
 
       <InvoiceQrModal

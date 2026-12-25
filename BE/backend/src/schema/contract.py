@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict
-from typing import Optional
+from typing import List, Optional
 from datetime import datetime
 from uuid import UUID
 from decimal import Decimal
@@ -10,6 +10,10 @@ class ContractCreate(BaseModel):
     endDate: datetime
     deposit: Decimal
     roomId: UUID
+    tenantId: UUID
+    coTenantIds: Optional[List[UUID]] = None
+
+class ContractTenantAdd(BaseModel):
     tenantId: UUID
 
 class ContractUpdate(BaseModel):

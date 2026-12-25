@@ -6,7 +6,12 @@ from uuid import UUID
 from src.config.database import get_session
 from src.router.auth_router import require_role, get_current_user
 from src.models.User import User
-from src.schema.contract import ContractCreate, ContractTerminate, ContractUpdate
+from src.schema.contract import (
+    ContractCreate,
+    ContractTenantAdd,
+    ContractTerminate,
+    ContractUpdate,
+)
 from src.services import Contract_service
 
 router = APIRouter(prefix="/contract", tags=["Contract"])
@@ -83,6 +88,57 @@ def update_contract(
         raise HTTPException(status_code=403, detail=str(error))
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error))
+
+@router.post("/{contract_id}/tenants", status_code=status.HTTP_201_CREATED)
+def add_contract_tenant(
+    contract_id: UUID,
+    payload: ContractTenantAdd,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Contract_service.add_contract_tenant(
+            session, current_user.id, contract_id, payload.tenantId
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+@router.delete("/{contract_id}/tenants/{tenant_id}")
+def remove_contract_tenant(
+    contract_id: UUID,
+    tenant_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Contract_service.remove_contract_tenant(
+            session, current_user.id, contract_id, tenant_id
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+@router.patch("/{contract_id}/tenants/{tenant_id}/main")
+def set_main_tenant(
+    contract_id: UUID,
+    tenant_id: UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("LANDLORD")),
+):
+    try:
+        return Contract_service.set_main_tenant(
+            session, current_user.id, contract_id, tenant_id
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
 
 @router.patch("/{contract_id}/terminate")
 def terminate_contract(

@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Clock, DollarSign, Eye, FileCheck, Filter, Printer } from "lucide-react";
+import {
+  Clock,
+  DollarSign,
+  Eye,
+  FileCheck,
+  Filter,
+  Printer,
+  Users,
+} from "lucide-react";
 import DocumentViewer from "../ui/document/DocumentViewer";
 import ContractDocument from "../ui/document/ContractDocument";
 import ContractFormModal from "../ui/contract/ContractFormModal";
 import ContractTerminateModal from "../ui/contract/ContractTerminateModal";
+import ContractTenantsModal from "../ui/contract/ContractTenantsModal";
 import Badge from "../ui/Badge";
 import SearchBar from "../ui/SearchBar";
 import AddButton from "../ui/Add_button";
@@ -47,14 +56,24 @@ const getStatus = (contract) => {
 };
 
 const mapContract = (contract) => {
-  const tenant = contract.tenants?.[0] || {};
+  const tenants = contract.tenants || [];
+  const mainTenant =
+    tenants.find((tenant) => tenant.isMainTenant) || tenants[0] || null;
+  const coTenants = mainTenant
+    ? tenants.filter((tenant) => tenant.tenantId !== mainTenant.tenantId)
+    : [];
 
   return {
     id: contract.id,
     room: contract.roomName,
     house: contract.houseName,
-    tenant: tenant.name || "Chưa có khách thuê",
-    phone: tenant.phone || "—",
+    tenant: mainTenant?.name || "Chưa có khách thuê",
+    phone: mainTenant?.phone || "Chưa có SĐT",
+    tenants,
+    mainTenant,
+    coTenants,
+    coTenantNames: coTenants.map((tenant) => tenant.name).filter(Boolean),
+    capacity: Number(contract.capacity || 0),
     startDate: contract.startDate ? contract.startDate.slice(0, 10) : "—",
     endDate: contract.endDate ? contract.endDate.slice(0, 10) : "—",
     deposit: Number(contract.deposit || 0),
@@ -103,6 +122,9 @@ export default function ContractsPage() {
   const [formKey, setFormKey] = useState(0);
   const [viewingContract, setViewingContract] = useState(null);
   const [terminatingContract, setTerminatingContract] = useState(null);
+  const [managingContractId, setManagingContractId] = useState(null);
+  const managingContract =
+    contracts.find((contract) => contract.id === managingContractId) || null;
 
   useEffect(() => {
     let cancelled = false;
@@ -165,10 +187,11 @@ export default function ContractsPage() {
   };
 
   const filteredContracts = contracts.filter((c) => {
-    const keyword = searchTerm.toLowerCase();
+    const keyword = searchTerm.trim().toLowerCase();
     const matchesSearch =
       c.id.toLowerCase().includes(keyword) ||
       c.tenant.toLowerCase().includes(keyword) ||
+      c.coTenantNames.some((name) => name.toLowerCase().includes(keyword)) ||
       c.room.toLowerCase().includes(keyword);
     const matchesStatus = statusFilter === "all" || c.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -319,12 +342,31 @@ export default function ContractsPage() {
                   </td>
 
                   <td className="py-3.5 px-3">
-                    <span className="font-semibold text-gray-800 dark:text-gray-200 block">
-                      {item.tenant}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-gray-800 dark:text-gray-200">
+                        {item.tenant}
+                      </span>
+                      {item.coTenants.length > 0 && (
+                        <span className="rounded border border-[#61afef]/30 bg-[#61afef]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#2b6cb0] dark:text-[#61afef]">
+                          Chính
+                        </span>
+                      )}
+                    </div>
                     <span className="text-[11px] text-gray-600 dark:text-gray-400 font-mono">
                       {item.phone}
                     </span>
+                    {item.coTenants.length > 0 && (
+                      <span
+                        className="mt-1 flex max-w-xs items-start gap-1 text-[11px] text-gray-600 dark:text-gray-400"
+                        title={item.coTenantNames.join(", ")}
+                      >
+                        <Users className="mt-0.5 h-3 w-3 shrink-0" />
+                        <span>
+                          Ở ghép ({item.coTenants.length}):{" "}
+                          {item.coTenantNames.join(", ")}
+                        </span>
+                      </span>
+                    )}
                   </td>
 
                   <td className="py-3.5 px-3">
@@ -358,6 +400,15 @@ export default function ContractsPage() {
 
                   <td className="py-3.5 pr-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setManagingContractId(item.id)}
+                        className="p-1.5 text-gray-600 transition hover:bg-[#61afef]/15 hover:text-[#2b6cb0] dark:text-gray-400 dark:hover:text-[#61afef] rounded-md"
+                        title={`Quản lý người ở ghép (${item.tenants.length} người)`}
+                      >
+                        <Users className="w-4 h-4" />
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => setViewingContract(item)}
@@ -410,6 +461,15 @@ export default function ContractsPage() {
         onClose={() => setTerminatingContract(null)}
         contract={terminatingContract}
         onTerminated={handleTerminated}
+      />
+
+      <ContractTenantsModal
+        key={managingContract?.id || "empty"}
+        isOpen={Boolean(managingContract)}
+        onClose={() => setManagingContractId(null)}
+        contract={managingContract}
+        availableTenants={tenants}
+        onChanged={refreshAll}
       />
 
       <DocumentViewer

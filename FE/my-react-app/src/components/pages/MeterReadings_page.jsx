@@ -20,6 +20,14 @@ const monthLabel = (value) => {
   return `${month}/${year}`;
 };
 
+const nextMonthOf = (value) => {
+  const [year, month] = String(value || "").split("-").map(Number);
+  if (!year || !month) return value;
+  return month === 12
+    ? `${year + 1}-01`
+    : `${year}-${String(month + 1).padStart(2, "0")}`;
+};
+
 const isElectricUnit = (unit) => String(unit || "").toLowerCase() === "kwh";
 
 const isFilled = (value) => value !== null && value !== undefined && value !== "";
@@ -27,10 +35,17 @@ const isFilled = (value) => value !== null && value !== undefined && value !== "
 const isRecorded = (row) =>
   isFilled(row.newValue) && Number(row.newValue) >= row.oldValue;
 
+const isRowLocked = (row) => Boolean(row.locked ?? row.hasInvoice);
+
 export default function MeterReadingsPage({ initialType = "electricity" }) {
   const [meterType, setMeterType] = useState(initialType);
   const [billingMonth, setBillingMonth] = useState(currentMonth());
-  const [data, setData] = useState({ billingMonth: "", houses: [], rows: [] });
+  const [data, setData] = useState({
+    billingMonth: "",
+    nextBillingMonth: "",
+    houses: [],
+    rows: [],
+  });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -133,7 +148,8 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
           price: row.price,
           isInvalid: invalid,
           isRecorded: recorded,
-          locked: Boolean(row.hasInvoice),
+          locked: isRowLocked(row),
+          nextInvoiceStatus: row.nextInvoiceStatus || null,
           consumption,
           amount: consumption * row.price,
         };
@@ -154,9 +170,11 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
   const progressPercent = totalRooms
     ? Math.round((totalRecorded / totalRooms) * 100)
     : 0;
+  const invoiceMonth = data.nextBillingMonth || nextMonthOf(billingMonth);
+  const invoiceMonthLabel = monthLabel(invoiceMonth);
   const invoiceRoomCount = new Set(
     (data.rows || [])
-      .filter((row) => !row.hasInvoice && isRecorded(row))
+      .filter((row) => !isRowLocked(row) && isRecorded(row))
       .map((row) => row.roomId),
   ).size;
   const displayedPrice = activeRows[0]?.price || 0;
@@ -165,7 +183,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
 
   const handleSaveAll = async () => {
     const items = (data.rows || [])
-      .filter((row) => !row.hasInvoice && isFilled(row.newValue))
+      .filter((row) => !isRowLocked(row) && isFilled(row.newValue))
       .map((row) => ({
         roomId: row.roomId,
         serviceId: row.serviceId,
@@ -191,8 +209,12 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
         billingMonth,
         items,
       });
+      const updatedNote =
+        response.updatedInvoices > 0
+          ? ` · đã tự cập nhật ${response.updatedInvoices} hóa đơn tháng ${invoiceMonthLabel} chưa thu`
+          : "";
       setNotice(
-        `Đã lưu ${response.saved} chỉ số tháng ${monthLabel(billingMonth)}`,
+        `Đã lưu ${response.saved} chỉ số tháng ${monthLabel(billingMonth)}${updatedNote}`,
       );
       await loadReadings(billingMonth);
     } catch (err) {
@@ -212,7 +234,9 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
       return;
     }
     if (invoiceRoomCount === 0) {
-      setError("Chưa có phòng nào được ghi chỉ số, không thể lập hoá đơn");
+      setError(
+        `Chưa có phòng nào được ghi chỉ số tháng ${monthLabel(billingMonth)}, chưa thể lập hóa đơn tháng ${invoiceMonthLabel}`,
+      );
       return;
     }
     setError("");
@@ -224,7 +248,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
     setError("");
     try {
       const response = await api.post("/invoice/generate-all", {
-        billingMonth,
+        billingMonth: invoiceMonth,
       });
       setResult(response);
       setIsInvoiceModalOpen(false);
@@ -241,6 +265,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
       <MeterPageHeader
         isElec={meterType === "electricity"}
         billingMonth={billingMonth}
+        invoiceMonth={invoiceMonth}
         onSaveAll={handleSaveAll}
         onCreateInvoices={handleCreateInvoices}
         saving={saving}
@@ -295,6 +320,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
             <MeterTable
               records={displayRecords}
               unitLabel={unitLabel}
+              invoiceMonthLabel={invoiceMonthLabel}
               onInputChange={handleInputChange}
             />
           )}
@@ -307,6 +333,7 @@ export default function MeterReadingsPage({ initialType = "electricity" }) {
         onConfirm={handleConfirmInvoices}
         invoiceCount={invoiceRoomCount}
         billingMonth={billingMonth}
+        invoiceMonth={invoiceMonth}
         defaultPrice={displayedPrice}
         unitLabel={unitLabel}
         submitting={creating}

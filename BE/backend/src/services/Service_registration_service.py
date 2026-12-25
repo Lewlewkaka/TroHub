@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from src.models.Contract import Contract
 from src.models.Contract_tenant import ContractTenant
+from src.models.Enum import InvoiceStatus
 from src.models.House import House
 from src.models.Invoice import Invoice
 from src.models.Notification import Notification
@@ -16,6 +17,7 @@ from src.models.Service import Service
 from src.models.Service_registration import ServiceRegistration
 from src.models.User import User
 from src.schema.service_registration import ServiceRegistrationCreate
+from src.services.Invoice_service import sync_unpaid_invoices
 
 MONTHS_AHEAD = 12
 
@@ -50,14 +52,22 @@ def _ensure_contract_of_tenant(session: Session, contract_id: UUID, tenant_id: U
     return contract
 
 
-def _ensure_invoice_not_created(session: Session, contract_id: UUID, billing_month: str) -> None:
-    exists = session.scalar(
-        select(Invoice.id)
-        .where(Invoice.contractId == contract_id, Invoice.billingMonth == billing_month)
-        .limit(1)
+def _ensure_invoice_not_paid(session: Session, contract_id: UUID, billing_month: str) -> None:
+    """Hoá đơn đã thanh toán thì khoá, không cho thay đổi dịch vụ.
+
+    Nếu hoá đơn tháng đó mới lập và còn UNPAID thì vẫn cho đổi đăng ký dịch vụ;
+    sau đó `sync_unpaid_invoices` sẽ tự tính lại hoá đơn (kiểu giỏ hàng).
+    """
+    invoice = session.scalar(
+        select(Invoice).where(
+            Invoice.contractId == contract_id,
+            Invoice.billingMonth == billing_month,
+        )
     )
-    if exists is not None:
-        raise ValueError("Hoá đơn tháng này đã được lập, không thể đăng ký thêm dịch vụ")
+    if invoice is not None and invoice.status == InvoiceStatus.PAID:
+        raise ValueError(
+            "Hoá đơn tháng này đã được thanh toán, không thể thay đổi đăng ký dịch vụ"
+        )
 
 
 def _serialize(session: Session, registration: ServiceRegistration, service: Service, room: Room, house: House) -> dict:
@@ -180,12 +190,16 @@ def get_tenant_overview(session: Session, tenant_id: UUID) -> dict:
             .order_by(Service.name)
         ).all()
 
-        invoiced_months = session.scalars(
-            select(Invoice.billingMonth).where(
+        invoiced = session.execute(
+            select(Invoice.billingMonth, Invoice.status).where(
                 Invoice.contractId == contract.id,
                 Invoice.billingMonth.in_(months),
             )
         ).all()
+        invoiced_months = [row.billingMonth for row in invoiced]
+        locked_months = [
+            row.billingMonth for row in invoiced if row.status == InvoiceStatus.PAID
+        ]
 
         landlord = session.get(User, house.landlord_id)
         result.append({
@@ -216,6 +230,7 @@ def get_tenant_overview(session: Session, tenant_id: UUID) -> dict:
                 for reg, service, reg_room, reg_house in registrations
             ],
             "invoicedMonths": list(invoiced_months),
+            "lockedMonths": locked_months,
         })
 
     return {
@@ -232,7 +247,7 @@ def create_registration(session: Session, tenant: User, payload: ServiceRegistra
         raise ValueError("Chỉ được đăng ký từ tháng hiện tại đến 12 tháng tiếp theo")
 
     contract = _ensure_contract_of_tenant(session, payload.contractId, tenant.id)
-    _ensure_invoice_not_created(session, contract.id, payload.billingMonth)
+    _ensure_invoice_not_paid(session, contract.id, payload.billingMonth)
 
     room = session.get(Room, contract.roomId)
     if room is None:
@@ -281,6 +296,8 @@ def create_registration(session: Session, tenant: User, payload: ServiceRegistra
 
     try:
         session.flush()
+        # Nếu hoá đơn tháng này đã lập nhưng còn UNPAID thì cộng dịch vụ mới vào hoá đơn
+        sync_unpaid_invoices(session, [contract.id], payload.billingMonth)
         session.add(Notification(
             title="Tenant đăng ký dịch vụ",
             content=(
@@ -326,11 +343,15 @@ def cancel_registration(session: Session, user: User, registration_id: UUID) -> 
     elif user.role != "LANDLORD" or house.landlord_id != user.id:
         raise PermissionError("Bạn không có quyền huỷ đăng ký này")
 
-    _ensure_invoice_not_created(session, contract.id, registration.billingMonth)
+    billing_month = registration.billingMonth
+    _ensure_invoice_not_paid(session, contract.id, billing_month)
 
     registration.status = "CANCELLED"
     registration.updatedAt = datetime.now()
     try:
+        session.flush()
+        # Hoá đơn UNPAID của tháng này tự bỏ dòng dịch vụ vừa huỷ
+        sync_unpaid_invoices(session, [contract.id], billing_month)
         session.commit()
         session.refresh(registration)
     except Exception:

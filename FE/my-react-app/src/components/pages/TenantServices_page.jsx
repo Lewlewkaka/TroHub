@@ -39,6 +39,10 @@ export default function TenantServicesPage() {
   const [quantity, setQuantity] = useState("1");
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
+  const [preview, setPreview] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState("");
+  const [previewTick, setPreviewTick] = useState(0);
 
   const applyOverview = useCallback((result) => {
     setData(result);
@@ -68,6 +72,33 @@ export default function TenantServicesPage() {
     };
   }, [applyOverview]);
 
+  useEffect(() => {
+    if (!month) return undefined;
+    let cancelled = false;
+
+    setPreview(null);
+    setPreviewLoading(true);
+    setPreviewError("");
+    api
+      .get(`/invoice/my/preview?billing_month=${month}`)
+      .then((result) => {
+        if (cancelled) return;
+        setPreview(result);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPreview(null);
+        setPreviewError(err?.message || "Không tải được tạm tính");
+      })
+      .finally(() => {
+        if (!cancelled) setPreviewLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [month, previewTick]);
+
   const reload = async () => {
     try {
       const result = await api.get("/service-registration/overview");
@@ -81,7 +112,8 @@ export default function TenantServicesPage() {
     const contracts = data?.contracts || [];
     return contracts.find((item) => item.id === contractId) || contracts[0] || null;
   }, [data, contractId]);
-  const isInvoiced = contract?.invoicedMonths?.includes(month);
+  const isLocked = Boolean(contract?.lockedMonths?.includes(month));
+  const hasInvoice = Boolean(contract?.invoicedMonths?.includes(month));
 
   const monthRegistrations = useMemo(() => {
     if (!contract) return [];
@@ -111,6 +143,14 @@ export default function TenantServicesPage() {
   const registeredTotal = monthRegistrations
     .filter((item) => item.status === "ACTIVE")
     .reduce((sum, item) => sum + Number(item.estimatedTotal || 0), 0);
+
+  const previewDetails = preview?.details || [];
+  const previewPending = preview?.pending || [];
+  const previewInvoiceStatus = preview?.invoice?.status || null;
+  const previewStatusKey =
+    typeof previewInvoiceStatus === "string"
+      ? previewInvoiceStatus
+      : previewInvoiceStatus?.value || null;
 
   const openModal = (service) => {
     setSelectedService(service);
@@ -142,6 +182,7 @@ export default function TenantServicesPage() {
       setSelectedService(null);
       setNotice(`Đã gửi đăng ký ${selectedService.name} cho ${monthLabel(month)}`);
       await reload();
+      setPreviewTick((tick) => tick + 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -155,6 +196,7 @@ export default function TenantServicesPage() {
       await api.delete(`/service-registration/${registration.id}`);
       setNotice(`Đã huỷ đăng ký ${registration.serviceName} của ${monthLabel(registration.billingMonth)}`);
       await reload();
+      setPreviewTick((tick) => tick + 1);
     } catch (err) {
       setError(err.message);
     }
@@ -305,13 +347,137 @@ export default function TenantServicesPage() {
             </div>
           </section>
 
-          {isInvoiced && (
+          {isLocked && (
             <div className="mt-4 flex items-start gap-2 rounded-md border border-[#e5c07b]/30 bg-[#e5c07b]/10 p-3 text-xs text-[#e5c07b]">
               <Receipt className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Hoá đơn {monthLabel(month)} đã được lập nên không thể thay đổi
-              đăng ký dịch vụ của tháng này.
+              Hóa đơn {monthLabel(month)} đã được thanh toán nên không thể thay
+              đổi đăng ký dịch vụ của tháng này.
             </div>
           )}
+
+          {!isLocked && hasInvoice && (
+            <div className="mt-4 flex items-start gap-2 rounded-md border border-[#61afef]/30 bg-[#61afef]/10 p-3 text-xs text-[#61afef]">
+              <Receipt className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              Hóa đơn {monthLabel(month)} đã được lập nhưng khách chưa thanh
+              toán — thay đổi dịch vụ sẽ tự cập nhật vào hóa đơn.
+            </div>
+          )}
+
+          <section className="mt-6 overflow-hidden rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="flex flex-col gap-2 border-b border-neutral-100 p-4 sm:flex-row sm:items-start sm:justify-between dark:border-neutral-800">
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-950 dark:text-white">
+                  <Receipt className="h-4 w-4 text-[#61afef]" />
+                  Tạm tính hóa đơn {monthLabel(month)}
+                </h2>
+                <p className="mt-0.5 text-xs text-neutral-600 dark:text-neutral-400">
+                  Cập nhật ngay khi bạn đăng ký/hủy dịch vụ. Điện, nước lấy theo
+                  chỉ số tháng {monthLabel(preview?.readingMonth)}.
+                </p>
+                {previewStatusKey && (
+                  <div className="mt-1.5">
+                    {previewStatusKey === "PAID" ? (
+                      <Badge variant="success" size="xs">
+                        Hóa đơn đã thanh toán
+                      </Badge>
+                    ) : (
+                      <Badge variant="danger" size="xs">
+                        Hóa đơn đã xuất · chưa thanh toán
+                      </Badge>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="text-left sm:text-right">
+                <span className="block text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
+                  Tổng dự kiến
+                </span>
+                {previewLoading ? (
+                  <Loader2 className="mt-1 h-4 w-4 animate-spin text-[#61afef]" />
+                ) : (
+                  <b className="text-lg font-bold text-[#61afef]">
+                    {formatMoney(preview?.totalAmount)}
+                  </b>
+                )}
+              </div>
+            </div>
+
+            {previewError ? (
+              <p className="p-4 text-xs text-neutral-600 dark:text-neutral-400">
+                Không tải được tạm tính: {previewError}
+              </p>
+            ) : !preview && previewLoading ? (
+              <p className="flex items-center gap-2 p-4 text-xs text-neutral-600 dark:text-neutral-400">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Đang tính tạm tính...
+              </p>
+            ) : preview ? (
+              <div className="space-y-3 p-4">
+                {previewPending.length > 0 && (
+                  <div className="flex items-start gap-2 rounded-md border border-[#e5c07b]/30 bg-[#e5c07b]/10 p-3 text-xs text-[#e5c07b]">
+                    <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <div className="space-y-0.5">
+                      {previewPending.map((item) => (
+                        <p key={item.serviceId}>{item.message}</p>
+                      ))}
+                      <p className="text-[11px] leading-relaxed opacity-90">
+                        Khoản này chưa được cộng vào tạm tính; hệ thống tự cộng
+                        khi chủ trọ ghi chỉ số.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="divide-y divide-neutral-100 overflow-hidden rounded-md border border-neutral-200 text-xs dark:divide-neutral-800 dark:border-neutral-800">
+                  {previewDetails.map((detail, idx) => {
+                    const isRoom = detail.type === "RENT";
+                    const isMeter =
+                      detail.type === "ELECTRICITY" || detail.type === "WATER";
+                    const unit =
+                      detail.type === "ELECTRICITY"
+                        ? "kWh"
+                        : detail.type === "WATER"
+                          ? "m³"
+                          : "";
+                    return (
+                      <div
+                        key={`${detail.name}-${idx}`}
+                        className={`flex items-center justify-between p-2.5 ${
+                          isRoom
+                            ? ""
+                            : "bg-neutral-50/60 dark:bg-neutral-800/30"
+                        }`}
+                      >
+                        <div>
+                          <span className="block font-medium text-neutral-800 dark:text-neutral-200">
+                            {isRoom ? "Tiền phòng" : detail.name}
+                          </span>
+                          {!isRoom && (
+                            <span className="text-[10px] text-neutral-600 dark:text-neutral-400">
+                              {Number(detail.quantity).toLocaleString("vi-VN")}
+                              {isMeter ? ` ${unit}` : ""} ×{" "}
+                              {Number(detail.unitPrice).toLocaleString("vi-VN")} đ
+                            </span>
+                          )}
+                        </div>
+                        <b className="text-neutral-900 dark:text-white">
+                          {formatMoney(detail.total)}
+                        </b>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+                  {previewStatusKey === "PAID"
+                    ? "Hóa đơn tháng này đã chốt và thanh toán nên các khoản sẽ không thay đổi nữa."
+                    : previewStatusKey === "UNPAID"
+                      ? "Hóa đơn tháng này đã xuất nhưng chưa thanh toán — mọi thay đổi dịch vụ hoặc chỉ số sẽ tự cập nhật vào hóa đơn."
+                      : "Hóa đơn chưa được xuất — đây là tạm tính theo dữ liệu hiện tại."}
+                </p>
+              </div>
+            ) : null}
+          </section>
 
           <section className="mt-6">
             <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">
@@ -389,7 +555,7 @@ export default function TenantServicesPage() {
                       ) : (
                         <button
                           type="button"
-                          disabled={isInvoiced}
+                          disabled={isLocked}
                           onClick={() => openModal(service)}
                           className="inline-flex shrink-0 items-center gap-1 rounded-md bg-neutral-900 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 cursor-pointer"
                         >
@@ -446,7 +612,7 @@ export default function TenantServicesPage() {
                       </p>
                     </div>
 
-                    {registration.status === "ACTIVE" && !isInvoiced && (
+                    {registration.status === "ACTIVE" && !isLocked && (
                       <button
                         type="button"
                         onClick={() => handleCancel(registration)}
