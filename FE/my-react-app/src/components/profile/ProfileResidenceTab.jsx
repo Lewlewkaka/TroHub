@@ -222,7 +222,7 @@ export default function ProfileResidenceTab({
               className="inline-flex items-center gap-2 rounded-md border border-[#e06c75]/40 bg-[#e06c75]/10 px-4 py-2 text-xs font-semibold text-[#e06c75] shadow-xs transition hover:bg-[#e06c75]/20 active:scale-[0.98]"
             >
               <LogOut className="h-4 w-4" />
-              Hủy thuê phòng
+              {contract?.isMainTenant === false ? "Rời phòng" : "Hủy thuê phòng"}
             </button>
             <button
               type="button"

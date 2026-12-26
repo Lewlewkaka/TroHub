@@ -17,6 +17,7 @@ export default function TenantCancelRoomModal({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
 
+  const isMainTenant = contract?.isMainTenant !== false;
   const roomName = contract?.room?.name || "phòng";
   const houseName = contract?.house?.name || "nhà trọ";
   const unpaidAmount = unpaidInvoices.reduce(
@@ -40,10 +41,16 @@ export default function TenantCancelRoomModal({
     setError("");
     setSubmitting(true);
     try {
-      const response = await api.patch("/contract/me/terminate");
+      const endpoint = isMainTenant ? "/contract/me/terminate" : "/contract/me/leave";
+      const response = await api.patch(endpoint);
       setResult(response);
     } catch (err) {
-      setError(err.message || "Không hủy được phòng, thử lại nhé!");
+      setError(
+        err.message ||
+          (isMainTenant
+            ? "Không hủy được phòng, thử lại nhé!"
+            : "Không rời phòng được, thử lại nhé!"),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -55,7 +62,7 @@ export default function TenantCancelRoomModal({
       onClose={() => {
         if (!submitting) close();
       }}
-      title="Hủy thuê phòng"
+      title={isMainTenant ? "Hủy thuê phòng" : "Rời phòng"}
       description={`Phòng ${roomName} — ${houseName}`}
       maxWidth="max-w-lg"
       footer={
@@ -83,7 +90,11 @@ export default function TenantCancelRoomModal({
               disabled={!agreed || submitting}
               className="cursor-pointer rounded-md bg-[#e06c75] px-5 py-2 text-xs font-semibold text-neutral-950 shadow-md transition hover:bg-[#e06c75]/85 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? "Đang xử lý..." : "Xác nhận hủy phòng"}
+              {submitting
+                ? "Đang xử lý..."
+                : isMainTenant
+                  ? "Xác nhận hủy phòng"
+                  : "Xác nhận rời phòng"}
             </button>
           </>
         )
@@ -96,11 +107,14 @@ export default function TenantCancelRoomModal({
               <CheckCircle2 className="h-7 w-7 text-[#98c379]" />
             </div>
             <p className="text-base font-bold text-neutral-900 dark:text-white">
-              Đã hủy thuê phòng thành công
+              {isMainTenant
+                ? "Đã hủy thuê phòng thành công"
+                : "Đã rời phòng thành công"}
             </p>
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
-              Phòng {result.roomName} ({result.houseName}) đã được trả lại. Chủ
-              trọ đã nhận được thông báo.
+              {isMainTenant
+                ? `Phòng ${result.roomName} (${result.houseName}) đã được trả lại. Chủ trọ và các thành viên đã nhận được thông báo.`
+                : `Bạn đã rời khỏi phòng ${result.roomName} (${result.houseName}). Chủ trọ và người thuê chính đã nhận được thông báo.`}
             </p>
           </div>
           {result.unpaidCount > 0 && (
@@ -122,8 +136,9 @@ export default function TenantCancelRoomModal({
           <div className="flex items-start gap-2 rounded-md border border-[#e06c75]/30 bg-[#e06c75]/10 p-3 text-xs text-[#e06c75]">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              Sau khi xác nhận, bạn sẽ không còn là người thuê phòng này và hợp
-              đồng sẽ kết thúc.
+              {isMainTenant
+                ? "Sau khi xác nhận, hợp đồng sẽ kết thúc và áp dụng cho tất cả thành viên đang ở."
+                : "Sau khi xác nhận, bạn sẽ rời khỏi hợp đồng phòng này. Hợp đồng của người thuê chính và các thành viên khác vẫn tiếp tục hiệu lực."}
             </span>
           </div>
 

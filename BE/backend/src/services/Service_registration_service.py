@@ -45,7 +45,7 @@ def _ensure_contract_of_tenant(session: Session, contract_id: UUID, tenant_id: U
     if contract is None:
         raise ValueError("Hợp đồng không tồn tại")
     linked = session.get(ContractTenant, (contract_id, tenant_id))
-    if linked is None:
+    if linked is None or not linked.isActive:
         raise PermissionError("Bạn không thuộc hợp đồng này")
     if not contract.isActive:
         raise ValueError("Hợp đồng đã kết thúc, không thể đăng ký dịch vụ")
@@ -107,7 +107,10 @@ def _base_query():
 # Endpoint: GET /service-registration/my — Service_registration_router.get_my_registrations
 # Việc làm: Danh sách đăng ký dịch vụ của khách thuê (lọc theo billing_month).
 def get_registrations_for_tenant(session: Session, tenant_id: UUID, billing_month: Optional[str] = None) -> list[dict]:
-    conditions = [ContractTenant.tenantId == tenant_id]
+    conditions = [
+        ContractTenant.tenantId == tenant_id,
+        ContractTenant.isActive.is_(True),
+    ]
     if billing_month is not None:
         conditions.append(ServiceRegistration.billingMonth == billing_month)
 
@@ -150,7 +153,10 @@ def get_registrations_for_landlord(
         tenant = session.execute(
             select(User.name, User.phone)
             .join(ContractTenant, ContractTenant.tenantId == User.id)
-            .where(ContractTenant.contractId == reg.contractId)
+            .where(
+                ContractTenant.contractId == reg.contractId,
+                ContractTenant.isActive.is_(True),
+            )
             .order_by(ContractTenant.isMainTenant.desc())
             .limit(1)
         ).first()
@@ -164,17 +170,21 @@ def get_registrations_for_landlord(
 # Việc làm: Tổng quan đăng ký dịch vụ cho khách thuê: HĐ active, dịch vụ đã đăng ký, tháng...
 def get_tenant_overview(session: Session, tenant_id: UUID) -> dict:
     contracts = session.execute(
-        select(Contract, Room, House)
+        select(Contract, Room, House, ContractTenant)
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .join(Room, Room.id == Contract.roomId)
         .join(House, House.id == Room.houseId)
-        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            ContractTenant.isActive.is_(True),
+            Contract.isActive.is_(True),
+        )
         .order_by(Contract.createdAt.desc())
     ).all()
 
     months = _allowed_months()
     result = []
-    for contract, room, house in contracts:
+    for contract, room, house, my_link in contracts:
         services = session.scalars(
             select(Service)
             .where(Service.houseId == house.id)
@@ -204,6 +214,7 @@ def get_tenant_overview(session: Session, tenant_id: UUID) -> dict:
         landlord = session.get(User, house.landlord_id)
         result.append({
             "id": str(contract.id),
+            "isMainTenant": bool(my_link.isMainTenant),
             "roomId": str(room.id),
             "roomName": room.name,
             "roomPrice": float(room.price),
@@ -309,6 +320,26 @@ def create_registration(session: Session, tenant: User, payload: ServiceRegistra
             receiverId=house.landlord_id,
             isRead=False,
         ))
+        # Nếu người ở ghép đăng ký, báo thêm cho người thuê chính
+        main_link = session.scalar(
+            select(ContractTenant).where(
+                ContractTenant.contractId == contract.id,
+                ContractTenant.isActive.is_(True),
+                ContractTenant.isMainTenant.is_(True),
+            )
+        )
+        if main_link and main_link.tenantId != tenant.id:
+            session.add(Notification(
+                title="Thành viên đăng ký dịch vụ",
+                content=(
+                    f"{tenant.name} đã đăng ký thêm {service.name} cho phòng {room.name} "
+                    f"tháng {payload.billingMonth} (số lượng {payload.quantity})."
+                ),
+                type="BILLING",
+                senderId=tenant.id,
+                receiverId=main_link.tenantId,
+                isRead=False,
+            ))
         session.commit()
     except Exception:
         session.rollback()
@@ -336,15 +367,23 @@ def cancel_registration(session: Session, user: User, registration_id: UUID) -> 
     if house is None:
         raise ValueError("Nhà của hợp đồng không tồn tại")
 
+    linked = None
     if user.role == "TENANT":
         linked = session.get(ContractTenant, (contract.id, user.id))
-        if linked is None:
+        if linked is None or not linked.isActive:
             raise PermissionError("Bạn không thuộc hợp đồng này")
+        if registration.requestedBy != user.id and not linked.isMainTenant:
+            raise PermissionError(
+                "Chỉ người đã đăng ký dịch vụ, người thuê chính hoặc chủ trọ mới có quyền huỷ"
+            )
     elif user.role != "LANDLORD" or house.landlord_id != user.id:
         raise PermissionError("Bạn không có quyền huỷ đăng ký này")
 
     billing_month = registration.billingMonth
     _ensure_invoice_not_paid(session, contract.id, billing_month)
+
+    service = session.get(Service, registration.serviceId)
+    service_name = service.name if service else "dịch vụ"
 
     registration.status = "CANCELLED"
     registration.updatedAt = datetime.now()
@@ -352,11 +391,73 @@ def cancel_registration(session: Session, user: User, registration_id: UUID) -> 
         session.flush()
         # Hoá đơn UNPAID của tháng này tự bỏ dòng dịch vụ vừa huỷ
         sync_unpaid_invoices(session, [contract.id], billing_month)
+
+        # Gửi thông báo khi huỷ đăng ký dịch vụ
+        if user.role == "TENANT":
+            session.add(Notification(
+                title="Huỷ đăng ký dịch vụ",
+                content=(
+                    f"{user.name} đã huỷ đăng ký {service_name} cho phòng {room.name} "
+                    f"tháng {billing_month}."
+                ),
+                type="BILLING",
+                senderId=user.id,
+                receiverId=house.landlord_id,
+                isRead=False,
+            ))
+            main_link = session.scalar(
+                select(ContractTenant).where(
+                    ContractTenant.contractId == contract.id,
+                    ContractTenant.isActive.is_(True),
+                    ContractTenant.isMainTenant.is_(True),
+                )
+            )
+            if main_link and main_link.tenantId != user.id:
+                session.add(Notification(
+                    title="Thành viên huỷ đăng ký dịch vụ",
+                    content=(
+                        f"{user.name} đã huỷ đăng ký {service_name} phòng {room.name} "
+                        f"tháng {billing_month}."
+                    ),
+                    type="BILLING",
+                    senderId=user.id,
+                    receiverId=main_link.tenantId,
+                    isRead=False,
+                ))
+            if (
+                linked is not None
+                and linked.isMainTenant
+                and registration.requestedBy
+                and registration.requestedBy != user.id
+            ):
+                session.add(Notification(
+                    title="Đăng ký dịch vụ đã bị huỷ",
+                    content=(
+                        f"Người thuê chính {user.name} đã huỷ đăng ký {service_name} "
+                        f"phòng {room.name} tháng {billing_month}."
+                    ),
+                    type="BILLING",
+                    senderId=user.id,
+                    receiverId=registration.requestedBy,
+                    isRead=False,
+                ))
+        elif user.role == "LANDLORD" and registration.requestedBy:
+            session.add(Notification(
+                title="Chủ trọ huỷ đăng ký dịch vụ",
+                content=(
+                    f"Chủ trọ đã huỷ đăng ký {service_name} phòng {room.name} "
+                    f"tháng {billing_month}."
+                ),
+                type="BILLING",
+                senderId=user.id,
+                receiverId=registration.requestedBy,
+                isRead=False,
+            ))
+
         session.commit()
         session.refresh(registration)
     except Exception:
         session.rollback()
         raise
 
-    service = session.get(Service, registration.serviceId)
     return _serialize(session, registration, service, room, house)

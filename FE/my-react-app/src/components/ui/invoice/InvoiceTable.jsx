@@ -65,7 +65,12 @@ export default function InvoiceTable({
                 </td>
 
                 <td className="py-3.5 px-3 font-medium text-gray-800 dark:text-gray-200">
-                  {item.tenant}
+                  <span>{item.tenant}</span>
+                  {item.coTenantNames?.length > 0 && (
+                    <span className="mt-0.5 block text-[10px] font-normal text-gray-500 dark:text-gray-400">
+                      Ở ghép: {item.coTenantNames.join(", ")}
+                    </span>
+                  )}
                 </td>
 
                 <td className="py-3.5 px-3 text-gray-700 dark:text-gray-300">

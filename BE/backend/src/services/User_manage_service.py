@@ -533,13 +533,14 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
     if user.role == "TENANT":
         conditions = [
             ContractTenant.tenantId == user.id,
+            ContractTenant.isActive.is_(True),
             Contract.isActive == True,
         ]
         if landlord_id is not None:
             conditions.append(House.landlord_id == landlord_id)
 
         row = session.execute(
-            select(Contract, Room, House, RoomCategory, User)
+            select(Contract, Room, House, RoomCategory, User, ContractTenant)
             .select_from(Contract)
             .join(ContractTenant, ContractTenant.contractId == Contract.id)
             .join(Room, Room.id == Contract.roomId)
@@ -553,13 +554,39 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
 
         if row is None:
             detail["paymentStatus"] = "NO_ROOM"
+            hist_rows = session.execute(
+                select(Invoice, Room)
+                .select_from(Invoice)
+                .join(Contract, Contract.id == Invoice.contractId)
+                .join(ContractTenant, ContractTenant.contractId == Contract.id)
+                .join(Room, Room.id == Contract.roomId)
+                .where(
+                    ContractTenant.tenantId == user.id,
+                )
+                .order_by(Invoice.billingMonth.desc(), Invoice.createdAt.desc())
+            ).all()
+            detail["invoices"] = [
+                {
+                    "id": str(inv.id),
+                    "billingMonth": inv.billingMonth,
+                    "totalAmount": float(inv.totalAmount),
+                    "amountPaid": float(inv.amountPaid),
+                    "status": inv.status,
+                    "paymentProof": inv.paymentProof,
+                    "tenantName": inv.tenantNameSnapshot,
+                    "roomName": r.name,
+                    "createdAt": inv.createdAt.isoformat() if inv.createdAt else None,
+                }
+                for inv, r in hist_rows
+            ]
             return detail
 
-        contract, room, house, category, landlord = row
+        contract, room, house, category, landlord, my_link = row
         detail["paymentStatus"] = "UNPAID"
 
         detail["contract"] = {
             "id": str(contract.id),
+            "isMainTenant": bool(my_link.isMainTenant),
             "startDate": contract.startDate.isoformat() if contract.startDate else None,
             "endDate": contract.endDate.isoformat() if contract.endDate else None,
             "deposit": float(contract.deposit),
@@ -596,6 +623,7 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
                     "amountPaid": float(invoice.amountPaid),
                     "status": invoice.status,
                     "paymentProof": invoice.paymentProof,
+                    "tenantName": invoice.tenantNameSnapshot,
                     "roomName": room.name,
                     "createdAt": (
                         invoice.createdAt.isoformat() if invoice.createdAt else None

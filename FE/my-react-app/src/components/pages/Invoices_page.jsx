@@ -88,6 +88,9 @@ const mapBoardItem = (item) => {
       item.tenantName ||
       (hasContract ? "Chưa có khách thuê" : "Chưa có người thuê"),
     phone: item.tenantPhone || "—",
+    coTenantNames: Array.isArray(item.coTenantNames)
+      ? item.coTenantNames
+      : [],
     month: monthLabel(item.billingMonth),
     details,
     pending,
@@ -193,6 +196,9 @@ export default function InvoicesPage() {
       row.room.toLowerCase().includes(keyword) ||
       row.house.toLowerCase().includes(keyword) ||
       row.tenant.toLowerCase().includes(keyword) ||
+      row.coTenantNames.some((name) =>
+        String(name || "").toLowerCase().includes(keyword),
+      ) ||
       (row.phone || "").toLowerCase().includes(keyword);
     const matchesStatus =
       statusFilter === "all" || row.status === statusFilter;

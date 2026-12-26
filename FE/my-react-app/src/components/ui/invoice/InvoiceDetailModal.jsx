@@ -140,11 +140,24 @@ export default function InvoiceDetailModal({
               </b>
             </div>
             <div>
-              <span className="block text-gray-600 dark:text-gray-400">Khách thuê:</span>
+              <span className="block text-gray-600 dark:text-gray-400">
+                Khách thuê{invoice.coTenantNames?.length > 0 ? " chính" : ""}:
+              </span>
               <b className="text-sm text-gray-900 dark:text-white">
                 {invoice.tenant}
               </b>
             </div>
+            {invoice.coTenantNames?.length > 0 && (
+              <div className="col-span-2">
+                <span className="block text-gray-600 dark:text-gray-400">
+                  Ở ghép ({invoice.coTenantNames.length} người — dùng chung hóa
+                  đơn này):
+                </span>
+                <b className="text-xs text-gray-900 dark:text-white">
+                  {invoice.coTenantNames.join(", ")}
+                </b>
+              </div>
+            )}
             <div>
               <span className="block text-gray-600 dark:text-gray-400">Kỳ hóa đơn:</span>
               <b className="text-gray-900 dark:text-white">

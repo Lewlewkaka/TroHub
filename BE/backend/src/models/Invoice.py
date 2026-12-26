@@ -15,6 +15,7 @@ class Invoice(Base):
     amountPaid: Mapped[float] = mapped_column(Numeric(15, 2), default=0)
     status: Mapped[InvoiceStatus] = mapped_column(Enum(InvoiceStatus), default=InvoiceStatus.UNPAID)
     paymentProof: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    tenantNameSnapshot: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     contractId: Mapped[UUID] = mapped_column(ForeignKey("Contract.id"))
     createdAt: Mapped[datetime] = mapped_column(default=datetime.utcnow)
     updatedAt: Mapped[datetime] = mapped_column(default=datetime.utcnow, onupdate=datetime.utcnow)

@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID
-from sqlalchemy import and_, delete, select
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from sqlalchemy.orm import Session
@@ -99,8 +99,10 @@ def get_invoice_list(
             "updatedAt": invoice.updatedAt,
             "roomName": row.room_name,
             "houseName": row.house_name,
-            "tenantName": tenant.get("name"),
+            "tenantName": invoice.tenantNameSnapshot or tenant.get("name"),
             "tenantPhone": tenant.get("phone"),
+            "tenantNames": tenant.get("tenantNames", []),
+            "coTenantNames": tenant.get("coTenantNames", []),
             "details": details_map.get(invoice.id, []),
         })
     return result
@@ -141,17 +143,42 @@ def _detail_type(detail_type: str, unit: Optional[str]) -> str:
 
 
 def _get_tenant_map(session: Session, contract_ids: list[UUID]) -> dict:
+    """Người thuê chính + danh sách người ở ghép của từng hợp đồng.
+
+    Hoá đơn gắn với hợp đồng/phòng nên mọi người trong hợp đồng dùng chung
+    một hoá đơn. `name`/`phone` là người thuê chính; `tenantNames` gồm tất cả
+    thành viên; `coTenantNames` là các thành viên ở ghép (không phải chính).
+    """
     if not contract_ids:
         return {}
     rows = session.execute(
-        select(ContractTenant.contractId, User.name, User.phone)
+        select(
+            ContractTenant.contractId,
+            ContractTenant.isMainTenant,
+            User.name,
+            User.phone,
+        )
         .join(User, User.id == ContractTenant.tenantId)
-        .where(ContractTenant.contractId.in_(contract_ids))
+        .where(
+            ContractTenant.contractId.in_(contract_ids),
+            ContractTenant.isActive.is_(True),
+        )
         .order_by(ContractTenant.contractId, ContractTenant.isMainTenant.desc())
     ).all()
     result: dict = {}
     for row in rows:
-        result.setdefault(row.contractId, {"name": row.name, "phone": row.phone})
+        entry = result.get(row.contractId)
+        if entry is None:
+            entry = {
+                "name": row.name,
+                "phone": row.phone,
+                "tenantNames": [],
+                "coTenantNames": [],
+            }
+            result[row.contractId] = entry
+        entry["tenantNames"].append(row.name)
+        if not row.isMainTenant:
+            entry["coTenantNames"].append(row.name)
     return result
 
 
@@ -483,6 +510,25 @@ def preview_my_invoice(session: Session, tenant_id: UUID, billing_month: str) ->
 
 # Endpoint: POST /invoice — Invoice_router.create_invoice
 # Việc làm: Tạo hoá đơn cho 1 hợp đồng theo tháng (chặn trùng tháng).
+def _build_tenant_name_snapshot(session: Session, contract_id: UUID) -> Optional[str]:
+    rows = session.execute(
+        select(User.name, ContractTenant.isMainTenant)
+        .join(ContractTenant, ContractTenant.tenantId == User.id)
+        .where(
+            ContractTenant.contractId == contract_id,
+            ContractTenant.isActive.is_(True),
+        )
+        .order_by(ContractTenant.isMainTenant.desc(), User.name)
+    ).all()
+    if not rows:
+        return None
+    main_name = rows[0].name
+    co_names = [r.name for r in rows[1:]]
+    if co_names:
+        return f"{main_name} (Ở ghép: {', '.join(co_names)})"
+    return main_name
+
+
 def create_invoice_for_contract(
     session: Session,
     landlord_id: UUID,
@@ -491,6 +537,7 @@ def create_invoice_for_contract(
     notify_user: Optional[User] = None,
 ) -> dict:
     data, lines = _build_invoice_data(session, landlord_id, contract_id, billing_month)
+    tenant_snapshot = _build_tenant_name_snapshot(session, contract_id)
 
     try:
         invoice = Invoice(
@@ -498,6 +545,7 @@ def create_invoice_for_contract(
             totalAmount=Decimal(str(data["totalAmount"])),
             amountPaid=Decimal("0"),
             status=InvoiceStatus.UNPAID,
+            tenantNameSnapshot=tenant_snapshot,
             contractId=contract_id,
         )
         session.add(invoice)
@@ -679,6 +727,8 @@ def get_invoice_board(session: Session, landlord_id: UUID, billing_month: str) -
             ),
             "tenantName": tenant.get("name"),
             "tenantPhone": tenant.get("phone"),
+            "tenantNames": tenant.get("tenantNames", []),
+            "coTenantNames": tenant.get("coTenantNames", []),
             "billingMonth": billing_month,
             "readingMonth": reading_month,
         }
@@ -707,6 +757,8 @@ def get_invoice_board(session: Session, landlord_id: UUID, billing_month: str) -
                     billing_month,
                     context=context,
                 )
+                if pending:
+                    pending_room_count += 1
             item = {
                 **base_item,
                 "id": str(existing_invoice.id),
@@ -937,6 +989,8 @@ def get_invoice_candidates(session: Session, landlord_id: UUID, billing_month: s
             "houseName": row.House.name,
             "tenantName": tenant.get("name"),
             "tenantPhone": tenant.get("phone"),
+            "tenantNames": tenant.get("tenantNames", []),
+            "coTenantNames": tenant.get("coTenantNames", []),
             "hasInvoice": row.invoice_id is not None,
             "invoiceId": str(row.invoice_id) if row.invoice_id else None,
             "invoiceTotal": float(row.invoice_total) if row.invoice_total is not None else None,
@@ -1021,18 +1075,22 @@ def pay_current_invoice(
     session: Session, tenant_id: UUID, proof_url: Optional[str] = None
 ) -> dict:
     row = session.execute(
-        select(Contract, Room, House)
+        select(Contract, Room, House, ContractTenant)
         .select_from(Contract)
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .join(Room, Room.id == Contract.roomId)
         .join(House, House.id == Room.houseId)
-        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            ContractTenant.isActive.is_(True),
+            Contract.isActive.is_(True),
+        )
         .order_by(Contract.createdAt.desc())
     ).first()
     if row is None:
         raise ValueError("Bạn chưa có hợp đồng thuê phòng")
 
-    contract, room, house = row
+    contract, room, house, my_link = row
     billing_month = datetime.now().strftime("%Y-%m")
 
     invoice = session.scalar(
@@ -1077,7 +1135,7 @@ def pay_current_invoice(
         )
     )
 
-    # Thông báo cho chủ trọ
+    # Thông báo cho chủ trọ (và người thuê chính nếu người ở ghép tự thanh toán)
     tenant_user = session.get(User, tenant_id)
     if tenant_user:
         session.add(
@@ -1093,6 +1151,28 @@ def pay_current_invoice(
                 receiverId=house.landlord_id,
             )
         )
+        if not my_link.isMainTenant:
+            main_link = session.scalar(
+                select(ContractTenant).where(
+                    ContractTenant.contractId == contract.id,
+                    ContractTenant.isActive.is_(True),
+                    ContractTenant.isMainTenant.is_(True),
+                )
+            )
+            if main_link and main_link.tenantId != tenant_id:
+                session.add(
+                    Notification(
+                        title="Thành viên đã thanh toán hoá đơn",
+                        content=(
+                            f"{tenant_user.name} đã thanh toán hoá đơn tháng {billing_month} "
+                            f"phòng {room.name} ({house.name}): "
+                            f"{invoice.totalAmount:,.0f} đ"
+                        ),
+                        type="BILLING",
+                        senderId=tenant_id,
+                        receiverId=main_link.tenantId,
+                    )
+                )
 
     session.commit()
 
@@ -1218,7 +1298,12 @@ def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
         .outerjoin(InvoicePayment, InvoicePayment.invoiceId == Invoice.id)
         .where(
             ContractTenant.tenantId == tenant_id,
-            Contract.isActive.is_(True),
+            or_(
+                ContractTenant.isActive.is_(True),
+                ContractTenant.leftAt.is_(None),
+                Invoice.createdAt <= ContractTenant.leftAt,
+                Invoice.status != InvoiceStatus.PAID,
+            ),
         )
         .order_by(Invoice.createdAt.desc())
     ).all()
@@ -1233,6 +1318,7 @@ def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
                 "amountPaid": float(invoice.amountPaid),
                 "status": invoice.status,
                 "paymentProof": invoice.paymentProof,
+                "tenantName": invoice.tenantNameSnapshot,
                 "createdAt": invoice.createdAt.isoformat() # do JSON ko co datatype cho date
                 if invoice.createdAt
                 else None,

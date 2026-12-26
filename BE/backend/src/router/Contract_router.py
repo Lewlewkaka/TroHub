@@ -36,6 +36,23 @@ def terminate_my_contract(
         return Contract_service.terminate_contract_by_tenant(
             session, current_user.id
         )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+@router.patch("/me/leave")
+def leave_my_contract(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(require_role("TENANT")),
+):
+    try:
+        return Contract_service.leave_contract_by_tenant(
+            session, current_user.id
+        )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error))
 

@@ -88,7 +88,10 @@ def _get_tenants_map(session: Session, contract_ids: list[UUID]) -> dict:
             ContractTenant.isMainTenant,
         )
         .join(User, User.id == ContractTenant.tenantId)
-        .where(ContractTenant.contractId.in_(contract_ids))
+        .where(
+            ContractTenant.contractId.in_(contract_ids),
+            ContractTenant.isActive.is_(True),
+        )
         .order_by(
             ContractTenant.contractId,
             ContractTenant.isMainTenant.desc(),
@@ -116,7 +119,10 @@ def get_tenants_for_contract(session: Session) -> List[dict]:
     active_tenant_ids = (
         select(ContractTenant.tenantId)
         .join(Contract, Contract.id == ContractTenant.contractId)
-        .where(Contract.isActive.is_(True))
+        .where(
+            Contract.isActive.is_(True),
+            ContractTenant.isActive.is_(True),
+        )
     )
     tenants = session.scalars(
         select(User)
@@ -304,6 +310,7 @@ def create_contract(session: Session, landlord_id: UUID, payload: ContractCreate
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .where(
             ContractTenant.tenantId == tenant.id,
+            ContractTenant.isActive.is_(True),
             Contract.isActive.is_(True),
         )
     )
@@ -391,7 +398,8 @@ def add_contract_tenant(
     contract, room, house = _get_contract_detail(session, landlord_id, contract_id)
     _ensure_contract_can_edit(session, landlord_id, contract)
 
-    if session.get(ContractTenant, (contract.id, tenant_id)) is not None:
+    existing_link = session.get(ContractTenant, (contract.id, tenant_id))
+    if existing_link is not None and existing_link.isActive:
         raise ValueError("Khách thuê này đã ở trong hợp đồng")
 
     tenant = _validate_available_tenant(
@@ -401,23 +409,32 @@ def add_contract_tenant(
     current_count = session.scalar(
         select(func.count())
         .select_from(ContractTenant)
-        .where(ContractTenant.contractId == contract.id)
+        .where(
+            ContractTenant.contractId == contract.id,
+            ContractTenant.isActive.is_(True),
+        )
     ) or 0
     _ensure_room_capacity(room, current_count + 1)
 
-    session.add(
-        ContractTenant(
-            contractId=contract.id,
-            tenantId=tenant.id,
-            isMainTenant=False,
+    if existing_link is not None:
+        existing_link.isActive = True
+        existing_link.isMainTenant = False
+        existing_link.joinedAt = datetime.utcnow()
+        existing_link.leftAt = None
+    else:
+        session.add(
+            ContractTenant(
+                contractId=contract.id,
+                tenantId=tenant.id,
+                isMainTenant=False,
+            )
         )
-    )
     session.commit()
     return _contract_to_dict(session, contract, room, house)
 
 
 # Endpoint: DELETE /contract/{contract_id}/tenants/{tenant_id} — Contract_router.remove_contract_tenant
-# Việc làm: Xoá người ở ghép khỏi hợp đồng (không cho xoá người thuê chính).
+# Việc làm: Gỡ người ở ghép khỏi hợp đồng (soft-leave: isActive=False, không xoá cứng; không cho gỡ người thuê chính).
 def remove_contract_tenant(
     session: Session, landlord_id: UUID, contract_id: UUID, tenant_id: UUID
 ) -> dict:
@@ -425,14 +442,15 @@ def remove_contract_tenant(
     _ensure_contract_can_edit(session, landlord_id, contract)
 
     link = session.get(ContractTenant, (contract.id, tenant_id))
-    if link is None:
+    if link is None or not link.isActive:
         raise ValueError("Không tìm thấy người thuê trong hợp đồng")
     if link.isMainTenant:
         raise ValueError(
             "Không thể xoá người thuê chính. Hãy chuyển người thuê chính cho người khác trước"
         )
 
-    session.delete(link)
+    link.isActive = False
+    link.leftAt = datetime.utcnow()
     session.commit()
     return _contract_to_dict(session, contract, room, house)
 
@@ -446,7 +464,10 @@ def set_main_tenant(
     _ensure_contract_can_edit(session, landlord_id, contract)
 
     links = session.scalars(
-        select(ContractTenant).where(ContractTenant.contractId == contract.id)
+        select(ContractTenant).where(
+            ContractTenant.contractId == contract.id,
+            ContractTenant.isActive.is_(True),
+        )
     ).all()
     target = next((link for link in links if link.tenantId == tenant_id), None)
     if target is None:
@@ -493,9 +514,12 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
         )
     )
 
-    # Thông báo cho tất cả khách thuê trong hợp đồng (senderId=landlord)
+    # Thông báo cho tất cả khách thuê đang ở trong hợp đồng (senderId=landlord)
     tenant_links = session.scalars(
-        select(ContractTenant).where(ContractTenant.contractId == contract.id)
+        select(ContractTenant).where(
+            ContractTenant.contractId == contract.id,
+            ContractTenant.isActive.is_(True),
+        )
     ).all()
     
     for link in tenant_links:
@@ -530,24 +554,27 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
 
 
 # Endpoint: PATCH /contract/me/terminate — Contract_router.terminate_my_contract
-# Việc làm: Khách tự thanh lý hợp đồng active mới nhất của mình, báo chủ trọ, thống kê nợ.
+# Việc làm: Chỉ người thuê chính mới được thanh lý hợp đồng active; báo chủ trọ + các thành viên đang ở.
 def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
-    # Khách tự thanh lý hợp đồng active mới nhất của mình:
-    # tính hoá đơn chưa trả, set isActive=False, trả phòng EMPTY/EMPTY_FROZEN,
-    # chỉ gửi Notification cho landlord (khác bản landlord: báo cả landlord + mọi tenant).
     row = session.execute(
-        select(Contract, Room, House)
+        select(Contract, Room, House, ContractTenant)
         .select_from(Contract)
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .join(Room, Room.id == Contract.roomId)
         .join(House, House.id == Room.houseId)
-        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            ContractTenant.isActive.is_(True),
+            Contract.isActive.is_(True),
+        )
         .order_by(Contract.createdAt.desc())
     ).first()
     if row is None:
         raise ValueError("Bạn không có hợp đồng thuê đang hoạt động")
 
-    contract, room, house = row
+    contract, room, house, my_link = row
+    if not my_link.isMainTenant:
+        raise PermissionError("Chỉ người thuê chính mới có quyền hủy hợp đồng thuê phòng")
 
     unpaid_invoices = session.scalars(
         select(Invoice).where(
@@ -570,12 +597,31 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
     session.add(
         Notification(
             title="Hợp đồng đã kết thúc",
-            content=f"Hợp đồng phòng {room.name} ({house.name}) đã được thanh lý.",
+            content=f"Hợp đồng phòng {room.name} ({house.name}) đã được người thuê chính thanh lý.",
             type="ANNOUNCEMENT",
             senderId=tenant_id,
             receiverId=house.landlord_id,
         )
     )
+
+    # Báo thêm cho các thành viên ở ghép đang ở trong hợp đồng
+    other_links = session.scalars(
+        select(ContractTenant).where(
+            ContractTenant.contractId == contract.id,
+            ContractTenant.isActive.is_(True),
+            ContractTenant.tenantId != tenant_id,
+        )
+    ).all()
+    for link in other_links:
+        session.add(
+            Notification(
+                title="Hợp đồng đã kết thúc",
+                content=f"Hợp đồng phòng {room.name} ({house.name}) đã được người thuê chính hủy.",
+                type="ANNOUNCEMENT",
+                senderId=tenant_id,
+                receiverId=link.tenantId,
+            )
+        )
 
     session.commit()
     return {
@@ -588,6 +634,76 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
     }
 
 
+# Endpoint: PATCH /contract/me/leave — Contract_router.leave_my_contract
+# Việc làm: Người ở ghép tự rời phòng (gỡ mình khỏi HĐ bằng isActive=False, không ảnh hưởng người khác).
+def leave_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
+    row = session.execute(
+        select(Contract, Room, House, ContractTenant)
+        .select_from(Contract)
+        .join(ContractTenant, ContractTenant.contractId == Contract.id)
+        .join(Room, Room.id == Contract.roomId)
+        .join(House, House.id == Room.houseId)
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            ContractTenant.isActive.is_(True),
+            Contract.isActive.is_(True),
+        )
+        .order_by(Contract.createdAt.desc())
+    ).first()
+    if row is None:
+        raise ValueError("Bạn không có hợp đồng thuê đang hoạt động")
+
+    contract, room, house, my_link = row
+    if my_link.isMainTenant:
+        raise PermissionError(
+            "Người thuê chính không thể rời phòng trực tiếp. Vui lòng hủy hợp đồng hoặc chuyển quyền người thuê chính trước."
+        )
+
+    my_link.isActive = False
+    my_link.leftAt = datetime.utcnow()
+
+    leaver = session.get(User, tenant_id)
+    leaver_name = leaver.name if leaver else "Thành viên ở ghép"
+
+    # Báo chủ trọ
+    session.add(
+        Notification(
+            title="Thành viên rời phòng",
+            content=f"{leaver_name} đã rời khỏi phòng {room.name} ({house.name}).",
+            type="ANNOUNCEMENT",
+            senderId=tenant_id,
+            receiverId=house.landlord_id,
+        )
+    )
+
+    # Báo người thuê chính
+    main_link = session.scalar(
+        select(ContractTenant).where(
+            ContractTenant.contractId == contract.id,
+            ContractTenant.isActive.is_(True),
+            ContractTenant.isMainTenant.is_(True),
+        )
+    )
+    if main_link and main_link.tenantId != tenant_id:
+        session.add(
+            Notification(
+                title="Thành viên rời phòng",
+                content=f"{leaver_name} đã rời khỏi phòng {room.name} ({house.name}).",
+                type="ANNOUNCEMENT",
+                senderId=tenant_id,
+                receiverId=main_link.tenantId,
+            )
+        )
+
+    session.commit()
+    return {
+        "id": str(contract.id),
+        "roomName": room.name,
+        "houseName": house.name,
+        "left": True,
+    }
+
+
 # Endpoint: GET /contract/me — Contract_router.get_my_active_contract
 # Việc làm: Màn 'Hợp đồng của tôi' của tenant: HĐ active mới nhất + nội quy + hoá đơn.
 def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[dict]:
@@ -595,19 +711,23 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
     # + thông tin phòng/nhà/landlord/tenant + nội quy + hoá đơn mới nhất.
     # Không có hợp đồng active -> trả None (router trả contract=None).
     row = session.execute(
-        select(Contract, Room, House)
+        select(Contract, Room, House, ContractTenant)
         .select_from(Contract)
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .join(Room, Room.id == Contract.roomId)
         .join(House, House.id == Room.houseId)
-        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            ContractTenant.isActive.is_(True),
+            Contract.isActive.is_(True),
+        )
         .order_by(Contract.createdAt.desc())
     ).first()
 
     if not row:
         return None
 
-    contract, room, house = row
+    contract, room, house, my_link = row
     landlord = session.get(User, house.landlord_id)
     tenant_user = session.get(User, tenant_id)
 
@@ -636,6 +756,7 @@ def get_tenant_active_contract(session: Session, tenant_id: UUID) -> Optional[di
 
     return {
         "id": str(contract.id),
+        "isMainTenant": bool(my_link.isMainTenant),
         "status": "Đang hiệu lực" if contract.isActive else "Đã kết thúc",
         "roomNumber": room.name,
         "roomId": str(room.id),

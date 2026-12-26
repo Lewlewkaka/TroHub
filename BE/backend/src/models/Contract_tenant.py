@@ -11,4 +11,7 @@ class ContractTenant(Base):
     contractId: Mapped[UUID] = mapped_column(ForeignKey("Contract.id", ondelete="CASCADE"), primary_key=True)
     tenantId: Mapped[UUID] = mapped_column(ForeignKey("User.id"), primary_key=True)
     isMainTenant: Mapped[bool] = mapped_column(Boolean, default=False)
+    isActive: Mapped[bool] = mapped_column(Boolean, default=True)
+    joinedAt: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    leftAt: Mapped[Optional[datetime]] = mapped_column(nullable=True)
 

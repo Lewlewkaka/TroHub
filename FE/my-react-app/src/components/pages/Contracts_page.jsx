@@ -456,7 +456,7 @@ export default function ContractsPage() {
       />
 
       <ContractTerminateModal
-        key={terminatingContract?.id || "empty"}
+        key={`terminate-${terminatingContract?.id || "empty"}`}
         isOpen={Boolean(terminatingContract)}
         onClose={() => setTerminatingContract(null)}
         contract={terminatingContract}
@@ -464,7 +464,7 @@ export default function ContractsPage() {
       />
 
       <ContractTenantsModal
-        key={managingContract?.id || "empty"}
+        key={`tenants-${managingContract?.id || "empty"}`}
         isOpen={Boolean(managingContract)}
         onClose={() => setManagingContractId(null)}
         contract={managingContract}
