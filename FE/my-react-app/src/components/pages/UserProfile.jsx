@@ -412,6 +412,7 @@ export default function UserProfile() {
           {activeTab === "invoices" && (
             <ProfileInvoicesTab
               invoices={invoices}
+              canPay={Boolean(contract)}
               onPay={() => setActiveTab("payment")}
             />
           )}

@@ -2,7 +2,7 @@ import React from "react";
 import PaymentProofButton from "../ui/PaymentProofButton";
 import { fmtMoney } from "./profileFormat";
 
-export default function ProfileInvoicesTab({ invoices, onPay }) {
+export default function ProfileInvoicesTab({ invoices, onPay, canPay = true }) {
   return (
     <div className="w-full space-y-4 rounded-md border border-neutral-200/80 bg-white p-6 shadow-xs sm:p-7 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="border-b border-neutral-100 pb-4 dark:border-neutral-800">
@@ -75,7 +75,7 @@ export default function ProfileInvoicesTab({ invoices, onPay }) {
                             Đã xong
                           </span>
                         )
-                      ) : (
+                      ) : canPay ? (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -86,6 +86,10 @@ export default function ProfileInvoicesTab({ invoices, onPay }) {
                         >
                           Thanh toán
                         </button>
+                      ) : (
+                        <span className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
+                          Liên hệ chủ trọ
+                        </span>
                       )}
                     </td>
                   </tr>

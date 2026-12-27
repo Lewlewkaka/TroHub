@@ -128,9 +128,13 @@ export default function ProfileResidenceTab({
         </h3>
         <p className="text-xs text-neutral-600 sm:text-sm dark:text-neutral-400">
           {contract
-            ? "Chi tiết hợp đồng thuê phòng hiện tại của bạn"
+            ? contract.isMainTenant === false
+              ? "Bạn là người ở ghép trong hợp đồng này — dùng chung hoá đơn với người thuê chính."
+              : "Bạn là người thuê chính — chi tiết hợp đồng thuê phòng hiện tại."
             : cancelledResult
-              ? "Bạn đã trả phòng. Thông tin hợp đồng cũ đã được lưu lại."
+              ? cancelledResult.left
+                ? "Bạn đã rời phòng. Thông tin hợp đồng cũ đã được lưu lại."
+                : "Bạn đã trả phòng. Thông tin hợp đồng cũ đã được lưu lại."
               : "Bạn chưa được gán vào hợp đồng thuê nào."}
         </p>
       </div>
@@ -138,10 +142,13 @@ export default function ProfileResidenceTab({
       {cancelledResult && (
         <div className="rounded-md border border-[#98c379]/30 bg-[#98c379]/10 px-4 py-3 text-xs leading-relaxed text-[#3f7a3f] dark:text-[#98c379]">
           <b>
-            Bạn đã hủy thuê phòng {cancelledResult.roomName} (
-            {cancelledResult.houseName}).
+            {cancelledResult.left
+              ? `Bạn đã rời phòng ${cancelledResult.roomName} (${cancelledResult.houseName}).`
+              : `Bạn đã hủy thuê phòng ${cancelledResult.roomName} (${cancelledResult.houseName}).`}
           </b>{" "}
-          Chủ trọ đã được thông báo để quyết toán tiền cọc và công nợ.
+          {cancelledResult.left
+            ? "Chủ trọ và những người ở lại đã được thông báo."
+            : "Chủ trọ đã được thông báo để quyết toán tiền cọc và công nợ."}
         </div>
       )}
 
@@ -212,6 +219,33 @@ export default function ProfileResidenceTab({
                 <b>{contract.house?.name}</b> — {contract.house?.address}
               </p>
             </div>
+
+            {Array.isArray(contract.members) && contract.members.length > 0 && (
+              <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 sm:col-span-2 sm:p-5 lg:col-span-3 dark:border-neutral-800 dark:bg-neutral-800/50">
+                <span className="mb-2 block text-[11px] font-semibold uppercase text-neutral-600 dark:text-neutral-500">
+                  Thành viên trong hợp đồng ({contract.members.length})
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {contract.members.map((member) => (
+                    <span
+                      key={member.id}
+                      className="inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                    >
+                      {member.name}
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          member.isMainTenant
+                            ? "bg-[#61afef]/15 text-[#3b82c4] dark:text-[#61afef]"
+                            : "bg-[#e5c07b]/15 text-[#9a7500] dark:text-[#e5c07b]"
+                        }`}
+                      >
+                        {member.isMainTenant ? "Người thuê chính" : "Ở ghép"}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* ── Nút Hủy phòng & Đánh giá ── */}

@@ -21,6 +21,7 @@ def create_review(session: Session, tenant_id: UUID, data: ReviewCreate):
         .where(
             Contract.roomId == data.roomId,
             ContractTenant.tenantId == tenant_id,
+            ContractTenant.isActive.is_(True),
             Contract.isActive == True
         )
     )

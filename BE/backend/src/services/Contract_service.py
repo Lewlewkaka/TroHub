@@ -216,6 +216,7 @@ def _validate_available_tenant(
 
     conditions = [
         ContractTenant.tenantId == tenant_id,
+        ContractTenant.isActive.is_(True),
         Contract.isActive.is_(True),
     ]
     if exclude_contract_id is not None:
@@ -532,6 +533,9 @@ def terminate_contract(session: Session, landlord_id: UUID, contract_id: UUID) -
                 receiverId=link.tenantId,
             )
         )
+        # Kết thúc HĐ => không còn ai đang ở trong HĐ này
+        link.isActive = False
+        link.leftAt = datetime.utcnow()
 
     # Thống kê hoá đơn chưa trả (chỉ đọc, không sửa dữ liệu hoá đơn)
     unpaid_invoices = session.scalars(
@@ -623,6 +627,14 @@ def terminate_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
             )
         )
 
+    # Kết thúc HĐ => gỡ tất cả thành viên khỏi trạng thái đang thuê
+    now = datetime.utcnow()
+    for link in other_links:
+        link.isActive = False
+        link.leftAt = now
+    my_link.isActive = False
+    my_link.leftAt = now
+
     session.commit()
     return {
         "id": str(contract.id),
@@ -655,7 +667,7 @@ def leave_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
 
     contract, room, house, my_link = row
     if my_link.isMainTenant:
-        raise PermissionError(
+        raise ValueError(
             "Người thuê chính không thể rời phòng trực tiếp. Vui lòng hủy hợp đồng hoặc chuyển quyền người thuê chính trước."
         )
 
@@ -668,7 +680,7 @@ def leave_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
     # Báo chủ trọ
     session.add(
         Notification(
-            title="Thành viên rời phòng",
+            title="Khách ở ghép đã rời phòng",
             content=f"{leaver_name} đã rời khỏi phòng {room.name} ({house.name}).",
             type="ANNOUNCEMENT",
             senderId=tenant_id,
@@ -676,28 +688,33 @@ def leave_contract_by_tenant(session: Session, tenant_id: UUID) -> dict:
         )
     )
 
-    # Báo người thuê chính
-    main_link = session.scalar(
+    # Báo những người còn ở lại (người thuê chính + các thành viên ở ghép khác)
+    other_links = session.scalars(
         select(ContractTenant).where(
             ContractTenant.contractId == contract.id,
             ContractTenant.isActive.is_(True),
-            ContractTenant.isMainTenant.is_(True),
+            ContractTenant.tenantId != tenant_id,
         )
-    )
-    if main_link and main_link.tenantId != tenant_id:
+    ).all()
+    for link in other_links:
         session.add(
             Notification(
-                title="Thành viên rời phòng",
+                title=(
+                    "Người ở ghép đã rời phòng"
+                    if link.isMainTenant
+                    else "Thành viên đã rời phòng"
+                ),
                 content=f"{leaver_name} đã rời khỏi phòng {room.name} ({house.name}).",
                 type="ANNOUNCEMENT",
                 senderId=tenant_id,
-                receiverId=main_link.tenantId,
+                receiverId=link.tenantId,
             )
         )
 
     session.commit()
     return {
         "id": str(contract.id),
+        "message": "Bạn đã rời phòng",
         "roomName": room.name,
         "houseName": house.name,
         "left": True,

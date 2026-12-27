@@ -63,6 +63,7 @@ def instant_book_room(
             .join(ContractTenant, ContractTenant.contractId == Contract.id)
             .where(
                 ContractTenant.tenantId == tenant_id,
+                ContractTenant.isActive.is_(True),
                 Contract.isActive.is_(True),
             )
         )

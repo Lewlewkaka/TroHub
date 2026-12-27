@@ -493,7 +493,11 @@ def preview_my_invoice(session: Session, tenant_id: UUID, billing_month: str) ->
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .join(Room, Room.id == Contract.roomId)
         .join(House, House.id == Room.houseId)
-        .where(ContractTenant.tenantId == tenant_id, Contract.isActive.is_(True))
+        .where(
+            ContractTenant.tenantId == tenant_id,
+            ContractTenant.isActive.is_(True),
+            Contract.isActive.is_(True),
+        )
         .order_by(Contract.createdAt.desc())
     ).first()
     if row is None:
@@ -920,7 +924,10 @@ def _notify_tenants(session: Session, landlord: User, invoice_data: dict) -> int
     tenants = session.scalars(
         select(User)
         .join(ContractTenant, ContractTenant.tenantId == User.id)
-        .where(ContractTenant.contractId == UUID(invoice_data["contractId"]))
+        .where(
+            ContractTenant.contractId == UUID(invoice_data["contractId"]),
+            ContractTenant.isActive.is_(True),
+        )
     ).all()
 
     month_label = _month_label(invoice_data["billingMonth"])
@@ -1135,7 +1142,7 @@ def pay_current_invoice(
         )
     )
 
-    # Thông báo cho chủ trọ (và người thuê chính nếu người ở ghép tự thanh toán)
+    # Thông báo cho chủ trọ + các thành viên khác trong hợp đồng (trừ người thanh toán)
     tenant_user = session.get(User, tenant_id)
     if tenant_user:
         session.add(
@@ -1151,28 +1158,32 @@ def pay_current_invoice(
                 receiverId=house.landlord_id,
             )
         )
-        if not my_link.isMainTenant:
-            main_link = session.scalar(
-                select(ContractTenant).where(
-                    ContractTenant.contractId == contract.id,
-                    ContractTenant.isActive.is_(True),
-                    ContractTenant.isMainTenant.is_(True),
+        other_links = session.scalars(
+            select(ContractTenant).where(
+                ContractTenant.contractId == contract.id,
+                ContractTenant.isActive.is_(True),
+                ContractTenant.tenantId != tenant_id,
+            )
+        ).all()
+        payer_title = (
+            "Người thuê chính đã thanh toán hoá đơn"
+            if my_link.isMainTenant
+            else "Thành viên đã thanh toán hoá đơn"
+        )
+        for link in other_links:
+            session.add(
+                Notification(
+                    title=payer_title,
+                    content=(
+                        f"{tenant_user.name} đã thanh toán hoá đơn tháng {billing_month} "
+                        f"phòng {room.name} ({house.name}): "
+                        f"{invoice.totalAmount:,.0f} đ"
+                    ),
+                    type="BILLING",
+                    senderId=tenant_id,
+                    receiverId=link.tenantId,
                 )
             )
-            if main_link and main_link.tenantId != tenant_id:
-                session.add(
-                    Notification(
-                        title="Thành viên đã thanh toán hoá đơn",
-                        content=(
-                            f"{tenant_user.name} đã thanh toán hoá đơn tháng {billing_month} "
-                            f"phòng {room.name} ({house.name}): "
-                            f"{invoice.totalAmount:,.0f} đ"
-                        ),
-                        type="BILLING",
-                        senderId=tenant_id,
-                        receiverId=main_link.tenantId,
-                    )
-                )
 
     session.commit()
 
@@ -1245,7 +1256,10 @@ def collect_invoice_payment(
     tenants = session.scalars(
         select(User)
         .join(ContractTenant, ContractTenant.tenantId == User.id)
-        .where(ContractTenant.contractId == contract.id)
+        .where(
+            ContractTenant.contractId == contract.id,
+            ContractTenant.isActive.is_(True),
+        )
     ).all()
 
     month_label = f"{invoice.billingMonth[5:7]}/{invoice.billingMonth[:4]}"
@@ -1302,7 +1316,6 @@ def get_tenant_invoices(session: Session, tenant_id: UUID) -> List[dict]:
                 ContractTenant.isActive.is_(True),
                 ContractTenant.leftAt.is_(None),
                 Invoice.createdAt <= ContractTenant.leftAt,
-                Invoice.status != InvoiceStatus.PAID,
             ),
         )
         .order_by(Invoice.createdAt.desc())

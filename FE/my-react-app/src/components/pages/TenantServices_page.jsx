@@ -14,7 +14,6 @@ import {
 import api from "../util/api";
 import Modal from "../ui/Modal";
 import Badge from "../ui/Badge";
-import { useUser } from "../../context/UserContext";
 
 const formatMoney = (value) => `${Number(value || 0).toLocaleString("vi-VN")} đ`;
 
@@ -31,7 +30,6 @@ const formatDate = (value) => {
 };
 
 export default function TenantServicesPage() {
-  const { user } = useUser();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [data, setData] = useState(null);
@@ -611,13 +609,15 @@ export default function TenantServicesPage() {
                         {registration.createdAt
                           ? ` · Đăng ký ${formatDate(registration.createdAt)}`
                           : ""}
+                        {registration.requestedByName
+                          ? ` · Người đăng ký: ${registration.requestedByName}`
+                          : ""}
                       </p>
                     </div>
 
                     {registration.status === "ACTIVE" &&
                       !isLocked &&
-                      (selectedContract?.isMainTenant ||
-                        (user?.id && registration.requestedBy === String(user.id))) && (
+                      registration.canCancel && (
                       <button
                         type="button"
                         onClick={() => handleCancel(registration)}

@@ -24,7 +24,7 @@ def get_my_active_contract(
     contract = Contract_service.get_tenant_active_contract(session, current_user.id)
     if not contract:
         return {"contract": None, "message": "Chưa có hợp đồng thuê nào"}
-    return contract
+    return {"contract": contract}
 
 
 @router.patch("/me/terminate")

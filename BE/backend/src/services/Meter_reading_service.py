@@ -120,7 +120,10 @@ def get_meter_readings_for_landlord(
     for contract_id, tenant_name in session.execute(
         select(ContractTenant.contractId, User.name)
         .join(User, User.id == ContractTenant.tenantId)
-        .where(ContractTenant.contractId.in_(contract_ids))
+        .where(
+            ContractTenant.contractId.in_(contract_ids),
+            ContractTenant.isActive.is_(True),
+        )
         .order_by(ContractTenant.isMainTenant.desc())
     ).all():
         if contract_id not in main_tenant_name_by_contract:

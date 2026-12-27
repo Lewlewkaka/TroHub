@@ -427,7 +427,10 @@ def get_room_quick_view(session: Session, room_id: str, landlord_id: UUID):
                 ContractTenant.isMainTenant,
             )
             .join(ContractTenant, ContractTenant.tenantId == User.id)
-            .where(ContractTenant.contractId == active_contract.id)
+            .where(
+                ContractTenant.contractId == active_contract.id,
+                ContractTenant.isActive.is_(True),
+            )
             .order_by(ContractTenant.isMainTenant.desc(), User.name)
         ).all()
         tenants = [

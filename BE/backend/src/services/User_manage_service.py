@@ -1,4 +1,4 @@
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, or_
 from sqlalchemy.orm import Session
 from uuid import UUID
 from datetime import datetime, timedelta
@@ -255,7 +255,13 @@ def get_all_active_users(session: Session) -> list:
             Contract.startDate,
         )
         .select_from(User)
-        .outerjoin(ContractTenant, ContractTenant.tenantId == User.id)
+        .outerjoin(
+            ContractTenant,
+            and_(
+                ContractTenant.tenantId == User.id,
+                ContractTenant.isActive.is_(True),
+            ),
+        )
         .outerjoin(
             Contract,
             and_(
@@ -361,7 +367,13 @@ def landlord_get_all_active_users(session: Session, landlord_id: UUID) -> list:
             Contract.startDate,
         )
         .select_from(User)
-        .outerjoin(ContractTenant, ContractTenant.tenantId == User.id)
+        .outerjoin(
+            ContractTenant,
+            and_(
+                ContractTenant.tenantId == User.id,
+                ContractTenant.isActive.is_(True),
+            ),
+        )
         .outerjoin(
             Contract,
             and_(
@@ -562,6 +574,11 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
                 .join(Room, Room.id == Contract.roomId)
                 .where(
                     ContractTenant.tenantId == user.id,
+                    or_(
+                        ContractTenant.isActive.is_(True),
+                        ContractTenant.leftAt.is_(None),
+                        Invoice.createdAt <= ContractTenant.leftAt,
+                    ),
                 )
                 .order_by(Invoice.billingMonth.desc(), Invoice.createdAt.desc())
             ).all()
@@ -584,6 +601,22 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
         contract, room, house, category, landlord, my_link = row
         detail["paymentStatus"] = "UNPAID"
 
+        member_rows = session.execute(
+            select(
+                User.id,
+                User.name,
+                User.phone,
+                User.email,
+                ContractTenant.isMainTenant,
+            )
+            .join(ContractTenant, ContractTenant.tenantId == User.id)
+            .where(
+                ContractTenant.contractId == contract.id,
+                ContractTenant.isActive.is_(True),
+            )
+            .order_by(ContractTenant.isMainTenant.desc(), User.name)
+        ).all()
+
         detail["contract"] = {
             "id": str(contract.id),
             "isMainTenant": bool(my_link.isMainTenant),
@@ -591,6 +624,17 @@ def get_user_detail(session: Session, user_id: str, landlord_id: UUID = None):
             "endDate": contract.endDate.isoformat() if contract.endDate else None,
             "deposit": float(contract.deposit),
             "isActive": contract.isActive,
+            "members": [
+                {
+                    "id": str(member.id),
+                    "tenantId": str(member.id),
+                    "name": member.name,
+                    "phone": member.phone or "Chưa có",
+                    "email": member.email,
+                    "isMainTenant": bool(member.isMainTenant),
+                }
+                for member in member_rows
+            ],
             "room": {
                 "id": str(room.id),
                 "name": room.name,
@@ -798,6 +842,7 @@ def get_tenant_accounts_for_landlord(session: Session, landlord_id: UUID) -> lis
             House.landlord_id == landlord_id,
             User.role == "TENANT",
             Contract.isActive.is_(True),
+            ContractTenant.isActive.is_(True),
         )
         .order_by(
             User.name,

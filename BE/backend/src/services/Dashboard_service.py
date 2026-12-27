@@ -357,7 +357,11 @@ def get_landlord_stats(session: Session, landlord_id: UUID) -> dict | None:
         .select_from(ContractTenant)
         .join(Contract, Contract.id == ContractTenant.contractId)
         .join(Room, Room.id == Contract.roomId)
-        .where(Room.landlordId == landlord_id, Contract.isActive == True)
+        .where(
+            Room.landlordId == landlord_id,
+            Contract.isActive == True,
+            ContractTenant.isActive.is_(True),
+        )
     ) or 0
 
     occupancy_rate = (

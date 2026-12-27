@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from src.config.database import get_session
+from src.models.Contract import Contract
+from src.models.Contract_tenant import ContractTenant
 from src.models.Enum import ReplyAuthorRole, TicketStatus
 from src.models.Notification import Notification
 from src.models.Room import Room
@@ -139,6 +141,22 @@ def create_ticket(
             room = session.get(Room, payload.roomId)
             if not room:
                 raise HTTPException(status_code=404, detail="Không tìm thấy phòng")
+            is_renting = session.scalar(
+                select(Contract.id)
+                .join(ContractTenant, ContractTenant.contractId == Contract.id)
+                .where(
+                    Contract.roomId == room.id,
+                    Contract.isActive.is_(True),
+                    ContractTenant.tenantId == current_user.id,
+                    ContractTenant.isActive.is_(True),
+                )
+                .limit(1)
+            )
+            if is_renting is None:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Bạn không phải người đang thuê phòng này",
+                )
             data["assignedTo"] = room.landlordId
         else:
             data["assignedTo"] = None

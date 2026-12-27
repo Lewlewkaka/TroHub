@@ -114,7 +114,7 @@ export default function TenantCancelRoomModal({
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
               {isMainTenant
                 ? `Phòng ${result.roomName} (${result.houseName}) đã được trả lại. Chủ trọ và các thành viên đã nhận được thông báo.`
-                : `Bạn đã rời khỏi phòng ${result.roomName} (${result.houseName}). Chủ trọ và người thuê chính đã nhận được thông báo.`}
+                : `Bạn đã rời khỏi phòng ${result.roomName} (${result.houseName}). Chủ trọ và những người ở lại đã nhận được thông báo.`}
             </p>
           </div>
           {result.unpaidCount > 0 && (
@@ -182,14 +182,17 @@ export default function TenantCancelRoomModal({
               className="mt-0.5 h-4 w-4 rounded border-neutral-300 accent-[#e06c75]"
             />
             <span>
-              Tôi đã đọc và đồng ý hủy thuê phòng, đồng thời sẽ bàn giao phòng
-              và tất toán công nợ với chủ trọ.
+              {isMainTenant
+                ? "Tôi đã đọc và đồng ý hủy thuê phòng, đồng thời sẽ bàn giao phòng và tất toán công nợ với chủ trọ."
+                : "Tôi đã đọc và đồng ý rời khỏi phòng này. Hoá đơn chung và tiền cọc sẽ do người thuê chính và chủ trọ quyết toán."}
             </span>
           </label>
 
           <div className="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-500">
             <LogOut className="h-3.5 w-3.5" />
-            Chủ trọ sẽ nhận được thông báo ngay sau khi bạn xác nhận.
+            {isMainTenant
+              ? "Chủ trọ và các thành viên đang ở sẽ nhận được thông báo ngay sau khi bạn xác nhận."
+              : "Chủ trọ và những người ở lại sẽ nhận được thông báo ngay sau khi bạn xác nhận."}
           </div>
         </div>
       )}

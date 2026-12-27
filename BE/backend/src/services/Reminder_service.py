@@ -183,6 +183,8 @@ def check_overdue_invoice_reminders(session: Session, user: User) -> int:
         .join(ContractTenant, ContractTenant.contractId == Contract.id)
         .where(
             ContractTenant.tenantId == user.id,
+            ContractTenant.isActive.is_(True),
+            Contract.isActive.is_(True),
             Invoice.status == InvoiceStatus.UNPAID,
         )
     ).mappings().all()
@@ -282,6 +284,7 @@ def unpaid_tenant(session: Session, landlord_id: UUID) -> list[UUID]:
         .join(House, House.id == Room.houseId)
         .where(House.landlord_id == landlord_id,
                 Contract.isActive.is_(True),
+                ContractTenant.isActive.is_(True),
                 User.role == "TENANT",
                 User.status == "ACTIVE",
                 Invoice.status == InvoiceStatus.UNPAID,
