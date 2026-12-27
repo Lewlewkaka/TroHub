@@ -114,20 +114,3 @@ Tab **Lịch sử hóa đơn**: cả hai thấy chung hóa đơn tháng 12 (6.81
 
 - B bấm **Hủy thuê phòng** → hợp đồng kết thúc, phòng về trống, tất cả thành viên chuyển `isActive=False`.
 
----
-
-## 5. Lưu ý khi demo
-
-- Hệ thống **không realtime**: các cửa sổ khác phải **F5** mới thấy thay đổi.
-- Nút **Tạo hóa đơn** tạo ngay, không hỏi xác nhận — chỉ bấm đúng dòng TG-07, ghi lại ID để dọn dữ liệu sau demo.
-- Không thu một phần, không cổng thanh toán thật, không chữ ký số, không tự động gia hạn, không tự sinh Expense từ ticket.
-- Hóa đơn đã PAID thì khoá cứng: không sửa dịch vụ, không thanh toán lại.
-- Nếu chạy lại reset: phải tạo lại hóa đơn TG-07 tháng 12 và tạo lại tài khoản khách mới.
-
----
-
-## 6. Dọn dữ liệu sau demo
-
-Chạy lại `demo_reset.py` để khôi phục baseline, xoá khách mới, trả Thư về ở ghép active, TG-07 chưa có hóa đơn 12/2026.
-
----
