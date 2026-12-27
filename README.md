@@ -1,116 +1,105 @@
-# TroHub - Hệ thống quản lý nhà trọ (Niên luận cơ sở ngành KHMT)
+# TroHub — Hệ thống quản lý nhà trọ
 
-Ứng dụng quản lý nhà trọ cho chủ trọ và khách thuê, hỗ trợ:
+Đồ án **Niên luận cơ sở ngành Khoa học Máy tính** — ứng dụng web hỗ trợ chủ trọ và khách thuê quản lý vận hành nhà trọ trên một nền tảng thống nhất.
 
-- Lập/com thanh lý hợp đồng, quản lý người thuê chính và người ở ghép (cotenant).
-- Lập hóa đơn tháng (tiền phòng + điện/nước + dịch vụ), thanh toán, thông báo.
-- Đăng ký/hủy dịch vụ thêm, chỉ số điện/nước, phản hồi ticket.
+## Tính năng chính
 
-## Cấu trúc
+- **Quản lý hợp đồng & thành viên:** Lập/thanh lý hợp đồng, quản lý người thuê chính và người ở ghép (*cotenant*) dùng chung một hợp đồng và hoá đơn.
+- **Hoá đơn & thanh toán:** Lập hoá đơn theo tháng (tiền phòng, điện/nước, dịch vụ phát sinh), ghi nhận thanh toán và khoá hoá đơn sau khi hoàn tất.
+- **Dịch vụ & phân quyền:** Đăng ký/huỷ dịch vụ theo đúng quyền hạn (người đăng ký, người thuê chính hoặc chủ trọ).
+- **Thông báo & phản hồi:** Cập nhật trạng thái qua thông báo trong hệ thống, quản lý chỉ số điện/nước và phản hồi ticket.
 
-- `BE/backend/` - Backend FastAPI + PostgreSQL (local).
-- `FE/my-react-app/` - Frontend React + Vite.
+## Công nghệ sử dụng
+
+- **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL
+- **Frontend:** ReactJS, Vite, Tailwind CSS
+
+## Cấu trúc thư mục
+
+```text
+TroHub/
+├── BE/backend/        # Backend FastAPI + PostgreSQL
+├── FE/my-react-app/   # Frontend React + Vite
+└── .gitignore
+```
 
 ---
 
-## 1. Chạy Backend (BE)
+## 1. Cài đặt & chạy Backend (BE)
+
+> **Yêu cầu:** Python 3.10+ và PostgreSQL đang chạy ở port `5432` (database `hethong_ql_nha_tro`).
 
 ```powershell
-cd D:\Code\NienLuan\BE\backend
+cd BE/backend
 $env:PYTHONIOENCODING='utf-8'
+
+# Tạo và kích hoạt môi trường ảo
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+
+# Cài đặt thư viện
 pip install -r requirements.txt
+
+# Khởi chạy server dev
 fastapi dev main.py --port 8000
 ```
 
-- BE chạy tại `http://localhost:8000`
-- Swagger docs: `http://localhost:8000/docs`
-- Log chạy: `%TEMP%\be_dev.log`, lỗi: `%TEMP%\be_dev_err.log`
-- Nếu sửa code BE, hãy kill `fastapi.exe`/`python.exe` chứa `fastapi|uvicorn` rồi start lại (WatchFiles đôi khi không reload ổn định).
+- API base URL: `http://localhost:8000`
+- Tài liệu API (Swagger UI): `http://localhost:8000/docs`
+- Cấu hình kết nối DB: đặt trong file `.env` (không commit mật khẩu lên repository).
 
-DB local: PostgreSQL `hethong_ql_nha_tro`, user `postgres`/`huylam6`, port `5432`.
+> **Lưu ý:** Nếu sửa code BE mà WatchFiles chưa tự reload, hãy dừng tiến trình `fastapi`/`uvicorn` rồi chạy lại.
 
 ---
 
-## 2. Chạy Frontend (FE)
+## 2. Cài đặt & chạy Frontend (FE)
+
+> **Yêu cầu:** Node.js 18+
 
 ```powershell
-cd D:\Code\NienLuan\FE\my-react-app
+cd FE/my-react-app
 npm install
-npm run dev        # http://localhost:5174 or http://localhost:5173
-npm run build      # build production
+npm run dev
 ```
 
----
-
-## 3. Tài khoản demo (mật khẩu hết: 123456)
-
-| Vai trò          | Email                                      | Mô tả                                |
-| ---------------- | ------------------------------------------ | ------------------------------------ |
-| Chủ trọ          | `landlord.test@gmail.com`                  | Quản lý nhà Garden View, phòng TG-07 |
-| Người thuê chính | `my.doan@gmail.com` (Doàn Hải My)          | Chủ hợp đồng TG-07                   |
-| Người ở ghép     | `thu.cotenant@gmail.com` (Lê Minh Thư)     | Ở ghép TG-07                         |
-| Khách mới        | `khachmoi.demo@gmail.com` (Nguyễn Văn Mới) | Tự đăng ký `/login` → Người thuê trọ |
-
-Tài khoản ở ghép khác có sẵn: `bao.cotenant@gmail.com`, `han.cotenant@gmail.com`, `nam.cotenant@gmail.com`, `ha.cotenant@gmail.com`, `khoa.cotenant@gmail.com`.
+- Dev server: `http://localhost:5173` (hoặc `http://localhost:5174` tuỳ cổng khả dụng)
+- Build production: `npm run build`
 
 ---
 
-## 4. Quy trình nghiệp vụ chuẩn (demo)
+## 3. Tài khoản demo
 
-### 4.1 Chuẩn bị trước khi quay/demo
+Mật khẩu chung cho toàn bộ tài khoản demo: **`123456`**
 
-1. Chạy script reset dữ liệu về baseline demo:
-   ```powershell
-   $env:PYTHONIOENCODING='utf-8'; python "C:\Users\HUY\AppData\Local\Temp\opencode\demo_reset.py"
-   ```
-   (nằm trong `D:\Code\NienLuan\BE\backend`)
-2. Mở 4 cửa sổ ẩn distinct: A (chủ trọ), B (người thuê chính), C (người ở ghép), D (khách mới).
+| Vai trò | Email | Mô tả |
+| :--- | :--- | :--- |
+| **Chủ trọ** | `landlord.test@gmail.com` | Quản lý nhà Garden View, phòng `TG-07` |
+| **Người thuê chính** | `my.doan@gmail.com` | Đoàn Hải My — đứng tên hợp đồng `TG-07` |
+| **Người ở ghép** | `thu.cotenant@gmail.com` | Lê Minh Thư — ở ghép tại phòng `TG-07` |
+| **Khách mới** | `khachmoi.demo@gmail.com` | Nguyễn Văn Mới — tự đăng ký tại `/login` → *Người thuê trọ* |
 
-### 4.2 Hóa đơn chung (chủ trọ lập trước khi khách thanh toán)
+Một số tài khoản ở ghép phụ khác có sẵn: `bao.cotenant@gmail.com`, `han.cotenant@gmail.com`, `nam.cotenant@gmail.com`, `ha.cotenant@gmail.com`, `khoa.cotenant@gmail.com`.
 
-- Chủ trọ vào `/invoices` → tháng **12/2026** → dòng **TG-07** → bấm **Tạo hóa đơn** (tạo ngay, không có modal xác nhận).
-- Hóa đơn tháng 12 = 6.815.000đ (phòng 5.760.000 + điện/nước/rác/wifi), trạng thái **Chưa thanh toán**.
-- Cột khách thuê hiển thị người thuê chính + dòng phụ "Ở ghép: ..." — cả phòng dùng chung 1 hóa đơn.
+---
 
-> **Quan trọng:** Nếu chưa lập hóa đơn, khách bấm “Thanh toán” sẽ nhận lỗi **409** “Hoá đơn tháng này chưa được lập. Vui lòng liên hệ chủ trọ để tạo hoá đơn trước khi thanh toán.” Không tự sinh hóa đơn khi chưa có.
+## 4. Kịch bản luồng nghiệp vụ tiêu biểu
 
-### 4.3 Người thuê chính (B) và người ở ghép (C)
+Luồng kiểm thử chính được thiết kế quanh phòng **`TG-07`** với 3 vai trò: **Người thuê chính → Người ở ghép → Chủ trọ**.
 
-Cả hai F5 `/profile` → tab **Phòng & Hợp đồng**:
+1. **Chuẩn bị hoá đơn:** Chủ trọ lập sẵn hoá đơn tháng `12/2026` cho phòng `TG-07` (`6.815.000đ`, trạng thái *Chưa thanh toán*).
+2. **Người thuê chính (`/profile`, `/report/services`):** Xem hợp đồng chung gồm 2 thành viên, có quyền *Hủy thuê phòng*, đăng ký thêm dịch vụ *Dọn phòng* (`+150.000đ` → `6.965.000đ`).
+3. **Người ở ghép (`/profile`, `/report/services`):**
+   - Xem chung hợp đồng và hoá đơn với người thuê chính, chỉ có nút *Rời phòng* (không được tự huỷ hợp đồng cả phòng).
+   - Đăng ký/huỷ dịch vụ của chính mình (*Bảo trì máy lạnh* `200.000đ`), không thấy nút huỷ ở dịch vụ của người thuê chính.
+   - Thanh toán hộ hoá đơn chung (`6.965.000đ`) — sau khi thanh toán, hoá đơn được khoá trạng thái `PAID`.
+   - Rời phòng mà không làm gián đoạn hợp đồng của người thuê chính; vẫn giữ lịch sử hoá đơn cũ để đối soát.
+4. **Chủ trọ (`/invoices`, `/contracts`):** Theo dõi hoá đơn đã thanh toán, quản lý thành viên phòng `TG-07` và thêm tài khoản khách mới (`Nguyễn Văn Mới`) vào trực tiếp hợp đồng đang hiệu lực.
 
-- B (chính): thấy “Bạn là người thuê chính”, nút **Hủy thuê phòng**.
-- C (ghép): thấy “Bạn là người ở ghép — dùng chung hóa đơn với người thuê chính”, nút **Rời phòng**.
-- Khối **Thành viên trong hợp đồng (2)**: My badge “Người thuê chính”, Thư badge “Ở ghép”.
+---
 
-Tab **Lịch sử hóa đơn**: cả hai thấy chung hóa đơn tháng 12 (6.815.000đ, Chưa thanh toán), tab **Đóng tiền** xuất hiện cho cả hai.
+## 5. Giới hạn hiện tại & Lưu ý
 
-### 4.4 Dịch vụ & phân quyền
-
-- C vào `/report/services` → tháng 12/2026 → đăng ký **Bảo trì máy lạnh 200.000đ** → hóa đơn lên 7.015.000đ.
-- B đăng ký **Dọn phòng 150.000đ** → hóa đơn lên 7.165.000đ.
-- C xem mục **Đã đăng ký**: dòng Dọn phòng của B **không có nút Huỷ**; dòng Bảo trì của C **có nút Huỷ**. C bấm Huỷ → về 6.965.000đ.
-- Quy tắc huỷ: chỉ người đăng ký, người thuê chính, hoặc chủ trọ sở hữu nhà.
-
-### 4.5 Người ở ghép thanh toán hộ
-
-- C vào `/profile` → **Lịch sử hóa đơn** → bấm **Thanh toán** → tab **Đóng tiền** (6.965.000đ) → bấm **Thanh toán**.
-- Hóa đơn chuyển **Đã thanh toán**, khoá cứng. Chủ trọ và B nhận thông báo.
-
-### 4.6 Người ở ghép rời phòng
-
-- C vào `/profile` → **Phòng & Hợp đồng** → **Rời phòng** → tick đồng ý → **Xác nhận rời phòng**.
-- Hợp đồng của B và thành viên khác vẫn tiếp tục; hóa đơn chung & tiền cọc do B với chủ trọ quyết toán.
-- Tab **Đóng tiền** của C biến mất, **Lịch sử hóa đơn** vẫn giữ hóa đơn cũ.
-
-### 4.7 Thêm người ở ghép vào hợp đồng đã có
-
-- Chủ trọ A vào `/contracts` → tìm TG-07 → bấm icon **2 người** (Quản lý người ở ghép) → tìm khách mới → **Thêm**.
-- Điều kiện: hợp đồng còn hiệu lực, khách ACTIVE chưa thuê phòng khác, không vượt `Room.capacity`.
-- Thêm/gỡ người ở ghép **không tự gửi thông báo**.
-
-### 4.8 Người thuê chính hủy hợp đồng (tuỳ chọn)
-
-- B bấm **Hủy thuê phòng** → hợp đồng kết thúc, phòng về trống, tất cả thành viên chuyển `isActive=False`.
-
+- **Không realtime:** Sau khi thao tác ở một tài khoản, cần tải lại trang (**F5**) ở các cửa sổ khác để thấy dữ liệu mới nhất.
+- **Thanh toán mô phỏng:** Chưa tích hợp cổng thanh toán thật và không hỗ trợ thu tiền một phần; nút *Thanh toán* chỉ ghi nhận trạng thái đã thanh toán.
+- **Khoá hoá đơn:** Hoá đơn ở trạng thái `PAID` sẽ bị khoá cứng, không thể chỉnh sửa dịch vụ hay thanh toán lại.
+- **Phạm vi khác:** Chưa có chữ ký số, tự động gia hạn hợp đồng hay tự động sinh chi phí từ ticket.
