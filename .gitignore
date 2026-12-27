@@ -3,7 +3,6 @@
 *.doc
 *.pdf
 *.pptx
-*.md
 *.xlsx
 *.mp4
 ~$*
