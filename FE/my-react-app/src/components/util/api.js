@@ -46,7 +46,15 @@ async function request(endpoint, options = {}) {
 
     if (response.status === 204) return null;
 
-    const data = await response.json();
+    const text = await response.text();
+    let data = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+    }
 
     if (!response.ok) {
       if (response.status === 401) {
@@ -63,9 +71,18 @@ async function request(endpoint, options = {}) {
       } else if (detail && typeof detail === "object") {
         errorMessage = detail.msg || JSON.stringify(detail);
       } else {
-        errorMessage = detail || data?.message || `Lỗi HTTP ${response.status}`;
+        errorMessage =
+          detail ||
+          data?.message ||
+          (response.status >= 500
+            ? `Máy chủ gặp lỗi (HTTP ${response.status}). Vui lòng thử lại hoặc kiểm tra dữ liệu nhập.`
+            : `Lỗi HTTP ${response.status}`);
       }
       throw new Error(errorMessage);
+    }
+
+    if (text && data === null) {
+      throw new Error("Máy chủ trả về dữ liệu không hợp lệ.");
     }
 
     return data;

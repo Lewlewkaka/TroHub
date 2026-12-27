@@ -42,11 +42,17 @@ export default function IdentityEditForm({
             <IdentityFieldLabel required>Số điện thoại</IdentityFieldLabel>
             <input
               type="text"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="VD: 0912345678"
               value={data.phone || ""}
               onChange={(e) => handleChange("phone", e.target.value)}
               required
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+              Gồm 10 chữ số, bắt đầu bằng 0.
+            </p>
           </div>
         </div>
 
@@ -65,11 +71,17 @@ export default function IdentityEditForm({
             <IdentityFieldLabel required>Số CCCD / CMND</IdentityFieldLabel>
             <input
               type="text"
+              inputMode="numeric"
+              maxLength={12}
+              placeholder="Gồm 12 chữ số"
               value={data.cccd || ""}
               onChange={(e) => handleChange("cccd", e.target.value)}
               required
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+              Gồm đúng 12 chữ số.
+            </p>
           </div>
         </div>
 

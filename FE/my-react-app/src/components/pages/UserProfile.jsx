@@ -190,11 +190,26 @@ export default function UserProfile() {
 
   const handleSaveInfo = async (e) => {
     e.preventDefault();
+    const name = formData.name.trim();
+    const phone = formData.phone.trim();
+    const cccd = formData.cccd.trim();
+    if (!name) {
+      alert("Họ và tên không được để trống.");
+      return;
+    }
+    if (phone && !/^0[0-9]{9}$/.test(phone)) {
+      alert("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0 (VD: 0912345678).");
+      return;
+    }
+    if (cccd && !/^[0-9]{12}$/.test(cccd)) {
+      alert("Số CCCD phải gồm đúng 12 chữ số.");
+      return;
+    }
     try {
       const payload = {
-        name: formData.name.trim(),
-        phone: formData.phone.trim() || null,
-        cccd: formData.cccd.trim() || null,
+        name,
+        phone: phone || null,
+        cccd: cccd || null,
         cccdIssueDate: formData.cccdDate || null,
         cccdIssuePlace: formData.cccdPlace.trim() || null,
         dob: formData.dob || null,

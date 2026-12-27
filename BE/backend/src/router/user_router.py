@@ -1,4 +1,7 @@
+import re
+from datetime import date, datetime
 from typing import List, Optional
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -54,15 +57,79 @@ def update_my_avatar(
     return {"message": "Cập nhật avatar thành công", "avatarUrl": payload.avatarUrl}
 
 
+PHONE_PATTERN = re.compile(r"^0[0-9]{9}$")
+CCCD_PATTERN = re.compile(r"^[0-9]{12}$")
+ALLOWED_GENDERS = {"Nam", "Nữ", "Khác"}
+
+
+def _min_age_cutoff(today: date, years: int = 16) -> date:
+    try:
+        return today.replace(year=today.year - years)
+    except ValueError:
+        # 29/02 khi năm cách đây không nhuận
+        return today.replace(year=today.year - years, day=28)
+
+
 @User_router.put("/me", response_model=Response_User)
 def update_my_profile(
     payload: Update_Profile,
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ):
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    errors = []
+
+    if "name" in data:
+        name = (data["name"] or "").strip()
+        if not name:
+            errors.append("Họ và tên không được để trống")
+        data["name"] = name
+
+    if "phone" in data:
+        phone = (data["phone"] or "").strip() or None
+        if phone is not None and not PHONE_PATTERN.fullmatch(phone):
+            errors.append(
+                "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0 (VD: 0912345678)"
+            )
+        data["phone"] = phone
+
+    if "cccd" in data:
+        cccd = (data["cccd"] or "").strip() or None
+        if cccd is not None and not CCCD_PATTERN.fullmatch(cccd):
+            errors.append("Số CCCD phải gồm đúng 12 chữ số")
+        data["cccd"] = cccd
+
+    if "gender" in data:
+        gender = (data["gender"] or "").strip() or None
+        if gender is not None and gender not in ALLOWED_GENDERS:
+            errors.append("Giới tính chỉ có thể là Nam, Nữ hoặc Khác")
+        data["gender"] = gender
+
+    if "dob" in data and data["dob"] is not None:
+        dob = data["dob"]
+        dob_date = dob.date() if isinstance(dob, datetime) else dob
+        if dob_date > _min_age_cutoff(date.today()):
+            errors.append("Ngày sinh không hợp lệ: khách thuê phải từ đủ 16 tuổi trở lên")
+
+    for key in ("cccdIssuePlace", "address", "bio"):
+        if key in data and isinstance(data[key], str):
+            data[key] = data[key].strip() or None
+
+    if errors:
+        raise HTTPException(status_code=400, detail="; ".join(errors))
+
+    for key, value in data.items():
         setattr(current_user, key, value)
-    session.commit()
+
+    try:
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Thông tin cá nhân không hợp lệ, vui lòng kiểm tra lại",
+        ) from error
+
     session.refresh(current_user)
     return Response_User.model_validate(current_user)
 
