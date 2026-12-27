@@ -125,28 +125,31 @@ export default function UserProfile() {
   const hasNoRoom = !isLandlord && detail?.paymentStatus === "NO_ROOM";
 
   const subscription = detail?.subscription;
-  const unpaidInvoice = invoices.find((inv) => inv.status !== "PAID");
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const currentInvoice = invoices.find((inv) => inv.billingMonth === currentMonth);
+  const unpaidInvoice =
+    currentInvoice && currentInvoice.status !== "PAID" ? currentInvoice : null;
   const paymentAmount = isLandlord
     ? subscription?.price
-    : (unpaidInvoice?.totalAmount ?? contract?.room?.price);
+    : (unpaidInvoice?.totalAmount ?? null);
   const paymentPeriod = isLandlord
     ? subscription?.packageName || null
     : unpaidInvoice?.billingMonth
       ? `Tháng ${unpaidInvoice.billingMonth}`
-      : contract?.room?.name
-        ? `Phòng ${contract.room.name}`
-        : null;
+      : null;
   const paymentStatus = hasNoRoom
     ? "NO_ROOM"
-    : unpaidInvoice
+    : isLandlord
       ? "UNPAID"
-      : isPaid
-        ? "PAID"
-        : "UNPAID";
+      : unpaidInvoice
+        ? "UNPAID"
+        : isPaid || currentInvoice?.status === "PAID"
+          ? "PAID"
+          : "NO_INVOICE";
 
   const paymentAccount = detail?.paymentAccount;
-  const canBuildQr =
-    !isLandlord || (paymentAmount != null && paymentAmount > 0);
+  const canBuildQr = paymentAmount != null && paymentAmount > 0;
   const qrUrl =
     paymentAccount?.qrCodeUrl ||
     (canBuildQr &&
@@ -250,6 +253,10 @@ export default function UserProfile() {
   };
 
   const handlePayInvoice = async (proofFile) => {
+    if (!unpaidInvoice) {
+      alert("Hoá đơn tháng này chưa được lập. Vui lòng liên hệ chủ trọ để tạo hoá đơn trước khi thanh toán.");
+      return;
+    }
     setPaying(true);
     try {
       let proofUrl = null;
@@ -427,7 +434,7 @@ export default function UserProfile() {
           {activeTab === "invoices" && (
             <ProfileInvoicesTab
               invoices={invoices}
-              canPay={Boolean(contract)}
+              canPay={Boolean(contract) && Boolean(unpaidInvoice)}
               onPay={() => setActiveTab("payment")}
             />
           )}
@@ -437,11 +444,16 @@ export default function UserProfile() {
               role={user.role}
               amount={paymentAmount}
               period={paymentPeriod}
-              status={isLandlord ? "UNPAID" : paymentStatus}
+              status={paymentStatus}
               bankName={paymentAccount?.bankName}
               bankAccount={paymentAccount?.accountNumber}
               bankOwner={paymentAccount?.accountName}
               qrUrl={qrUrl}
+              canPay={
+                isLandlord
+                  ? Boolean(subscription?.packageId)
+                  : Boolean(unpaidInvoice)
+              }
               onPay={
                 isLandlord
                   ? subscription?.packageId

@@ -1,0 +1,47 @@
+# === Tài liệu báo cáo / file nháp cá nhân ===
+*.docx
+*.doc
+*.pdf
+*.pptx
+*.md
+*.xlsx
+*.mp4
+~$*
+
+# === Biến môi trường & Bảo mật ===
+.env
+.env.*
+!.env.example
+
+# === Python (FastAPI / Backend) ===
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+*.sqlite3
+*.db
+
+# === Node / React (Frontend) ===
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# === IDE & Công cụ ===
+.vscode/
+.idea/
+*.swp
+
+# === Hệ điều hành (Windows / macOS) ===
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# === Log & File tạm ===
+*.log
+*.tmp

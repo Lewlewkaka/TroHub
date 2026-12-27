@@ -1107,21 +1107,9 @@ def pay_current_invoice(
         )
     )
     if invoice is None:
-        try:
-            create_invoice_for_contract(
-                session, house.landlord_id, contract.id, billing_month
-            )
-        except ValueError as error:
-            raise ValueError(f"Không tạo được hoá đơn tháng này: {error}")
-        invoice = session.scalar(
-            select(Invoice).where(
-                Invoice.contractId == contract.id,
-                Invoice.billingMonth == billing_month,
-            )
+        raise ValueError(
+            "Hoá đơn tháng này chưa được lập. Vui lòng liên hệ chủ trọ để tạo hoá đơn trước khi thanh toán."
         )
-
-    if invoice is None:
-        raise ValueError("Không tạo được hoá đơn tháng này")
     if invoice.status == InvoiceStatus.PAID:
         raise ValueError("Hoá đơn tháng này đã được thanh toán")
     if Decimal(invoice.totalAmount) <= 0:

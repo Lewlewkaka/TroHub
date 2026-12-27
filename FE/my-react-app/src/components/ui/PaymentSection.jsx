@@ -24,10 +24,13 @@ export default function PaymentSection({
   bankOwner = "Trọ Hub",
   qrUrl,
   onPay,
+  canPay = true,
   paying = false,
 }) {
   const isLandlord = role === "LANDLORD";
   const isPaid = status === "PAID";
+  const isNoInvoice =
+    status === "NO_INVOICE" || (!isLandlord && !isPaid && !canPay);
 
   const proofInputRef = useRef(null);
   const [proofFile, setProofFile] = useState(null);
@@ -81,7 +84,11 @@ export default function PaymentSection({
               : "border-[#e5c07b]/30 bg-[#e5c07b]/10 text-[#e5c07b] dark:border-[#e5c07b]/25"
           }`}
         >
-          {isPaid ? "Đã thanh toán" : "Chưa thanh toán"}
+          {isPaid
+            ? "Đã thanh toán"
+            : isNoInvoice
+              ? "Chưa lập hoá đơn"
+              : "Chưa thanh toán"}
         </span>
       </div>
 
@@ -162,7 +169,7 @@ export default function PaymentSection({
             </div>
           </div>
 
-          {!isPaid && onPay && (
+          {!isPaid && !isNoInvoice && onPay && (
             <div className="rounded-md border border-neutral-100 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-neutral-600 dark:text-neutral-500">
                 <ImagePlus className="h-3.5 w-3.5" />
@@ -226,16 +233,18 @@ export default function PaymentSection({
             <button
               type="button"
               onClick={handlePay}
-              disabled={isPaid || paying}
+              disabled={isPaid || paying || !canPay}
               className="w-full cursor-pointer rounded-md bg-neutral-900 px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-neutral-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
             >
               {paying
                 ? "Đang xử lý..."
                 : isPaid
                   ? "Đã thanh toán"
-                  : proofFile
-                    ? "Gửi minh chứng & thanh toán"
-                    : "Thanh toán"}
+                  : isNoInvoice
+                    ? "Chưa có hoá đơn tháng này"
+                    : proofFile
+                      ? "Gửi minh chứng & thanh toán"
+                      : "Thanh toán"}
             </button>
           )}
         </div>
